@@ -16,6 +16,7 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | Right-click a record | Same menu as its ⋯ button ✓ |
 | Right-click text, inputs, or empty space | The browser's own menu ✓ |
 | Ctrl/Cmd-click or middle-click a link | New tab |
+| Start, then Finish, on a task card | Marks it in progress, then done, without opening it. Undo restores ✓ |
 | Hover | Card rises 2 px, controls appear. Nothing is available only on hover |
 | Drag a calendar card by its grip | Starts after 6 px, snaps to half hours, Escape cancels, Undo restores ✓ |
 | Click an empty calendar slot | New task at that time |

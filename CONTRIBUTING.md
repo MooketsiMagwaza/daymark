@@ -42,5 +42,8 @@ Contributions are accepted under [AGPL-3.0-or-later](LICENSE), the licence of th
 ## Release
 
 1. Set the version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. `npm test` checks that they agree.
-2. Run every check above, then `npm run desktop:build` on each system you are releasing for.
-3. Linux packages need a system library at least as new as the machine that built them. Build on the oldest system you want to support.
+2. Run every check above.
+3. `scripts/release/build.sh linux` builds the `.deb`, `.rpm`, and AppImage on Ubuntu 22.04, so they also run on older systems. `scripts/release/build.sh windows` builds the Windows installer. Both need podman, and leave the result in `src-tauri/target/box/`.
+4. The Mac version can only be built on a Mac: `npm run desktop:build`.
+
+On GitHub, pushing a tag such as `v0.6.0` does steps 3 and 4 and attaches the installers to a draft release. Nothing is public until you publish the draft. This has not been run yet, because the project has no repository.
