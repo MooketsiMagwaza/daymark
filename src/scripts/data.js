@@ -1,4 +1,4 @@
-import { createSuiteState } from './suite-data.js';
+import { createSuiteState, projectProfiles as projects } from './suite-data.js';
 
 const drawings = {
   chat: '<path d="M20 15a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Zm-12-6h8m-8 4h5"/>',
@@ -35,6 +35,11 @@ const drawings = {
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   grip: '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.2"/>',
   refresh: '<path d="M21 4v6h-6M3 20v-6h6M20 10a8 8 0 0 0-14-4m-2 8a8 8 0 0 0 14 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/>',
+  undo: '<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3.500v.01"/>',
+  keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>',
   spark: '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>',
 };
 
@@ -44,11 +49,6 @@ const types = {
   focus: { label: 'Focus time', tone: 'mint', icon: 'focus' },
   task: { label: 'Task', tone: 'lilac', icon: 'doc' },
 };
-const projects = [
-  { name: 'Studio Launch', color: 'lilac', team: ['AM', 'JL', 'SK'] },
-  { name: 'Brand Systems', color: 'peach', team: ['NV', 'SK', 'AM'] },
-  { name: 'Operations', color: 'mint', team: ['JL', 'NV'] },
-];
 const initialTasks = [
   { id: 'sync', title: 'Weekly team sync', project: 'Studio Launch', type: 'meeting', date: '2025-05-19', time: '09:30', duration: 45, status: 'open', description: 'Review launch milestones, confirm owners, and call out blockers before the team starts the week.' },
   { id: 'design', title: 'Homepage design review', project: 'Brand Systems', type: 'design', date: '2025-05-19', time: '11:00', duration: 60, status: 'open', description: 'Walk through the landing page direction and decide which composition to take into the next round.' },
@@ -91,7 +91,7 @@ const taskPresets = {
 
 const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
-const defaults = { name: 'Alex Morgan', theme: 'dark', palette: 'daymark', motion: true, artwork: true, skeletons: true, compact: false };
+const defaults = { name: 'Alex Morgan', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false };
 const demoDay = '2025-05-19';
 const mainNav = [['dashboard','Overview','grid'], ['projects','Projects','folder'], ['timeline','Timeline','calendar'], ['tasks','Issues','task'], ['notes','Notes','doc']];
 const connectNav = [['chat','Chat','chat'], ['mail','Mail','mail'], ['meetings','Meetings','video'], ['activity','Activity','activity']];
@@ -105,8 +105,9 @@ const timelineEnd = 18 * 60;
 const slotPixels = 56;
 const compactSlotPixels = 35;
 
+// Demo "today" is Monday, so the current week has one logged day.
 const activityData = {
-  current: [[4,3],[6,4],[4,3],[7,5],[5,3],[3,2],[2,1]],
+  current: [[4,3],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],
   previous: [[2,3],[4,2],[3,4],[5,3],[4,2],[2,1],[0,1]],
 };
 
@@ -124,7 +125,7 @@ export function createInitialState(route = 'dashboard', saved = {}) {
     issueMode: 'list', noteId: '', channel: 'studio', mailId: '', mailFolder: 'inbox',
     route,
     period: 'today', filter: 'all', project: '', week: 0, mobileNav: false,
-    activityRange: 'current', scheduleView: 'workweek', loading: false,
+    activityRange: 'previous', scheduleView: 'workweek', drafts: {},
     timelineMode: 'cards', timelineDensity: 'regular', timelineQuery: '', timelineType: 'all',
     timelineArchive: false, priorityOnly: false,
   };
@@ -148,6 +149,10 @@ function friendlyDate(date, formatter = dayFormat) {
   return formatter.format(new Date(`${date}T00:00:00Z`));
 }
 
+function scheduleLabel(task, formatter = dateFormat) {
+  return task.date ? `${friendlyDate(task.date, formatter)} · ${friendlyTime(task.time)}` : 'No date';
+}
+
 function friendlyTime(time) {
   return timeFormat.format(new Date(`${demoDay}T${time}:00Z`));
 }
@@ -162,19 +167,20 @@ function toTime(total) {
 }
 
 function sorted(tasks) {
-  return [...tasks].sort((left, right) => (left.date + left.time).localeCompare(right.date + right.time));
-}
-
-function iconButton(label, glyph, attributes, extra = '') {
-  return `<button type="button" class="icon-button ${extra}" aria-label="${label}" title="${label}" ${attributes}>${icon(glyph, 18)}</button>`;
+  // Unscheduled issues follow scheduled ones.
+  const key = task => task.date ? task.date + task.time : '9999';
+  return [...tasks].sort((left, right) => key(left).localeCompare(key(right)));
 }
 
 function timelineSlotSize(state) {
   return state.timelineDensity === 'compact' ? compactSlotPixels : slotPixels;
 }
 
+const icons = Object.keys(drawings);
+
 export {
-  activityData, addDays, colorModes, palettes, dateFormat, demoDay, friendlyDate, friendlyTime, icon, iconButton, mainNav, connectNav,
+  icons,
+  activityData, addDays, colorModes, palettes, dateFormat, demoDay, friendlyDate, friendlyTime, scheduleLabel, icon, mainNav, connectNav,
   minutes, monthFormat, projects, routeLabels, safe, sorted, timelineEnd, timelineSlotSize,
   timelineStart, toTime, types,
 };

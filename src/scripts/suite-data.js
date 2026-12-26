@@ -36,10 +36,11 @@ const sampleMail = [
   { id: 'mail3', person: 'Sam Kim', initials: 'SK', time: 'Fri', subject: 'Notes from the last retro', body: 'The team agreed to keep meetings short and reserve time afterward for follow-up. The operating notes are attached.', note: 'weekly-ops', read: true, folder: 'inbox' },
 ];
 
+// The only definition of a project. Name, tone, team, and art are read from here everywhere.
 export const projectProfiles = [
-  { name: 'Studio Launch', key: 'DL', tone: 'yellow', art: 'launch', owner: 'Sam Kim', summary: 'Plan the workspace release, coordinate reviews, and get launch materials ready.' },
-  { name: 'Brand Systems', key: 'BS', tone: 'peach', art: 'design', owner: 'Nora Vega', summary: 'Build the visual system and review the homepage and shared components.' },
-  { name: 'Operations', key: 'OP', tone: 'mint', art: 'ops', owner: 'Jules Lee', summary: 'Keep the studio moving through research, planning, and retrospectives.' },
+  { name: 'Studio Launch', key: 'DL', tone: 'yellow', art: 'launch', team: ['AM', 'JL', 'SK'], owner: 'Sam Kim', summary: 'Plan the workspace release, coordinate reviews, and get launch materials ready.' },
+  { name: 'Brand Systems', key: 'BS', tone: 'peach', art: 'design', team: ['NV', 'SK', 'AM'], owner: 'Nora Vega', summary: 'Build the visual system and review the homepage and shared components.' },
+  { name: 'Operations', key: 'OP', tone: 'mint', art: 'ops', team: ['JL', 'NV'], owner: 'Jules Lee', summary: 'Keep the studio moving through research, planning, and retrospectives.' },
 ];
 
 export function createSuiteState(saved) {

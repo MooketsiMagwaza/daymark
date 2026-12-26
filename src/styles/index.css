@@ -1,15 +1,11 @@
+/* Order matters: tokens, elements, components, then screen layout, then motion. */
 @import './tokens.css';
 @import './base.css';
-@import './components.css';
-@import './shell.css';
-@import './daylight.css';
-@import './overview.css';
-@import './landing.css';
-@import './issues.css';
-@import './projects.css';
-@import './timeline.css';
-@import './activity.css';
-@import './collaboration.css';
-@import './settings.css';
+@import './controls.css';
+@import './surfaces.css';
 @import './overlays.css';
+@import './shell.css';
+@import './screens.css';
+@import './timeline.css';
+@import './landing.css';
 @import './motion.css';

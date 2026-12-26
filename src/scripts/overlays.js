@@ -1,0 +1,127 @@
+// Dialogs, popovers, menus, and toasts. One of each exists, so they always behave the same way.
+import { iconButton, button, safe } from './ui.js';
+
+const dialog = document.querySelector('#dialog');
+const popover = document.querySelector('#popover');
+const toastElement = document.querySelector('#toast');
+let opener = null;
+let openedAt = 0;
+let anchor = null;
+let toastTimer;
+let onDismissForm = () => {};
+
+export const isDialogOpen = () => dialog.open;
+export const dialogOpener = () => opener;
+export const popoverAnchor = () => anchor;
+export const keepDraftsWith = callback => { onDismissForm = callback; };
+
+export function announce(message) {
+  document.querySelector('#announcement').textContent = message;
+}
+
+/* kind: form (centred), panel (record, right edge), search (near the top). */
+export function openDialog({ kind = 'form', title, kicker = '', tone = '', body, footer = '', bare = false }, trigger) {
+  closePopover(false);
+  if (dialog.contains(toastElement)) document.body.append(toastElement);
+  const swap = dialog.open && dialog.dataset.kind === kind;
+  if (dialog.open && !swap) dialog.close();
+  if (trigger && !dialog.contains(trigger)) opener = trigger;
+  dialog.dataset.kind = kind;
+  dialog.innerHTML = bare ? body : `<header class="dialog-header ${tone}"><div>${kicker ? `<p>${kicker}</p>` : ''}<h2 id="dialog-title">${title}</h2></div>${iconButton('Close', 'close', { attrs: 'data-action="dismiss"' })}</header><div class="dialog-body">${body}</div>${footer ? `<footer class="dialog-footer">${footer}</footer>` : ''}`;
+  if (!dialog.open) dialog.showModal();
+  openedAt = performance.now();
+  if (!toastElement.hidden) dialog.append(toastElement);
+  (dialog.querySelector('[autofocus]') || dialog.querySelector('button, a'))?.focus({ preventScroll: true });
+}
+
+export function closeDialog({ returnFocus = true, dismissed = false } = {}) {
+  if (!dialog.open) return;
+  const form = dialog.querySelector('form');
+  dialog.close();
+  if (!toastElement.hidden) document.body.append(toastElement);
+  if (dismissed && form) onDismissForm(form);
+  const target = opener;
+  opener = null;
+  if (!returnFocus) return;
+  const same = target?.id && document.getElementById(target.id);
+  (target?.isConnected ? target : same || document.querySelector('#main'))?.focus({ preventScroll: true });
+}
+
+dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog({ dismissed: true }); });
+dialog.addEventListener('click', event => {
+  if (event.target !== dialog || performance.now() - openedAt < 300) return;
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog({ dismissed: true });
+});
+
+// `point` places a menu at the pointer; without it the surface hangs from its trigger.
+export function openPopover(trigger, { body, label, kind = 'info', point }) {
+  const repeat = anchor === trigger && !point;
+  closePopover(repeat);
+  if (repeat) return;
+  anchor = trigger;
+  trigger.setAttribute('aria-expanded', 'true');
+  popover.className = 'popover';
+  popover.dataset.kind = kind;
+  popover.setAttribute('role', kind === 'menu' ? 'presentation' : 'region');
+  popover.setAttribute('aria-label', label);
+  popover.innerHTML = body;
+  popover.hidden = false;
+  placePopover(point);
+  popover.querySelector('button, a')?.focus({ preventScroll: true });
+}
+
+function placePopover(point) {
+  const edge = 8;
+  const gap = 4;
+  const from = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y } : anchor.getBoundingClientRect();
+  popover.style.maxHeight = `${innerHeight - edge * 2}px`;
+  const { offsetWidth: width, offsetHeight: height } = popover;
+  const below = from.bottom + gap + height <= innerHeight - edge;
+  const top = below ? from.bottom + gap : from.top - gap - height;
+  const left = point || from.left + width <= innerWidth - edge ? from.left : from.right - width;
+  popover.style.left = `${Math.max(edge, Math.min(left, innerWidth - width - edge))}px`;
+  popover.style.top = `${Math.max(edge, Math.min(top, innerHeight - height - edge))}px`;
+}
+
+export function closePopover(returnFocus = true) {
+  if (popover.hidden) return;
+  popover.hidden = true;
+  if (anchor?.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'false');
+  if (returnFocus && anchor?.isConnected) anchor.focus({ preventScroll: true });
+  anchor = null;
+}
+
+addEventListener('resize', () => closePopover(false));
+addEventListener('scroll', event => { if (!popover.hidden && !popover.contains(event.target)) closePopover(false); }, { capture: true, passive: true });
+document.addEventListener('pointerdown', event => {
+  if (!popover.hidden && !popover.contains(event.target) && !anchor?.contains(event.target)) closePopover(false);
+});
+popover.addEventListener('keydown', event => {
+  if (event.key === 'Tab' && popover.dataset.kind === 'menu') closePopover(true);
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  const items = [...popover.querySelectorAll('button, a')];
+  const index = items.indexOf(document.activeElement);
+  const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: -1 }[event.key];
+  event.preventDefault();
+  items.at(next % items.length)?.focus();
+});
+
+export function toast(message, { undo = false } = {}) {
+  toastElement.innerHTML = `<span>${safe(message)}</span>${undo ? button('Undo', { size: 'sm', variant: 'ghost', attrs: 'data-action="undo"' }) : ''}`;
+  toastElement.hidden = true;
+  (dialog.open ? dialog : document.body).append(toastElement);
+  toastElement.hidden = false;
+  announce(undo ? `${message}. Undo is available.` : message);
+  holdToast(undo ? 8000 : 3000);
+}
+function holdToast(duration) {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, duration);
+}
+export function hideToast() {
+  clearTimeout(toastTimer);
+  toastElement.hidden = true;
+}
+for (const type of ['pointerenter', 'focusin']) toastElement.addEventListener(type, () => clearTimeout(toastTimer));
+for (const type of ['pointerleave', 'focusout']) toastElement.addEventListener(type, () => holdToast(3000));

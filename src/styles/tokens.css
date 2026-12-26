@@ -1,3 +1,105 @@
+/* Daymark tokens. Every visual value in the product comes from this file.
+   `npm run check:design` fails if another stylesheet introduces its own. */
+
+@font-face { font-family: "Inter Daymark"; src: url('/fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: optional; }
+@font-face { font-family: "Newsreader Daymark"; src: url('/fonts/newsreader.woff2') format('woff2'); font-weight: 200 800; font-display: optional; }
+@font-face { font-family: "Newsreader Daymark"; src: url('/fonts/newsreader-italic.woff2') format('woff2'); font-weight: 200 800; font-style: italic; font-display: optional; }
+
+:root {
+  /* Type: Inter does the work, Newsreader greets. */
+  --font-ui: "Inter Daymark", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Newsreader Daymark", Newsreader, Georgia, "Times New Roman", serif;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --text-3xl: 40px;
+  --text-display: clamp(48px, 6vw, 88px);
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.5;
+  --track-display: -.04em;
+  --track-heading: -.025em;
+  --track-caps: .08em;
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --weight-heavy: 700;
+
+  /* Space: 4 px base. */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Radius: outer = inner + padding, snapped to this scale. */
+  --radius-xs: 4px;
+  --radius-control: 6px; /* inside an 8px shell with 2px padding */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Control and row heights. */
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --row: 48px;
+  --row-compact: 36px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+
+  /* Layout. */
+  --sidebar-width: 224px;
+  --topbar-height: 64px;
+  --mobilebar-height: 56px;
+  --gutter: clamp(16px, 2.4vw, 32px);
+  --measure: 68ch;
+  --panel-width: 440px;
+  --dialog-width: 520px;
+  --menu-width: 224px;
+
+  /* Daylight sky, used by the page background as well as the scene. */
+  --sky-top: #d0ecfc;
+  --sky: #c0e5f9;
+  --sky-clear: #c0e5f900;
+  --wind: #f5fcffb0;
+  --content-width: 1200px;
+  --scene-clear: 180px; /* room for the hills below content */
+
+  /* Motion: one curve. Things enter with a fade and a short rise, and leave at once. */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur-feedback: 100ms;
+  --dur-enter: 160ms;
+  --dur-sheet: 240ms;
+  --enter-distance: 8px;
+  --lift: -2px;
+  --press: .98;
+
+  /* Layers. */
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-scrim: 20;
+  --z-drawer: 21;
+  --z-popover: 30;
+  --z-drag: 40;
+  --z-toast: 50;
+}
+
+/* Colour roles: dark is the default mode. */
 :root {
   color-scheme: dark;
   --bg: #141318;
@@ -5,31 +107,27 @@
   --panel: #1e1d25;
   --raised: #25232d;
   --hover: #2b2934;
-  --line: #312e3a;
+  --line: #34313e;
+  --control-line: #787287;
   --text: #f7f5fa;
   --muted: #b4afc1;
-  --quiet: #aaa5b8;
+  --quiet: #a39eb1;
   --focus: #d7bfff;
-  --gutter: clamp(15px, 2.4vw, 39px);
-  --topbar-height: 64px;
-  --timeline-gutter: clamp(10px, 1.15vw, 19px);
-  --z-sticky: 8;
-  --z-scrim: 11;
-  --z-drawer: 12;
-  --z-popover: 13;
+  --link: #cbb6fb;
   --current: #302844;
   --current-text: #e5d7ff;
-  --lavender: #cbb6fb;
   --skeleton: #252330;
-  --curve: cubic-bezier(.2, .8, .2, 1);
-  --fast: 150ms;
-  --medium: 220ms;
-  --scene: 280ms;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  --sheen: #a198bd22;
+  --scrim: #0d0914a3;
+  --danger: #ff9f8f;
+  --success: #8fdcae;
+  --inverse: #f7f5fa;
+  --inverse-text: #19171f;
+  --shadow-1: 0 1px 2px #0003, 0 4px 12px #0003;
+  --shadow-2: 0 8px 24px #0006;
+  --shadow-3: 0 16px 56px #0008;
 }
-:root[data-theme="light"] {
+:root[data-theme="light"], .on-paper, .on-daylight {
   color-scheme: light;
   --bg: #f5f3fa;
   --sidebar: #fcfbff;
@@ -37,74 +135,55 @@
   --raised: #f6f3fb;
   --hover: #eee8f7;
   --line: #ded8e8;
+  --control-line: #857d92;
   --text: #211c2d;
   --muted: #5f586b;
   --quiet: #635970;
+  --focus: #69509d;
+  --link: #5f488c;
   --current: #eadffb;
   --current-text: #443064;
-  --lavender: #7861a6;
   --skeleton: #e8e1f1;
-  --focus: #69509d;
+  --sheen: #ffffffa0;
+  --danger: #9f332b;
+  --success: #1c6b43;
+  --chart-1: var(--chart-1-paper);
+  --chart-2: var(--chart-2-paper);
+  --inverse: #211c2d;
+  --inverse-text: #fff;
+  --shadow-1: 0 1px 2px #2b26391a, 0 4px 12px #2b263914;
+  --shadow-2: 0 8px 24px #2b263929;
+  --shadow-3: 0 16px 56px #2b26393d;
+}
+/* Paper: where content is written or scheduled. */
+.on-paper { --bg: #fbfaf8; --panel: #fffefb; --sidebar: #f7f5f2; --raised: #f5f2ef; --hover: #eeeae8; --line: #e6e1e1; color: var(--text); background: var(--bg); }
+/* Daylight: the sky and hills behind Overview and the product home. */
+.on-daylight {
+  --bg: #c0e5f9; --panel: #f8fcff; --sidebar: #f8fbfe; --raised: #ecf8fd; --hover: #ddecf5; --line: #8fbbd083;
+  --text: #101a20; --muted: #385465; --quiet: #3d5a6b; --link: #284d65; --focus: #174f70;
+  --current: #152027; --current-text: #fff; --inverse: #142027; --skeleton: #edfaff9c; --glass: #edfaffb8;
+  --shadow-1: 0 1px 2px #386e881f, 0 8px 20px #386e8824;
+  color: var(--text);
 }
 
+/* Accent palettes. */
 :root, [data-palette="daymark"] {
-  --accent: #ffec81;
-  --accent-ink: #211e11;
-  --accent-hover: #fff5a4;
-  --accent-border: #b39a40;
-  --chart-focus: #b6a2f0;
-  --chart-collaboration: #79baa6;
-  --pulse-surface: #f9d355;
-  --pulse-border: #e7ba41;
-  --pulse-ink: #251d0d;
-  --pulse-muted: #54441d;
-  --tool-surface: #fff282;
-  --tool-ink: #18170d;
-  --tool-hover: #fff9b9;
-  --tool-control: #e2cc5b;
-  --tool-line: #b7ad54;
-  --tool-focus: #362c13;
+  --accent: #ffec81; --accent-ink: #211e11; --accent-hover: #fff5a4; --accent-border: #b39a40;
+  --chart-1: #b6a2f0; --chart-2: #79baa6; --chart-1-paper: #6f56b8; --chart-2-paper: #3e8a74;
 }
-
 [data-palette="orchid"] {
-  --accent: #d8bcff;
-  --accent-ink: #2d1846;
-  --accent-hover: #ebd9ff;
-  --accent-border: #a482c8;
-  --chart-focus: #bc9bf4;
-  --chart-collaboration: #8faadd;
-  --pulse-surface: #dec5fc;
-  --pulse-border: #b794d6;
-  --pulse-ink: #2b1644;
-  --pulse-muted: #513369;
-  --tool-surface: #d7bcf8;
-  --tool-ink: #291b3a;
-  --tool-hover: #ecdcff;
-  --tool-control: #b897db;
-  --tool-line: #9f7abf;
-  --tool-focus: #452760;
+  --accent: #d8bcff; --accent-ink: #2d1846; --accent-hover: #ebd9ff; --accent-border: #a482c8;
+  --chart-1: #bc9bf4; --chart-2: #8faadd; --chart-1-paper: #7a52bd; --chart-2-paper: #4a6fb0;
 }
-
 [data-palette="lagoon"] {
-  --accent: #a9edd8;
-  --accent-ink: #103629;
-  --accent-hover: #c7f7e7;
-  --accent-border: #629e8c;
-  --chart-focus: #72cfba;
-  --chart-collaboration: #93bce8;
-  --pulse-surface: #b3eadc;
-  --pulse-border: #79bbab;
-  --pulse-ink: #12392f;
-  --pulse-muted: #29564c;
-  --tool-surface: #aee6d5;
-  --tool-ink: #15362f;
-  --tool-hover: #cdf4e8;
-  --tool-control: #85c5b3;
-  --tool-line: #72a998;
-  --tool-focus: #21483a;
+  --accent: #a9edd8; --accent-ink: #103629; --accent-hover: #c7f7e7; --accent-border: #629e8c;
+  --chart-1: #72cfba; --chart-2: #93bce8; --chart-1-paper: #237f6b; --chart-2-paper: #3d72ab;
 }
 
-.lilac { --tone: #d9c5ff; --tone-ink: #25183c; --tone-line: #a68bce; }
-.peach { --tone: #ffac96; --tone-ink: #391e18; --tone-line: #cc8070; }
-.mint { --tone: #bbefcf; --tone-ink: #172f27; --tone-line: #75aa91; }
+/* Tones: one hue, one meaning, on every screen.
+   yellow = meeting, peach = design, mint = focus, lilac = task, sky = information. */
+.lilac  { --tone: #d9c5ff; --tone-ink: #25183c; --tone-line: #a68bce; }
+.peach  { --tone: #ffac96; --tone-ink: #391e18; --tone-line: #cc8070; }
+.mint   { --tone: #bbefcf; --tone-ink: #172f27; --tone-line: #75aa91; }
 .yellow { --tone: #ffeb87; --tone-ink: #393013; --tone-line: #bba955; }
+.sky    { --tone: #b5e2fa; --tone-ink: #17374c; --tone-line: #6faccd; }

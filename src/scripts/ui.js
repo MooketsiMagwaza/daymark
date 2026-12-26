@@ -1,0 +1,142 @@
+// The component catalogue. Screens compose these functions and never write their own card, chip, or button markup.
+// Text arguments are escaped here. Arguments named `html`, `media`, `footer`, `controls` or `attrs` are trusted markup.
+import { icon, safe } from './data.js';
+
+export { icon, safe };
+
+export function button(label, { variant = 'secondary', size = 'md', glyph, trailing, attrs = '', href, type = 'button' } = {}) {
+  const body = `${glyph ? icon(glyph, 16) : ''}<span>${safe(label)}</span>${trailing ? icon(trailing, 16) : ''}`;
+  const shared = `class="button" data-variant="${variant}" data-size="${size}" ${attrs}`;
+  return href ? `<a href="${href}" ${shared}>${body}</a>` : `<button type="${type}" ${shared}>${body}</button>`;
+}
+
+export function iconButton(label, glyph, { attrs = '', size = 'md', variant = 'ghost', className = '' } = {}) {
+  return `<button type="button" class="icon-button ${className}" data-variant="${variant}" data-size="${size}" aria-label="${safe(label)}" title="${safe(label)}" ${attrs}>${icon(glyph, 16)}</button>`;
+}
+
+export function segments(options, active, action, label) {
+  return `<div class="segments" role="group" aria-label="${safe(label)}">${options.map(([value, text]) => `<button type="button" data-action="${action}" data-value="${value}" aria-pressed="${value === active}">${safe(text)}</button>`).join('')}</div>`;
+}
+
+export function chip(label, { tone = '', glyph } = {}) {
+  return `<span class="chip ${tone}">${glyph ? icon(glyph, 14) : ''}${safe(label)}</span>`;
+}
+
+// A filter is a chip that can be pressed.
+export function filterChip(label, { tone = '', pressed, attrs = '' }) {
+  return `<button type="button" class="chip ${tone}" aria-pressed="${pressed}" ${attrs}>${safe(label)}</button>`;
+}
+
+export function emblem(glyph, { tone = '', size = 'md' } = {}) {
+  return `<span class="emblem ${tone}" data-size="${size}" aria-hidden="true">${icon(glyph, size === 'sm' ? 16 : 20)}</span>`;
+}
+
+export function avatar(initials, { size = 'md' } = {}) {
+  return `<span class="avatar" data-size="${size}" data-person="${safe(initials)}" aria-hidden="true">${safe(initials)}</span>`;
+}
+
+export function people(team, { size = 'sm', label = '' } = {}) {
+  return `<span class="people" ${label ? `role="img" aria-label="${safe(label)}"` : ''}>${team.map(person => avatar(person, { size })).join('')}</span>`;
+}
+
+export function progress(percent, label = 'Progress') {
+  return `<span class="progress" role="img" aria-label="${safe(label)}: ${percent}%"><i style="--value:${percent}%"></i><small>${percent}%</small></span>`;
+}
+
+export function kbd(keys) {
+  return `<span class="keys">${keys.map(key => `<kbd>${safe(key)}</kbd>`).join('')}</span>`;
+}
+
+/* One card.
+   surface: panel | paper | tone | glass     size: xs | sm | md | lg
+   Reading order is fixed: overline, title, note, facts, people, progress, footer.
+   The title is the control; its hit area covers the card, and `controls` sit above it. */
+export function card({
+  title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, team, teamLabel, caption,
+  percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
+}) {
+  const label = `<${heading} class="card-title">${title}</${heading}>`;
+  const target = href ? `<a class="card-open" href="${href}" ${open}>${label}</a>` : open ? `<button type="button" class="card-open" ${open}>${label}</button>` : label;
+  return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${style ? `style="${style}"` : ''} ${attrs}>
+    ${glyph || tag || overline ? `<div class="card-top">${glyph ? (size === 'xs' || (size === 'sm' && overline) ? icon(glyph, 14) : emblem(glyph, { size: size === 'lg' ? 'md' : 'sm' })) : ''}${overline ? `<span class="card-overline">${overline}</span>` : ''}${tag || ''}</div>` : ''}
+    ${target}
+    ${note ? `<p class="card-note">${note}</p>` : ''}
+    ${facts ? `<dl class="card-facts">${facts.map(([term, value]) => `<div><dt>${safe(term)}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
+    ${team || caption ? `<div class="card-people">${team ? people(team, { label: teamLabel }) : ''}${caption ? `<small>${caption}</small>` : ''}</div>` : ''}
+    ${percent === undefined ? '' : progress(percent)}
+    ${html}${media}
+    ${footer ? `<div class="card-footer">${footer}</div>` : ''}
+    ${arrow ? `<span class="card-arrow" aria-hidden="true">${icon('upRight', 16)}</span>` : ''}
+    ${controls ? `<div class="card-controls">${controls}</div>` : ''}
+  </article>`;
+}
+
+/* One row: lead, title and caption, then trailing facts. Used by lists, menus of records, search and quick actions. */
+export function row({ title, caption, lead = '', trail = '', href, attrs = '', current = false, before = '', context = '', tone = '', className = '' }) {
+  const body = `${lead ? `<span class="row-lead">${lead}</span>` : ''}<span class="row-text"><strong>${title}</strong>${caption ? `<small>${caption}</small>` : ''}</span>${trail ? `<span class="row-trail">${trail}</span>` : ''}`;
+  const shared = `class="row-main" ${attrs} ${current ? 'aria-current="page"' : ''}`;
+  return `<div class="row ${tone} ${className}" ${context}>${before}${href ? `<a href="${href}" ${shared}>${body}</a>` : attrs ? `<button type="button" ${shared}>${body}</button>` : `<div class="row-main">${body}</div>`}</div>`;
+}
+
+export function panel(title, body, { action = '', caption = '', className = '', id = '' } = {}) {
+  return `<section class="panel ${className}" ${id ? `aria-labelledby="${id}"` : ''}>${title ? sectionHeader(title, action, { caption, id }) : ''}${body}</section>`;
+}
+
+export function sectionHeader(title, action = '', { caption = '', id = '', level = 2 } = {}) {
+  return `<header class="section-header"><div><h${level} ${id ? `id="${id}"` : ''}>${title}</h${level}>${caption ? `<p>${caption}</p>` : ''}</div>${action}</header>`;
+}
+
+// Title on the left, one primary action on the far right, on every screen.
+export function pageHeader(title, { caption = '', actions = '' } = {}) {
+  return `<header class="page-header"><div><h1>${title}</h1>${caption ? `<p>${caption}</p>` : ''}</div>${actions ? `<div class="page-actions">${actions}</div>` : ''}</header>`;
+}
+
+export function toolbar(start, end = '') {
+  return `<div class="toolbar"><div>${start}</div><div>${end}</div></div>`;
+}
+
+export function textLink(label, href, attrs = '', glyph = 'right') {
+  return `<a class="text-link" href="${href}" ${attrs}>${safe(label)} ${icon(glyph, 14)}</a>`;
+}
+
+export function empty(title, copy, action = '', glyph = 'task') {
+  return `<div class="empty">${emblem(glyph)}<h3>${safe(title)}</h3><p>${safe(copy)}</p>${action}</div>`;
+}
+
+/* A field always has a visible label, optional help, and a reserved line for its message, so errors never move the form. */
+export function field(label, control, { name, help = '', optional = false } = {}) {
+  return `<div class="field" data-field="${name}"><label for="field-${name}">${safe(label)}${optional ? ' <span>Optional</span>' : ''}</label>${control}<p class="field-message" id="message-${name}" data-help="${safe(help)}">${safe(help)}</p></div>`;
+}
+
+export function input(name, { value = '', type = 'text', attrs = '' } = {}) {
+  return `<input class="input" id="field-${name}" name="${name}" type="${type}" value="${safe(value)}" aria-describedby="message-${name}" ${attrs}>`;
+}
+
+export function select(name, options, value, { attrs = '', id = `field-${name}` } = {}) {
+  return `<select class="input" id="${id}" name="${name}" ${attrs}>${options.map(([key, text]) => `<option value="${safe(key)}" ${key === value ? 'selected' : ''}>${safe(text)}</option>`).join('')}</select>`;
+}
+
+export function textarea(name, value = '', { rows = 3, attrs = '' } = {}) {
+  return `<textarea class="input" id="field-${name}" name="${name}" rows="${rows}" aria-describedby="message-${name}" ${attrs}>${safe(value)}</textarea>`;
+}
+
+export function toggle(name, label, caption, checked) {
+  return `<label class="setting"><span><strong>${safe(label)}</strong><small>${safe(caption)}</small></span><input class="switch" type="checkbox" role="switch" data-change="setting" name="${name}" ${checked ? 'checked' : ''}></label>`;
+}
+
+export function checkControl(label, checked, attrs = '') {
+  return `<button type="button" class="check" aria-pressed="${checked}" aria-label="${safe(label)}" ${attrs}>${icon('check', 14)}</button>`;
+}
+
+export function menu(label, items) {
+  return `<div class="menu" role="menu" aria-label="${safe(label)}">${items.map(item => item === '-' ? '<hr>' :
+    `<button type="button" role="menuitem" tabindex="-1" class="menu-item" ${item.danger ? 'data-danger' : ''} ${item.attrs}>${icon(item.glyph, 16)}<span>${safe(item.label)}</span>${item.keys ? kbd(item.keys) : ''}</button>`).join('')}</div>`;
+}
+
+export function skeleton(shape = 'text', count = 1) {
+  return `<span class="skeleton" data-shape="${shape}" aria-hidden="true"></span>`.repeat(count);
+}
+
+export function skeletonList(count = 5) {
+  return `<div class="list" role="status" aria-label="Loading">${`<div class="row"><div class="row-main"><span class="row-lead">${skeleton('avatar')}</span><span class="row-text">${skeleton('text')}${skeleton('caption')}</span></div></div>`.repeat(count)}</div>`;
+}

@@ -1,17 +1,19 @@
-.scene { animation: scene-in var(--scene) var(--curve) both; }
-@keyframes scene-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+/* One movement. Surfaces fade in over a short rise; side panels travel from their edge.
+   Leaving is immediate, so the next action is never delayed. */
+@keyframes enter { from { opacity: 0; transform: translateY(var(--enter-distance)); } }
+@keyframes enter-side { from { opacity: 0; transform: translateX(calc(3 * var(--enter-distance))); } }
+@keyframes fade { from { opacity: 0; } }
+.page-enter { animation: fade var(--dur-enter) var(--ease); }
+dialog[open], .popover, #toast { animation: enter var(--dur-enter) var(--ease); }
+dialog[data-kind="panel"][open] { animation: enter-side var(--dur-sheet) var(--ease); }
+dialog[open]::backdrop, .nav-scrim { animation: fade var(--dur-enter) var(--ease); }
+.placed { animation: enter var(--dur-enter) var(--ease); }
 
-.skeleton { position: relative; overflow: hidden; border-radius: 10px; background: var(--skeleton); }
-.skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #a198bd22, transparent); transform: translateX(-100%); animation: shimmer 1.15s ease-in-out infinite; }
+/* Ambient motion, only in the daylight scene. */
+@keyframes grass-sway { 0%, 100% { transform: translateX(-3px) scale(1.01); } 50% { transform: translateX(3px) scale(1.02); } }
+@keyframes wind-drift { 0%, 100% { opacity: 0; } 22%, 70% { opacity: .74; } to { transform: translateX(var(--drift)); } }
 @keyframes shimmer { to { transform: translateX(100%); } }
 
-:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
-  animation: none !important; transition: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-
-.load-track { height: 2px; overflow: hidden; background: var(--current); }
-.load-track i { display: block; height: 100%; width: 40%; background: var(--lavender); animation: load-slide 800ms var(--curve) infinite; }
-@keyframes load-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (max-width: 560px) { dialog[data-kind="panel"][open] { animation-name: enter; } }
+:root[data-motion="off"] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

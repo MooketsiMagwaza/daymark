@@ -1,0 +1,113 @@
+---
+// The living design sheet. It renders the same functions and reads the same tokens as the product, so it cannot go stale.
+import '../styles/design.css';
+import Document from '../layouts/Document.astro';
+import { createInitialState } from '../scripts/data.js';
+import { icons } from '../scripts/data.js';
+import { projectCard, taskCard, taskRow } from '../scripts/records.js';
+import { templates } from '../scripts/templates.js';
+import { projects } from '../scripts/data.js';
+import * as ui from '../scripts/ui.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const state = createInitialState('design');
+const [sync, review, roadmap, brief] = state.tasks;
+const nav = [['brand', 'Brand'], ['colour', 'Colour'], ['type', 'Type'], ['space', 'Space and size'], ['radius', 'Radius'], ['elevation', 'Elevation'], ['motion', 'Motion'], ['icons', 'Icons'], ['controls', 'Controls'], ['cards', 'Cards'], ['rows', 'Rows'], ['overlays', 'Overlays'], ['interaction', 'Interaction'], ['templates', 'Templates']];
+const roles = ['bg', 'sidebar', 'panel', 'raised', 'hover', 'line', 'text', 'muted', 'link', 'current', 'accent', 'danger', 'success'];
+const tones = [['yellow', 'Meeting'], ['peach', 'Design'], ['mint', 'Focus time'], ['lilac', 'Task'], ['sky', 'Information']];
+const type = [['display', 'Hi, Alex.', 'Greeting and product headline. Newsreader.'], ['3xl', 'Studio launch brief', 'Note titles, landing sections'], ['2xl', 'Issues', 'Page titles, statistics'], ['xl', 'Today’s agenda', 'Section titles, medium cards'], ['lg', 'Weekly team sync', 'Small card titles, long reading'], ['md', 'Review launch milestones.', 'Body, row titles, inputs'], ['sm', 'New issue', 'Buttons, navigation, captions'], ['xs', 'May 19 · 9:30 AM', 'Metadata, chips you press'], ['2xs', '9:30 AM', 'Chips, calendar cards. The smallest size allowed.']];
+const space = ['0', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16', '24'];
+const radii = [['xs', 'Checkbox marks, bars, keys'], ['control', 'Segment inside its shell'], ['sm', 'Buttons, fields, rows, calendar cards'], ['md', 'Small cards, menus, emblems'], ['lg', 'Cards, panels, lists, dialogs'], ['xl', 'Large project cards'], ['full', 'Chips, avatars, switches']];
+const motion = [['feedback', 'Hover, press, selection'], ['enter', 'Page, dialog, menu, toast'], ['sheet', 'Side panel, phone drawer']];
+const interactions = [
+  ['Click a card or row', 'Opens the record in the side panel', 'Panel enters from the right, 240 ms', 'Enter'],
+  ['Click a navigation item', 'Shows the screen in the same frame', 'Content fades in, 160 ms', 'G, then a letter'],
+  ['Click a button', 'Does what the label says', 'Press to 98%, 100 ms', 'Enter or Space'],
+  ['Click a segment, chip, or switch', 'Changes state in place', 'Colour change, 100 ms', 'Space'],
+  ['Click a number', 'Opens the records behind it', 'Side panel', 'Enter'],
+  ['Click outside, or Escape', 'Closes the top layer. An edited form keeps a draft', 'Immediate', 'Escape'],
+  ['Double-click', 'Counts once', 'None', 'Not needed'],
+  ['Right-click a record', 'Opens the same menu as its ⋯ button', 'Menu enters at the pointer, 160 ms', 'Shift+F10'],
+  ['Hover', 'Shows what can be pressed. Never the only way to an action', 'Card rises 2 px', 'Focus ring'],
+  ['Scroll', 'Moves only the region under the pointer. Back restores position', 'Native', 'Arrow keys, Page Down'],
+  ['Drag a calendar card', 'Shows the target slot, then saves', 'Preview follows the pointer', 'Arrow keys on the grip'],
+  ['Change or delete a record', 'Applies at once, with Undo for 8 seconds', 'Toast enters from below', 'Ctrl+Z'],
+  ['Leave a field', 'Checks it and tidies the format: 2pm becomes 2:00 PM', 'Message fills a reserved line', 'Tab'],
+];
+const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'data-stack' : ''}>${html}</div>`;
+---
+<Document title="Design system · Daymark" description="Tokens, components, templates, and interaction rules for Daymark.">
+  <div class="sheet">
+    <aside class="sidebar">
+      <a class="brand" href={base}><img src={base + 'assets/mark.svg'} width="32" height="32" alt=""><span>daymark</span></a>
+      <nav aria-label="Design system">{nav.map(([id, label]) => <a class="nav-link" href={'#' + id}>{label}</a>)}</nav>
+      <div class="sidebar-end"><div class="segments" role="group" aria-label="Color mode"><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="light">Light</button></div></div>
+    </aside>
+    <main id="main" class="sheet-main" tabindex="-1">
+      <header><h1>One day, one language.</h1><p>Everything Daymark shows is built from the parts on this page. If a screen needs something that is not here, it is added here first.</p></header>
+
+      <section id="brand"><h2>Brand</h2><p class="lead">A daymark is a landmark sailors steer by in daylight. The four-point star is that mark. Three materials follow from it: daylight for arriving, ink for working, and paper for writing and scheduling.</p>
+        <div class="brand-row"><div class="brand-tile"><img src={base + 'assets/brand/lockup-dark.svg'} alt="Daymark lockup on ink"></div><div class="brand-tile on-paper"><img src={base + 'assets/brand/lockup-light.svg'} alt="Daymark lockup on paper"></div><div class="brand-tile on-daylight daylight"><div class="daylight-scene"></div><img src={base + 'assets/brand/lockup-light.svg'} alt="Daymark lockup on daylight"></div></div>
+        <h3>Rules</h3><table class="table"><tbody>
+          <tr><th>Clear space</th><td>Half the mark’s height on every side. Smallest mark: 16 px. Smallest lockup: 88 px wide.</td></tr>
+          <tr><th>Voice</th><td>Plain and short. Buttons name the result: “Create issue”, not “Submit”. Say when something is simulated.</td></tr>
+          <tr><th>Artwork</th><td>Hills only on Overview and the product home. One object per project card, on its own tone.</td></tr>
+          <tr><th>Never</th><td>Recolour, tilt, or outline the mark. Set body text in Newsreader. Use a tone for decoration.</td></tr></tbody></table></section>
+
+      <section id="colour"><h2>Colour</h2><p class="lead">Roles describe the job, so they work in both modes. Tones carry meaning and keep it on every screen.</p>
+        <h3>Roles</h3><div class="token-grid">{roles.map(name => <div class="token"><div class="token-swatch" style={`--show:var(--${name})`}></div><strong>{name}</strong><br><code data-token={'--' + name}></code></div>)}</div>
+        <h3>Tones</h3><div class="token-grid">{tones.map(([name, meaning]) => <div class={'token ' + name}><div class="token-swatch" style="--show:var(--tone)"></div><strong>{meaning}</strong><br><code>.{name}</code></div>)}</div></section>
+
+      <section id="type"><h2>Type</h2><p class="lead">Inter for the interface, Newsreader for greetings and headlines. Both ship with the product. Nothing is smaller than 11 px.</p>
+        <table class="table"><thead><tr><th>Sample</th><th>Token</th><th>Size</th><th>Use</th></tr></thead><tbody>{type.map(([name, sample, use]) => <tr><td style={`font-size:var(--text-${name});line-height:1.2;${name === 'display' ? 'font-family:var(--font-display);letter-spacing:var(--track-display)' : ''}`}>{sample}</td><td><code>text-{name}</code></td><td><code data-token={'--text-' + name}></code></td><td>{use}</td></tr>)}</tbody></table></section>
+
+      <section id="space"><h2>Space and size</h2><p class="lead">A 4 px base. Related things sit 8 px apart, groups 16, sections 24 or more.</p>
+        <div class="token-grid">{space.map(name => <div class="token"><div class="token-bar" style={`--show:var(--space-${name})`}></div><strong>space-{name}</strong> <code data-token={'--space-' + name}></code></div>)}</div>
+        <h3>Fixed sizes</h3><table class="table"><tbody>{[['control-sm', 'Buttons inside rows and cards'], ['control-md', 'Every other button and field'], ['control-lg', 'Touch targets, product call to action'], ['row', 'List row'], ['row-compact', 'List row in compact mode'], ['sidebar-width', 'Workspace sidebar'], ['panel-width', 'Record side panel'], ['dialog-width', 'Centred dialog']].map(([name, use]) => <tr><th><code>{name}</code></th><td><code data-token={'--' + name}></code></td><td>{use}</td></tr>)}<tr><th>Breakpoints</th><td><code>560, 860, 1140 px</code></td><td>Phone, drawer, two columns. No others.</td></tr></tbody></table></section>
+
+      <section id="radius"><h2>Radius</h2><p class="lead">The larger the object, the rounder it is. Corners stay the same on hover.</p><div class="token-grid">{radii.map(([name, use]) => <div class="token"><div class="token-corner" style={`--show:var(--radius-${name})`}></div><strong>radius-{name}</strong> <code data-token={'--radius-' + name}></code><br>{use}</div>)}</div></section>
+
+      <section id="elevation"><h2>Elevation</h2><p class="lead">Lines separate things at rest. Shadows mean something is above the page.</p><div class="token-grid">{[['1', 'Paper cards on daylight'], ['2', 'Hovered cards, menus, toasts'], ['3', 'Dialogs, dragged cards']].map(([name, use]) => <div class="token"><div class="token-swatch" style={`--show:var(--panel);box-shadow:var(--shadow-${name})`}></div><strong>shadow-{name}</strong><br>{use}</div>)}</div></section>
+
+      <section id="motion"><h2>Motion</h2><p class="lead">One curve and one movement: fade in while travelling a short way to rest. Leaving is immediate, so nobody waits for an exit.</p><div class="token-grid">{motion.map(([name, use]) => <div class="token"><div class="motion-track"><i style={`--show:var(--dur-${name})`}></i></div><strong>dur-{name}</strong> <code data-token={'--dur-' + name}></code><br>{use}</div>)}</div><p class="lead" set:html={ui.button('Play motion', { glyph: 'refresh', attrs: 'data-play' })} /></section>
+
+      <section id="icons"><h2>Icons</h2><p class="lead">24 px grid, 1.65 px stroke, round ends. Shown at 14, 16, or 20 px.</p><Fragment set:html={box(icons.map(name => `<span title="${name}">${ui.icon(name, 20)}</span>`).join(''))} /></section>
+
+      <section id="controls"><h2>Controls</h2>
+        <h3>Buttons</h3><p class="lead">One primary action per view, at the top right of its region.</p><Fragment set:html={box(['primary', 'secondary', 'ghost', 'inverse', 'danger'].map(variant => ui.button(variant[0].toUpperCase() + variant.slice(1), { variant })).join('') + ['sm', 'md', 'lg'].map(size => ui.button(size, { size })).join('') + ui.iconButton('More', 'more', { variant: 'secondary' }) + ui.button('Disabled', { attrs: 'disabled' }))} />
+        <h3>Choice</h3><Fragment set:html={box(ui.segments([['a', 'List'], ['b', 'Cards']], 'a', '', 'Layout') + ui.filterChip('Priority', { pressed: false }) + ui.filterChip('Meeting', { pressed: true, tone: 'yellow' }) + ui.checkControl('Done', true) + ui.checkControl('Open', false) + '<input class="switch" type="checkbox" role="switch" checked aria-label="On"><input class="switch" type="checkbox" role="switch" aria-label="Off">')} />
+        <h3>Labels and people</h3><Fragment set:html={box(tones.map(([tone, label]) => ui.chip(label, { tone })).join('') + ui.chip('To do') + ui.emblem('calendar', { tone: 'peach' }) + ui.emblem('doc', { size: 'sm' }) + ui.avatar('AM', { size: 'lg' }) + ui.avatar('NV') + ui.people(['JL', 'SK', 'NV']) + ui.kbd(['Ctrl', 'K']))} />
+        <h3>Fields</h3><Fragment set:html={box(`<form class="form-grid">${ui.field('Title', ui.input('ds-title', { value: 'Review launch brief' }), { name: 'ds-title' })}${ui.field('Start', ui.input('ds-time', { value: '2pm' }), { name: 'ds-time', help: 'Try 9:30 or 2pm.' })}${ui.field('Project', ui.select('ds-project', projects.map(item => [item.name, item.name]), 'Operations'), { name: 'ds-project' })}${ui.field('Duration', ui.input('ds-length', { value: 'later', attrs: 'aria-invalid="true"' }), { name: 'ds-length' }).replace('class="field"', 'class="field" data-invalid').replace(/(data-help="">)/, '$1Enter a length, such as 45m or 1h 30m.')}</form>`, true)} /></section>
+
+      <section id="cards"><h2>Cards</h2><p class="lead">One card. Its surface sets the material, its size sets the scale, and its tone sets the meaning. The order inside never changes: overline, title, note, facts, people, progress, footer.</p>
+        <table class="table"><thead><tr><th>Surface</th><th>Use</th><th>Size</th><th>Radius and padding</th></tr></thead><tbody><tr><td><code>panel</code></td><td>Default, on ink or light</td><td><code>xs</code></td><td>8 px, 4 × 8 px. Calendar.</td></tr><tr><td><code>paper</code></td><td>On daylight</td><td><code>sm</code></td><td>12 px, 12 px. Queue, board, statistics.</td></tr><tr><td><code>tone</code></td><td>When type or project is the first thing to see</td><td><code>md</code></td><td>16 px, 16 px. Agenda, features.</td></tr><tr><td><code>glass</code></td><td>Secondary, on daylight</td><td><code>lg</code></td><td>24 px, 20 px. Projects, with artwork.</td></tr></tbody></table>
+        <h3>The same issue at four densities</h3><div class="card-grid"><Fragment set:html={taskCard(review, 'agenda') + taskCard(review, 'queue') + taskCard(review, 'board')} /><div class="card tone peach" data-surface="tone" data-size="xs" set:html={`<div class="card-top">${ui.icon('design', 14)}<span class="card-overline">11:00 AM</span></div><strong class="card-title">Homepage design review</strong>`} /></div>
+        <h3>Projects and statistics</h3><div class="card-grid"><Fragment set:html={projectCard(state, projects[1], base) + ui.card({ title: '<span class="stat-value">20h</span><span class="stat-label">Focus time</span>', size: 'sm', glyph: 'focus', open: 'data-demo' })} /></div></section>
+
+      <section id="rows"><h2>Rows</h2><p class="lead">One row for issues, notes, channels, mail, search results, and people. Lead, title, and caption on the left; facts and actions on the right.</p><div class="list" set:html={taskRow(sync, { check: true, scope: 'ds' }) + taskRow(roadmap, { scope: 'ds' }) + taskRow(brief, { check: true, scope: 'ds' }) + ui.row({ title: 'Selected record', caption: 'Uses the current role', lead: ui.icon('doc', 16), attrs: 'data-demo', current: true })} /></section>
+
+      <section id="overlays"><h2>Overlays</h2><table class="table"><thead><tr><th>Surface</th><th>Use it for</th><th>Not for</th></tr></thead><tbody><tr><td>Side panel</td><td>Reading a record without losing the list</td><td>Creating</td></tr><tr><td>Dialog</td><td>One short form</td><td>Messages, long content</td></tr><tr><td>Menu</td><td>Actions on one item</td><td>Navigation</td></tr><tr><td>Popover</td><td>View options, a day’s totals</td><td>Forms</td></tr><tr><td>Toast</td><td>What just changed, with Undo</td><td>Errors that need an answer</td></tr></tbody></table>
+        <h3>Menu</h3><Fragment set:html={box(`<div class="popover" data-kind="menu" style="position:static">${ui.menu('Example', [{ label: 'Open', glyph: 'upRight', attrs: '' }, { label: 'Mark complete', glyph: 'check', attrs: '' }, '-', { label: 'Delete', glyph: 'trash', attrs: '', danger: true }])}</div>`)} /></section>
+
+      <section id="interaction"><h2>Interaction</h2><p class="lead">Each input means one thing everywhere.</p><table class="table"><thead><tr><th>Input</th><th>Result</th><th>Motion</th><th>Keyboard</th></tr></thead><tbody>{interactions.map(cells => <tr>{cells.map(cell => <td>{cell}</td>)}</tr>)}</tbody></table></section>
+
+      <section id="templates"><h2>Templates</h2><p class="lead">Sixteen starting points. Those for screens Daymark does not have yet show the layout, not a working feature.</p>
+        {templates(state, base).map(([id, name, use, render]) => <article class="template" id={'template-' + id}><h3>{name}</h3><p class="lead">{use}</p><div class="template-frame" inert set:html={(render as () => string)()} /></article>)}</section>
+    </main>
+  </div>
+  <script>
+    const root = document.documentElement;
+    const show = () => {
+      const style = getComputedStyle(root);
+      document.querySelectorAll<HTMLElement>('[data-token]').forEach(node => { node.textContent = style.getPropertyValue(node.dataset.token!).trim(); });
+      document.querySelectorAll<HTMLElement>('[data-theme-choice]').forEach(node => node.setAttribute('aria-pressed', String(node.dataset.themeChoice === (root.dataset.theme || 'dark'))));
+    };
+    document.addEventListener('click', event => {
+      const control = (event.target as HTMLElement).closest('button');
+      if (control?.dataset.themeChoice) { root.dataset.theme = control.dataset.themeChoice; show(); }
+      if (control && 'play' in control.dataset) document.querySelectorAll<HTMLElement>('.motion-track i').forEach(node => { node.classList.remove('play'); void node.offsetWidth; node.classList.add('play'); });
+    });
+    document.addEventListener('submit', event => event.preventDefault());
+    show();
+  </script>
+</Document>

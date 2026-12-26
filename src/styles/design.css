@@ -1,0 +1,42 @@
+/* The design sheet's own layout. It shows the system; it adds nothing to it. */
+.sheet { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+.sheet-main { min-width: 0; max-width: calc(var(--content-width) + 2 * var(--gutter)); padding: var(--space-10) var(--gutter) var(--space-24); }
+.sheet-main > section { padding-block: var(--space-10); border-top: 1px solid var(--line); scroll-margin-top: var(--space-4); }
+.sheet-main > header { padding-bottom: var(--space-10); }
+.sheet-main > header h1 { max-width: 16ch; font: var(--weight-body) var(--text-display)/1 var(--font-display); letter-spacing: var(--track-display); }
+.sheet-main > header p { max-width: var(--measure); margin-top: var(--space-4); color: var(--muted); font-size: var(--text-lg); }
+.sheet h2 { font-size: var(--text-2xl); }
+.sheet h3 { margin: var(--space-6) 0 var(--space-3); font-size: var(--text-lg); }
+.sheet .panel h2, .sheet .card h2, .specimen h2 { font-size: var(--text-xl); }
+.sheet .specimen .card-title, .sheet .empty h3 { margin: 0; }
+.sheet .lead { max-width: var(--measure); margin: var(--space-2) 0 var(--space-5); color: var(--muted); }
+.specimen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); }
+.specimen[data-stack] { display: block; }
+.token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--space-3); }
+.token { font-size: var(--text-xs); }
+.token code, .sheet td code { color: var(--muted); font-size: var(--text-xs); }
+.token-swatch { height: 64px; margin-bottom: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--show); }
+.token-bar { height: 16px; width: var(--show); margin-bottom: var(--space-2); border-radius: var(--radius-xs); background: var(--accent); }
+.token-corner { height: 64px; margin-bottom: var(--space-2); border: 2px solid var(--link); border-width: 2px 0 0 2px; border-top-left-radius: var(--show); }
+.motion-track { height: 40px; margin-bottom: var(--space-2); }
+.motion-track i { display: block; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--accent); }
+.motion-track i.play { animation: enter-side var(--show) var(--ease); }
+.brand-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.brand-tile { display: grid; place-items: center; min-height: 180px; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); color: var(--text); }
+.brand-tile img { max-width: 100%; height: 48px; }
+.brand-tile.daylight .daylight-scene { height: 100%; }
+.brand-tile.daylight { overflow: hidden; }
+.sheet table { white-space: normal; }
+.sheet .table :is(td, th) { padding-block: var(--space-2); white-space: normal; vertical-align: top; }
+.sheet .card-grid { align-items: start; }
+.template { margin-bottom: var(--space-8); }
+.template-frame { container: workspace / inline-size; padding: var(--space-6); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); }
+.template-frame .split { min-height: 280px; }
+.template-detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.template-narrow { max-width: 480px; margin: 0 auto; }
+@media (max-width: 860px) {
+  .sheet { display: block; }
+  .sheet > .sidebar { display: none; }
+  .brand-row, .template-detail { grid-template-columns: minmax(0, 1fr); }
+  .sheet .specimen, .sheet-main > section { overflow-x: auto; }
+}
