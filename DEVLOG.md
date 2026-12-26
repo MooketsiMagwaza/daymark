@@ -133,3 +133,7 @@
 - Tried in a virtual machine with Microsoft's evaluation copy. Checked: silent install, first screen, sample, folder chooser, a folder with a space in its name, a project called "Garden: shed?" (saved in "Garden shed"), a new task, an edit made by another program, and closing and reopening.
 - Not checked: drag from Explorer, linked files, previews, calendars, uninstalling, and the warning for unsigned installers.
 - The machine froze at 53% on the first try. Setup finished after keeping it on the fast processor cores and turning on the Hyper-V timing options; both changed at once, so which one mattered is unknown.
+
+## 2026-12-26 · Focus after an error
+
+- Removed a delayed refocus added for Orca. It did not make Orca read the message, and for a moment typing had nowhere to go. A browser test caught it, but only on some runs.

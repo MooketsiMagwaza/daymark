@@ -65,8 +65,6 @@ export function checkForm(form) {
   if (!invalid.length) return true;
   const first = form.elements[invalid[0]];
   first.closest('details')?.setAttribute('open', '');
-  // Leaving and coming back makes a screen reader read the field again, now with its message.
-  first.blur();
-  setTimeout(() => first.focus());
+  first.focus();
   return false;
 }
