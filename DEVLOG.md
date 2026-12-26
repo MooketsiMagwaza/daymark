@@ -56,3 +56,8 @@
 - Build: 14 pages. Unit tests: 11 pass, including 4.5:1 text contrast on every surface in every mode. Browser tests: 26 pass, covering navigation, undo, menus, forms, dragging, storage damage, layout shift, and overflow at 390, 768, and 1024 px.
 - Time from click to finished layout, median of nine, headless Chromium on the development machine: Overview 433 ms before, 5.6 ms after. Other screens 3 to 8 ms before, 3 to 4 ms after.
 - Not tested: screen readers, Safari and Firefox, real phones, and orchid and lagoon by eye. Accent contrast is covered by a unit test.
+
+## 2026-12-26 · Direction
+
+- Compared three futures: a full workplace suite, a local project home, and a demo only. Recommended the local project home; reasons, risks, and stages are in `docs/product/DIRECTION.md`. Waiting for the owner's decision.
+- The owner confirmed that the landscape, portraits, and project art are AI-generated.

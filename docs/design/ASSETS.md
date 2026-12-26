@@ -13,6 +13,6 @@ All paths are inside `public/assets/`.
 | `team-portraits.webp` | Sample people |
 | `focus-landscape.webp` | Not used |
 
-The source and licence of the landscape, objects, and portraits are not recorded. Confirm them before publishing (WO-23).
+The landscape, project objects, and portraits are AI-generated, as confirmed by the owner on 2026-12-26. The people are not real. The generator and its terms are still to be recorded (WO-23).
 
 Fonts in `public/fonts/` are Inter and Newsreader, under the SIL Open Font License included there.

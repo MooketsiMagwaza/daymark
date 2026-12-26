@@ -6,8 +6,8 @@ Updated 2026-12-26 for 0.3.0. Numbers match the evaluation in [audit/PRODUCT.md]
 
 | # | Work | Priority | Needs |
 | --- | --- | --- | --- |
-| 1 | **WO-20** Decide the scope of Mail, Meetings, Activity, and Chat | P1 | Owner |
-| 2 | **WO-23** Record source and licence of the photos, portraits, and product art | P1 | Owner |
+| 1 | **WO-20** Decide the scope of Mail, Meetings, Activity, and Chat. Recommendation: [product/DIRECTION.md](product/DIRECTION.md). If accepted, this list is rewritten around it | P1 | Owner |
+| 2 | **WO-23** Artwork is AI-generated (confirmed). Record which generator, and check its terms | P1 | Owner |
 | 3 | **WO-06** Versioned data source with members; move old saves across ([plan](architecture/DEMO_DATABASE.md), phases 1 to 4) | P1 | |
 | 4 | **WO-07** Dates relative to today | P1 | WO-06 |
 | 5 | **WO-21** Apply the scope decision | P1 | WO-20 |
