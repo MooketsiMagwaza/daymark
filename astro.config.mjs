@@ -1,7 +1,14 @@
 import { defineConfig } from 'astro/config';
 
+// Set when building for a public address: SITE_URL=https://example.com BASE_PATH=/daymark npm run build
+// SITE_URL turns on canonical links and the preview image shown when a link is shared.
+const base = `/${(process.env.BASE_PATH || '').replace(/^\/|\/$/g, '')}`;
+const at = path => `${base.replace(/\/$/, '')}${path}`;
+
 export default defineConfig({
+  site: process.env.SITE_URL || undefined,
+  base,
   // Pages from 0.3 and earlier.
-  redirects: { '/chat': '/log/', '/mail': '/dashboard/', '/meetings': '/timeline/', '/activity': '/log/' },
+  redirects: { '/chat': at('/log/'), '/mail': at('/dashboard/'), '/meetings': at('/timeline/'), '/activity': at('/log/') },
   devToolbar: { enabled: false },
 });
