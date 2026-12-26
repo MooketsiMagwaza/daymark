@@ -2,7 +2,7 @@ import { addDays, dateFormat, friendlyDate, friendlyTime, icon, minutes, mondayO
 import { activeProjects, activeTasks, eventsOn, projectOf, stageLabel } from './data/workspace.js';
 import { formatDuration } from './parse.js';
 import { eventCard, eventTime, taskCard } from './records.js';
-import { button, chip, empty, filterChip, iconButton, pageHeader, panel, progress, sectionHeader, segments, select, toolbar } from './ui.js';
+import { bubbles, button, chip, empty, gauge, filterChip, iconButton, pageHeader, panel, sectionHeader, segments, select, toolbar } from './ui.js';
 
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
 const kinds = Object.entries(types);
@@ -10,6 +10,8 @@ const kinds = Object.entries(types);
 function calendar(db, tasks, dates, slot, mode) {
   const hours = (timelineEnd - timelineStart) / 60;
   const events = eventsOn(db, dates);
+  const clock = new Date();
+  const nowTop = Math.round((clock.getHours() * 60 + clock.getMinutes() - timelineStart) * slot / 60);
   // All-day events, and those outside the hours shown, sit in a strip above the hours.
   const inHours = event => event.time && minutes(event.time) < timelineEnd && minutes(event.time) + Math.max(15, event.duration) > timelineStart;
   const strip = events.filter(event => !inHours(event));
@@ -31,7 +33,7 @@ function calendar(db, tasks, dates, slot, mode) {
           ends[layer] = top + height;
           const style = `--top:${top}px;--height:${height}px;--offset:${Math.min(3, layer) * 12}px;--layer:${layer + 1}`;
           return task.outside ? eventCard(task, { height, style }) : taskCard(db, task, 'event', { height, style });
-        }).join('')}</div>`;
+        }).join('')}${date === today && nowTop >= 0 && nowTop <= hours * slot ? `<div class="now-line" style="--top:${nowTop}px" aria-hidden="true"></div>` : ''}</div>`;
       }).join('')}
     </div></div>`;
 }
@@ -54,8 +56,8 @@ function stats(tasks, dates) {
   const longest = Math.max(60, ...plan.map(day => day.planned));
   const source = metric => button('Details', { size: 'sm', variant: 'ghost', attrs: `data-metric="${metric}"` });
   return `<div class="timeline-stats" aria-label="Schedule totals">
-    ${panel('Progress', `<div class="stat-pair"><strong class="stat-value">${done} of ${tasks.length}</strong><span class="stat-label">tasks done</span></div>${progress(percent)}`, { action: source('schedule-progress') })}
-    ${panel('Work mix', `<div class="mix" aria-hidden="true">${kinds.map(([key, kind]) => `<i class="${kind.tone}" style="--count:${tasks.filter(task => task.type === key).length}"></i>`).join('')}</div><dl class="mix-legend">${kinds.map(([key, kind]) => `<div><dt><span class="dot ${kind.tone}"></span>${kind.label}</dt><dd>${tasks.filter(task => task.type === key).length}</dd></div>`).join('')}</dl>`, { action: source('schedule-mix') })}
+    ${panel('Progress', `<div class="stat-chart">${gauge(percent, 'Tasks done')}<dl class="stat-side"><div><dt>Done</dt><dd>${done}</dd></div><div><dt>Left</dt><dd>${tasks.length - done}</dd></div></dl></div>`, { action: source('schedule-progress') })}
+    ${panel('Work mix', `<div class="stat-chart">${bubbles(kinds.map(([key, kind]) => ({ tone: kind.tone, count: tasks.filter(task => task.type === key).length })))}<dl class="mix-legend">${kinds.map(([key, kind]) => `<div><dt><span class="dot ${kind.tone}"></span>${kind.label}</dt><dd>${tasks.filter(task => task.type === key).length}</dd></div>`).join('')}</dl></div>`, { action: source('schedule-mix') })}
     ${panel(`Planned ${formatDuration(total(tasks))}`, `<div class="plan">${plan.map(day => `<button type="button" data-popover="plan" data-date="${day.date}" data-planned="${formatDuration(day.planned)}" data-done="${formatDuration(day.done)}" aria-expanded="false" aria-label="${friendlyDate(day.date)}, ${formatDuration(day.planned)} planned, ${formatDuration(day.done)} complete"><span class="plan-bar"><i style="--planned:${day.planned * 100 / longest}%;--done:${day.planned ? day.done * 100 / day.planned : 0}%"></i></span>${friendlyDate(day.date, weekday)}</button>`).join('')}</div>`, { action: source('schedule-plan') })}
   </div>`;
 }

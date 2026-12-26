@@ -5,6 +5,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | Component | Variants | Use | Replaced |
 | --- | --- | --- | --- |
 | `card` | surface: panel, paper, tone, glass · size: xs, sm, md, lg · any tone | One object worth recognising | Separate agenda, queue, calendar, project, statistic, meeting, and landing cards |
+| Card parts | `inline` title line · `inset` dark pill · `checks` · `tab` dark corner (lg) · `arrow` | What a card can hold, in a fixed order | |
 | `taskCard` | density: agenda, queue, board, event | A task as a card | Four unrelated card designs with different colours for the same task |
 | `projectCard` | project tone and artwork | A project | A project card plus a separate landing tile |
 | `row` | link or button · lead · trailing facts · current · context menu | A record in a list | Separate issue, note, channel, mail, search, and quick-action rows |
@@ -22,7 +23,8 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `chip` | neutral, any tone, icon | Status or type. Not pressable | Badges, tags, pills |
 | `emblem` | sm, md · tone | Icon tile | |
 | `avatar` | sm, md, lg | The person using Daymark | Three treatments of the same user |
-| `progress` | any percent | Completion | |
+| `progress`, `steps` | any percent; up to six steps as pills | Completion. Stripes always mean finished | |
+| `gauge`, `bubbles` | any percent; up to four parts | Progress of a period; shares of a whole. Exact counts sit beside them | |
 | `pageHeader`, `sectionHeader`, `toolbar` | caption, actions | Top of a page, region, or list | |
 | `panel` | title, action, caption | A framed region | |
 | `field` with `input`, `select`, `textarea` | optional, help, invalid | Forms | |

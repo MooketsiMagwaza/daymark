@@ -106,3 +106,12 @@
 - The deb was installed on clean Ubuntu 24.04 and opened to the first screen.
 - A build for a sub-address was served from one, with nothing missing.
 - Not tested: Windows, macOS, real phones, screen readers, the rpm, the AppImage, and a real calendar provider over https.
+
+## 2026-12-26 · Cards closer to the references
+
+- Compared the cards with the three reference images side by side. The first system kept their colours but flattened the objects: no action on the card, thin bars, small corners, and pale tones. The parts that make them read as cards are now options of the one `card()`, so every screen has them.
+- The dark tab and pill keep one colour in both modes, because they belong to the card and not to the page.
+- Circles show the mix of work by area. They are weaker than bars for exact comparison, so the counts stay beside them.
+- The lab draws with the same functions as the app and has its own test, which puts long text into every component. It found that long button labels ran out of their space.
+- Checks: 36 unit tests; 56 browser tests in Chromium, 52 in Firefox, 52 in WebKit. Screens viewed at 1440 px in both modes and at 390 px.
+

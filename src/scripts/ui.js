@@ -39,28 +39,59 @@ export function progress(percent, label = 'Progress') {
   return `<span class="progress" role="img" aria-label="${safe(label)}: ${percent}%"><i style="--value:${percent}%"></i><small>${percent}%</small></span>`;
 }
 
+// Steps as pills: finished ones are filled and ticked. Past six, a bar says it better.
+export function steps(done, total) {
+  if (total > 6) return progress(Math.round(done * 100 / total), 'Steps');
+  return `<span class="steps" role="img" aria-label="${done} of ${total} steps done">${Array.from({ length: total }, (_, index) => `<i ${index < done ? 'data-done' : ''}>${index < done ? icon('check', 14) : ''}</i>`).join('')}</span>`;
+}
+
+// A half circle of ticks. `size` is set by the space around it.
+export function gauge(percent, label = 'Progress') {
+  const count = 41;
+  return `<svg class="gauge" viewBox="0 0 200 106" role="img" aria-label="${safe(label)}: ${percent}%">${Array.from({ length: count }, (_, index) => `<line x1="8" y1="100" x2="26" y2="100" transform="rotate(${(index * 180 / (count - 1)).toFixed(1)} 100 100)" ${percent && index <= percent * (count - 1) / 100 ? 'data-on' : ''}/>`).join('')}<text x="100" y="96" text-anchor="middle">${percent}%</text></svg>`;
+}
+
+// Shares of a whole as circles. Area follows the count, so twice as many looks twice as big.
+export function bubbles(parts) {
+  const total = parts.reduce((sum, part) => sum + part.count, 0) || 1;
+  const shown = parts.filter(part => part.count).sort((left, right) => right.count - left.count);
+  const radii = shown.map(part => Math.max(14, 46 * Math.sqrt(part.count / total)));
+  const [a = 0, b = 0, c = 0, d = 0] = radii;
+  // The largest on the left, the next two stacked beside it, the smallest at the end.
+  const places = [[a, 46], [2 * a + b - 6, b + 1], [2 * a + c - 4, 91 - c], [2 * a + Math.max(2 * b - 6, 2 * c - 4) + d - 5, 46]];
+  const right = Math.max(...radii.map((r, index) => places[index][0] + r), 60);
+  return `<svg class="bubbles" viewBox="0 0 ${Math.ceil(right)} 92" aria-hidden="true">${shown.map((part, index) => `<g class="${part.tone}"><circle cx="${places[index][0].toFixed(1)}" cy="${places[index][1].toFixed(1)}" r="${radii[index].toFixed(1)}"/><text x="${places[index][0].toFixed(1)}" y="${(places[index][1] + 4).toFixed(1)}" text-anchor="middle">${Math.round(part.count * 100 / total)}${radii[index] > 18 ? '%' : ''}</text></g>`).join('')}</svg>`;
+}
+
 export function kbd(keys) {
   return `<span class="keys">${keys.map(key => `<kbd>${safe(key)}</kbd>`).join('')}</span>`;
 }
 
 /* One card.
    surface: panel | paper | tone | glass     size: xs | sm | md | lg
-   Reading order is fixed: overline, title, note, facts, caption, progress, footer.
+   Reading order is fixed: overline, title, note, facts, inset, checks, caption, progress, footer.
+   `inline` puts the symbol, title, and tags on one line.
+   `inset` is a dark pill for one linked thing. `tab` is the dark corner of a project card.
    The title is the control; its hit area covers the card, and `controls` sit above it. */
 export function card({
   title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, caption,
   percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
+  inset, checks, tab, inline = false,
 }) {
   const label = `<${heading} class="card-title">${title}</${heading}>`;
   const target = href ? `<a class="card-open" href="${href}" ${open}>${label}</a>` : open ? `<button type="button" class="card-open" ${open}>${label}</button>` : label;
   return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${style ? `style="${style}"` : ''} ${attrs}>
-    ${glyph || tag || overline ? `<div class="card-top">${glyph ? (size === 'xs' || (size === 'sm' && overline) ? icon(glyph, 14) : emblem(glyph, { size: size === 'lg' ? 'md' : 'sm' })) : ''}${overline ? `<span class="card-overline">${overline}</span>` : ''}${tag || ''}</div>` : ''}
-    ${target}
+    ${inline ? `<div class="card-head">${icon(glyph, 20)}${target}<span class="card-tags">${tag}</span></div>` : ''}
+    ${!inline && (glyph || tag || overline) ? `<div class="card-top">${glyph ? (size === 'xs' || (size === 'sm' && overline) ? icon(glyph, 14) : emblem(glyph, { size: size === 'lg' ? 'md' : 'sm' })) : ''}${overline ? `<span class="card-overline">${overline}</span>` : ''}${tag || ''}</div>` : ''}
+    ${inline ? '' : target}
     ${note ? `<p class="card-note">${note}</p>` : ''}
     ${facts ? `<dl class="card-facts">${facts.map(([term, value]) => `<div><dt>${safe(term)}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
+    ${inset ? `<span class="card-inset">${icon(inset.glyph, 14)}<span>${safe(inset.text)}</span></span>` : ''}
+    ${checks ? `<ul class="card-checks">${checks.map(item => `<li ${item.done ? 'data-done' : ''}><i>${item.done ? icon('check', 14) : ''}</i><span>${safe(item.label)}</span></li>`).join('')}</ul>` : ''}
     ${caption ? `<small class="card-caption">${caption}</small>` : ''}
     ${percent === undefined ? '' : progress(percent)}
     ${html}${media}
+    ${tab ? `<div class="card-tab"><span><small>${safe(tab.label)}</small><strong>${safe(tab.value)}</strong></span><i>${icon('right', 20)}</i></div>` : ''}
     ${footer ? `<div class="card-footer">${footer}</div>` : ''}
     ${arrow ? `<span class="card-arrow" aria-hidden="true">${icon('upRight', 16)}</span>` : ''}
     ${controls ? `<div class="card-controls">${controls}</div>` : ''}

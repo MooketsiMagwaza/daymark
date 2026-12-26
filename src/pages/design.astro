@@ -10,13 +10,14 @@ import { eventRow, projectCard, taskCard, taskRow } from '../scripts/records.js'
 import { formatted } from '../scripts/markdown.js';
 import { templates } from '../scripts/templates.js';
 import * as ui from '../scripts/ui.js';
+import { labWall } from '../scripts/lab.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const db = createSample();
 const state = createState(db, 'project');
 const href = () => '#';
 const [review, sync, roadmap, brief] = db.tasks;
-const nav = [['brand', 'Brand'], ['colour', 'Colour'], ['type', 'Type'], ['space', 'Space and size'], ['radius', 'Radius'], ['elevation', 'Elevation'], ['motion', 'Motion'], ['icons', 'Icons'], ['controls', 'Controls'], ['cards', 'Cards'], ['rows', 'Rows'], ['boards', 'Board'], ['overlays', 'Overlays'], ['interaction', 'Interaction'], ['templates', 'Templates']];
+const nav = [['lab', 'Component lab'], ['brand', 'Brand'], ['colour', 'Colour'], ['type', 'Type'], ['space', 'Space and size'], ['radius', 'Radius'], ['elevation', 'Elevation'], ['motion', 'Motion'], ['icons', 'Icons'], ['controls', 'Controls'], ['cards', 'Cards'], ['rows', 'Rows'], ['boards', 'Board'], ['overlays', 'Overlays'], ['interaction', 'Interaction'], ['templates', 'Templates']];
 const roles = ['bg', 'sidebar', 'panel', 'raised', 'hover', 'line', 'text', 'muted', 'link', 'current', 'accent', 'danger', 'success'];
 const tones = [['yellow', 'Meeting'], ['peach', 'Design'], ['mint', 'Focus time'], ['lilac', 'Task'], ['sky', 'Information']];
 const type = [['display', 'Hi, Alex.', 'Greeting and product headline. Newsreader.'], ['3xl', 'What this site is for', 'Note titles, landing sections'], ['2xl', 'Tasks', 'Page titles, statistics'], ['xl', 'Today’s agenda', 'Section titles, medium cards'], ['lg', 'Solder the display board', 'Small card titles, long reading'], ['md', 'Test each digit before moving on.', 'Body, row titles, inputs'], ['sm', 'New task', 'Buttons, navigation, captions'], ['xs', 'Today · 9:30 AM', 'Metadata, chips you press'], ['2xs', '9:30 AM', 'Chips, calendar cards. The smallest size allowed.']];
@@ -51,6 +52,11 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
     </aside>
     <main id="main" class="sheet-main" tabindex="-1">
       <header><h1>One day, one language.</h1><p>Everything Daymark shows is built from the parts on this page. If a screen needs something that is not here, it is added here first.</p></header>
+
+      <section id="lab" class="lab"><h2>Component lab</h2><p class="lead">Try any component in any state. It is drawn by the same code as the app, so what you see here is what you get there.</p>
+        <div class="lab-frame"><div class="lab-stage" id="lab-stage" aria-live="off"></div><form class="lab-controls panel" id="lab-controls" aria-label="Component settings"></form></div>
+        <pre class="lab-code" id="lab-code" tabindex="0" aria-label="Code for this component"></pre>
+        <h3>The whole card family</h3><div class="lab-wall" id="lab-wall" set:html={labWall(db, base)} /></section>
 
       <section id="brand"><h2>Brand</h2><p class="lead">A daymark is a landmark sailors steer by in daylight. The four-point star is that mark. Three materials follow from it: daylight for arriving, ink for working, and paper for writing and scheduling.</p>
         <div class="brand-row"><div class="brand-tile"><img src={base + 'assets/brand/lockup-dark.svg'} alt="Daymark lockup on ink"></div><div class="brand-tile on-paper"><img src={base + 'assets/brand/lockup-light.svg'} alt="Daymark lockup on paper"></div><div class="brand-tile on-daylight daylight"><div class="daylight-scene"></div><img src={base + 'assets/brand/lockup-light.svg'} alt="Daymark lockup on daylight"></div></div>
@@ -106,6 +112,8 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
     </main>
   </div>
   <script>
+    import { setupLab } from '../scripts/lab.js';
+    setupLab(import.meta.env.BASE_URL.replace(/\/?$/, '/'));
     const root = document.documentElement;
     const show = () => {
       const style = getComputedStyle(root);

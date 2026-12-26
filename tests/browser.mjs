@@ -1,5 +1,6 @@
 // Drives the built site. Needs `npm run build` first. CHROMIUM names another Chromium binary.
 // ENGINE=firefox or ENGINE=webkit uses Playwright's own copy: `npx playwright-core install firefox webkit`.
+import { createSample } from '../src/scripts/data/seed.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -23,6 +24,7 @@ const browser = await playwright[engine].launch(engine === 'chromium' ? { execut
 
 // A card is a few pixels away from its place while it enters, so wait before measuring one.
 const settled = page => page.evaluate(() => Promise.allSettled(document.getAnimations().filter(item => item.effect.getComputedTiming().endTime < 5000).map(item => item.finished)).then(() => {}));
+const sampleSize = createSample().tasks.length;
 const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('daymark.workspace')));
 async function check(name, path, run, { before, only, ...options } = {}) {
   if (only && !only.includes(engine)) return;
@@ -116,6 +118,7 @@ const checks = [
     assert.equal(await page.locator('.menu').count(), 0);
   }],
   ['forms accept loose input and tidy it', '/tasks/', async page => {
+    const before = (await stored(page))?.tasks.length ?? sampleSize;
     await page.keyboard.press('c');
     await page.fill('[name="title"]', '  Write the invite ');
     await page.fill('[name="time"]', '2pm');
@@ -128,7 +131,7 @@ const checks = [
     const task = (await stored(page)).tasks.at(-1);
     assert.deepEqual([task.title, task.time, task.duration], ['Write the invite', '14:00', 90]);
     await page.keyboard.press('Control+z');
-    assert.equal((await stored(page)).tasks.length, 15);
+    assert.equal((await stored(page)).tasks.length, before);
   }],
   ['errors appear in place without moving the form', '/tasks/', async page => {
     await page.keyboard.press('c');
@@ -189,6 +192,31 @@ const checks = [
       return [calendar.scrollWidth - calendar.clientWidth, cut.map(card => card.id)];
     });
     assert.deepEqual(found, [0, []]);
+  }],
+  ['Start on a card marks the task as in progress, then offers Finish', '/dashboard/', async page => {
+    const card = page.locator('#agenda-wire');
+    await card.locator('text="Start"').click();
+    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'progress');
+    assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
+    await card.locator('text="Finish"').click();
+    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
+    await page.keyboard.press('Control+z');
+    await page.keyboard.press('Control+z');
+    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'todo');
+  }],
+  ['the lab draws every component, and long text stays inside', '/design/', async page => {
+    const names = await page.locator('#field-part option').evaluateAll(options => options.map(option => option.value));
+    assert.ok(names.length >= 10);
+    for (const name of names) {
+      await page.selectOption('#field-part', name);
+      await page.click('[data-long]');
+      const spill = await page.evaluate(() => { const box = document.querySelector('#lab-stage > div'); return [box.children.length, box.scrollWidth - box.clientWidth]; });
+      assert.ok(spill[0] >= 1 && spill[1] <= 1, `${name}: ${spill}`);
+      assert.ok((await page.textContent('#lab-code')).length > 5);
+    }
+    await page.selectOption('#field-part', 'queue');
+    await page.selectOption('#field-state', 'done');
+    assert.equal(await page.locator('#lab-stage [data-done]').count(), 1);
   }],
   ['a quick flick lands where the pointer was let go', '/timeline/', async page => {
     const found = await page.evaluate(() => {
@@ -392,11 +420,11 @@ const checks = [
   ['finishing a repeating task adds the next one, and one Undo removes it', '/tasks/', async page => {
     await page.click('#row-backup [data-action="status"]');
     let { tasks } = await stored(page);
-    assert.deepEqual([tasks.length, tasks.at(-1).date, tasks.at(-1).status, tasks.at(-1).repeat, tasks.find(task => task.id === 'backup').repeat], [16, day(12), 'open', 'weekly', '']);
+    assert.deepEqual([tasks.length, tasks.at(-1).date, tasks.at(-1).status, tasks.at(-1).repeat, tasks.find(task => task.id === 'backup').repeat], [sampleSize + 1, day(12), 'open', 'weekly', '']);
     assert.match(await page.textContent('#toast'), /Next one:/);
     await page.click('#toast >> text=Undo');
     ({ tasks } = await stored(page));
-    assert.deepEqual([tasks.length, tasks.find(task => task.id === 'backup').status], [15, 'open']);
+    assert.deepEqual([tasks.length, tasks.find(task => task.id === 'backup').status], [sampleSize, 'open']);
   }],
   ['a repeat needs a date', '/tasks/', async page => {
     await page.keyboard.press('c');

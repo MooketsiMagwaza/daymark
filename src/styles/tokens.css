@@ -53,12 +53,22 @@
   --radius-xl: 24px;
   --radius-full: 999px;
 
+  /* Hatching marks what is finished, in bars, gauges, and charts. */
+  --hatch: repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px);
+  --gauge: var(--success);
+  /* The dark tab and pill set into a coloured card. The same in both modes. */
+  --inset: #1b1a21;
+  --inset-text: #f7f5fa;
+  --inset-muted: #b4afc1;
+  --card-arrow: 36px;
+
   /* Control and row heights. */
   --control-sm: 28px;
   --control-md: 36px;
   --control-lg: 44px;
   --row: 48px;
   --row-compact: 36px;
+  --day-head: 60px;
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 20px;
@@ -186,8 +196,8 @@
 
 /* Tones: one hue, one meaning, on every screen.
    yellow = meeting, peach = design, mint = focus, lilac = task, sky = information. */
-.lilac  { --tone: #d9c5ff; --tone-ink: #25183c; --tone-line: #a68bce; }
-.peach  { --tone: #ffac96; --tone-ink: #391e18; --tone-line: #cc8070; }
-.mint   { --tone: #bbefcf; --tone-ink: #172f27; --tone-line: #75aa91; }
-.yellow { --tone: #ffeb87; --tone-ink: #393013; --tone-line: #bba955; }
-.sky    { --tone: #b5e2fa; --tone-ink: #17374c; --tone-line: #6faccd; }
+.lilac  { --tone: #b899ff; --tone-ink: #1d1033; --tone-line: #8a67d6; }
+.peach  { --tone: #ff9380; --tone-ink: #33130c; --tone-line: #c96652; }
+.mint   { --tone: #8df0a8; --tone-ink: #0b2a18; --tone-line: #52a96d; }
+.yellow { --tone: #ffe55c; --tone-ink: #2b2406; --tone-line: #b89e2a; }
+.sky    { --tone: #8fdcff; --tone-ink: #0c2c3e; --tone-line: #4e9cc0; }

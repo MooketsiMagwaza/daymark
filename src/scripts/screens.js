@@ -64,8 +64,10 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const { db } = state;
     const active = activeProjects(db);
     const archived = db.projects.filter(project => project.archived);
+    const coming = sorted(activeTasks(db).filter(task => task.status === 'open' && task.date)).slice(0, 5);
     return `${pageHeader('Projects', { caption: 'Each one holds its files, notes, board, and plan.', actions: primary('New project', 'new-project') })}
       ${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>` : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', primary('New project', 'new-project'), 'folder')}
+      ${coming.length ? `<section class="after">${sectionHeader('Coming up', textLink('All tasks', pathFor('tasks'), 'data-route="tasks"'))}<div class="list">${coming.map(task => taskRow(db, task, { check: true, scope: 'coming' })).join('')}</div></section>` : ''}
       ${archived.length ? `<section class="after">${sectionHeader('Archived')}<div class="list">${archived.map(project => row({ title: safe(project.name), caption: contents(db, project.id), lead: projectDot(project), href: projectHref(project.id), attrs: routeAttrs('project', project.id), context: `id="archived-${safe(project.id)}" data-context="project" data-id="${safe(project.id)}"`, after: more('project', project.id, project.name) })).join('')}</div></section>` : ''}`;
   }
 

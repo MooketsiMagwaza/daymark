@@ -76,7 +76,7 @@ const dateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric
 const timeFormat = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 const timelineStart = 7 * 60;
 const timelineEnd = 23 * 60;
-const slotPixels = 56;
+const slotPixels = 72;
 const compactSlotPixels = 35;
 
 function icon(name, size = 20) {

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A component lab at the top of `/design/`: change any component's text, state, colour, and size, and copy the call that draws it.
+- Start and Finish on task cards. Steps, linked files, and the next open step show on the card.
+- A line on the timeline for the time now, and "Coming up" under Projects.
+- A container that builds the installers: `scripts/release/build.sh`.
+
+### Changed
+
+- Cards follow the original references: stronger colours, rounder corners, a round open button, dark pills, striped progress, and a dark corner with the due date on projects.
+- The timeline shows progress as a gauge, the mix of work as circles, and finished time as stripes. An hour is taller, so cards show their steps.
+- The sample has 26 tasks across two weeks.
+
+### Fixed
+
+- A long button label is shortened instead of running out of its space.
+
 ## 0.5.0 · 2026-12-26
 
 ### Added

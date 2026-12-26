@@ -1,14 +1,14 @@
 // How a record looks. Each has one definition here, so it reads the same on every screen.
-import { dateFormat, friendlyDate, friendlyTime, plural, safe, scheduleLabel, today, types } from './core.js';
+import { dateFormat, friendlyDate, friendlyTime, plural, safe, scheduleLabel, sorted, today, types } from './core.js';
 import { boardOf, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
-import { button, card, checkControl, chip, emblem, icon, iconButton, row } from './ui.js';
+import { button, card, checkControl, chip, emblem, icon, iconButton, row, steps } from './ui.js';
 import { formatDuration, formatSize } from './parse.js';
 
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
 export const more = (kind, id, name, { size = 'sm' } = {}) => iconButton(`Actions for ${name}`, 'more', { size, attrs: `data-popover="${kind}" data-id="${safe(id)}" aria-haspopup="menu" aria-expanded="false"` });
 const time = task => `<time ${task.date ? `datetime="${safe(task.date)}T${safe(task.time)}"` : ''}>${scheduleLabel(task)}</time>`;
 export const repeatLabel = task => repeats.find(([key]) => key === task.repeat)?.[1] || '';
-const steps = task => ({ total: task.checklist.length, done: task.checklist.filter(item => item.done).length });
+const stepsOf = task => ({ total: task.checklist.length, done: task.checklist.filter(item => item.done).length });
 export const projectDot = project => `<span class="dot ${project?.tone || ''}"></span>`;
 export const tagList = tags => tags.length ? `<span class="tags">${tags.map(tag => `<span class="chip" data-tag>#${safe(tag)}</span>`).join('')}</span>` : '';
 export const isLate = task => Boolean(task.date) && task.date < today && task.status !== 'done';
@@ -17,22 +17,36 @@ export const isLate = task => Boolean(task.date) && task.date < today && task.st
 const roomy = height => height >= 40;
 const shortTitle = (title, when) => `${safe(title)}<span class="sr-only">, ${when}</span>`;
 
+// When a checklist has to be cut, keep the next open step in view.
+const aroundNext = (list, room) => { const from = Math.max(0, Math.min(list.findIndex(item => !item.done) - 1, list.length - room)); return list.slice(from, from + room); };
+
 export function taskCard(db, task, density, extra = {}) {
   const { label, tone, icon: glyph } = types[task.type];
   const project = safe(projectOf(db, task.project)?.name || '');
-  const { total, done } = steps(task);
+  const { total, done } = stepsOf(task);
   const base = { title: safe(task.title), tone, glyph, open: `data-task="${safe(task.id)}"`, attrs: `id="${density}-${safe(task.id)}" ${context('task', task.id)} ${task.status === 'done' ? 'data-done' : ''}` };
   const progress = total ? Math.round(done * 100 / total) : undefined;
+  const next = task.checklist.find(item => !item.done);
+  const linked = db.files.find(file => task.links.includes(file.id));
+  // One thing worth reaching from the card: a link, then a file, then the next step.
+  const inset = task.url ? { glyph: 'link', text: new URL(task.url).hostname } : linked ? { glyph: fileGlyph(linked), text: linked.name } : next ? { glyph: 'right', text: next.label } : undefined;
+  const act = `data-id="${safe(task.id)}" data-action=`;
+  const move = task.url && task.status !== 'done' ? button('Open link', { size: 'sm', variant: 'inverse', glyph: 'link', href: safe(task.url), attrs: 'target="_blank" rel="noreferrer"' })
+    : task.status === 'done' ? button('Reopen', { size: 'sm', glyph: 'undo', attrs: `${act}"status"` })
+    : task.stage === 'progress' ? button('Finish', { size: 'sm', variant: 'inverse', glyph: 'check', attrs: `${act}"status"` })
+    : button('Start', { size: 'sm', variant: 'inverse', trailing: 'right', attrs: `${act}"start"` });
   const variants = {
-    agenda: () => ({ surface: 'paper', size: 'md', tag: chip(label, { tone }), arrow: true,
-      facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]] }),
-    queue: () => ({ surface: 'tone', size: 'sm', overline: time(task), note: safe(task.description), caption: project, percent: progress, controls: more('task', task.id, task.title),
-      footer: task.url ? button('Open link', { size: 'sm', variant: 'inverse', glyph: 'link', href: safe(task.url), attrs: 'target="_blank" rel="noreferrer"' }) : '' }),
-    board: () => ({ surface: 'tone', size: 'sm', overline: safe(taskKey(db, task)), note: safe(task.description), caption: project, controls: more('task', task.id, task.title),
+    agenda: () => ({ surface: 'paper', size: 'md', inline: true, tag: `${task.priority === 'high' ? chip('High priority', { glyph: 'flag', tone: 'peach' }) : ''}${chip(label, { tone })}`,
+      facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]],
+      footer: `${total ? `<span class="card-steps">${steps(done, total)}<small>${done} of ${plural(total, 'step')}</small></span>` : `<small>${stageLabel(task)}</small>`}${move}` }),
+    queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${time(task)}${task.priority === 'high' ? ' · Important' : ''}`, note: safe(task.description), inset, percent: progress, controls: more('task', task.id, task.title),
+      footer: `<span><small>Project</small>${project}</span>${move}` }),
+    board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
       footer: `<span>${time(task)}</span>${chip(stageLabel(task))}` }),
     event: () => ({ surface: 'tone', size: 'xs', className: 'event', style: extra.style,
       ...(roomy(extra.height) ? { overline: friendlyTime(task.time) } : { glyph: '', className: 'event event-short', title: shortTitle(task.title, friendlyTime(task.time)) }),
-      caption: extra.height >= 72 ? (total ? `${done}/${total} steps` : project) : '',
+      ...(extra.height < 72 && roomy(extra.height) ? { className: 'event event-short' } : {}), caption: extra.height >= 88 && !(total && extra.height >= 144) ? project : '', percent: extra.height >= 108 ? progress : undefined,
+      checks: total && extra.height >= 144 ? aroundNext(task.checklist, Math.floor((extra.height - 96) / 22)) : undefined,
       controls: `${iconButton(`Move ${task.title}`, 'grip', { size: 'sm', className: 'drag-handle', attrs: `data-drag="${safe(task.id)}" aria-describedby="timeline-keys"` })}${roomy(extra.height) ? more('task', task.id, task.title) : ''}` }),
   };
   return card({ ...base, ...variants[density]() });
@@ -59,10 +73,11 @@ export const contents = (db, id) => [[db.files, 'file'], [db.notes, 'note']].map
 
 export function projectCard(db, project, { base, href }) {
   const { tasks, completed, percent } = projectStats(db, project.id);
+  const coming = sorted(tasks.filter(task => task.status === 'open' && task.date))[0];
   return card({
-    title: safe(project.name), surface: 'tone', size: 'lg', tone: project.tone, glyph: 'spark', overline: `${safe(project.key)} · ${completed} of ${plural(tasks.length, 'task')} done`,
-    caption: contents(db, project.id), media: project.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
-    footer: `<span class="progress" role="img" aria-label="Progress: ${percent}%"><i style="--value:${percent}%"></i><small>${percent}%</small></span>`,
+    title: safe(project.name), surface: 'tone', size: 'lg', tone: project.tone, glyph: 'spark', overline: `${safe(project.key)} · ${completed} of ${plural(tasks.length, 'task')}`,
+    caption: coming ? `Next: ${safe(coming.title)}` : contents(db, project.id), percent, media: project.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
+    tab: project.target ? { label: project.target < today ? 'Was due' : 'Due', value: friendlyDate(project.target, dateFormat) } : { label: 'Open', value: String(tasks.length - completed) },
     href: href(project.id), open: `data-route="project" data-record="${safe(project.id)}"`, attrs: `id="project-${safe(project.id)}" ${context('project', project.id)}`, controls: more('project', project.id, project.name),
   });
 }

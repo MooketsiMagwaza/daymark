@@ -49,11 +49,18 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--radius-lg` | `16px` |
 | `--radius-xl` | `24px` |
 | `--radius-full` | `999px` |
+| `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
+| `--gauge` | `var(--success)` |
+| `--inset` | `#1b1a21` |
+| `--inset-text` | `#f7f5fa` |
+| `--inset-muted` | `#b4afc1` |
+| `--card-arrow` | `36px` |
 | `--control-sm` | `28px` |
 | `--control-md` | `36px` |
 | `--control-lg` | `44px` |
 | `--row` | `48px` |
 | `--row-compact` | `36px` |
+| `--day-head` | `60px` |
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
@@ -234,38 +241,38 @@ Tones: one hue, one meaning, on every screen. yellow = meeting, peach = design, 
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#d9c5ff` |
-| `--tone-ink` | `#25183c` |
-| `--tone-line` | `#a68bce` |
+| `--tone` | `#b899ff` |
+| `--tone-ink` | `#1d1033` |
+| `--tone-line` | `#8a67d6` |
 
 ## `.peach`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#ffac96` |
-| `--tone-ink` | `#391e18` |
-| `--tone-line` | `#cc8070` |
+| `--tone` | `#ff9380` |
+| `--tone-ink` | `#33130c` |
+| `--tone-line` | `#c96652` |
 
 ## `.mint`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#bbefcf` |
-| `--tone-ink` | `#172f27` |
-| `--tone-line` | `#75aa91` |
+| `--tone` | `#8df0a8` |
+| `--tone-ink` | `#0b2a18` |
+| `--tone-line` | `#52a96d` |
 
 ## `.yellow`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#ffeb87` |
-| `--tone-ink` | `#393013` |
-| `--tone-line` | `#bba955` |
+| `--tone` | `#ffe55c` |
+| `--tone-ink` | `#2b2406` |
+| `--tone-line` | `#b89e2a` |
 
 ## `.sky`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#b5e2fa` |
-| `--tone-ink` | `#17374c` |
-| `--tone-line` | `#6faccd` |
+| `--tone` | `#8fdcff` |
+| `--tone-ink` | `#0c2c3e` |
+| `--tone-line` | `#4e9cc0` |

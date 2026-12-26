@@ -37,7 +37,7 @@ test('an empty folder opens empty and a saved one reads back', async () => {
   const { os: full } = await opened();
   assert.ok(full.disk.has('Portfolio site/board.canvas'));
   const { db } = await createDesktopStore(full.invoke).load();
-  assert.deepEqual([db.projects.length, db.tasks.length, db.notes.length], [3, 15, 4]);
+  assert.deepEqual([db.projects.length, db.tasks.length, db.notes.length], [3, createSample().tasks.length, 4]);
 });
 test('an edit made in another app is picked up', async () => {
   const { os, store } = await opened();

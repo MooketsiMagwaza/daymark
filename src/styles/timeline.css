@@ -1,6 +1,6 @@
 /* Timeline layout: calendar, queue, analytics. Cards, chips and buttons come from the system. */
 .shell[data-page="timeline"] .content { padding: var(--space-4) var(--gutter); }
-.timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-4); height: calc(100dvh - var(--space-8)); min-height: 640px; }
+.timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); height: calc(100dvh - var(--space-8)); min-height: 640px; }
 .timeline-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .timeline .page-header { min-height: 0; margin-bottom: var(--space-3); }
 .timeline .page-header h1 { white-space: nowrap; }
@@ -9,14 +9,15 @@
 .timeline .toolbar { margin-bottom: var(--space-3); }
 .calendar { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-lg); scrollbar-width: thin; }
 .calendar-grid { display: grid; grid-template-columns: 56px repeat(var(--days), minmax(104px, 1fr)); }
-.calendar-corner, .day-head { position: sticky; top: 0; z-index: var(--z-sticky); height: var(--row); background: var(--panel); border-bottom: 1px solid var(--line); }
+.calendar-corner, .day-head { position: sticky; top: 0; z-index: var(--z-sticky); height: var(--day-head); background: var(--panel); border-bottom: 1px solid var(--line); }
 .calendar-corner { left: 0; z-index: calc(var(--z-sticky) + 1); }
 .day-head { display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
-.day-head strong { font-size: var(--text-xl); }
+.day-head strong { font-size: var(--text-2xl); font-weight: var(--weight-medium); letter-spacing: var(--track-heading); color: var(--quiet); }
+.day-head.is-today strong { color: var(--text); font-weight: var(--weight-strong); }
 .day-head.is-today { color: var(--text); box-shadow: inset 0 -2px 0 var(--focus); }
 /* Events from other calendars: outlined, so they never look like a task. */
 .all-day-label, .all-day { padding: var(--space-1); border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--text-2xs); }
-.all-day-label, .all-day { position: sticky; top: var(--row); z-index: var(--z-sticky); max-height: 96px; background: var(--panel); }
+.all-day-label, .all-day { position: sticky; top: var(--day-head); z-index: var(--z-sticky); max-height: 96px; background: var(--panel); }
 .all-day-label { left: 0; z-index: calc(var(--z-sticky) + 1); text-align: center; }
 .all-day { display: grid; align-content: start; gap: var(--space-0); min-width: 0; overflow: auto; border-left: 1px solid var(--line); scrollbar-width: thin; }
 .all-day .button { width: 100%; min-width: 0; justify-content: flex-start; }
@@ -41,23 +42,27 @@
 .calendar-grid[data-mode="blocks"] .card-caption { display: none; }
 .timeline-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 .timeline-stats .panel { padding: var(--space-3) var(--space-4); }
+.timeline-stats h2 { font-size: var(--text-lg); white-space: nowrap; }
 .timeline-stats .section-header { margin-bottom: var(--space-2); }
-.stat-pair { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-.mix { display: flex; gap: var(--space-0); height: 12px; margin-bottom: var(--space-3); overflow: hidden; border-radius: var(--radius-full); background: var(--raised); }
-.mix i { flex: var(--count); background: var(--tone); }
-.mix-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); font-size: var(--text-xs); }
+.stat-chart { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.stat-side { display: grid; gap: var(--space-2); }
+.stat-side dt { color: var(--muted); font-size: var(--text-xs); }
+.stat-side dd { font-size: var(--text-xl); font-weight: var(--weight-strong); line-height: var(--leading-snug); }
+.mix-legend { display: grid; gap: var(--space-1); font-size: var(--text-xs); }
 .mix-legend :is(div, dt) { display: flex; align-items: center; gap: var(--space-2); }
 .mix-legend dd { margin-left: auto; font-variant-numeric: tabular-nums; }
 .plan { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .plan button { display: grid; justify-items: center; gap: var(--space-1); border-radius: var(--radius-sm); color: var(--muted); font-size: var(--text-2xs); }
 .plan button:hover { background: var(--hover); }
-.plan-bar { position: relative; width: 20px; height: 48px; overflow: hidden; border-radius: var(--radius-xs); background: var(--raised); }
+.plan-bar { position: relative; width: 28px; height: 72px; overflow: hidden; border-radius: var(--radius-sm); background: var(--raised); }
 .plan-bar i { position: absolute; inset: auto 0 0; height: var(--planned); background: var(--chart-1); }
-.plan-bar i::after { content: ""; position: absolute; inset: auto 0 0; height: var(--done); background: var(--chart-2); }
+.plan-bar i::after { content: ""; position: absolute; inset: auto 0 0; height: var(--done); background: var(--hatch); color: var(--panel); }
 .queue { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-right: 0; }
 .queue .section-header { padding-right: var(--space-4); }
 .queue .card-stack { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 2px var(--space-4) 2px 0; scrollbar-width: thin; }
-.drag-preview { position: fixed; z-index: var(--z-drag); top: 0; left: 0; pointer-events: none; box-shadow: var(--shadow-3); }
+.now-line { position: absolute; z-index: calc(var(--z-sticky) - 3); top: var(--top); inset-inline: 0; height: 2px; background: var(--text); pointer-events: none; }
+.now-line::before { content: ""; position: absolute; top: -3px; left: -4px; width: 8px; height: 8px; border-radius: var(--radius-full); background: inherit; }
+.drag-preview { position: fixed; z-index: var(--z-drag); top: 0; left: 0; pointer-events: none; rotate: 2deg; box-shadow: var(--shadow-3); }
 .drag-target { position: absolute; z-index: var(--z-raised); inset-inline: var(--space-0); border: 1px dashed var(--focus); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--focus) 16%, transparent); pointer-events: none; }
 .is-dragging, .is-dragging * { cursor: grabbing !important; user-select: none; }
 @media (pointer: coarse) {
