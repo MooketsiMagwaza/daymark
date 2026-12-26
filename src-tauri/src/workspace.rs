@@ -2,9 +2,11 @@
 //! removed files are kept in `.daymark/trash`.
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::{HashSet, VecDeque},
     fs, io,
+    io::Read,
     path::{Component, Path, PathBuf},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 const LARGEST: u64 = 8 * 1024 * 1024;
@@ -22,6 +24,21 @@ pub struct Entry {
     pub kind: &'static str,
     pub size: Option<u64>,
     pub modified: String,
+}
+
+/// Files that may be the missing one. `exact` have the same name and size, or the same size and time under a new name.
+#[derive(Serialize, Default)]
+pub struct Found {
+    pub exact: Vec<Entry>,
+    pub close: Vec<Entry>,
+}
+
+#[derive(Serialize)]
+pub struct Preview {
+    pub kind: &'static str,
+    pub mime: &'static str,
+    pub text: String,
+    pub cut: bool,
 }
 
 #[derive(Deserialize)]
@@ -146,7 +163,9 @@ pub fn read(root: &Path) -> io::Result<Vec<TextFile>> {
         found.push(TextFile { text: String::from_utf8_lossy(&fs::read(&path)?).into_owned(), path: relative });
         Ok(())
     };
-    take(root.join(".daymark/settings.json"), ".daymark/settings.json".into())?;
+    for file in [".daymark/settings.json", ".daymark/calendars.json"] {
+        take(root.join(file), file.into())?;
+    }
     let mut projects: Vec<_> = fs::read_dir(root)?.filter_map(Result::ok).filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir())).collect();
     projects.sort_by_key(|entry| entry.file_name());
     for project in projects {
@@ -187,6 +206,105 @@ pub fn list(folder: &Path) -> io::Result<Vec<Entry>> {
     entries.sort_by(|left, right| left.name.to_lowercase().cmp(&right.name.to_lowercase()));
     entries.truncate(1000);
     Ok(entries)
+}
+
+/// Whether a change here is worth reading again. Daymark's own trash and half-written files are not.
+pub fn matters(root: &Path, path: &Path) -> bool {
+    let Ok(inside) = path.strip_prefix(root) else { return false };
+    let parts: Vec<_> = inside.components().map(|part| part.as_os_str().to_string_lossy()).collect();
+    !parts.is_empty() && !(parts[0] == ".daymark" && parts.get(1).is_some_and(|part| part == "trash" || part == "moving")) && !parts.iter().any(|part| part.starts_with(".daymark-"))
+}
+
+/// Looks for a file that moved: near where it was, in the other linked folders, and in the workspace. It stops after
+/// three seconds or 200,000 items, and never follows links.
+pub fn find_moved(old: &Path, folder: bool, size: Option<u64>, modified: &str, near: impl Iterator<Item = PathBuf>) -> Found {
+    let started = Instant::now();
+    let mut found = Found::default();
+    let Some(name) = old.file_name() else { return found };
+    let mut queue: VecDeque<(PathBuf, u8)> = VecDeque::new();
+    queue.extend(old.ancestors().skip(1).find(|path| path.is_dir()).filter(|path| path.parent().is_some()).map(|path| (path.to_path_buf(), 0)));
+    queue.extend(near.map(|path| (path, 0)));
+    let (mut seen, mut looked) = (HashSet::new(), 0);
+    while let Some((at, depth)) = queue.pop_front() {
+        if !seen.insert(at.clone()) {
+            continue;
+        }
+        for entry in fs::read_dir(&at).into_iter().flatten().filter_map(Result::ok) {
+            looked += 1;
+            if looked > 200_000 || started.elapsed() > Duration::from_secs(3) || found.exact.len() + found.close.len() >= 8 {
+                return found;
+            }
+            let (Ok(kind), label) = (entry.file_type(), entry.file_name()) else { continue };
+            if label.to_string_lossy().starts_with('.') || label == "node_modules" || kind.is_symlink() {
+                continue;
+            }
+            let path = entry.path();
+            if kind.is_dir() && depth < 8 {
+                queue.push_back((path.clone(), depth + 1));
+            }
+            let same_name = label == name;
+            let same_kind = kind.is_dir() == folder;
+            if !same_kind || (!same_name && (folder || path.extension() != old.extension())) {
+                continue;
+            }
+            let Some(details) = describe(&path) else { continue };
+            let same_size = size.is_some_and(|size| size > 0 && details.size == Some(size));
+            if (same_name && (folder || same_size)) || (same_size && !modified.is_empty() && details.modified == modified) {
+                found.exact.push(details);
+            } else if same_name {
+                found.close.push(details);
+            }
+        }
+    }
+    found
+}
+
+const LARGEST_IMAGE: u64 = 40 * 1024 * 1024;
+const PREVIEW_TEXT: u64 = 64 * 1024;
+
+fn image_type(start: &[u8]) -> Option<&'static str> {
+    match start {
+        [0x89, b'P', b'N', b'G', ..] => Some("image/png"),
+        [0xFF, 0xD8, 0xFF, ..] => Some("image/jpeg"),
+        [b'G', b'I', b'F', b'8', ..] => Some("image/gif"),
+        [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => Some("image/webp"),
+        [b'B', b'M', ..] if start.len() > 26 && start[6..10] == [0; 4] => Some("image/bmp"),
+        [_, _, _, _, b'f', b't', b'y', b'p', b'a', b'v', b'i', b'f', ..] => Some("image/avif"),
+        _ => None,
+    }
+}
+
+/// What a file looks like, judged by its contents and not its name.
+pub fn preview(path: &Path) -> io::Result<Preview> {
+    let none = Preview { kind: "none", mime: "", text: String::new(), cut: false };
+    let meta = fs::metadata(path)?;
+    if !meta.is_file() {
+        return Ok(none);
+    }
+    let mut start = Vec::new();
+    fs::File::open(path)?.take(PREVIEW_TEXT).read_to_end(&mut start)?;
+    let is_svg = path.extension().is_some_and(|part| part.eq_ignore_ascii_case("svg"));
+    if let Some(mime) = image_type(&start).or(is_svg.then_some("image/svg+xml")) {
+        return Ok(if meta.len() <= LARGEST_IMAGE { Preview { kind: "image", mime, ..none } } else { none });
+    }
+    let cut = meta.len() > start.len() as u64;
+    // The cut can fall in the middle of a letter; anything else that is not UTF-8 is not text.
+    let end = match std::str::from_utf8(&start) {
+        Ok(_) => start.len(),
+        Err(error) if cut && error.error_len().is_none() => error.valid_up_to(),
+        Err(_) => return Ok(none),
+    };
+    if start[..end].contains(&0) || end == 0 {
+        return Ok(none);
+    }
+    Ok(Preview { kind: "text", text: String::from_utf8_lossy(&start[..end]).into_owned(), cut, ..none })
+}
+
+pub fn read_image(path: &Path) -> io::Result<Vec<u8>> {
+    if preview(path)?.kind != "image" {
+        return Err(problem("This is not a picture Daymark can show"));
+    }
+    fs::read(path)
 }
 
 /// Copies files into the project's own folder without replacing anything there.
@@ -290,6 +408,54 @@ mod tests {
         }
         assert_eq!(list(other.path()).unwrap().len(), 1);
         assert!(source.exists());
+    }
+
+    #[test]
+    fn finds_what_moved() {
+        let home = tempfile::tempdir().unwrap();
+        let at = |path: &str| home.path().join(path);
+        fs::create_dir_all(at("work/deep/er")).unwrap();
+        fs::create_dir_all(at("other")).unwrap();
+        let old = at("work/plan.pdf");
+        let look = |size, modified: &str| find_moved(&old, false, Some(size), modified, [at("other")].into_iter());
+        fs::write(at("work/deep/er/plan.pdf"), "12345").unwrap();
+        fs::write(at("other/plan.pdf"), "123").unwrap();
+        let found = look(5, "");
+        assert_eq!((found.exact.len(), found.close.len()), (1, 1), "the same size is certain, another size is a guess");
+        assert!(found.exact[0].path.ends_with("deep/er/plan.pdf"));
+        fs::rename(at("work/deep/er/plan.pdf"), at("work/deep/final.pdf")).unwrap();
+        let time = describe(&at("work/deep/final.pdf")).unwrap().modified;
+        assert!(look(5, &time).exact[0].path.ends_with("final.pdf"), "a renamed file is known by its size and time");
+        assert!(look(5, "").exact.is_empty());
+        let gone = at("lost/deep");
+        assert_eq!(find_moved(&gone, true, None, "", std::iter::empty()).exact.len(), 1, "folders are known by name");
+    }
+
+    #[test]
+    fn previews_by_content() {
+        let home = tempfile::tempdir().unwrap();
+        let kind = |name: &str, bytes: &[u8]| {
+            fs::write(home.path().join(name), bytes).unwrap();
+            preview(&home.path().join(name)).unwrap()
+        };
+        assert_eq!(kind("a.txt", b"\x89PNG\r\n\x1a\n").mime, "image/png");
+        assert_eq!(kind("a.png", b"just words").kind, "text");
+        assert_eq!(kind("a.bin", b"a\0b").kind, "none");
+        assert_eq!(kind("latin.txt", b"caf\xe9 au lait").kind, "none");
+        assert_eq!(kind("empty", b"").kind, "none");
+        let long = kind("long.txt", "é".repeat(40_000).replacen('é', "e", 1).as_bytes());
+        assert!(long.cut && long.kind == "text" && long.text.ends_with('é'));
+        assert!(read_image(&home.path().join("a.png")).is_err());
+        assert_eq!(preview(home.path()).unwrap().kind, "none");
+    }
+
+    #[test]
+    fn own_leftovers_do_not_count_as_changes() {
+        let root = Path::new("/w");
+        assert!(matters(root, Path::new("/w/Shed/notes/a.md")) && matters(root, Path::new("/w/.daymark/settings.json")));
+        for path in ["/w", "/w/.daymark/trash/1 a", "/w/Shed/.daymark-1.tmp", "/elsewhere/a"] {
+            assert!(!matters(root, Path::new(path)), "{path}");
+        }
     }
 
     #[test]

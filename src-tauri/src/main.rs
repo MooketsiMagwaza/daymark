@@ -6,17 +6,23 @@ mod workspace;
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{mpsc, Mutex},
+    time::Duration,
 };
-use tauri::{AppHandle, Manager, State};
+use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
-use workspace::{Entry, Operation, TextFile};
+use workspace::{Entry, Found, Operation, Preview, TextFile};
 
 type Answer<T> = Result<T, String>;
 
 #[derive(Default)]
 struct Root(Mutex<Option<PathBuf>>);
+
+/// Kept alive for as long as its folder is open. Replacing it stops the earlier one.
+#[derive(Default)]
+struct Watch(Mutex<Option<RecommendedWatcher>>);
 
 fn say(error: impl ToString) -> String {
     error.to_string()
@@ -28,6 +34,32 @@ fn note_file(app: &AppHandle) -> Answer<PathBuf> {
     Ok(app.path().app_config_dir().map_err(say)?.join("folder.txt"))
 }
 
+/// Tells the page when something in the folder changes. Without it the page still looks whenever the window gets focus.
+fn watch(app: &AppHandle, folder: &Path) {
+    let (tell, changes) = mpsc::channel();
+    let root = folder.to_path_buf();
+    let watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+        if event.is_ok_and(|event| !event.kind.is_access() && event.paths.iter().any(|path| workspace::matters(&root, path))) {
+            let _ = tell.send(());
+        }
+    });
+    let Ok(mut watcher) = watcher else { return };
+    if watcher.watch(folder, RecursiveMode::Recursive).is_err() {
+        return;
+    }
+    let app_for_thread = app.clone();
+    std::thread::spawn(move || {
+        while changes.recv().is_ok() {
+            // Wait for a quiet moment, so one save or one sync is one message.
+            while changes.recv_timeout(Duration::from_millis(500)).is_ok() {}
+            let _ = app_for_thread.emit("folder-changed", ());
+        }
+    });
+    if let Ok(mut current) = app.state::<Watch>().0.lock() {
+        *current = Some(watcher);
+    }
+}
+
 /// The folder from last time, if it is still there.
 #[tauri::command]
 async fn startup(app: AppHandle, state: State<'_, Root>) -> Answer<Option<String>> {
@@ -37,6 +69,7 @@ async fn startup(app: AppHandle, state: State<'_, Root>) -> Answer<Option<String
         return Ok(None);
     }
     *state.0.lock().map_err(say)? = Some(folder.clone());
+    watch(&app, &folder);
     Ok(folder.to_str().map(Into::into))
 }
 
@@ -48,6 +81,7 @@ async fn choose_root(app: AppHandle, state: State<'_, Root>) -> Answer<Option<St
     let note = note_file(&app)?;
     fs::create_dir_all(note.parent().unwrap_or(Path::new("."))).map_err(say)?;
     fs::write(note, &text).map_err(say)?;
+    watch(&app, &folder);
     *state.0.lock().map_err(say)? = Some(folder);
     Ok(Some(text))
 }
@@ -86,9 +120,39 @@ async fn list_folder(path: PathBuf) -> Answer<Vec<Entry>> {
     workspace::list(&path).map_err(say)
 }
 
+/// One answer for each path, in order. Nothing means the file is not there.
 #[tauri::command]
-async fn missing_paths(paths: Vec<PathBuf>) -> Vec<PathBuf> {
-    paths.into_iter().filter(|path| !path.exists()).collect()
+async fn describe(paths: Vec<PathBuf>) -> Vec<Option<Entry>> {
+    paths.iter().map(|path| workspace::describe(path)).collect()
+}
+
+#[tauri::command]
+async fn find_moved(state: State<'_, Root>, path: PathBuf, folder: bool, size: Option<u64>, modified: String, near: Vec<PathBuf>) -> Answer<Found> {
+    let root = root(&state).ok();
+    Ok(workspace::find_moved(&path, folder, size, &modified, near.into_iter().chain(root)))
+}
+
+#[tauri::command]
+async fn preview(path: PathBuf) -> Answer<Preview> {
+    workspace::preview(&path).map_err(say)
+}
+
+#[tauri::command]
+async fn read_image(path: PathBuf) -> Answer<tauri::ipc::Response> {
+    workspace::read_image(&path).map(tauri::ipc::Response::new).map_err(say)
+}
+
+/// Reads a calendar address the person entered. This is the only thing in Daymark that uses the network.
+#[tauri::command]
+async fn fetch_calendar(url: String) -> Answer<String> {
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Err("Only web addresses can be read".into());
+    }
+    let work = move || -> Result<String, ureq::Error> {
+        let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(20))).user_agent("Daymark").build().into();
+        agent.get(&url).call()?.body_mut().with_config().limit(10 * 1024 * 1024).read_to_string()
+    };
+    tauri::async_runtime::spawn_blocking(work).await.map_err(say)?.map_err(|error| format!("The calendar could not be read: {error}"))
 }
 
 #[tauri::command]
@@ -117,7 +181,8 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Root::default())
-        .invoke_handler(tauri::generate_handler![startup, choose_root, read_workspace, apply, pick, keep_copies, list_folder, missing_paths, open_path, reveal_path, open_url])
+        .manage(Watch::default())
+        .invoke_handler(tauri::generate_handler![startup, choose_root, read_workspace, apply, pick, keep_copies, list_folder, describe, find_moved, preview, read_image, fetch_calendar, open_path, reveal_path, open_url])
         .run(tauri::generate_context!())
         .expect("Daymark could not start");
 }
