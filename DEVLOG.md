@@ -142,3 +142,11 @@
 
 - After the focus fix, one Linux build stopped with "failed to run linuxdeploy" and no reason. The same step then passed twice without any change, so the cause is unknown. If it returns, run `npx tauri bundle --bundles appimage --verbose` in the container to see the full output.
 - The rebuilt AppImage opens on Arch. The rebuilt `.deb`, `.rpm`, and Windows installer were not installed again; only the focus fix differs from the ones that were.
+
+## 2026-12-26 · Second round on Windows
+
+- Checked and working: dragging files in from Explorer, image and text previews, following a calendar address, Find it after a file moves, uninstalling (projects stay), installing by hand, and installing over an earlier version.
+- Found there and fixed: dates cut from a universal-time stamp, a window larger than the screen, a preview lost after Find it, wide scrollbars, and text over the grass on short windows. All but the scrollbars and window also applied to Linux.
+- Still not checked: the warning for unsigned installers. The test copy was fetched with curl, which does not mark a file as downloaded, so Windows had no reason to warn.
+- Orca reads "Enter a title." on returning to the field. The live announcement is in the page and correctly marked, but Orca's log shows no event for it from WebKitGTK.
+- Checks: 37 unit, 10 Rust, and 58 Chromium, 54 Firefox, 54 WebKit tests.

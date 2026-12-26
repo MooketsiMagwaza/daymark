@@ -1,5 +1,5 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
-import { addDays, colorModes, dateFormat, defaults, friendlyDate, icon, palettes, plural, safe, sorted, today } from './core.js';
+import { addDays, colorModes, dateFormat, defaults, friendlyDate, icon, localDate, palettes, plural, safe, sorted, today } from './core.js';
 import { activeProjects, activeTasks, connections, eventsOn, projectOf } from './data/workspace.js';
 import { anyRow, contents, eventRow, fileFacts, fileGlyph, isLate, more, projectCard, projectDot, projectStats, tagList, taskCard, taskRow } from './records.js';
 import { renderBoard } from './board.js';
@@ -49,12 +49,12 @@ export function createScreens(state, { pathFor, projectHref, base }) {
           ${events.length ? card({ title: 'From your calendars', surface: 'paper', size: 'sm', heading: 'h3', html: `<div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` }) : ''}
           ${open.length > 3 ? textLink(`${open.length - 3} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
         </section>
-        <section aria-labelledby="attention-title">${sectionHeader('Needs a decision', '', { id: 'attention-title' })}
-          <div class="list list-plain">
+        <section aria-label="Needs a decision">
+          ${card({ title: 'Needs a decision', surface: 'paper', size: 'sm', heading: 'h2', html: `<div class="list list-plain">
             ${row({ title: late.length ? `${plural(late.length, 'late task')}` : 'Nothing late', caption: late.length ? 'Reschedule or finish' : 'You are up to date', lead: icon('clock', 16), attrs: 'data-metric="late"' })}
             ${row({ title: `${loose.length} without a date`, caption: 'Give them a day, or leave them', lead: icon('calendar', 16), attrs: 'data-metric="loose"' })}
             ${row({ title: 'Write in the log', caption: 'What happened, what you decided', lead: icon('log', 16), href: pathFor('log'), attrs: 'data-route="log"' })}
-          </div>
+          </div>` })}
           ${card({ title: `${finished} finished`, surface: 'glass', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map(count => `<i style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
         </section>
       </div>`;
@@ -130,7 +130,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const related = disk ? [] : connections(db, file.id);
     const placed = !disk && db.boards.some(board => board.nodes.some(node => node.ref === file.id));
     const attrs = action => `data-action="${action}" data-id="${id}" ${disk ? `data-path="${safe(file.path)}"` : ''}`;
-    const canOpen = file.kind === 'link' || state.desktop;
+    const canOpen = file.kind === 'link' || (state.desktop && !state.missing.has(file.path));
     return `<div class="file-head">${emblem(fileGlyph(file), { tone: 'sky' })}<div><h2>${safe(file.name)}</h2><p>${safe(fileFacts(file))}</p></div>${disk ? '' : more('file', file.id, file.name, { size: 'md' })}</div>
       ${state.missing.has(file.path) ? `<div class="banner peach">${icon('alert', 16)}<span>This was moved or deleted outside Daymark.</span>${button('Find it', { size: 'sm', attrs: attrs('find-moved') })}${button('Choose it', { size: 'sm', attrs: attrs('relink') })}</div>` : ''}
       <div class="actions">${canOpen ? button('Open', { variant: 'primary', glyph: 'upRight', ...(file.kind === 'link' && !state.desktop ? { href: safe(file.url), attrs: 'target="_blank" rel="noreferrer"' } : { attrs: attrs('open-file') }) }) : ''}
@@ -217,7 +217,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const { settings: preferences } = state.db;
     const setting = (label, caption, control) => `<div class="setting"><span><strong>${label}</strong><small>${caption}</small></span>${control}</div>`;
     const { calendars } = state.db;
-    const calendarRows = calendars.map(calendar => row({ title: safe(calendar.name), caption: `${plural(calendar.events.length, 'event')} · ${calendar.hidden ? 'Hidden' : calendar.url ? `Updated ${friendlyDate(calendar.updated.slice(0, 10) || today, dateFormat)}` : `Read ${friendlyDate(calendar.updated.slice(0, 10) || today, dateFormat)}`}`, lead: icon('calendar', 16), context: `id="calendar-${safe(calendar.id)}" data-context="calendar" data-id="${safe(calendar.id)}"`, after: more('calendar', calendar.id, calendar.name) })).join('');
+    const calendarRows = calendars.map(calendar => row({ title: safe(calendar.name), caption: `${plural(calendar.events.length, 'event')} · ${calendar.hidden ? 'Hidden' : calendar.url ? `Updated ${friendlyDate(calendar.updated ? localDate(new Date(calendar.updated)) : today, dateFormat)}` : `Read ${friendlyDate(calendar.updated ? localDate(new Date(calendar.updated)) : today, dateFormat)}`}`, lead: icon('calendar', 16), context: `id="calendar-${safe(calendar.id)}" data-context="calendar" data-id="${safe(calendar.id)}"`, after: more('calendar', calendar.id, calendar.name) })).join('');
     return `${pageHeader('Settings', { caption: 'Saved as you change them.' })}<div class="settings">
       ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}

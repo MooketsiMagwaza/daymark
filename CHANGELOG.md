@@ -20,6 +20,12 @@
 
 ### Fixed
 
+- File and calendar dates use your own time zone. In the Americas, a file changed in the evening showed tomorrow's date.
+- The desktop window opens inside the screen on small displays.
+- The preview comes back after "Find it", and a missing file no longer offers Open.
+- "Needs a decision" sits on a card, so it stays readable over the hills.
+- Thin scrollbars, so Windows no longer draws them over rounded corners.
+- Form errors are announced to screen readers.
 - A long button label is shortened instead of running out of its space.
 - Screen readers now hear the right dialog name, the heading of each screen, and which task a card's button is for.
 

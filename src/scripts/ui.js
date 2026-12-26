@@ -132,7 +132,7 @@ export function empty(title, copy, action = '', glyph = 'task') {
 
 /* A field always has a visible label, optional help, and a reserved line for its message, so errors never move the form. */
 export function field(label, control, { name, help = '', optional = false } = {}) {
-  return `<div class="field" data-field="${name}"><label for="field-${name}">${safe(label)}${optional ? ' <span>Optional</span>' : ''}</label>${control}<p class="field-message" aria-live="polite" id="message-${name}" data-help="${safe(help)}">${safe(help)}</p></div>`;
+  return `<div class="field" data-field="${name}"><label for="field-${name}">${safe(label)}${optional ? ' <span>Optional</span>' : ''}</label>${control}<p class="field-message" id="message-${name}" data-help="${safe(help)}">${safe(help)}</p></div>`;
 }
 
 export function input(name, { value = '', type = 'text', attrs = '' } = {}) {

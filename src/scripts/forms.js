@@ -1,5 +1,6 @@
 // Validation rules. A field is checked when the person leaves it and again on submit; a fixed field clears at once.
 import { friendlyTime, minutes, timelineEnd, timelineStart } from './core.js';
+import { announce } from './overlays.js';
 import { formatDuration, parseDuration, parseTime, parseUrl } from './parse.js';
 
 // Calendar apps hand out webcal:// addresses, which are ordinary web addresses.
@@ -66,5 +67,7 @@ export function checkForm(form) {
   const first = form.elements[invalid[0]];
   first.closest('details')?.setAttribute('open', '');
   first.focus();
+  // Focus is often already there, and then nothing else reads the message out.
+  announce(first.closest('.field')?.querySelector('.field-message').textContent || '');
   return false;
 }

@@ -1,3 +1,4 @@
+import { fileFacts } from '../src/scripts/records.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserStore, storageKey } from '../src/scripts/data/browser-store.js';
@@ -173,4 +174,14 @@ test('calendars: repeats, exceptions, zones, and whole days', async () => {
 test('tags and keys are tidied', () => {
   assert.deepEqual(cleanTags('#Print, layout  print'), ['print', 'layout']);
   assert.equal(newKey(createSample(), 'Paint shed'), 'PS2');
+});
+
+test('a file changed this evening shows today, not tomorrow', () => {
+  const zone = process.env.TZ;
+  process.env.TZ = 'America/Los_Angeles';
+  try {
+    assert.equal(fileFacts({ kind: 'file', size: 27, modified: '2026-12-27T05:24:00Z' }), '27 bytes · Dec 26');
+  } finally {
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
 });

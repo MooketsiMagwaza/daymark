@@ -9,14 +9,13 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 | 1 | **DM-01** Use it for one real project for two weeks | P1 | There is a list of what got in the way |
 | 2 | **DM-03** Choose the public address, then build with `SITE_URL` (and `BASE_PATH`). The settings are built and tested | P1 | Link previews show the image |
 | 3 | **DM-04** Create the public repository and publish the first release. The contributor guide is written | P1 | Someone else installs it unaided |
-| 4 | **DM-05** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux; it does not yet read the message under an empty title | P1 | Findings fixed or listed |
+| 4 | **DM-05** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux: it reads a form error when you return to the field, but not the moment it appears, because WebKitGTK sends no event for it | P1 | Findings fixed or listed |
 
 ## Next: work
 
 | Work | Priority |
 | --- | --- |
 | **DM-15** macOS build. It needs a Mac, or the automatic build on the public repository | P2 |
-| **DM-22** On Windows, the keyboard does nothing after Daymark opens until Tab is pressed once. Put focus in the page at start | P2 |
 | **DM-23** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
 | **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
 
@@ -33,6 +32,8 @@ Not planned: accounts, teams, a server, mail, calls.
 DM-18 and DM-20: the `.deb`, `.rpm`, and AppImage are built on Ubuntu 22.04. The `.deb` installs and opens on Ubuntu 22.04, the `.rpm` on Fedora, and the AppImage opens on Arch.
 
 The Windows half of DM-15: the installer is built in a container and was tried on Windows 11.
+
+DM-22 was withdrawn: the keyboard works as soon as Daymark opens on Windows. The first test had switched windows in between.
 
 ## Done in 0.5.0
 

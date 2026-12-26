@@ -121,7 +121,7 @@ function useFound(id, entry) {
     Object.assign(find(db, 'files', id), { path: entry.path, size: entry.size, modified: entry.modified });
     for (const file of db.files) if (old && file.path.startsWith(old) && /[\\/]/.test(file.path[old.length] || '')) file.path = entry.path + file.path.slice(old.length);
   });
-  desktop.recheck();
+  desktop.recheck().then(() => { if (state.fileId === id) desktop.preview(id); });
 }
 const taskFor = (id, title, source) => openTaskForm(null, source, { title: `Work on ${title}`, project: get('files', id)?.project || get('notes', id)?.project, links: [id] });
 

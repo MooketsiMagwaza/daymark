@@ -595,9 +595,13 @@ const checks = [
     await page.evaluate(() => window.shell.say('tauri://drag-drop', { paths: ['/home/me/plan.txt'], position: { x: 700, y: 500 } }));
     await page.waitForSelector('.split-main h2 >> text="plan.txt"');
     await page.evaluate(() => { const { disk, say } = window.shell; disk.set('/home/me/archive/plan.txt', disk.get('/home/me/plan.txt')); disk.delete('/home/me/plan.txt'); say('folder-changed'); });
+    await page.waitForSelector('text=Find it');
+    assert.equal(await page.locator('[data-action="open-file"]').count(), 0);
     await page.click('text=Find it');
     await page.waitForSelector('.path >> text="/home/me/archive/plan.txt"');
     assert.equal(await page.locator('.banner').count(), 0);
+    await page.waitForSelector('.preview pre');
+    assert.equal(await page.locator('[data-action="open-file"]').count(), 1);
   }, { before: shell({ ...shed({ files: [{ id: 'pic', name: 'drawing.svg', kind: 'file', path: '/home/me/drawing.svg' }, { id: 'notes', name: 'a.txt', kind: 'file', path: '/home/me/a.txt' }] }), '/home/me/drawing.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30"/></svg>', '/home/me/a.txt': 'a <b> c', '/home/me/plan.txt': 'the plan' }) }],
   ['desktop: an outside edit appears at once, but waits for someone who is writing', '/notes/?id=n1', async page => {
     const change = text => page.evaluate(value => { window.shell.disk.set('Shed/notes/Plan.md', `---\nid: n1\n---\n\n# Plan\n\n${value}\n`); window.shell.say('folder-changed'); }, text);

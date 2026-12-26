@@ -1,5 +1,5 @@
 // How a record looks. Each has one definition here, so it reads the same on every screen.
-import { dateFormat, friendlyDate, friendlyTime, plural, safe, scheduleLabel, sorted, today, types } from './core.js';
+import { dateFormat, friendlyDate, friendlyTime, localDate, plural, safe, scheduleLabel, sorted, today, types } from './core.js';
 import { boardOf, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
 import { button, card, checkControl, chip, emblem, icon, iconButton, row, steps } from './ui.js';
 import { formatDuration, formatSize } from './parse.js';
@@ -89,7 +89,7 @@ export const eventCard = (event, { style, height }) => card({ title: roomy(heigh
 export const eventRow = (event, { showDate = false } = {}) => row({ title: safe(event.title), caption: `${showDate ? `${friendlyDate(event.date)} · ` : ''}${eventTime(event)} · ${safe(event.calendar)}`, lead: icon('calendar', 16), attrs: `data-event="${safe(event.id)}"`, context: `id="outside-row-${safe(event.id)}"` });
 
 export const fileGlyph = file => ({ folder: 'folder', link: 'globe' })[file.kind] || 'file';
-export const fileFacts = file => file.kind === 'link' ? file.url : [file.kind === 'folder' ? 'Folder' : formatSize(file.size), file.modified ? friendlyDate(file.modified.slice(0, 10), dateFormat) : ''].filter(Boolean).join(' · ');
+export const fileFacts = file => file.kind === 'link' ? file.url : [file.kind === 'folder' ? 'Folder' : formatSize(file.size), file.modified ? friendlyDate(localDate(new Date(file.modified)), dateFormat) : ''].filter(Boolean).join(' · ');
 
 // One entry point for anything that can be connected: used by panels, search, the board, and the map.
 export function anyRow(db, { table, item }, { pathFor, scope = 'link', trail = '' }) {

@@ -1,4 +1,5 @@
-* { box-sizing: border-box; }
+/* Windows draws wide, pale scrollbars that cover rounded corners. */
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--quiet) transparent; }
 :root { background: var(--bg); }
 [hidden] { display: none !important; }
 html { scrollbar-gutter: stable; }
