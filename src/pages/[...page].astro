@@ -1,29 +1,30 @@
 ---
 import Document from '../layouts/Document.astro';
-import { createInitialState, createViews } from '../scripts/workspace.js';
+import { createState, createViews } from '../scripts/frame.js';
+import { createSample } from '../scripts/data/seed.js';
 
 export function getStaticPaths() {
   return [
     { params: { page: undefined }, props: { title: 'Product home' } },
     { params: { page: 'home' }, props: { title: 'Product home' } },
     { params: { page: 'dashboard' }, props: { title: 'Overview' } },
+    { params: { page: 'project' }, props: { title: 'Project' } },
+    { params: { page: 'map' }, props: { title: 'Map' } },
+    { params: { page: 'log' }, props: { title: 'Log' } },
+    { params: { page: 'welcome' }, props: { title: 'Welcome' } },
     { params: { page: 'projects' }, props: { title: 'Projects' } },
-    { params: { page: 'tasks' }, props: { title: 'Issues' } },
+    { params: { page: 'tasks' }, props: { title: 'Tasks' } },
     { params: { page: 'notes' }, props: { title: 'Notes' } },
-    { params: { page: 'chat' }, props: { title: 'Chat' } },
-    { params: { page: 'mail' }, props: { title: 'Mail' } },
-    { params: { page: 'meetings' }, props: { title: 'Meetings' } },
     { params: { page: 'timeline' }, props: { title: 'Timeline' } },
-    { params: { page: 'activity' }, props: { title: 'Activity' } },
     { params: { page: 'settings' }, props: { title: 'Settings' } },
   ];
 }
 
 const { title } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const { renderPage } = createViews(createInitialState(Astro.params.page || 'home'), base);
+const { renderPage } = createViews(createState(createSample(), Astro.params.page || 'home'), base);
 ---
-<Document title={title === 'Product home' ? 'Daymark · Give work a place to land' : `${title} · Daymark`} themeColor={['Overview', 'Product home'].includes(title) ? '#c6e7f8' : '#141318'}>
+<Document title={title === 'Product home' ? 'Daymark · A home for personal projects' : `${title} · Daymark`} wait={!['Product home'].includes(title)} themeColor={['Overview', 'Product home'].includes(title) ? '#c6e7f8' : '#141318'}>
   <div id="app" set:html={renderPage()}></div>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div id="popover" hidden></div>

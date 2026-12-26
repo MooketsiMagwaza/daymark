@@ -1,0 +1,117 @@
+// What the running app is: its state, how it draws, saves, undoes, and moves between screens.
+import { Idiomorph } from 'idiomorph';
+import { routeLabels } from './core.js';
+import { createState, createViews } from './frame.js';
+import { createBrowserStore } from './data/browser-store.js';
+import { createSample } from './data/seed.js';
+import { find, logChange, projectOf, revert, transact } from './data/workspace.js';
+import { announce, closeDialog, closePopover, hideToast, isDialogOpen, toast } from './overlays.js';
+
+export const base = document.body.dataset.base;
+export const app = document.querySelector('#app');
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+const undoStack = [];
+let saveFailed = false;
+
+export const state = createState(createSample());
+export const { pathFor, projectHref, renderPage } = createViews(state, base);
+export let store = createBrowserStore();
+export const useStore = next => { store = next; };
+export const forgetUndo = () => { undoStack.length = 0; };
+
+export function saveProblem(message) {
+  if (!saveFailed) toast(message || 'Your changes are not being saved. They last until you close Daymark.');
+  saveFailed = true;
+}
+export function persist() {
+  try { store.save(state.db); if (store.kind === 'browser') saveFailed = false; }
+  catch { saveProblem(); }
+}
+
+export function applyPreferences() {
+  const { theme, palette, motion, artwork, compact } = state.db.settings;
+  Object.assign(document.documentElement.dataset, {
+    theme: theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme, palette,
+    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off',
+  });
+}
+systemTheme.addEventListener('change', applyPreferences);
+
+// Patch the page in place. Focus, scroll, caret, and running transitions survive because their elements do.
+export function render() {
+  closePopover(false);
+  applyPreferences();
+  const name = state.route === 'project' ? projectOf(state.db, state.projectId)?.name || 'Project' : routeLabels[state.route];
+  document.title = state.route === 'home' ? 'Daymark · A home for personal projects' : `${name} · Daymark`;
+  // The option skips everything inside the focused element, so it is only for a field being typed in.
+  Idiomorph.morph(app, renderPage(), { morphStyle: 'innerHTML', ignoreActiveValue: Boolean(document.activeElement?.matches('input, textarea, select')) });
+}
+export const setView = patch => { Object.assign(state, patch); render(); };
+
+// Every change to a record goes through here, so every change can be undone.
+export function commit(message, change, { log, project } = {}) {
+  const changes = transact(state.db, db => { change(db); if (log) logChange(db, project, log); });
+  if (!changes.length) return;
+  undoStack.push(changes);
+  if (undoStack.length > 50) undoStack.shift();
+  persist();
+  render();
+  if (message) toast(message, { undo: true });
+  else hideToast();
+}
+export function undoLast() {
+  const changes = undoStack.pop();
+  if (!changes) { announce('Nothing to undo'); return; }
+  revert(state.db, changes);
+  persist();
+  if (isDialogOpen()) closeDialog({ returnFocus: false });
+  render();
+  toast('Undone');
+}
+
+/* ---------- Navigation: the screen is ready in the same frame as the click ---------- */
+
+export function currentRoute() {
+  const requested = location.pathname.slice(base.length).replace(/(index\.html)?\/?$/, '');
+  return Object.hasOwn(routeLabels, requested) ? requested : state.desktop ? 'dashboard' : 'home';
+}
+const query = () => { const params = new URLSearchParams(location.search); return { record: params.get('id') || undefined, view: params.get('view') || undefined }; };
+const views = ['tasks', 'files', 'board', 'notes', 'log'];
+let onShow = () => {};
+export const whenShown = callback => { onShow = callback; };
+
+export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}) {
+  const before = `${state.route}|${state.projectId}|${state.view}`;
+  if (isDialogOpen()) closeDialog({ returnFocus: false, dismissed: true });
+  Object.assign(state, { route, mobileNav: false });
+  if (route === 'notes' && record) state.noteId = record;
+  if (route === 'project') { if (record !== state.projectId) state.fileId = ''; Object.assign(state, { projectId: record || state.projectId, view: views.includes(view) ? view : 'tasks' }); }
+  render();
+  const main = app.querySelector('#main');
+  if (before !== `${state.route}|${state.projectId}|${state.view}`) {
+    scrollTo(0, scroll);
+    main.classList.remove('page-enter');
+    void main.offsetWidth;
+    main.classList.add('page-enter');
+    if (route === 'timeline') { const calendar = app.querySelector('#calendar'); if (calendar) calendar.scrollTop = calendar.querySelector('.time-rail div').offsetHeight; }
+  }
+  if (focus) main.focus({ preventScroll: true });
+  onShow({ route, record });
+}
+export function navigate(route, { record, view, focus } = {}) {
+  const url = route === 'project' ? projectHref(record || state.projectId, view) : pathFor(route) + (record ? `?id=${encodeURIComponent(record)}` : '');
+  history.replaceState({ scroll: scrollY }, '');
+  if (location.pathname + location.search !== url) history.pushState({ scroll: 0 }, '', url);
+  showRoute(route, { record: route === 'project' ? record || state.projectId : record, view, focus });
+}
+history.scrollRestoration = 'manual';
+addEventListener('popstate', event => showRoute(currentRoute(), { ...query(), scroll: event.state?.scroll || 0 }));
+export const openAddress = options => showRoute(currentRoute(), { ...query(), ...options });
+
+export function openFile(id) {
+  const file = find(state.db, 'files', id);
+  if (!file) return;
+  for (let parent = file.parent; parent; parent = find(state.db, 'files', parent)?.parent) state.openFolders[parent] = true;
+  navigate('project', { record: file.project, view: 'files' });
+  setView({ fileId: id });
+}

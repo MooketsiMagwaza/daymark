@@ -1,143 +1,230 @@
-// Screens other than the timeline. Each one arranges components; none defines its own.
-import { activityData, addDays, colorModes, demoDay, friendlyDate, friendlyTime, palettes, projects, safe, sorted, types } from './data.js';
-import { channels } from './suite-data.js';
-import { projectCard, projectOf, relatedLinks, taskCard, taskRow } from './records.js';
+// Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
+import { addDays, colorModes, dateFormat, friendlyDate, icon, palettes, plural, safe, sorted, today } from './core.js';
+import { activeProjects, activeTasks, connections, projectOf } from './data/workspace.js';
+import { anyRow, contents, fileFacts, fileGlyph, isLate, more, projectCard, projectDot, projectStats, tagList, taskCard, taskRow } from './records.js';
+import { renderBoard } from './board.js';
+import { renderMap } from './map.js';
+import { renderTimeline } from './timeline.js';
 import { formatDuration } from './parse.js';
-import { avatar, button, card, chip, empty, field, icon, iconButton, input, pageHeader, panel, people, row, sectionHeader, segments, select, textLink, toggle, toolbar } from './ui.js';
+import { button, card, empty, emblem, field, input, pageHeader, panel, row, sectionHeader, segments, select, textLink, toggle, toolbar } from './ui.js';
 
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const sum = (values, index) => values.reduce((total, entry) => total + entry[index], 0);
+const longDay = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const clock = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
+const localDay = at => { const date = new Date(at); return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-'); };
 
-export function createScreens(state, { pathFor, base }) {
+export function createScreens(state, { pathFor, projectHref, base }) {
+  const primary = (label, action, attrs = '') => button(label, { variant: 'primary', glyph: 'plus', attrs: `data-action="${action}" ${attrs}` });
   const routeAttrs = (route, id) => `data-route="${route}"${id ? ` data-record="${safe(id)}"` : ''}`;
-  const recordHref = (route, id) => `${pathFor(route)}?id=${encodeURIComponent(id)}`;
-  const createButton = (label, action = 'new') => button(label, { variant: 'primary', glyph: 'plus', attrs: `data-action="${action}"` });
-  const more = (kind, id, label) => iconButton(label, 'more', { attrs: `data-popover="${kind}" data-id="${safe(id)}" aria-haspopup="menu" aria-expanded="false"` });
+  const split = (label, rows, main, { mainClass = '', mainId = '', bare = false } = {}) => `<div class="split"><aside class="split-list" aria-label="${label}">${bare ? rows : `<div class="list list-plain">${rows}</div>`}</aside><section class="split-main ${mainClass}" ${mainId ? `id="${mainId}"` : ''}>${main}</section></div>`;
+  const savedText = () => state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
 
   function dashboard() {
+    const { db } = state;
     const isWeek = state.period === 'week';
-    const range = state.tasks.filter(task => !task.archived && task.date && (isWeek ? task.date >= demoDay && task.date <= addDays(demoDay, 6) : task.date === demoDay));
+    const all = activeTasks(db);
+    const range = all.filter(task => task.date && task.date >= today && task.date <= (isWeek ? addDays(today, 6) : today));
     const open = sorted(range.filter(task => task.status === 'open'));
-    const focus = isWeek ? sum(activityData.current, 0) : activityData.current[0][0];
-    const goal = isWeek ? 36 : 5;
-    const lastWeek = sum(activityData.previous, 0);
-    const featured = projects[0];
+    const late = all.filter(isLate);
+    const loose = all.filter(task => !task.date && task.status === 'open');
+    const done = range.length - open.length;
+    const planned = range.reduce((sum, task) => sum + task.duration, 0);
+    const next = activeProjects(db).filter(project => project.target >= today).sort((left, right) => left.target.localeCompare(right.target))[0];
+    const daysLeft = next && Math.round((Date.parse(next.target) - Date.parse(today)) / 864e5);
+    const history = Array.from({ length: 7 }, (_, index) => all.filter(task => task.doneOn === addDays(today, index - 6)).length);
+    const finished = history.reduce((sum, count) => sum + count, 0);
+    const most = Math.max(1, ...history);
     const stat = (metric, value, label) => `<button type="button" data-metric="${metric}"><strong class="stat-value">${value}</strong><span class="stat-label">${label}</span></button>`;
-    return `<header class="page-header overview-header"><div><p>${friendlyDate(demoDay)} · Sample week</p><h1 class="greeting">Hi, ${safe(state.preferences.name.split(/\s+/)[0])}.</h1></div>
-        <div class="page-actions">${segments([['today', 'Today'], ['week', 'This week']], state.period, 'period', 'Overview period')}</div></header>
+    return `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting">Hi, ${safe(db.settings.name.split(/\s+/)[0])}.</h1></div>
+        <div class="page-actions">${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Overview period')}</div></header>
       <div class="overview">
-        <section aria-label="Focus and priorities">
-          <button class="figure" type="button" data-metric="focus-goal"><strong>${Math.round(focus * 100 / goal)}%</strong><span>${isWeek ? 'Weekly' : 'Daily'} focus goal</span><small>${focus} of ${goal} hours logged</small></button>
-          ${card({ title: 'Workspace pulse', surface: 'tone', size: 'sm', tone: 'yellow', heading: 'h2', html: `<div class="stats">${stat('overview-open', open.length, 'Open')}${stat('overview-done', range.length - open.length, 'Done')}${stat('focus-goal', `${focus}h`, 'Focused')}</div>` })}
-          ${card({ title: safe(featured.name), surface: 'glass', size: 'sm', overline: 'Pinned project', glyph: 'spark', open: `data-project-detail="${safe(featured.name)}"` })}
+        <section aria-label="Progress">
+          <button class="figure" type="button" data-metric="done"><strong>${range.length ? Math.round(done * 100 / range.length) : 0}%</strong><span>${isWeek ? 'of the next 7 days done' : 'of today done'}</span><small>${done} of ${plural(range.length, 'task')}</small></button>
+          ${card({ title: isWeek ? 'Next 7 days' : 'Today', surface: 'tone', size: 'sm', tone: 'yellow', heading: 'h2', html: `<div class="stats">${stat('open', open.length, 'Open')}${stat('done', done, 'Done')}${stat('planned', formatDuration(planned), 'Planned')}</div>` })}
+          ${next ? card({ title: safe(next.name), surface: 'glass', size: 'sm', overline: daysLeft ? `Due in ${plural(daysLeft, 'day')}` : 'Due today', glyph: 'flag', href: projectHref(next.id), open: routeAttrs('project', next.id) }) : ''}
         </section>
-        <section aria-labelledby="agenda-title">${sectionHeader(isWeek ? 'This week’s agenda' : 'Today’s agenda', textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), { id: 'agenda-title' })}
-          <div class="card-stack">${open.length ? open.slice(0, 3).map(task => taskCard(task, 'agenda', { showDate: isWeek })).join('') : empty('A clear agenda', 'Add an issue to give this time a plan.', button('Add an issue', { attrs: 'data-action="new"' }), 'calendar')}</div>
+        <section aria-labelledby="agenda-title">${sectionHeader(isWeek ? 'Next 7 days' : 'Today’s agenda', textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), { id: 'agenda-title' })}
+          <div class="card-stack">${open.length ? open.slice(0, 3).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('') : empty(done ? 'All done' : 'Nothing planned', done ? 'Everything for this time is finished.' : 'Pick something from a project, or add a task.', button('Add a task', { attrs: 'data-action="new"' }), done ? 'check' : 'calendar')}</div>
           ${open.length > 3 ? textLink(`${open.length - 3} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
         </section>
-        <section aria-labelledby="quick-title">${sectionHeader('Quick actions', '', { id: 'quick-title' })}
+        <section aria-labelledby="attention-title">${sectionHeader('Needs a decision', '', { id: 'attention-title' })}
           <div class="list list-plain">
-            ${row({ title: 'Create an issue', caption: 'Add work with or without a date', lead: icon('plus', 16), attrs: 'data-action="new"' })}
-            ${row({ title: 'Find work', caption: 'Search issues, notes, and pages', lead: icon('search', 16), attrs: 'data-action="search"' })}
-            ${row({ title: 'Open the timeline', caption: 'See the full week', lead: icon('calendar', 16), href: pathFor('timeline'), attrs: 'data-route="timeline"' })}
+            ${row({ title: late.length ? `${plural(late.length, 'late task')}` : 'Nothing late', caption: late.length ? 'Reschedule or finish' : 'You are up to date', lead: icon('clock', 16), attrs: 'data-metric="late"' })}
+            ${row({ title: `${loose.length} without a date`, caption: 'Give them a day, or leave them', lead: icon('calendar', 16), attrs: 'data-metric="loose"' })}
+            ${row({ title: 'Write in the log', caption: 'What happened, what you decided', lead: icon('log', 16), href: pathFor('log'), attrs: 'data-route="log"' })}
           </div>
-          ${card({ title: `${lastWeek}h focused`, surface: 'glass', size: 'sm', overline: 'Last week', open: 'data-metric="overview-focus"', html: `<span class="mini-chart" aria-hidden="true">${activityData.previous.map(([hours]) => `<i style="--bar:${hours}"></i>`).join('')}</span>` })}
+          ${card({ title: `${finished} finished`, surface: 'glass', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map(count => `<i style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
         </section>
       </div>`;
   }
 
-  function projectsPage() {
-    return `${pageHeader('Projects', { caption: 'Owners, progress, issues, and notes for each project.' })}<div class="project-deck">${projects.map(project => projectCard(state, project, base)).join('')}</div>`;
+  function projects() {
+    const { db } = state;
+    const active = activeProjects(db);
+    const archived = db.projects.filter(project => project.archived);
+    return `${pageHeader('Projects', { caption: 'Each one holds its files, notes, board, and plan.', actions: primary('New project', 'new-project') })}
+      ${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>` : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', primary('New project', 'new-project'), 'folder')}
+      ${archived.length ? `<section class="after">${sectionHeader('Archived')}<div class="list">${archived.map(project => row({ title: safe(project.name), caption: contents(db, project.id), lead: projectDot(project), href: projectHref(project.id), attrs: routeAttrs('project', project.id), context: `id="archived-${safe(project.id)}" data-context="project" data-id="${safe(project.id)}"`, after: more('project', project.id, project.name) })).join('')}</div></section>` : ''}`;
   }
 
-  function tasksPage() {
-    const tasks = sorted(state.tasks.filter(task => !task.archived && (!state.project || task.project === state.project) && (state.filter === 'all' || task.status === state.filter)));
-    const filtered = state.project || state.filter !== 'all';
-    return `${pageHeader(state.project ? safe(state.project) : 'Issues', { caption: `${tasks.length} ${tasks.length === 1 ? 'issue' : 'issues'}`, actions: createButton('New issue') })}
-      ${toolbar(`${segments([['all', 'All'], ['open', 'Open'], ['done', 'Done']], state.filter, 'filter', 'Issue status')}
-        <label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...projects.map(item => [item.name, item.name])], state.project, { id: 'project-filter', attrs: 'data-change="project"' })}</label>`,
-        segments([['list', 'List'], ['cards', 'Cards']], state.issueMode, 'issue-mode', 'Issue layout'))}
-      ${!tasks.length ? empty('No issues here', filtered ? 'Nothing matches these filters.' : 'Create the first issue for this workspace.', filtered ? button('Clear filters', { attrs: 'data-action="clear-filters"' }) : createButton('New issue'))
-        : state.issueMode === 'list' ? `<section class="list" aria-label="Issues">${tasks.map(task => taskRow(task, { check: true })).join('')}</section>`
-          : `<section class="card-grid" aria-label="Issues">${tasks.map(task => taskCard(task, 'board')).join('')}</section>`}`;
+  /* ---------- One project ---------- */
+
+  const openFirst = list => sorted(list).sort((left, right) => Number(left.status === 'done') - Number(right.status === 'done'));
+  const byStatus = task => state.filter === 'all' || task.status === state.filter;
+
+  function taskCollection(tasks, { project = true, create }) {
+    if (!tasks.length) return empty('No tasks here', state.filter !== 'all' || state.project ? 'Nothing matches these filters.' : 'Add the first one. A date is optional.', state.filter !== 'all' || state.project ? button('Clear filters', { attrs: 'data-action="clear-filters"' }) : create);
+    return state.taskMode === 'list' ? `<section class="list" aria-label="Tasks">${tasks.map(task => taskRow(state.db, task, { check: true, project })).join('')}</section>` : `<section class="card-grid" aria-label="Tasks">${tasks.map(task => taskCard(state.db, task, 'board')).join('')}</section>`;
+  }
+  const taskTools = extra => toolbar(`${segments([['all', 'All'], ['open', 'Open'], ['done', 'Done']], state.filter, 'filter', 'Task status')}${extra}`, segments([['list', 'List'], ['cards', 'Cards']], state.taskMode, 'task-mode', 'Task layout'));
+
+  function noteRow(note, current) {
+    return row({ title: safe(note.title || 'Untitled'), caption: state.route === 'project' ? safe(note.blocks.find(block => block.text)?.text || 'Empty note') : safe(projectOf(state.db, note.project)?.name || ''), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: routeAttrs('notes', note.id), current, context: `id="note-${safe(note.id)}" data-context="note" data-id="${safe(note.id)}"` });
   }
 
-  function split(label, head, rows, main, mainClass = '', mainId = '') {
-    return `<div class="split"><aside class="split-list" aria-label="${label}">${head}<div class="list list-plain">${rows}</div></aside><section class="split-main ${mainClass}" ${mainId ? `id="${mainId}"` : ''}>${main}</section></div>`;
+  // Saved items and, in the desktop app, what is really inside a linked folder.
+  function tree(project) {
+    const { db } = state;
+    const files = db.files.filter(file => file.project === project.id);
+    const known = new Set(files.map(file => file.path).filter(Boolean));
+    const byName = (left, right) => Number(right.kind === 'folder') - Number(left.kind === 'folder') || left.name.localeCompare(right.name, undefined, { numeric: true });
+    const line = (file, depth, extra = {}) => {
+      const open = state.openFolders[file.id];
+      const isFolder = file.kind === 'folder';
+      return row({
+        title: safe(file.name), lead: icon(fileGlyph(file), 16), attrs: `data-tree="${safe(file.id)}" ${extra.disk ? `data-path="${safe(file.path)}" data-kind="${file.kind}"` : ''}`, current: state.fileId === file.id, style: `--depth:${depth}`, className: 'tree-row',
+        before: isFolder ? `<button type="button" class="twist" data-action="folder" data-id="${safe(file.id)}" data-value="${safe(file.path)}" aria-expanded="${Boolean(open)}" aria-label="${open ? 'Close' : 'Open'} ${safe(file.name)}">${icon('chevron', 14)}</button>` : '<span class="twist"></span>',
+        trail: `${state.missing.has(file.path) ? `${icon('alert', 14)}<span class="sr-only">Missing</span>` : ''}${file.tags?.length ? `<span class="text">${file.tags.map(tag => `#${safe(tag)}`).join(' ')}</span>` : ''}`,
+        context: extra.disk ? `id="tree-${safe(file.id)}"` : `id="tree-${safe(file.id)}" data-context="file" data-id="${safe(file.id)}"`,
+      }) + (isFolder && open ? children(file, depth + 1) : '');
+    };
+    const children = (folder, depth) => {
+      const saved = files.filter(file => file.parent === folder.id);
+      const real = (state.folders[folder.path] || []).filter(file => !known.has(file.path)).map(file => ({ ...file, id: `disk:${file.path}` }));
+      const list = [...saved.map(file => [file, {}]), ...real.map(file => [file, { disk: true }])].sort(([left], [right]) => byName(left, right));
+      return list.length ? list.map(([file, extra]) => line(file, depth, extra)).join('') : `<p class="tree-empty" style="--depth:${depth}">${state.folders[folder.path] === null ? 'This folder could not be read.' : 'Empty'}</p>`;
+    };
+    const parents = new Set(files.map(file => file.id));
+    return files.filter(file => !file.parent || !parents.has(file.parent)).sort(byName).map(file => line(file, 0)).join('');
   }
 
-  function notesPage() {
-    const { notes } = state.suite;
-    const note = notes.find(item => item.id === state.noteId) || notes[0];
-    const rows = notes.map(item => row({ title: safe(item.title || 'Untitled'), caption: safe(item.project), lead: icon('doc', 16), href: recordHref('notes', item.id), attrs: routeAttrs('notes', item.id), current: item.id === note?.id, context: `id="note-${safe(item.id)}" data-context="note" data-id="${safe(item.id)}"` })).join('');
+  function fileDetail(project) {
+    const { db } = state;
+    const disk = state.fileId.startsWith('disk:') ? Object.values(state.folders).flatMap(list => list || []).find(item => `disk:${item.path}` === state.fileId) : null;
+    const file = disk ? { ...disk, id: state.fileId, tags: [], note: '' } : db.files.find(item => item.id === state.fileId && item.project === project.id);
+    if (!file) return empty('Choose a file', 'Select something on the left to see where it is and what it belongs to.', '', 'folder');
+    const id = safe(file.id);
+    const related = disk ? [] : connections(db, file.id);
+    const placed = !disk && db.boards.some(board => board.nodes.some(node => node.ref === file.id));
+    const attrs = action => `data-action="${action}" data-id="${id}" ${disk ? `data-path="${safe(file.path)}"` : ''}`;
+    const canOpen = file.kind === 'link' || state.desktop;
+    return `<div class="file-head">${emblem(fileGlyph(file), { tone: 'sky' })}<div><h2>${safe(file.name)}</h2><p>${safe(fileFacts(file))}</p></div>${disk ? '' : more('file', file.id, file.name, { size: 'md' })}</div>
+      ${state.missing.has(file.path) ? `<div class="banner peach">${icon('alert', 16)}<span>This was moved or deleted outside Daymark.</span>${button('Find it', { size: 'sm', attrs: attrs('relink') })}</div>` : ''}
+      <div class="actions">${canOpen ? button('Open', { variant: 'primary', glyph: 'upRight', ...(file.kind === 'link' && !state.desktop ? { href: safe(file.url), attrs: 'target="_blank" rel="noreferrer"' } : { attrs: attrs('open-file') }) }) : ''}
+        ${placed ? button('Show on board', { glyph: 'board', attrs: `data-action="project-view" data-value="board"` }) : button('Put on board', { glyph: 'board', attrs: attrs('file-to-board') })}
+        ${button('Plan time for it', { glyph: 'calendar', attrs: attrs('file-task') })}</div>
+      ${file.tags.length ? tagList(file.tags) : ''}
+      ${file.note ? `<p class="letter">${safe(file.note)}</p>` : ''}
+      <dl class="facts"><div><dt>${file.kind === 'link' ? 'Address' : 'Location'}</dt><dd class="path">${safe(file.url || file.path || 'Only in Daymark')}</dd></div>${file.kind === 'link' ? '' : `<div><dt>Storage</dt><dd>${file.mode === 'kept' ? 'A copy in your Daymark folder' : 'Linked. The original stays where it is'}</dd></div>`}</dl>
+      ${related.length ? `<section>${sectionHeader('Connected to', '', { level: 3 })}<div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'file-link' })).join('')}</div></section>` : ''}`;
+  }
+
+  function logEntries(entries, { project = true } = {}) {
+    const days = new Map();
+    for (const entry of [...entries].sort((left, right) => right.at.localeCompare(left.at))) { const day = localDay(entry.at); days.set(day, [...(days.get(day) || []), entry]); }
+    return [...days].map(([day, list]) => `<section class="log-day" id="log-${day}"><h2>${day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : friendlyDate(day, longDay)}</h2>
+      ${list.map(entry => `<article class="log-entry" id="entry-${safe(entry.id)}" data-kind="${entry.kind}" ${entry.kind === 'note' ? `data-context="entry" data-id="${safe(entry.id)}"` : ''}>${entry.kind === 'note' ? emblem('log', { size: 'sm' }) : `<span class="log-mark">${icon('check', 14)}</span>`}
+        <div><p>${safe(entry.text)}</p><small>${clock.format(new Date(entry.at))}${project ? ` · ${safe(projectOf(state.db, entry.project)?.name || '')}` : ''}</small></div>${entry.kind === 'note' ? more('entry', entry.id, 'log entry') : ''}</article>`).join('')}</section>`).join('');
+  }
+  function logView(entries, options, target) {
+    const { db } = state;
+    const shown = entries.filter(entry => state.logKind === 'all' || entry.kind === state.logKind);
+    const draftKey = `log-form:${target || ''}`;
+    const draft = state.drafts[draftKey] || {};
+    return `<form id="log-form" class="composer" data-id="${safe(target || '')}"><textarea class="input" id="log-text-${safe(target || 'all')}" name="text" rows="1" maxlength="2000" aria-label="Write in the log" placeholder="What happened? What did you decide?">${safe(draft.text || '')}</textarea>
+        ${target ? '' : `<label><span class="sr-only">Project</span>${select('project', activeProjects(db).map(project => [project.id, project.name]), draft.project || state.project, { id: 'log-project' })}</label>`}${button('Add', { variant: 'primary', type: 'submit' })}</form>
+      ${toolbar(segments([['all', 'All'], ['note', 'Your entries'], ['change', 'Changes']], state.logKind, 'log-kind', 'Log entries'))}
+      ${shown.length ? `<div class="log">${logEntries(shown, options)}</div>` : empty('Nothing here yet', 'Write what you did or decided. Finished tasks appear by themselves.', '', 'log')}`;
+  }
+
+  function project() {
+    const { db, view } = state;
+    const item = projectOf(db, state.projectId);
+    if (!item) return empty('This project isn’t here', 'It may have been deleted, or the link is from another workspace.', button('All projects', { variant: 'primary', href: pathFor('projects'), attrs: 'data-route="projects"' }), 'folder');
+    const { percent, completed, tasks } = projectStats(db, item.id);
+    const adding = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in timeline', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), notes: primary('New note', 'new-note'), log: '' };
+    const notes = db.notes.filter(note => note.project === item.id);
+    const files = db.files.filter(file => file.project === item.id);
+    const views = {
+      tasks: () => `${taskTools('')}${taskCollection(openFirst(tasks.filter(byStatus)), { project: false, create: adding.tasks })}`,
+      files: () => files.length ? split('Files', `<div class="list list-plain tree" id="tree">${tree(item)}</div>`, fileDetail(item), { mainId: `file-${safe(state.fileId || 'none')}`, bare: true })
+        : empty('No files yet', state.desktop ? 'Link a folder you already use. Nothing is moved or copied.' : 'Add a web link or a folder. The desktop app can link real folders on your computer.', button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), 'folder'),
+      board: () => renderBoard(db, item, state),
+      notes: () => notes.length ? `<div class="list">${notes.map(note => noteRow(note, false)).join('')}</div>` : empty('No notes yet', 'Write a plan, a question, or a decision.', adding.notes, 'doc'),
+      log: () => logView(db.log.filter(entry => entry.project === item.id), { project: false }, item.id),
+    };
+    return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1>${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button('Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : adding[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
+      <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}
+        <p>${completed} of ${plural(tasks.length, 'task')} done${tasks.length ? ` · ${percent}%` : ''}${item.target ? ` · Due ${friendlyDate(item.target, dateFormat)}` : ''}</p></div>
+      ${views[view]()}`;
+  }
+
+  /* ---------- Across projects ---------- */
+
+  function tasks() {
+    const { db } = state;
+    const list = openFirst(activeTasks(db).filter(task => (!state.project || task.project === state.project) && byStatus(task)));
+    return `${pageHeader('Tasks', { caption: plural(list.length, 'task'), actions: primary('New task', 'new') })}
+      ${taskTools(`<label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(db).map(item => [item.id, item.name])], state.project, { id: 'project-filter', attrs: 'data-change="project"' })}</label>`)}
+      ${taskCollection(list, { create: primary('New task', 'new') })}`;
+  }
+
+  function notes() {
+    const { db } = state;
+    const visible = new Set(activeProjects(db).map(item => item.id));
+    const list = db.notes.filter(note => visible.has(note.project) || note.id === state.noteId);
+    const note = list.find(item => item.id === state.noteId) || list[0];
     const names = { check: 'Checklist item', heading: 'Heading', text: 'Paragraph' };
+    const related = note ? connections(db, note.id) : [];
     const editor = note ? `<form id="note-form" class="note-form" data-id="${safe(note.id)}">
-        <div class="note-meta"><label><span class="sr-only">Project</span>${select('project', projects.map(item => [item.name, item.name]), note.project, { id: `note-project-${safe(note.id)}` })}</label><span class="save-state">Saved in this browser</span>${more('note', note.id, 'Note actions')}</div>
+        <div class="note-meta"><label><span class="sr-only">Project</span>${select('project', db.projects.map(item => [item.id, item.name]), note.project, { id: `note-project-${safe(note.id)}` })}</label><span class="save-state">${savedText()}</span>${more('note', note.id, 'this note', { size: 'md' })}</div>
         <textarea class="note-title" id="title-${safe(note.id)}" name="title" rows="1" maxlength="90" aria-label="Note title" placeholder="Untitled">${safe(note.title)}</textarea>
         <div class="note-blocks">${note.blocks.map((block, index) => `<div class="note-block note-${block.type}">${block.type === 'check' ? `<input type="checkbox" name="done-${index}" aria-label="Complete item ${index + 1}" ${block.done ? 'checked' : ''}>` : ''}
-          <textarea id="block-${safe(note.id)}-${index}" name="block-${index}" data-block="${index}" rows="1" maxlength="2600" aria-label="${names[block.type]} ${index + 1}" placeholder="Write something">${safe(block.text)}</textarea></div>`).join('')}</div>
+          <textarea id="block-${safe(note.id)}-${index}" name="block-${index}" data-block="${index}" rows="1" maxlength="20000" aria-label="${names[block.type]} ${index + 1}" placeholder="Write something">${safe(block.text)}</textarea></div>`).join('')}</div>
         <div class="note-tools">${['text', 'heading', 'check'].map(type => button(names[type], { size: 'sm', glyph: 'plus', attrs: `data-action="note-block" data-value="${type}"` })).join('')}</div>
-      </form>` : empty('No notes yet', 'Write a brief, a decision, or a meeting record.', createButton('New note', 'new-note'), 'doc');
-    return `${pageHeader('Notes', { caption: 'Briefs and meeting notes.', actions: createButton('New note', 'new-note') })}${split('Notes', '', rows, editor, 'on-paper', note ? `editor-${safe(note.id)}` : '')}`;
+        ${note.tags.length ? tagList(note.tags) : ''}
+        ${related.length ? `<section class="note-links">${sectionHeader('Connected to', '', { level: 3 })}<div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'note-link' })).join('')}</div></section>` : ''}
+      </form>` : empty('No notes yet', 'Write a plan, a question, or a decision.', primary('New note', 'new-note'), 'doc');
+    return `${pageHeader('Notes', { caption: 'From every project.', actions: primary('New note', 'new-note') })}${split('Notes', list.map(item => noteRow(item, item === note)).join(''), editor, { mainClass: 'on-paper', mainId: note ? `editor-${safe(note.id)}` : '' })}`;
   }
 
-  function chatPage() {
-    const channel = channels.find(item => item.id === state.channel) || channels[0];
-    const { messages } = state.suite;
-    const rows = channels.map(item => row({ title: item.name, lead: '#', href: recordHref('chat', item.id), attrs: routeAttrs('chat', item.id), current: item === channel })).join('');
-    const log = messages.filter(item => item.channel === channel.id && !item.parent).map(message => {
-      const replies = messages.filter(reply => reply.parent === message.id).length;
-      return `<article class="message" id="message-${safe(message.id)}" data-context="message" data-id="${safe(message.id)}">${avatar(message.initials)}<div><header><strong>${safe(message.author)}</strong><time>${safe(message.time)}</time></header><p>${safe(message.text)}</p>${relatedLinks(message, pathFor)}</div>
-        ${button(replies ? `${replies} ${replies === 1 ? 'reply' : 'replies'}` : 'Reply', { size: 'sm', variant: 'ghost', glyph: 'chat', attrs: `data-record-detail="message" data-id="${safe(message.id)}"` })}</article>`;
-    }).join('');
-    const draft = state.drafts[`chat-form:${channel.id}`]?.text || '';
-    return `${pageHeader('Chat', { caption: 'Simulated conversations. Posts stay in this browser.' })}${split('Channels', '', rows, `${sectionHeader(`# ${channel.name}`, '', { caption: channel.topic })}
-      <div class="messages" id="log-${channel.id}">${log}</div>
-      <form id="chat-form" data-id="${channel.id}" class="composer"><textarea class="input" id="compose-${channel.id}" name="text" rows="1" maxlength="1400" aria-label="Message ${channel.name}" placeholder="Message #${channel.name}">${safe(draft)}</textarea>${button('Send', { variant: 'primary', glyph: 'plane', type: 'submit' })}</form>`, '', `channel-${channel.id}`)}`;
-  }
+  const log = () => `${pageHeader('Log', { caption: 'What you wrote, and what you finished.' })}${state.db.projects.length ? logView(state.db.log, {}, '') : empty('Nothing here yet', 'The log belongs to a project. Start one first.', primary('New project', 'new-project'), 'log')}`;
 
-  function mailPage() {
-    const mail = state.suite.mail.filter(item => item.folder === state.mailFolder);
-    const active = mail.find(item => item.id === state.mailId) || mail[0];
-    const unread = state.suite.mail.filter(item => item.folder === 'inbox' && !item.read).length;
-    const rows = mail.map(item => row({ title: safe(item.subject), caption: `${safe(item.person)} · ${safe(item.time)}`, lead: avatar(item.initials), trail: item.read ? '' : '<span class="dot sky"></span><span class="sr-only">Unread</span>', href: recordHref('mail', item.id), attrs: routeAttrs('mail', item.id), current: item.id === active?.id, context: `id="mail-${safe(item.id)}" data-context="mail" data-id="${safe(item.id)}"` })).join('');
-    const letter = active ? `${sectionHeader(safe(active.subject), more('mail', active.id, 'Message actions'), { caption: `${active.folder === 'outbox' ? 'To' : 'From'} ${safe(active.person)} · ${safe(active.time)}` })}
-      <p class="letter">${safe(active.body)}</p>${relatedLinks(active, pathFor)}
-      ${active.folder === 'inbox' ? `<div class="actions">${button('Reply', { variant: 'primary', attrs: `data-action="compose-mail" data-id="${safe(active.id)}"` })}</div>` : ''}` : empty('Nothing here yet', 'Messages you write in the demo appear in the outbox.', '', 'mail');
-    return `${pageHeader('Mail', { caption: 'Simulated inbox. Nothing is sent.', actions: createButton('New message', 'compose-mail') })}${split('Mailbox', segments([['inbox', unread ? `Inbox ${unread}` : 'Inbox'], ['outbox', 'Outbox']], state.mailFolder, 'mail-folder', 'Mail folder'), rows, letter, '', active ? `letter-${safe(active.id)}` : '')}`;
-  }
-
-  function meetingsPage() {
-    const meetings = sorted(state.tasks.filter(task => task.type === 'meeting' && !task.archived));
-    return `${pageHeader('Meetings', { caption: 'Meetings from the timeline. Rooms are simulated.', actions: createButton('New meeting', 'new-meeting') })}
-      ${meetings.length ? `<div class="list">${meetings.map(task => row({ title: safe(task.title), caption: `${task.date ? `${friendlyDate(task.date)} · ${friendlyTime(task.time)}` : 'No date'} · ${formatDuration(task.duration)}`, lead: `<span class="emblem yellow" data-size="sm">${icon('video', 16)}</span>`, trail: `<span class="text">${people(projectOf(task.project)?.team || [], { label: `${task.project} team` })}</span>`, attrs: `data-task="${safe(task.id)}"`, context: `id="meeting-${safe(task.id)}" data-context="task" data-id="${safe(task.id)}"` }).replace(/<\/div>$/, `${button('Join demo room', { size: 'sm', glyph: 'video', attrs: `data-action="join-meeting" data-id="${safe(task.id)}"` })}</div>`)).join('')}</div>` : empty('No meetings scheduled', 'Add one and it appears on the timeline.', createButton('New meeting', 'new-meeting'), 'video')}`;
-  }
-
-  function activityPage() {
-    const values = activityData[state.activityRange];
-    const [focus, together] = [sum(values, 0), sum(values, 1)];
-    const metric = (label, value, detail, glyph) => card({ title: `<span class="stat-value">${value}h</span><span class="stat-label">${label}</span>`, size: 'sm', glyph, open: `data-metric="${detail}"` });
-    return `${pageHeader('Activity', { caption: 'A fixed sample log of studio hours.', actions: segments([['previous', 'Last week'], ['current', 'This week']], state.activityRange, 'activity-range', 'Activity range') })}
-      <div class="activity-stats">${metric('Focus time', focus, 'activity-focus', 'focus')}${metric('Collaboration', together, 'activity-collab', 'chat')}${metric('Total tracked', focus + together, 'activity-total', 'clock')}</div>
-      ${panel('Hours by day', `<div class="chart"><div class="chart-axis" aria-hidden="true">${[8, 6, 4, 2, 0].map(hours => `<span>${hours}h</span>`).join('')}</div>
-        <div class="chart-plot">${values.map(([first, second], index) => `<button class="chart-day" type="button" data-popover="chart" data-index="${index}" aria-expanded="false" aria-label="${days[index]}, ${first} hours focus, ${second} hours collaboration"><span class="chart-bars"><i class="series-1" style="--hours:${first}"></i><i class="series-2" style="--hours:${second}"></i></span>${days[index]}</button>`).join('')}</div></div>`,
-        { action: '<span class="legend"><span><i class="series-1"></i>Focus</span><span><i class="series-2"></i>Collaboration</span></span>', id: 'chart-title' })}`;
-  }
-
-  function settingsPage() {
-    const { preferences } = state;
+  function settings() {
+    const { settings: preferences } = state.db;
     const setting = (label, caption, control) => `<div class="setting"><span><strong>${label}</strong><small>${caption}</small></span>${control}</div>`;
-    return `${pageHeader('Settings', { caption: 'Saved in this browser as you change them.' })}<div class="settings">
-      ${panel('Profile', `<form id="profile-form">${field('Display name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
+    return `${pageHeader('Settings', { caption: 'Saved as you change them.' })}<div class="settings">
+      ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
-        ${setting('Accent', 'Used for the primary action, selection, and charts.', `<div class="swatches" role="group" aria-label="Accent">${palettes.map(([value, label]) => button(label, { size: 'sm', attrs: `data-action="palette" data-value="${value}" aria-pressed="${preferences.palette === value}"` })).join('')}</div>`)}
+        ${setting('Accent', 'Used for the main action and selection.', `<div class="swatches" role="group" aria-label="Accent">${palettes.map(([value, label]) => button(label, { size: 'sm', attrs: `data-action="palette" data-value="${value}" aria-pressed="${preferences.palette === value}"` })).join('')}</div>`)}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'Hills on Overview and objects on project cards.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}`)}
-      ${panel('Demo data', `${setting('Reset the sample workspace', 'Restores the original issues, notes, chat, and mail. You can undo it.', button('Reset demo', { variant: 'danger', glyph: 'refresh', attrs: 'data-action="reset-demo"' }))}
-        ${setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { glyph: 'keyboard', attrs: 'data-action="shortcuts"' }))}`)}
+      ${state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { glyph: 'folder', attrs: 'data-action="open-root"' }))}
+        ${setting('Use a different folder', 'Nothing is moved. Daymark reads the folder you choose.', button('Choose folder', { attrs: 'data-action="choose-root"' }))}`)
+        : panel('This demo', `${setting('Save a copy', 'Everything in one file.', button('Export', { attrs: 'data-action="export"' }))}
+        ${setting('Open a copy', 'Replaces what is here. You can undo it.', button('Import', { attrs: 'data-action="import"' }))}
+        ${setting('Start empty', 'Removes the sample projects. You can undo it.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
+        ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', glyph: 'refresh', attrs: 'data-action="reset-demo"' }))}`)}
+      ${panel('Help', setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { glyph: 'keyboard', attrs: 'data-action="shortcuts"' })))}
     </div>`;
   }
 
-  return { dashboard, projects: projectsPage, tasks: tasksPage, notes: notesPage, chat: chatPage, mail: mailPage, meetings: meetingsPage, activity: activityPage, settings: settingsPage };
+  function welcome() {
+    return `<div class="welcome-body"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting">Choose a home for your projects.</h1>
+      <p>Daymark keeps notes, boards, and plans as ordinary files in one folder you pick. Files you link stay where they are.</p>
+      <div class="card-stack">${card({ title: 'Choose a folder', note: 'An empty folder, or one Daymark has used before.', surface: 'paper', size: 'md', glyph: 'folder', open: 'data-action="choose-root"' })}
+        ${card({ title: 'Look around first', note: 'Opens sample projects. Nothing is saved to disk.', surface: 'glass', size: 'md', glyph: 'spark', open: 'data-action="use-sample"' })}</div></div>`;
+  }
+
+  return { dashboard, projects, project, tasks, notes, log, settings, welcome, map: () => renderMap(state.db, state), timeline: () => renderTimeline(state) };
 }

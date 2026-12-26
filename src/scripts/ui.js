@@ -1,6 +1,6 @@
 // The component catalogue. Screens compose these functions and never write their own card, chip, or button markup.
 // Text arguments are escaped here. Arguments named `html`, `media`, `footer`, `controls` or `attrs` are trusted markup.
-import { icon, safe } from './data.js';
+import { icon, safe } from './core.js';
 
 export { icon, safe };
 
@@ -35,10 +35,6 @@ export function avatar(initials, { size = 'md' } = {}) {
   return `<span class="avatar" data-size="${size}" data-person="${safe(initials)}" aria-hidden="true">${safe(initials)}</span>`;
 }
 
-export function people(team, { size = 'sm', label = '' } = {}) {
-  return `<span class="people" ${label ? `role="img" aria-label="${safe(label)}"` : ''}>${team.map(person => avatar(person, { size })).join('')}</span>`;
-}
-
 export function progress(percent, label = 'Progress') {
   return `<span class="progress" role="img" aria-label="${safe(label)}: ${percent}%"><i style="--value:${percent}%"></i><small>${percent}%</small></span>`;
 }
@@ -49,10 +45,10 @@ export function kbd(keys) {
 
 /* One card.
    surface: panel | paper | tone | glass     size: xs | sm | md | lg
-   Reading order is fixed: overline, title, note, facts, people, progress, footer.
+   Reading order is fixed: overline, title, note, facts, caption, progress, footer.
    The title is the control; its hit area covers the card, and `controls` sit above it. */
 export function card({
-  title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, team, teamLabel, caption,
+  title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, caption,
   percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
 }) {
   const label = `<${heading} class="card-title">${title}</${heading}>`;
@@ -62,7 +58,7 @@ export function card({
     ${target}
     ${note ? `<p class="card-note">${note}</p>` : ''}
     ${facts ? `<dl class="card-facts">${facts.map(([term, value]) => `<div><dt>${safe(term)}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
-    ${team || caption ? `<div class="card-people">${team ? people(team, { label: teamLabel }) : ''}${caption ? `<small>${caption}</small>` : ''}</div>` : ''}
+    ${caption ? `<small class="card-caption">${caption}</small>` : ''}
     ${percent === undefined ? '' : progress(percent)}
     ${html}${media}
     ${footer ? `<div class="card-footer">${footer}</div>` : ''}
@@ -72,10 +68,10 @@ export function card({
 }
 
 /* One row: lead, title and caption, then trailing facts. Used by lists, menus of records, search and quick actions. */
-export function row({ title, caption, lead = '', trail = '', href, attrs = '', current = false, before = '', context = '', tone = '', className = '' }) {
+export function row({ title, caption, lead = '', trail = '', href, attrs = '', current = false, before = '', after = '', context = '', tone = '', className = '', style = '' }) {
   const body = `${lead ? `<span class="row-lead">${lead}</span>` : ''}<span class="row-text"><strong>${title}</strong>${caption ? `<small>${caption}</small>` : ''}</span>${trail ? `<span class="row-trail">${trail}</span>` : ''}`;
   const shared = `class="row-main" ${attrs} ${current ? 'aria-current="page"' : ''}`;
-  return `<div class="row ${tone} ${className}" ${context}>${before}${href ? `<a href="${href}" ${shared}>${body}</a>` : attrs ? `<button type="button" ${shared}>${body}</button>` : `<div class="row-main">${body}</div>`}</div>`;
+  return `<div class="row ${tone} ${className}" ${style ? `style="${style}"` : ''} ${context}>${before}${href ? `<a href="${href}" ${shared}>${body}</a>` : attrs ? `<button type="button" ${shared}>${body}</button>` : `<div class="row-main">${body}</div>`}${after}</div>`;
 }
 
 export function panel(title, body, { action = '', caption = '', className = '', id = '' } = {}) {

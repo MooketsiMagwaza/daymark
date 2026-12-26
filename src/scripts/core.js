@@ -1,4 +1,4 @@
-import { createSuiteState, projectProfiles as projects } from './suite-data.js';
+// Shared vocabulary: icons, task types, dates, and navigation. Nothing here changes while the app runs.
 
 const drawings = {
   chat: '<path d="M20 15a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Zm-12-6h8m-8 4h5"/>',
@@ -40,96 +40,44 @@ const drawings = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3.500v.01"/>',
   keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>',
+  board: '<rect x="3" y="4" width="7" height="6" rx="1.500"/><rect x="14" y="14" width="7" height="6" rx="1.500"/><path d="M10 7h4a3 3 0 0 1 3 3v4"/>',
+  map: '<circle cx="6" cy="7" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="13" cy="18" r="2.500"/><path d="m8.500 7 7-.8M7.200 9.200l4.600 6.600M17 8.300l-3 7.400"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  tag: '<path d="M4 4h8l8 8-8 8-8-8Z"/><path d="M8.500 8.500h.01" stroke-width="3"/>',
+  log: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  minus: '<path d="M5 12h14"/>',
   spark: '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>',
 };
 
 const types = {
-  meeting: { label: 'Meeting', tone: 'yellow', icon: 'video' },
+  task: { label: 'Task', tone: 'lilac', icon: 'task' },
   design: { label: 'Design', tone: 'peach', icon: 'design' },
   focus: { label: 'Focus time', tone: 'mint', icon: 'focus' },
-  task: { label: 'Task', tone: 'lilac', icon: 'doc' },
+  meeting: { label: 'Meeting', tone: 'yellow', icon: 'video' },
 };
-const initialTasks = [
-  { id: 'sync', title: 'Weekly team sync', project: 'Studio Launch', type: 'meeting', date: '2025-05-19', time: '09:30', duration: 45, status: 'open', description: 'Review launch milestones, confirm owners, and call out blockers before the team starts the week.' },
-  { id: 'design', title: 'Homepage design review', project: 'Brand Systems', type: 'design', date: '2025-05-19', time: '11:00', duration: 60, status: 'open', description: 'Walk through the landing page direction and decide which composition to take into the next round.' },
-  { id: 'roadmap', title: 'Q2 roadmap planning', project: 'Studio Launch', type: 'focus', date: '2025-05-19', time: '14:00', duration: 90, status: 'open', description: 'Put the next three releases in order, flag dependencies, and leave room for customer feedback.' },
-  { id: 'brief', title: 'Share launch brief', project: 'Studio Launch', type: 'task', date: '2025-05-20', time: '10:30', duration: 60, status: 'done', description: 'Share the final brief with everyone working on launch week.' },
-  { id: 'audit', title: 'Audit component library', project: 'Brand Systems', type: 'design', date: '2025-05-20', time: '12:30', duration: 120, status: 'open', description: 'Check spacing, states, and naming in the shared component library.' },
-  { id: 'notes', title: 'Update research notes', project: 'Operations', type: 'task', date: '2025-05-21', time: '09:00', duration: 90, status: 'done', description: 'Review interview notes and group them by follow-up question.' },
-  { id: 'demo', title: 'Prototype walkthrough', project: 'Studio Launch', type: 'meeting', date: '2025-05-22', time: '11:30', duration: 90, status: 'open', description: 'Test the main flow and record the changes we agree on.' },
-  { id: 'retro', title: 'Friday studio retro', project: 'Operations', type: 'meeting', date: '2025-05-23', time: '13:30', duration: 60, status: 'done', description: 'Discuss what went well and pick one change to try next week.' },
-];
-const taskPresets = {
-  sync: {
-    checklist: [
-      { label: 'Collect agenda items', done: true },
-      { label: 'Review owners and blockers', done: false },
-    ],
-  },
-  design: {
-    priority: 'high',
-    checklist: [
-      { label: 'Review the page structure', done: true },
-      { label: 'Check the mobile layout', done: true },
-      { label: 'Choose the next direction', done: false },
-    ],
-  },
-  roadmap: {
-    checklist: [
-      { label: 'List the next releases', done: true },
-      { label: 'Settle dependencies', done: false },
-      { label: 'Reserve time for feedback', done: false },
-    ],
-  },
-  audit: {
-    checklist: [
-      { label: 'Check names and spacing', done: false },
-      { label: 'Review component states', done: false },
-    ],
-  },
-};
+const tones = [['yellow', 'Yellow'], ['peach', 'Coral'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
+const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
 
 const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
 const defaults = { name: 'Alex Morgan', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false };
-const demoDay = '2025-05-19';
-const mainNav = [['dashboard','Overview','grid'], ['projects','Projects','folder'], ['timeline','Timeline','calendar'], ['tasks','Issues','task'], ['notes','Notes','doc']];
-const connectNav = [['chat','Chat','chat'], ['mail','Mail','mail'], ['meetings','Meetings','video'], ['activity','Activity','activity']];
-const routeLabels = Object.fromEntries([...mainNav, ...connectNav, ['home','Product home'], ['settings','Settings']].map(([id, label]) => [id, label]));
+const mainNav = [['dashboard', 'Overview', 'grid'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
+const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', welcome: 'Welcome', home: 'Product home' };
+
+// The person's own date. Everything in the product is relative to it.
+const localDate = (value = new Date()) => [value.getFullYear(), value.getMonth() + 1, value.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+const today = localDate();
+const mondayOf = date => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+const isWeekend = date => [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay());
 const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const timeFormat = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
-const timelineStart = 8 * 60;
-const timelineEnd = 18 * 60;
+const timelineStart = 7 * 60;
+const timelineEnd = 23 * 60;
 const slotPixels = 56;
 const compactSlotPixels = 35;
-
-// Demo "today" is Monday, so the current week has one logged day.
-const activityData = {
-  current: [[4,3],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],
-  previous: [[2,3],[4,2],[3,4],[5,3],[4,2],[2,1],[0,1]],
-};
-
-export function createInitialState(route = 'dashboard', saved = {}) {
-  const preferences = { ...defaults, ...saved.preferences };
-  if (!colorModes.some(([key]) => key === preferences.theme)) preferences.theme = defaults.theme;
-  if (!palettes.some(([key]) => key === preferences.palette)) preferences.palette = defaults.palette;
-  return {
-    tasks: (Array.isArray(saved.tasks) ? saved.tasks : initialTasks).map(task => ({
-      ...structuredClone(taskPresets[task.id] || {}), ...task,
-    })),
-    preferences,
-    notificationsRead: saved.notificationsRead ?? false,
-    suite: createSuiteState(saved.suite),
-    issueMode: 'list', noteId: '', channel: 'studio', mailId: '', mailFolder: 'inbox',
-    route,
-    period: 'today', filter: 'all', project: '', week: 0, mobileNav: false,
-    activityRange: 'previous', scheduleView: 'workweek', drafts: {},
-    timelineMode: 'cards', timelineDensity: 'regular', timelineQuery: '', timelineType: 'all',
-    timelineArchive: false, priorityOnly: false,
-  };
-}
 
 function icon(name, size = 20) {
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${drawings[name] || ''}</svg>`;
@@ -154,7 +102,7 @@ function scheduleLabel(task, formatter = dateFormat) {
 }
 
 function friendlyTime(time) {
-  return timeFormat.format(new Date(`${demoDay}T${time}:00Z`));
+  return timeFormat.format(new Date(`2000-01-01T${time}:00Z`));
 }
 
 function minutes(time) {
@@ -167,7 +115,7 @@ function toTime(total) {
 }
 
 function sorted(tasks) {
-  // Unscheduled issues follow scheduled ones.
+  // Tasks without a date follow scheduled ones.
   const key = task => task.date ? task.date + task.time : '9999';
   return [...tasks].sort((left, right) => key(left).localeCompare(key(right)));
 }
@@ -178,9 +126,10 @@ function timelineSlotSize(state) {
 
 const icons = Object.keys(drawings);
 
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
 export {
-  icons,
-  activityData, addDays, colorModes, palettes, dateFormat, demoDay, friendlyDate, friendlyTime, scheduleLabel, icon, mainNav, connectNav,
-  minutes, monthFormat, projects, routeLabels, safe, sorted, timelineEnd, timelineSlotSize,
-  timelineStart, toTime, types,
+  addDays, artworks, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, icons, isWeekend, localDate, mainNav, minutes, mondayOf,
+  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineSlotSize, timelineStart, today, tones, toTime, types,
 };

@@ -9,8 +9,9 @@ const spacing = /(?:^|[;{\s])(?:gap|row-gap|column-gap|padding(?:-[a-z-]+)?|marg
 const tokens = readFileSync('src/styles/tokens.css', 'utf8');
 const defined = new Set([...tokens.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]));
 const all = readdirSync('src/styles').filter(name => name.endsWith('.css'));
+const scripts = readdirSync('src/scripts', { recursive: true }).filter(name => name.endsWith('.js'));
 const runtime = new Set();
-for (const file of [...all.map(name => `src/styles/${name}`), ...readdirSync('src/scripts').map(name => `src/scripts/${name}`), 'src/pages/design.astro']) {
+for (const file of [...all.map(name => `src/styles/${name}`), ...scripts.map(name => `src/scripts/${name}`), 'src/pages/design.astro']) {
   for (const match of readFileSync(file, 'utf8').matchAll(/(--[\w-]+)\s*:/g)) runtime.add(match[1]);
 }
 
@@ -37,12 +38,12 @@ for (const name of all.filter(name => name !== 'tokens.css')) {
 
 // Markup: only ui.js and records.js may write component classes; nothing may write colours.
 const owned = /class="(?:card|chip|button|icon-button|row|emblem|avatar|progress)(?:[ "])/;
-for (const name of readdirSync('src/scripts')) {
+for (const name of scripts) {
   const file = `src/scripts/${name}`;
   readFileSync(file, 'utf8').split('\n').forEach((text, index) => {
     if (/['"`:\s]#[0-9a-f]{6}\b/i.test(text)) report(file, index + 1, 'Raw colour in a script.', text);
     if (/style="[^"]*(?:px|#|rgb)/.test(text.replace(/--[\w-]+:\$\{[^}]+\}[a-z%]*/g, ''))) report(file, index + 1, 'Inline styling. Pass a custom property or add a variant.', text);
-    if (!['ui.js', 'records.js', 'workspace.js', 'templates.js'].includes(name) && owned.test(text) && !/emblem yellow/.test(text)) report(file, index + 1, 'Component markup outside ui.js. Call the function instead.', text);
+    if (!['ui.js', 'records.js', 'frame.js', 'templates.js'].includes(name) && owned.test(text) && !/emblem yellow/.test(text)) report(file, index + 1, 'Component markup outside ui.js. Call the function instead.', text);
   });
 }
 

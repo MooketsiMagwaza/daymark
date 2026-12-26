@@ -1,12 +1,12 @@
 // Rescheduling by pointer. The preview follows the pointer; the dashed target shows where it will land.
-import { dateFormat, friendlyDate, friendlyTime, minutes, safe, timelineEnd, timelineStart, toTime, types } from './data.js';
+import { dateFormat, friendlyDate, friendlyTime, minutes, safe, timelineEnd, timelineStart, toTime, types } from './core.js';
 import { announce } from './overlays.js';
 
 let drag = null;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 // The browser fires a click after a drag. Ignore that one, and no other.
-function ignoreNextClick() {
+export function ignoreNextClick() {
   const stop = event => { event.preventDefault(); event.stopImmediatePropagation(); release(); };
   const release = () => {
     document.removeEventListener('click', stop, true);

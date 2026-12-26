@@ -1,0 +1,86 @@
+// The map draws itself: every project, task, note, file, and tag, joined by the links between them.
+import { plural, safe } from './core.js';
+import { activeProjects, activeTasks } from './data/workspace.js';
+import { button, empty, filterChip, pageHeader, toolbar } from './ui.js';
+
+export const mapKinds = [['task', 'Tasks', 'lilac'], ['note', 'Notes', ''], ['file', 'Files', 'sky'], ['tag', 'Tags', '']];
+const width = 1200;
+const height = 720;
+let cache = { key: '', layout: null };
+
+export function graphOf(db, hidden = []) {
+  const nodes = new Map();
+  const edges = new Map();
+  const shows = kind => !hidden.includes(kind);
+  const add = (id, kind, label, extra = {}) => nodes.set(id, { id, kind, label, links: 0, ...extra });
+  const join = (from, to, strength = 'link') => {
+    if (from === to || !nodes.has(from) || !nodes.has(to)) return;
+    const key = [from, to].sort().join('|');
+    if (edges.has(key)) return;
+    edges.set(key, { from, to, strength });
+    nodes.get(from).links += 1;
+    nodes.get(to).links += 1;
+  };
+  const projects = activeProjects(db);
+  const ids = new Set(projects.map(project => project.id));
+  projects.forEach(project => add(project.id, 'project', project.name, { tone: project.tone }));
+  const groups = [shows('task') && ['task', activeTasks(db).filter(task => task.status !== 'done')], shows('note') && ['note', db.notes], shows('file') && ['file', db.files]].filter(Boolean);
+  for (const [kind, items] of groups) for (const item of items) if (ids.has(item.project)) add(item.id, kind, item.title || item.name || 'Untitled');
+  if (shows('tag')) for (const [, items] of groups) for (const item of items) for (const tag of item.tags) if (nodes.has(item.id) && !nodes.has(`tag:${tag}`)) add(`tag:${tag}`, 'tag', `#${tag}`);
+  for (const [, items] of groups) for (const item of items) {
+    join(item.id, item.parent && nodes.has(item.parent) ? item.parent : item.project, 'member');
+    (item.links || []).forEach(link => join(item.id, link));
+    item.tags.forEach(tag => join(item.id, `tag:${tag}`, 'tag'));
+  }
+  for (const board of db.boards) {
+    const refs = new Map(board.nodes.map(node => [node.id, node.ref]));
+    board.edges.forEach(edge => join(refs.get(edge.from), refs.get(edge.to)));
+  }
+  return { nodes: [...nodes.values()], edges: [...edges.values()] };
+}
+
+// Settles once and stays still: the same workspace always gives the same picture.
+export function arrange({ nodes, edges }) {
+  const spread = Math.sqrt(width * height / Math.max(1, nodes.length)) * .72;
+  const at = nodes.map((node, index) => ({ x: width / 2 + Math.cos(index * 2.4) * (40 + index * 6), y: height / 2 + Math.sin(index * 2.4) * (30 + index * 4) }));
+  const index = new Map(nodes.map((node, position) => [node.id, position]));
+  const lines = edges.map(edge => [index.get(edge.from), index.get(edge.to), edge.strength === 'tag' ? .4 : 1]);
+  // Large maps get fewer rounds, so opening one still feels immediate.
+  const rounds = Math.round(Math.min(130, Math.max(12, 3e6 / (nodes.length ** 2 + 1))));
+  for (let round = 0; round < rounds; round += 1) {
+    const heat = 40 * (1 - round / rounds) + .5;
+    const push = at.map(point => ({ x: (width / 2 - point.x) * 1.2, y: (height / 2 - point.y) * 2.6 }));
+    for (let i = 0; i < at.length; i += 1) for (let j = i + 1; j < at.length; j += 1) {
+      const [dx, dy] = [at[i].x - at[j].x || .1, at[i].y - at[j].y || .1];
+      const force = spread * spread / (dx * dx + dy * dy);
+      push[i].x += dx * force; push[i].y += dy * force; push[j].x -= dx * force; push[j].y -= dy * force;
+    }
+    for (const [i, j, pull] of lines) {
+      const [dx, dy] = [at[j].x - at[i].x, at[j].y - at[i].y];
+      const force = Math.hypot(dx, dy) / spread * .6 * pull;
+      push[i].x += dx * force; push[i].y += dy * force; push[j].x -= dx * force; push[j].y -= dy * force;
+    }
+    at.forEach((point, i) => {
+      const length = Math.hypot(push[i].x, push[i].y) || 1;
+      const step = Math.min(length, heat);
+      point.x = Math.min(width - 90, Math.max(90, point.x + push[i].x / length * step));
+      point.y = Math.min(height - 40, Math.max(28, point.y + push[i].y / length * step));
+    });
+  }
+  return at.map(point => ({ x: Math.round(point.x), y: Math.round(point.y) }));
+}
+
+export function renderMap(db, state) {
+  const graph = graphOf(db, state.mapHidden);
+  const key = JSON.stringify([graph.nodes.map(node => node.id), graph.edges]);
+  if (cache.key !== key) cache = { key, layout: arrange(graph) };
+  const place = new Map(graph.nodes.map((node, index) => [node.id, cache.layout[index]]));
+  const radius = node => node.kind === 'project' ? 20 : Math.min(13, 6 + node.links);
+  const cut = label => label.length > 26 ? `${label.slice(0, 25)}…` : label;
+  return `${pageHeader('Map', { caption: `${plural(graph.nodes.length, 'item')}, ${plural(graph.edges.length, 'connection')}. Drawn from your links, tags, and boards.` })}
+    ${toolbar(mapKinds.map(([kind, label, tone]) => filterChip(label, { tone, pressed: !state.mapHidden.includes(kind), attrs: `data-action="map-kind" data-value="${kind}"` })).join(''))}
+    ${graph.nodes.length ? `<section class="map" aria-label="Map of the workspace"><svg id="map" viewBox="0 0 ${width} ${height}" role="group" aria-label="Connected items">
+      ${graph.edges.map(edge => { const [a, b] = [place.get(edge.from), place.get(edge.to)]; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-strength="${edge.strength}" data-ends="${safe(edge.from)} ${safe(edge.to)}"/>`; }).join('')}
+      ${[...graph.nodes].sort((left, right) => Number(left.kind === 'project') - Number(right.kind === 'project')).map(node => { const { x, y } = place.get(node.id); return `<g class="map-node ${node.tone || mapKinds.find(([kind]) => kind === node.kind)?.[2] || ''}" id="map-${safe(node.id)}" data-kind="${node.kind}" data-map="${safe(node.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${safe(node.label)}, ${plural(node.links, 'connection')}"><circle r="${radius(node)}"/><text y="${radius(node) + 14}">${safe(cut(node.label))}</text></g>`; }).join('')}
+    </svg></section>` : empty('Nothing to map yet', 'Add a project, then link its files, notes, and tasks.', button('New project', { variant: 'primary', glyph: 'plus', attrs: 'data-action="new-project"' }), 'map')}`;
+}

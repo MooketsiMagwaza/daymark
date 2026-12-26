@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createInitialState, sorted } from '../src/scripts/data.js';
-import { projectCard, taskCard, taskRow } from '../src/scripts/records.js';
-import { createViews } from '../src/scripts/workspace.js';
-import { projects, types } from '../src/scripts/data.js';
+import { sorted, types } from '../src/scripts/core.js';
+import { createSample } from '../src/scripts/data/seed.js';
+import { emptyWorkspace, tables } from '../src/scripts/data/workspace.js';
+import { nodeHeight, nodeWidth } from '../src/scripts/data/format.js';
+import { anyRow, projectCard, taskCard, taskRow } from '../src/scripts/records.js';
+import { createState, createViews } from '../src/scripts/frame.js';
+import { freeSpot } from '../src/scripts/board.js';
+import { arrange, graphOf } from '../src/scripts/map.js';
 
 const css = readFileSync('src/styles/tokens.css', 'utf8');
 const block = selector => css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)[1];
@@ -35,29 +39,59 @@ test('selected items, tones, and accents meet 4.5:1', () => {
 test('field outlines meet 3:1', () => {
   for (const [mode, roles] of Object.entries(modes)) assert.ok(contrast(roles['--control-line'], roles['--panel']) >= 3, mode);
 });
+const views = ['tasks', 'files', 'board', 'notes', 'log'];
+const screens = ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'map', 'log', 'settings', 'welcome'];
+const render = (db, route, patch = {}) => createViews(Object.assign(createState(db, route), patch), '/').renderPage();
+
 test('a task keeps its tone at every density', () => {
-  const state = createInitialState();
-  for (const task of state.tasks) for (const density of ['agenda', 'queue', 'board', 'event']) assert.match(taskCard(task, density, { height: 90 }), new RegExp(`class="card ${types[task.type].tone} `));
+  const db = createSample();
+  for (const task of db.tasks) for (const density of ['agenda', 'queue', 'board', 'event']) assert.match(taskCard(db, task, density, { height: 90 }), new RegExp(`class="card ${types[task.type].tone} `));
 });
 test('a project has one tone in the sidebar and on its card', () => {
-  const state = createInitialState('projects');
-  const page = createViews(state, '/').renderPage();
-  for (const project of projects) {
+  const db = createSample();
+  const page = render(db, 'projects');
+  for (const project of db.projects) {
     assert.ok(page.includes(`dot ${project.tone}"></span><span>${project.name}`), project.name);
-    assert.match(projectCard(state, project, '/'), new RegExp(`class="card ${project.tone} `));
+    assert.match(projectCard(db, project, { base: '/', href: () => '#' }), new RegExp(`class="card ${project.tone} `));
   }
 });
-test('text from people is escaped', () => {
-  const state = createInitialState();
-  const task = { ...state.tasks[0], title: '<img src=x onerror=alert(1)>', project: '"><script>', description: '<b>' };
-  for (const html of [taskCard(task, 'queue'), taskCard(task, 'agenda'), taskCard(task, 'event', { height: 90 }), taskRow(task, { check: true })]) assert.doesNotMatch(html, /<img src=x|<script>|<b>/);
+test('text from people is escaped on every screen', () => {
+  const db = createSample();
+  const bad = '"><img src=x onerror=alert(1)><script>';
+  db.projects.forEach(project => { project.name = bad; project.summary = bad; });
+  db.tasks.forEach(task => { task.title = bad; task.description = bad; task.tags = [bad]; });
+  db.notes.forEach(note => { note.title = bad; note.tags = [bad]; note.blocks.forEach(block => { block.text = bad; }); });
+  db.files.forEach(file => { file.name = bad; file.path = bad; file.url = bad; file.note = bad; file.tags = [bad]; });
+  db.boards.forEach(board => board.nodes.forEach(node => { node.text = bad; }));
+  db.log.forEach(entry => { entry.text = bad; });
+  db.settings.name = bad;
+  for (const route of screens) assert.doesNotMatch(render(db, route), /<img src=x|<script>/, route);
+  for (const view of views) assert.doesNotMatch(render(db, 'project', { projectId: 'portfolio', view, fileId: 'f-wireframes', openFolders: { 'd-design': true } }), /<img src=x|<script>/, view);
+  for (const table of ['tasks', 'notes', 'files']) assert.doesNotMatch(anyRow(db, { table, item: db[table][0] }, { pathFor: () => '/' }), /<img src=x|<script>/);
+  assert.doesNotMatch(taskRow(db, db.tasks[0], { check: true }), /<img src=x|<script>/);
 });
-test('every screen renders with no records and with unscheduled issues', () => {
-  for (const route of ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'chat', 'mail', 'meetings', 'activity', 'settings']) {
-    assert.ok(createViews(createInitialState(route, { tasks: [], suite: { notes: [], messages: [], mail: [] } }), '/').renderPage().length > 500, route);
-    const state = createInitialState(route);
-    state.tasks.forEach(task => { task.date = ''; });
-    assert.doesNotMatch(createViews(state, '/').renderPage(), /Invalid|undefined|NaN/, route);
+test('every screen renders full, without dates, and empty', () => {
+  const undated = createSample();
+  undated.tasks.forEach(task => { task.date = ''; });
+  for (const db of [createSample(), undated, emptyWorkspace()]) {
+    for (const route of screens) { const page = render(db, route); assert.ok(page.length > 500, route); assert.doesNotMatch(page, /Invalid|undefined|NaN|\[object/, route); }
+    for (const view of views) assert.doesNotMatch(render(db, 'project', { projectId: 'timer', view }), /Invalid|undefined|NaN|\[object/, view);
   }
+  const bare = createSample();
+  for (const table of tables.slice(1)) bare[table] = [];
+  for (const view of views) assert.doesNotMatch(render(bare, 'project', { projectId: 'timer', view }), /Invalid|undefined|NaN/, view);
   assert.equal(sorted([{ date: '', time: '09:00' }, { date: '2025-05-19', time: '09:00' }])[1].date, '');
+});
+test('board cards are the size the styles say, and new ones never overlap', () => {
+  assert.ok(css.includes(`--node-width: ${nodeWidth}px`) && css.includes(`--node-height: ${nodeHeight}px`));
+  const nodes = [];
+  for (let index = 0; index < 40; index += 1) nodes.push(freeSpot(nodes));
+  for (const a of nodes) for (const b of nodes) if (a !== b) assert.ok(Math.abs(a.x - b.x) >= nodeWidth || Math.abs(a.y - b.y) >= nodeHeight);
+});
+test('the map draws the same picture every time, inside its frame', () => {
+  const graph = graphOf(createSample());
+  const points = arrange(graph);
+  assert.deepEqual(points, arrange(graph));
+  for (const { x, y } of points) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 720);
+  assert.ok(!graphOf(createSample(), ['tag', 'file']).nodes.some(node => ['tag', 'file'].includes(node.kind)));
 });

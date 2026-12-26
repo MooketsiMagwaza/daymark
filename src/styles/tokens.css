@@ -71,6 +71,9 @@
   --panel-width: 440px;
   --dialog-width: 520px;
   --menu-width: 224px;
+  --node-width: 208px; /* board card; data/format.js has the same two numbers */
+  --node-height: 96px;
+  --tree-indent: 20px;
 
   /* Daylight sky, used by the page background as well as the scene. */
   --sky-top: #d0ecfc;

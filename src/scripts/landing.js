@@ -1,30 +1,33 @@
-import { demoDay, projects, sorted } from './data.js';
+import { sorted, today } from './core.js';
+import { activeProjects } from './data/workspace.js';
 import { projectCard, taskCard } from './records.js';
-import { button, card, emblem, icon, row, textLink } from './ui.js';
+import { button, card, emblem, row, textLink } from './ui.js';
 
-export function renderLanding(state, { brand, daylightScene, pathFor, base }) {
-  const today = sorted(state.tasks.filter(task => !task.archived && task.date === demoDay && task.status === 'open')).slice(0, 2);
+export function renderLanding(state, { brand, daylightScene, pathFor, projectHref, base }) {
+  const { db } = state;
+  const agenda = sorted(db.tasks.filter(task => !task.archived && task.date === today && task.status === 'open')).slice(0, 2);
+  const shown = activeProjects(db)[0];
   const enter = (size = 'lg') => button('Open the demo', { variant: 'inverse', size, trailing: 'right', href: pathFor('dashboard'), attrs: 'data-route="dashboard"' });
-  const step = (glyph, tone, title, note, route) => card({ title, note, tone, tag: '', surface: 'paper', size: 'md', heading: 'h3', href: pathFor(route), open: `data-route="${route}"`, html: '', glyph });
-  const truth = (label, caption, glyph, tone) => row({ title: label, caption, lead: emblem(glyph, { size: 'sm', tone }) });
+  const step = (glyph, title, note, view) => card({ title, note, surface: 'paper', size: 'md', heading: 'h3', glyph, ...(shown ? { href: projectHref(shown.id, view), open: `data-route="project" data-record="${shown.id}" data-view="${view}"` } : {}) });
+  const fact = (label, caption, glyph, tone) => row({ title: label, caption, lead: emblem(glyph, { size: 'sm', tone }) });
   const faq = (question, answer) => `<details><summary class="disclosure">${question}</summary><p>${answer}</p></details>`;
   return `<div class="landing on-daylight">
-    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#real">What’s real</a></nav>${enter('md')}</header>
+    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#files">Your files</a></nav>${enter('md')}</header>
     <main id="main" tabindex="-1">
       <section class="landing-hero daylight">${daylightScene()}
-        <div class="landing-copy"><h1>Give work a<br><em>place to land.</em></h1><p>Daymark keeps a small studio’s projects, issues, calendar, and notes in one place.</p>
-          <div class="landing-actions">${enter()}<small>No account. Sample data. Changes stay in this browser.</small></div></div>
-        <div class="card-stack">${today.map(task => taskCard(task, 'agenda')).join('')}</div>
+        <div class="landing-copy"><h1>Give work a<br><em>place to land.</em></h1><p>Daymark shows everything a personal project is made of, and when you will work on it. It runs on your computer and leaves your files where they are.</p>
+          <div class="landing-actions">${enter()}<small>No account. The demo stays in this browser.</small></div></div>
+        <div class="card-stack">${agenda.map(task => taskCard(db, task, 'agenda')).join('')}</div>
       </section>
-      <section class="landing-section" id="how"><h2 class="landing-title">Plan it, place it, and keep the context.</h2>
-        <div class="card-grid">${step('calendar', 'peach', 'See the week, move the work', 'Drag an issue to a new slot. The plan updates with it.', 'timeline')}${step('doc', 'mint', 'Open the note from the message', 'Briefs, issues, and projects point to each other.', 'notes')}${step('activity', 'lilac', 'Check any number', 'Select a total to see the issues behind it.', 'dashboard')}</div></section>
-      <section class="landing-section landing-pair"><div><h2 class="landing-title">Every project in one glance.</h2><p>Progress is completed issues divided by all active issues. Open the card to see which ones.</p>${textLink('See the projects', pathFor('projects'), 'data-route="projects"')}</div>${projectCard(state, projects[0], base)}</section>
-      <section class="landing-section landing-pair" id="real"><div><h2 class="landing-title">What’s real in this demo.</h2><p>Daymark is a working prototype. It has no accounts or server yet, so your team cannot join you here.</p></div>
-        <div class="list">${truth('Works', 'Projects, issues, timeline, notes, search, and settings', 'check', 'mint')}${truth('Simulated', 'Chat, mail, meeting rooms, and logged hours', 'spark', 'yellow')}${truth('Private', 'Nothing you type leaves this browser', 'user', 'sky')}</div></section>
+      <section class="landing-section" id="how"><h2 class="landing-title">Drag a file in. Connect it. Give it a day.</h2>
+        <div class="card-grid">${step('folder', 'Bring in what you have', 'Link folders, files, and web pages. Nothing is moved.', 'files')}${step('board', 'Lay it out', 'Place cards on a board and draw lines between them.', 'board')}${step('calendar', 'Make time for it', 'Drop a card on a day and it is on your timeline.', 'board')}</div></section>
+      ${shown ? `<section class="landing-section landing-pair"><div><h2 class="landing-title">One place per project.</h2><p>Tasks, files, a board, notes, and a log. Progress is finished tasks divided by all tasks.</p>${textLink('See the projects', pathFor('projects'), 'data-route="projects"')}</div>${projectCard(db, shown, { base, href: projectHref })}</section>` : ''}
+      <section class="landing-section landing-pair" id="files"><div><h2 class="landing-title">Your files stay yours.</h2><p>The desktop app keeps its own work as Markdown, JSON, and canvas files in a folder you choose. You can read them without Daymark.</p></div>
+        <div class="list">${fact('Linked', 'Originals are never moved, renamed, or deleted', 'link', 'sky')}${fact('Readable', 'Notes open in any text editor, boards in any JSON Canvas app', 'doc', 'mint')}${fact('Private', 'No account, server, or tracking', 'user', 'lilac')}</div></section>
       <section class="landing-section landing-pair"><h2 class="landing-title">Before you start.</h2>
-        <div class="faq">${faq('Where is my data?', 'In this browser, on this device. Clearing the browser’s site data removes it.')}${faq('Can my team use it?', 'Not yet. There are no accounts, and the people you see are sample data.')}${faq('Can I start over?', 'Yes. Settings has a reset that restores the sample studio, with Undo.')}</div></section>
-      <section class="landing-section landing-close"><h2 class="landing-title">Try it with the sample studio.</h2>${enter()}</section>
+        <div class="faq">${faq('What can the demo do?', 'Everything except linking folders on your computer. Browsers do not allow that reliably, so it needs the desktop app.')}${faq('Can my team use it?', 'No. Daymark is for one person. You can link to the tools your team already uses.')}${faq('How do I back it up?', 'Copy the Daymark folder, or keep it in a synced folder you already have.')}${faq('Is it open source?', 'Yes, under the AGPL.')}</div></section>
+      <section class="landing-section landing-close"><h2 class="landing-title">Try it with three sample projects.</h2>${enter()}</section>
     </main>
-    <footer class="landing-footer"><span>Daymark · A studio workspace prototype</span><a href="${base}design/">Design system</a></footer>
+    <footer class="landing-footer"><span>Daymark · A home for personal projects</span><a href="${base}design/">Design system</a></footer>
   </div>`;
 }

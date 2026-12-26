@@ -64,6 +64,9 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--panel-width` | `440px` |
 | `--dialog-width` | `520px` |
 | `--menu-width` | `224px` |
+| `--node-width` | `208px` |
+| `--node-height` | `96px` |
+| `--tree-indent` | `20px` |
 | `--sky-top` | `#d0ecfc` |
 | `--sky` | `#c0e5f9` |
 | `--sky-clear` | `#c0e5f900` |

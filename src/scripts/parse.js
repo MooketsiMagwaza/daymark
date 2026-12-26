@@ -10,7 +10,7 @@ export function parseTime(text) {
   if (minute > 59 || hour > 23 || (half && (hour > 12 || hour < 1))) return null;
   if (half === 'p' && hour < 12) hour += 12;
   if (half === 'a' && hour === 12) hour = 0;
-  // Without am or pm, 1 to 6 means the afternoon: the workday runs from 8 AM to 6 PM.
+  // Without am or pm, 1 to 6 means the afternoon: few people plan for 3 AM.
   if (!half && hour >= 1 && hour <= 6 && !/^0/.test(match[1])) hour += 12;
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
@@ -29,4 +29,23 @@ export function formatDuration(total) {
   const hours = Math.floor(total / 60);
   const rest = total % 60;
   return [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(' ') || '0m';
+}
+
+export function formatSize(bytes) {
+  if (!Number.isFinite(bytes)) return '';
+  const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+  let size = bytes;
+  let unit = 0;
+  while (size >= 1000 && unit < units.length - 1) { size /= 1000; unit += 1; }
+  return `${unit && size < 10 ? size.toFixed(1) : Math.round(size)} ${units[unit]}`;
+}
+
+// "example.com" becomes "https://example.com/". Anything that is not a web address is refused.
+export function parseUrl(text) {
+  const value = String(text ?? '').trim();
+  if (!value || /\s/.test(value)) return null;
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(value) && !/^[\w.-]+:\d+/.test(value) ? value : `https://${value}`);
+    return ['http:', 'https:'].includes(url.protocol) && (url.hostname.includes('.') || url.hostname === 'localhost') ? url.href : null;
+  } catch { return null; }
 }

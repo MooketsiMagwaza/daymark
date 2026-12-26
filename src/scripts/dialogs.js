@@ -1,0 +1,238 @@
+// The contents of every panel, form, and menu.
+import { artworks, friendlyDate, friendlyTime, icon, mainNav, minutes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineStart, today, tones, toTime, types } from './core.js';
+import { activeProjects, activeTasks, boardOf, connections, find, projectOf, stageLabel, taskKey } from './data/workspace.js';
+import { addDays } from './core.js';
+import { anyRow, fileGlyph, isLate, tagList, taskRows } from './records.js';
+import { resolveNode } from './board.js';
+import { timelineRecords } from './timeline.js';
+import { formatDuration } from './parse.js';
+import { isDialogOpen, keepDraftsWith, openDialog, openPopover, toast } from './overlays.js';
+import { navigate, pathFor, projectHref, state } from './runtime.js';
+import { button, field, iconButton, input, kbd, menu, row, segments, select, textarea } from './ui.js';
+
+export const draftKey = form => `${form.id}:${form.dataset.id || ''}`;
+export const formValues = form => Object.fromEntries(new FormData(form));
+const isDirty = form => [...form.elements].some(control => control.name && (control.tagName === 'SELECT' ? [...control.options].some(option => option.selected !== option.defaultSelected) && control.selectedIndex !== 0 : control.value !== control.defaultValue));
+keepDraftsWith(form => {
+  if (!isDirty(form)) return;
+  state.drafts[draftKey(form)] = formValues(form);
+  toast('Draft kept. Open the form again to continue.');
+});
+const facts = entries => `<dl class="facts">${entries.map(([term, value]) => `<div><dt>${term}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+const actions = (submit, form) => `${button('Cancel', { attrs: 'data-action="discard"' })}${button(submit, { variant: 'primary', type: 'submit', attrs: `form="${form}"` })}`;
+const projectOptions = () => activeProjects(state.db).map(project => [project.id, project.name]);
+export const likelyProject = () => { const known = id => activeProjects(state.db).some(project => project.id === id) && id; return (state.route === 'project' && known(state.projectId)) || known(state.project) || known(state.lastProject) || activeProjects(state.db)[0]?.id || ''; };
+
+// The first gap on a day, starting at nine, or from now if the day is today.
+export function freeTime(date, duration = 60, ignore = '') {
+  const now = new Date();
+  const busy = sorted(state.db.tasks.filter(task => task.date === date && !task.archived && task.id !== ignore)).map(task => [minutes(task.time), minutes(task.time) + task.duration]);
+  const from = Math.max(9 * 60, date === today ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30 : 0);
+  for (let start = from; start + duration <= timelineEnd; start += 30) if (!busy.some(([begin, end]) => start < end && start + duration > begin)) return toTime(start);
+  return toTime(Math.max(timelineStart, Math.min(from, timelineEnd - duration)));
+}
+
+export function openProjectForm(project, trigger, { kicker = '' } = {}) {
+  const values = { name: '', summary: '', target: '', tone: tones[state.db.projects.length % tones.length][0], art: artworks[state.db.projects.length % 3][0], ...project, ...state.drafts[`project-form:${project?.id || ''}`] };
+  openDialog({
+    title: project ? 'Edit project' : 'New project', kicker,
+    body: `<form id="project-form" class="form" data-id="${safe(project?.id)}" novalidate>
+      ${field('Name', input('name', { value: values.name, attrs: 'maxlength="48" autofocus autocomplete="off" placeholder="Garden shed"' }), { name: 'name' })}
+      ${field('What is it for?', textarea('summary', values.summary, { rows: 2, attrs: 'maxlength="200"' }), { name: 'summary', optional: true, help: 'One sentence is enough.' })}
+      <div class="form-grid">${field('Color', select('tone', tones, values.tone), { name: 'tone' })}${field('Due date', input('target', { type: 'date', value: values.target }), { name: 'target', optional: true })}
+        ${field('Artwork', select('art', artworks, values.art), { name: 'art' })}</div></form>`,
+    footer: actions(project ? 'Save changes' : 'Create project', 'project-form'),
+  }, trigger);
+}
+
+export function openTaskForm(task, trigger, preset = {}) {
+  if (!task && !activeProjects(state.db).length) { openProjectForm(null, trigger, { kicker: 'A task belongs to a project, so start with one.' }); return; }
+  const draft = state.drafts[`task-form:${task?.id || ''}`];
+  const day = preset.date ?? (state.route === 'timeline' && state.week ? timelineRecords(state).dates[0] : today);
+  const values = { title: '', project: likelyProject(), type: 'task', duration: 60, priority: 'normal', description: '', url: '', tags: [], checklist: [], date: day, time: day ? freeTime(day) : '09:00', stage: 'todo', ...preset, ...task, ...(task?.status === 'done' ? { stage: 'done' } : {}) };
+  const shown = { ...values, time: friendlyTime(values.time), duration: formatDuration(values.duration), tags: values.tags.join(', '), steps: values.checklist.map(step => step.label).join('\n'), ...draft };
+  const options = projectOptions();
+  if (task && !options.some(([id]) => id === task.project)) options.push([task.project, projectOf(state.db, task.project)?.name || 'Archived']);
+  openDialog({
+    title: task ? 'Edit task' : 'New task',
+    body: `<form id="task-form" class="form" data-id="${safe(task?.id)}" data-links="${safe((values.links || []).join(' '))}" data-from="${safe(preset.from || '')}" novalidate>
+      ${field('Title', input('title', { value: shown.title, attrs: 'maxlength="90" autofocus autocomplete="off" placeholder="Sand the first panel"' }), { name: 'title' })}
+      <div class="form-grid">${field('Project', select('project', options, shown.project), { name: 'project' })}
+        ${field('Type', select('type', Object.entries(types).map(([key, item]) => [key, item.label]), shown.type), { name: 'type' })}
+        ${field('Date', input('date', { type: 'date', value: shown.date, attrs: 'min="2000-01-01" max="2099-12-31"' }), { name: 'date', optional: true, help: 'Leave empty to decide later.' })}
+        ${field('Start', input('time', { value: shown.time, attrs: 'autocomplete="off"' }), { name: 'time', help: 'Try 9:30 or 7pm.' })}</div>
+      <details ${task || draft ? 'open' : ''}><summary>More options</summary><div class="form-grid">
+        ${field('Duration', input('duration', { value: shown.duration, attrs: 'autocomplete="off"' }), { name: 'duration', help: 'Try 45m or 1h 30m.' })}
+        ${field('Status', select('stage', [['todo', 'To do'], ['progress', 'In progress'], ['done', 'Done']], shown.stage), { name: 'stage' })}
+        ${field('Priority', select('priority', [['normal', 'Normal'], ['high', 'High']], shown.priority), { name: 'priority' })}
+        ${field('Tags', input('tags', { value: shown.tags, attrs: 'autocomplete="off"' }), { name: 'tags', optional: true, help: 'Separate with commas.' })}</div>
+        ${field('Link', input('url', { value: shown.url, attrs: 'autocomplete="off" inputmode="url" placeholder="meet.google.com/…"' }), { name: 'url', optional: true, help: 'A call, a page, or an email in your browser.' })}
+        ${field('Steps', textarea('steps', shown.steps, { rows: 2 }), { name: 'steps', optional: true, help: 'One on each line.' })}
+        ${field('Notes', textarea('description', shown.description, { rows: 2, attrs: 'maxlength="2000"' }), { name: 'description', optional: true })}</details></form>`,
+    footer: actions(task ? 'Save changes' : 'Create task', 'task-form'),
+  }, trigger);
+}
+
+export function openTask(task, trigger) {
+  const { db } = state;
+  const kind = types[task.type];
+  const id = safe(task.id);
+  const related = connections(db, task.id);
+  openDialog({
+    kind: 'panel', tone: kind.tone, kicker: `${safe(taskKey(db, task))} · ${kind.label}`, title: safe(task.title),
+    body: `${facts([['Status', task.archived ? 'Archived' : isLate(task) ? `${stageLabel(task)}, late` : stageLabel(task)], ['Project', `<a class="text-link" href="${projectHref(task.project)}" data-route="project" data-record="${safe(task.project)}">${safe(projectOf(db, task.project)?.name || '')}</a>`], ['When', scheduleLabel(task)], ['Duration', formatDuration(task.duration)], ['Priority', task.priority === 'high' ? 'High' : 'Normal'], ...(task.url ? [['Link', `<a class="text-link" href="${safe(task.url)}" target="_blank" rel="noreferrer">${safe(new URL(task.url).hostname)} ${icon('upRight', 14)}</a>`]] : [])])}
+      ${task.description ? `<section><h3>Notes</h3><p>${safe(task.description)}</p></section>` : ''}
+      ${task.checklist.length ? `<section><h3>Steps</h3><div class="checklist">${task.checklist.map((step, index) => `<label><input type="checkbox" data-change="checklist" data-id="${id}" data-index="${index}" ${step.done ? 'checked' : ''} ${task.archived ? 'disabled' : ''}><span>${safe(step.label)}</span></label>`).join('')}</div></section>` : ''}
+      ${related.length ? `<section><h3>Connected to</h3><div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'panel' })).join('')}</div></section>` : ''}
+      ${tagList(task.tags)}`,
+    footer: task.archived ? button('Restore', { variant: 'primary', attrs: `data-action="archive-task" data-id="${id}"` }) :
+      `${iconButton('More actions', 'more', { variant: 'secondary', attrs: `data-popover="task" data-id="${id}" aria-haspopup="menu" aria-expanded="false"` })}${button('Edit', { attrs: `data-action="edit" data-id="${id}"` })}${button(task.status === 'done' ? 'Reopen' : 'Mark done', { variant: 'primary', glyph: 'check', attrs: `data-action="status" data-id="${id}"` })}`,
+  }, trigger);
+}
+
+const folderOptions = (project, except) => {
+  const files = state.db.files.filter(file => file.project === project && file.kind === 'folder');
+  const inside = id => { for (let at = id, steps = 0; at && steps < 50; at = find(state.db, 'files', at)?.parent, steps += 1) if (at === except) return true; return false; };
+  return [['', 'Top level'], ...files.filter(file => !except || !inside(file.id)).map(file => [file.id, file.name])];
+};
+export function openFileForm(file, kind, trigger) {
+  const isLink = (file?.kind || kind) === 'link';
+  const project = file?.project || likelyProject();
+  const values = { name: '', url: '', parent: '', note: '', ...file, tags: file?.tags.join(', ') || '', ...state.drafts[`file-form:${file?.id || kind}`] };
+  openDialog({
+    title: file ? 'Edit details' : isLink ? 'Add a web link' : 'New folder',
+    body: `<form id="file-form" class="form" data-id="${safe(file?.id || kind)}" data-kind="${file?.kind || kind}" data-project="${safe(project)}" novalidate>
+      ${isLink ? field('Address', input('url', { value: values.url, attrs: 'autofocus autocomplete="off" inputmode="url" placeholder="example.com/page"' }), { name: 'url' }) : ''}
+      ${field(isLink ? 'Name' : 'Name', input('name', { value: values.name, attrs: `maxlength="120" autocomplete="off" ${isLink ? '' : 'autofocus'}` }), { name: 'name', optional: isLink, help: file?.path ? 'Changes the name shown here, not the file itself.' : '' })}
+      <div class="form-grid">${field('In folder', select('parent', folderOptions(project, file?.id), values.parent), { name: 'parent' })}${field('Tags', input('tags', { value: values.tags, attrs: 'autocomplete="off"' }), { name: 'tags', optional: true, help: 'Separate with commas.' })}</div>
+      ${field('Note', textarea('note', values.note, { rows: 2, attrs: 'maxlength="500"' }), { name: 'note', optional: true })}</form>`,
+    footer: actions(file ? 'Save changes' : isLink ? 'Add link' : 'Create folder', 'file-form'),
+  }, trigger);
+}
+export function openTagForm(note, trigger) {
+  openDialog({ title: 'Tags', body: `<form id="tag-form" class="form" data-id="${safe(note.id)}" novalidate>${field('Tags', input('tags', { value: note.tags.join(', '), attrs: 'autofocus autocomplete="off"' }), { name: 'tags', optional: true, help: 'Separate with commas.' })}</form>`, footer: actions('Save tags', 'tag-form') }, trigger);
+}
+export function openCardForm(node, trigger) {
+  openDialog({ title: node ? 'Edit card' : 'New card', body: `<form id="card-form" class="form" data-id="${safe(node?.id)}" novalidate>${field('Text', textarea('text', state.drafts[`card-form:${node?.id || ''}`]?.text ?? node?.text, { rows: 3, attrs: 'maxlength="280" autofocus' }), { name: 'text', help: 'Ctrl+Enter saves.' })}</form>`, footer: actions(node ? 'Save card' : 'Add card', 'card-form') }, trigger);
+}
+export function openConnectForm(node, trigger) {
+  const board = boardOf(state.db, state.projectId);
+  const linked = new Set(board.edges.flatMap(edge => edge.from === node.id ? [edge.to] : edge.to === node.id ? [edge.from] : []));
+  const options = board.nodes.filter(item => item.id !== node.id && !linked.has(item.id)).map(item => [item.id, resolveNode(state.db, item)?.title]).filter(([, title]) => title);
+  if (!options.length) { toast(board.nodes.length < 2 ? 'Add another card to connect to' : 'It is connected to every card'); return; }
+  openDialog({ title: 'Connect card', kicker: 'Or drag the link button onto another card.', body: `<form id="connect-form" class="form" data-id="${safe(node.id)}" novalidate>${field('Connect to', select('to', options, options[0][0], { attrs: 'autofocus' }), { name: 'to' })}</form>`, footer: actions('Connect', 'connect-form') }, trigger);
+}
+
+export function openMetric(key, value, trigger) {
+  const { db } = state;
+  const all = activeTasks(db);
+  const isWeek = state.period === 'week';
+  const end = isWeek ? addDays(today, 6) : today;
+  const range = sorted(all.filter(task => task.date && task.date >= today && task.date <= end));
+  const when = isWeek ? 'in the next 7 days' : 'today';
+  const minutesOf = tasks => formatDuration(tasks.reduce((sum, task) => sum + task.duration, 0));
+  let tasks;
+  let title;
+  let detail;
+  if (key.startsWith('schedule-')) {
+    const { tasks: visible } = timelineRecords(state);
+    tasks = key === 'schedule-day' ? visible.filter(task => task.date === value) : visible;
+    title = { 'schedule-progress': 'Progress', 'schedule-mix': 'Work mix', 'schedule-plan': 'Planned time', 'schedule-day': friendlyDate(value || today) }[key];
+    detail = key === 'schedule-progress' ? `${tasks.filter(task => task.status === 'done').length} of ${plural(tasks.length, 'visible task')} done.` : key === 'schedule-mix' ? facts(Object.entries(types).map(([type, kind]) => [kind.label, tasks.filter(task => task.type === type).length])) : `${minutesOf(tasks)} planned. Tasks at the same time each count.`;
+  } else {
+    [title, tasks, detail] = {
+      open: () => { const list = range.filter(task => task.status === 'open'); return ['Open', list, `${plural(list.length, 'open task')} ${when}.`]; },
+      done: () => { const list = range.filter(task => task.status === 'done'); return ['Done', list, `${list.length} of ${plural(range.length, 'task')} ${when}.`]; },
+      planned: () => ['Planned', range, `${minutesOf(range)} ${when}, finished work included.`],
+      late: () => { const list = sorted(all.filter(isLate)); return ['Late', list, list.length ? 'Their day has passed. Open one to reschedule it.' : 'Nothing is late.']; },
+      loose: () => { const list = all.filter(task => !task.date && task.status === 'open'); return ['Without a date', list, list.length ? 'Open one to give it a day.' : 'Every open task has a date.']; },
+      finished: () => { const list = all.filter(task => task.doneOn && task.doneOn >= addDays(today, -6)).sort((left, right) => right.doneOn.localeCompare(left.doneOn)); return ['Finished', list, `${plural(list.length, 'task')} in the last 7 days.`]; },
+    }[key]();
+  }
+  openDialog({ kind: 'panel', kicker: 'Where this number comes from', title, body: `${detail.startsWith('<') ? detail : `<p>${detail}</p>`}${tasks.length ? taskRows(db, tasks, 'metric') : ''}` }, trigger);
+}
+
+const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Overview', ['G', 'O']], ['Projects', ['G', 'P']], ['Timeline', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Move a board card', ['Arrows']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
+export function openShortcuts(trigger) {
+  openDialog({ title: 'Keyboard shortcuts', body: `<div class="shortcuts">${shortcuts.map(([label, keys]) => `<div><span>${label}</span>${kbd(keys)}</div>`).join('')}</div>` }, trigger);
+}
+
+export function searchResults(query = '') {
+  const { db } = state;
+  const term = query.trim().toLowerCase();
+  const has = text => text.toLowerCase().includes(term);
+  const tags = item => item.tags.map(tag => `#${tag}`).join(' ');
+  const visible = new Set(activeProjects(db).map(project => project.id));
+  const group = (title, rows) => rows.length ? `<section><h3>${title}</h3><div class="list list-plain">${rows.join('')}</div></section>` : '';
+  const projects = activeProjects(db).filter(project => has(`${project.name} ${project.key} ${project.summary}`)).slice(0, 4);
+  const tasks = activeTasks(db).filter(task => has(`${taskKey(db, task)} ${task.title} ${task.description} ${tags(task)}`)).slice(0, term ? 6 : 3);
+  const notes = term ? db.notes.filter(note => visible.has(note.project) && has(`${note.title} ${note.blocks.map(block => block.text).join(' ')} ${tags(note)}`)).slice(0, 4) : [];
+  const files = term ? db.files.filter(file => visible.has(file.project) && has(`${file.name} ${file.url} ${file.note} ${tags(file)}`)).slice(0, 5) : [];
+  const log = term ? db.log.filter(entry => entry.kind === 'note' && visible.has(entry.project) && has(entry.text)).slice(-3).reverse() : [];
+  const pages = [...mainNav.map(([route]) => route), 'settings'].filter(route => has(routeLabels[route]));
+  const nameOf = item => safe(projectOf(db, item.project)?.name || '');
+  return group('Projects', projects.map(project => row({ title: safe(project.name), caption: safe(project.summary), lead: `<span class="dot ${project.tone}"></span>`, href: projectHref(project.id), attrs: `data-route="project" data-record="${safe(project.id)}"` }))) +
+    group('Tasks', tasks.map(task => row({ title: safe(task.title), caption: `${safe(taskKey(db, task))} · ${nameOf(task)}`, lead: icon(types[task.type].icon, 16), attrs: `data-task="${safe(task.id)}"` }))) +
+    group('Notes', notes.map(note => row({ title: safe(note.title || 'Untitled'), caption: nameOf(note), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: `data-route="notes" data-record="${safe(note.id)}"` }))) +
+    group('Files', files.map(file => row({ title: safe(file.name), caption: nameOf(file), lead: icon(fileGlyph(file), 16), attrs: `data-file="${safe(file.id)}"` }))) +
+    group('Log', log.map(entry => row({ title: safe(entry.text), caption: nameOf(entry), lead: icon('log', 16), href: projectHref(entry.project, 'log'), attrs: `data-route="project" data-record="${safe(entry.project)}" data-view="log"` }))) +
+    group('Go to', pages.map(route => row({ title: routeLabels[route], lead: icon('right', 16), href: pathFor(route), attrs: `data-route="${route}"` }))) +
+    (term && !term.startsWith('#') ? group('Create', [row({ title: `New task “${safe(query.trim())}”`, lead: icon('plus', 16), attrs: `data-action="new-named" data-value="${safe(query.trim())}"` })]) : '');
+}
+export function openSearch(trigger, query = '') {
+  if (isDialogOpen()) return;
+  openDialog({ kind: 'search', bare: true, body: `<h2 class="sr-only" id="dialog-title">Search</h2><div class="search-head"><label class="search-box">${icon('search', 20)}<input id="search-input" type="search" aria-label="Search projects, tasks, notes, and files" placeholder="Search everything" autocomplete="off" value="${safe(query)}" autofocus></label></div><div id="search-results" class="search-results">${searchResults(query)}</div>` }, trigger);
+}
+
+/* ---------- Menus: the ⋯ button and right-click open the same one ---------- */
+
+const item = (label, glyph, action, id, extra = {}) => ({ label, glyph, attrs: `data-action="${action}" data-id="${safe(id)}" ${extra.attrs || ''}`, danger: extra.danger });
+const menus = {
+  task(id) {
+    const task = find(state.db, 'tasks', id);
+    if (!task) return null;
+    if (task.archived) return [item('Restore', 'archive', 'archive-task', id), '-', item('Delete', 'trash', 'delete-task', id, { danger: true })];
+    return [{ label: 'Open', glyph: 'upRight', attrs: `data-task="${safe(id)}"` }, item(task.date ? 'Edit or reschedule' : 'Give it a day', 'calendar', 'edit', id), item(task.status === 'done' ? 'Reopen' : 'Mark done', 'check', 'status', id), item(task.priority === 'high' ? 'Clear priority' : 'Mark as priority', 'flag', 'priority', id), ...(state.desktop ? [] : [item('Copy link', 'link', 'copy-link', id)]), '-', item('Archive', 'archive', 'archive-task', id), item('Delete', 'trash', 'delete-task', id, { danger: true })];
+  },
+  project(id) {
+    const project = projectOf(state.db, id);
+    return project && [{ label: 'Open board', glyph: 'board', attrs: `data-route="project" data-record="${safe(id)}" data-view="board"` }, item('Show in timeline', 'calendar', 'project-timeline', id), { label: 'New task here', glyph: 'plus', attrs: `data-action="new" data-project="${safe(id)}"` }, item('Edit project', 'settings', 'edit-project', id), '-', item(project.archived ? 'Restore' : 'Archive', 'archive', 'archive-project', id), item('Delete', 'trash', 'delete-project', id, { danger: true })];
+  },
+  note: id => [item('Edit tags', 'tag', 'edit-tags', id), item('Plan time for it', 'calendar', 'note-task', id), item('Put on board', 'board', 'note-to-board', id), '-', item('Delete note', 'trash', 'delete-note', id, { danger: true })],
+  file(id) {
+    const file = find(state.db, 'files', id);
+    if (!file) return null;
+    return [...(file.kind === 'link' || state.desktop ? [item('Open', 'upRight', 'open-file', id)] : []), ...(state.desktop && file.path ? [item('Show in file manager', 'folder', 'reveal-file', id)] : []), item('Edit details', 'settings', 'edit-file', id), item('Copy location', 'link', 'copy-path', id), item('Plan time for it', 'calendar', 'file-task', id), item('Put on board', 'board', 'file-to-board', id), '-', item('Remove from Daymark', 'trash', 'delete-file', id, { danger: true })];
+  },
+  node(id) {
+    const board = boardOf(state.db, state.projectId);
+    const node = board.nodes.find(entry => entry.id === id);
+    if (!node) return null;
+    const edges = board.edges.filter(edge => edge.from === id || edge.to === id);
+    return [item('Connect to…', 'link', 'connect-form', id), ...edges.slice(0, 5).map(edge => { const other = board.nodes.find(entry => entry.id === (edge.from === id ? edge.to : edge.from)); return item(`Disconnect ${(resolveNode(state.db, other)?.title || 'card').slice(0, 24)}`, 'minus', 'disconnect', edge.id); }), item(node.kind === 'task' ? 'Give it a day' : 'Plan time for it', 'calendar', 'node-task', id), ...(node.kind === 'text' ? [item('Edit text', 'doc', 'edit-card', id)] : []), '-', item(node.kind === 'text' ? 'Delete card' : 'Take off the board', 'trash', 'remove-node', id, { danger: true })];
+  },
+  entry: id => [item('Copy text', 'doc', 'copy-entry', id), '-', item('Delete', 'trash', 'delete-entry', id, { danger: true })],
+  edge: id => [item('Remove connection', 'trash', 'disconnect', id, { danger: true })],
+  'add-files': () => state.desktop ? [item('Link files', 'file', 'pick-files', ''), item('Link a folder', 'folder', 'pick-folder', ''), item('Keep a copy of files', 'archive', 'copy-files', ''), '-', item('Add a web link', 'globe', 'new-link', ''), item('New folder', 'plus', 'new-folder', '')] : [item('Add a web link', 'globe', 'new-link', ''), item('New folder', 'plus', 'new-folder', '')],
+};
+const infos = {
+  plan: anchor => ['Day details', `<strong>${friendlyDate(anchor.dataset.date)}</strong><p>${anchor.dataset.planned} planned · ${anchor.dataset.done} done</p>${button('View tasks', { size: 'sm', attrs: `data-metric="schedule-day" data-value="${anchor.dataset.date}"` })}`],
+  'timeline-settings': () => ['View options', `<div class="form">${segments([['workweek', 'Workweek'], ['full', 'Full week']], state.scheduleView, 'schedule-view', 'Days shown')}${segments([['regular', 'Comfortable'], ['compact', 'Compact']], state.timelineDensity, 'timeline-density', 'Row height')}${button(state.timelineArchive ? 'Back to the schedule' : 'Show archive', { glyph: 'archive', attrs: 'data-action="timeline-archive"' })}${button('Reset view', { glyph: 'refresh', attrs: 'data-action="timeline-reset"' })}</div>`],
+};
+export function openFor(kind, trigger, id, point) {
+  if (menus[kind]) {
+    const entries = menus[kind](id);
+    if (entries) openPopover(trigger, { kind: 'menu', label: 'Actions', body: menu('Actions', entries), point });
+    return;
+  }
+  const [label, body] = infos[kind](trigger);
+  openPopover(trigger, { label, body });
+}
+export function openMapItem(id, trigger) {
+  const { db } = state;
+  if (id.startsWith('tag:')) { openSearch(trigger, `#${id.slice(4)}`); return null; }
+  if (projectOf(db, id)) return navigate('project', { record: id });
+  if (find(db, 'tasks', id)) return openTask(find(db, 'tasks', id), trigger);
+  if (find(db, 'notes', id)) return navigate('notes', { record: id });
+  return 'file';
+}

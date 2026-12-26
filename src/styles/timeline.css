@@ -4,6 +4,8 @@
 .timeline-main { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 .timeline .page-header { min-height: 0; margin-bottom: var(--space-3); }
 .timeline .page-header h1 { white-space: nowrap; }
+.timeline .search-box { width: 144px; }
+.timeline .toolbar select { width: 128px; }
 .timeline .toolbar { margin-bottom: var(--space-3); }
 .calendar { min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-lg); scrollbar-width: thin; }
 .calendar-grid { display: grid; grid-template-columns: 56px repeat(var(--days), minmax(112px, 1fr)); }
@@ -24,7 +26,7 @@
 .event .drag-handle { cursor: grab; touch-action: none; }
 .event.drag-source { opacity: .3; }
 .calendar-grid[data-mode="blocks"] .event { border-left: 4px solid var(--tone-line); border-radius: var(--radius-xs); }
-.calendar-grid[data-mode="blocks"] .card-people { display: none; }
+.calendar-grid[data-mode="blocks"] .card-caption { display: none; }
 .timeline-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 .timeline-stats .panel { padding: var(--space-3) var(--space-4); }
 .timeline-stats .section-header { margin-bottom: var(--space-2); }

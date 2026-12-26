@@ -1,0 +1,157 @@
+// How a workspace looks on disk. One ordinary folder per project, readable without Daymark:
+//   <project>/project.json   details, tasks, and links to files
+//   <project>/notes/*.md     notes
+//   <project>/board.canvas   JSON Canvas 1.0, opens in other apps
+//   <project>/log.json       the log
+//   .daymark/settings.json   preferences
+import { SCHEMA, boardOf, find, repair } from './workspace.js';
+
+export const nodeWidth = 208;
+export const nodeHeight = 96;
+
+export function slug(value, fallback = 'untitled') {
+  // Letters of any language are kept. Characters that Windows, macOS, or Linux refuse are not.
+  const name = String(value).normalize('NFC').replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+  return !name || /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name) ? `${fallback}${name ? ` ${name}` : ''}` : name;
+}
+function unique(name, taken) {
+  let result = name;
+  for (let index = 2; taken.has(result.toLowerCase()); index += 1) result = `${name} ${index}`;
+  taken.add(result.toLowerCase());
+  return result;
+}
+
+export function noteToMarkdown(note) {
+  const head = ['---', `id: ${note.id}`, ...(note.tags.length ? [`tags: [${note.tags.join(', ')}]`] : []), '---', '', `# ${note.title.replace(/\n/g, ' ')}`, ''];
+  const body = note.blocks.map(block => block.type === 'heading' ? `## ${block.text.replace(/\n/g, ' ')}\n` : block.type === 'check' ? `- [${block.done ? 'x' : ' '}] ${block.text.replace(/\n/g, ' ')}` : `${block.text}\n`);
+  return `${[...head, ...body].join('\n').trimEnd()}\n`;
+}
+
+export function markdownToNote(source, path) {
+  let rest = source.replace(/\r\n/g, '\n').replace(/^\uFEFF/, '');
+  const note = { id: `file:${path}`, title: '', tags: [], blocks: [] };
+  const front = rest.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (front) {
+    rest = rest.slice(front[0].length);
+    note.id = front[1].match(/^id:\s*(.+)$/m)?.[1].trim() || note.id;
+    note.tags = (front[1].match(/^tags:\s*\[?([^\]\n]*)\]?$/m)?.[1] || '').split(',').map(tag => tag.trim()).filter(Boolean);
+  }
+  let paragraph = [];
+  const flush = () => { const text = paragraph.join('\n').trim(); if (text) note.blocks.push({ type: 'text', text }); paragraph = []; };
+  let fenced = false;
+  for (const line of rest.split('\n')) {
+    if (/^```/.test(line)) fenced = !fenced;
+    const heading = !fenced && line.match(/^(#{1,6})\s+(.*)$/);
+    const check = !fenced && line.match(/^\s*[-*]\s+\[([ xX])\]\s?(.*)$/);
+    if (heading && heading[1] === '#' && !note.title && !note.blocks.length && !paragraph.join('').trim()) { note.title = heading[2]; paragraph = []; }
+    else if (heading) { flush(); note.blocks.push({ type: 'heading', text: heading[2] }); }
+    else if (check) { flush(); note.blocks.push({ type: 'check', text: check[2], done: check[1] !== ' ' }); }
+    else if (!line.trim() && !fenced) flush();
+    else paragraph.push(line);
+  }
+  flush();
+  if (!note.title) note.title = path.split('/').at(-1).replace(/\.md$/i, '');
+  if (!note.blocks.length) note.blocks.push({ type: 'text', text: '' });
+  return note;
+}
+
+const canvasColor = { peach: '1', yellow: '3', mint: '4', sky: '5', lilac: '6' };
+export function boardToCanvas(db, project, notePaths) {
+  const { nodes, edges } = boardOf(db, project.id);
+  return `${JSON.stringify({
+    nodes: nodes.map(node => {
+      const base = { id: node.id, x: node.x, y: node.y, width: nodeWidth, height: nodeHeight, daymark: { kind: node.kind, ref: node.ref || undefined } };
+      const file = node.kind === 'file' && find(db, 'files', node.ref);
+      const task = node.kind === 'task' && find(db, 'tasks', node.ref);
+      if (node.kind === 'note') return { ...base, type: 'file', file: notePaths.get(node.ref) || '' };
+      if (file && file.kind === 'link') return { ...base, type: 'link', url: file.url };
+      if (file) return { ...base, type: 'file', file: file.path };
+      return { ...base, type: 'text', text: task ? task.title : node.text, ...(task ? { color: canvasColor.lilac } : {}) };
+    }),
+    edges: edges.map(edge => ({ id: edge.id, fromNode: edge.from, toNode: edge.to })),
+  }, null, 2)}\n`;
+}
+
+// Returns Map(path -> { id, text }). The id lets a renamed note be moved instead of deleted and rewritten.
+export function toFiles(db, reserved = []) {
+  const files = new Map();
+  const dirs = new Set(['.daymark', ...reserved]);
+  for (const project of db.projects) {
+    const dir = unique(project.dir || slug(project.name, 'project'), dirs);
+    project.dir = dir;
+    const notePaths = new Map();
+    const names = new Set();
+    for (const note of db.notes.filter(item => item.project === project.id)) {
+      const path = `${dir}/notes/${unique(slug(note.title), names)}.md`;
+      notePaths.set(note.id, path.slice(dir.length + 1));
+      files.set(path, { id: `note:${note.id}`, text: noteToMarkdown(note) });
+    }
+    const own = table => db[table].filter(item => item.project === project.id).map(({ project: owner, ...item }) => item);
+    const { dir: folder, ...details } = project;
+    files.set(`${dir}/project.json`, { id: `project:${project.id}`, text: `${JSON.stringify({ daymark: SCHEMA, ...details, tasks: own('tasks'), files: own('files') }, null, 2)}\n` });
+    if (boardOf(db, project.id).nodes.length) files.set(`${dir}/board.canvas`, { id: `board:${project.id}`, text: boardToCanvas(db, project, notePaths) });
+    const log = own('log');
+    if (log.length) files.set(`${dir}/log.json`, { id: `log:${project.id}`, text: `${JSON.stringify(log, null, 2)}\n` });
+  }
+  files.set('.daymark/settings.json', { id: 'settings', text: `${JSON.stringify(db.settings, null, 2)}\n` });
+  return files;
+}
+
+// `entries` is [{ path, text }]. Files that cannot be read are reported, never overwritten.
+export function fromFiles(entries) {
+  const raw = { projects: [], tasks: [], notes: [], files: [], boards: [], log: [] };
+  const unreadable = [];
+  const byPath = new Map(entries.map(entry => [entry.path, entry.text]));
+  const json = path => { try { return JSON.parse(byPath.get(path)); } catch { unreadable.push(path); return null; } };
+  for (const { path } of entries) {
+    const dir = path.match(/^([^/]+)\/project\.json$/)?.[1];
+    if (!dir) continue;
+    const details = json(path);
+    if (!details?.id) { if (details) unreadable.push(path); continue; }
+    const { tasks, files, daymark, ...project } = details;
+    const own = list => (Array.isArray(list) ? list : []).map(item => ({ ...item, project: project.id }));
+    raw.projects.push({ ...project, dir });
+    raw.tasks.push(...own(tasks));
+    raw.files.push(...own(files));
+    if (byPath.has(`${dir}/log.json`)) raw.log.push(...own(json(`${dir}/log.json`)));
+    const notes = new Map();
+    for (const entry of entries) {
+      if (!entry.path.startsWith(`${dir}/notes/`) || !/\.md$/i.test(entry.path)) continue;
+      const note = { ...markdownToNote(entry.text, entry.path), project: project.id };
+      raw.notes.push(note);
+      notes.set(entry.path.slice(dir.length + 1), note.id);
+    }
+    const canvas = byPath.has(`${dir}/board.canvas`) && json(`${dir}/board.canvas`);
+    if (canvas) raw.boards.push({
+      id: project.id,
+      nodes: (canvas.nodes || []).map(node => {
+        const place = { id: node.id, x: node.x, y: node.y };
+        if (node.daymark?.ref) return { ...place, kind: node.daymark.kind, ref: node.daymark.ref };
+        // Cards added in another app: match a note by its path, otherwise keep the words.
+        if (node.type === 'file' && notes.has(node.file)) return { ...place, kind: 'note', ref: notes.get(node.file) };
+        return { ...place, kind: 'text', text: node.text || node.label || node.url || node.file || '' };
+      }),
+      edges: (canvas.edges || []).map(edge => ({ id: edge.id, from: edge.fromNode, to: edge.toNode })),
+    });
+  }
+  if (byPath.has('.daymark/settings.json')) raw.settings = json('.daymark/settings.json') || undefined;
+  return { db: repair(raw), unreadable };
+}
+
+// The smallest set of file operations that turns one saved state into the next.
+export function planWrites(before, after) {
+  const operations = [];
+  const oldPaths = new Map([...before].map(([path, entry]) => [entry.id, path]));
+  const kept = new Set([...after.values()].map(entry => entry.id));
+  const moves = [...after].map(([path, entry]) => ({ kind: 'move', from: oldPaths.get(entry.id), path })).filter(move => move.from && move.from !== move.path);
+  // When names are swapped, step through a temporary name so neither file lands on the other.
+  if (moves.some(move => before.has(move.path))) {
+    operations.push(...moves.map((move, index) => ({ kind: 'move', from: move.from, path: `.daymark/moving/${index}` })), ...moves.map((move, index) => ({ kind: 'move', from: `.daymark/moving/${index}`, path: move.path })));
+  } else operations.push(...moves);
+  for (const [path, entry] of before) if (!kept.has(entry.id)) operations.unshift({ kind: 'trash', path });
+  for (const [path, entry] of after) {
+    const from = oldPaths.get(entry.id);
+    if (!from || before.get(from).text !== entry.text) operations.push({ kind: 'write', path, text: entry.text, was: from ? before.get(from).text : null });
+  }
+  return operations;
+}

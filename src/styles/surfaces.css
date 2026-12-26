@@ -25,8 +25,7 @@
 .card-facts { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--space-3); padding: var(--space-3) var(--space-10) 0 0; border-top: 1px solid var(--line); }
 .card-facts dt { color: var(--muted); font-size: var(--text-2xs); }
 .card-facts dd { font-size: var(--text-sm); font-weight: var(--weight-strong); }
-.card-people { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.card-people small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-arrow { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--raised); transition: background var(--dur-feedback), color var(--dur-feedback); }
 .card:hover > .card-arrow { background: var(--inverse); color: var(--inverse-text); }
 .card-controls { position: absolute; z-index: var(--z-raised); top: var(--space-2); right: var(--space-2); display: flex; align-items: center; }
@@ -34,7 +33,7 @@
 .card-media { position: absolute; z-index: -1; object-fit: contain; pointer-events: none; }
 .card[data-size="xs"] { gap: var(--space-0); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
 .card[data-size="xs"] .card-title { display: -webkit-box; overflow: hidden; font-size: var(--text-xs); line-height: var(--leading-snug); letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.card[data-size="xs"] :is(.card-overline, .card-people small) { font-size: var(--text-2xs); }
+.card[data-size="xs"] :is(.card-overline, .card-caption) { font-size: var(--text-2xs); }
 .card[data-size="xs"] .card-top { gap: var(--space-1); }
 .card[data-size="xs"] .card-open::after { border-radius: var(--radius-sm); }
 .card[data-size="sm"] { padding: var(--space-3); border-radius: var(--radius-md); }
@@ -88,7 +87,7 @@
 .table thead th { position: sticky; top: 0; z-index: var(--z-raised); height: var(--row-compact); background: var(--sidebar); color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-strong); }
 .table .number { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* Split: list on the left, record on the right. Notes, Chat and Mail share it. */
+/* Split: list on the left, record on the right. Notes and Files share it. */
 .split { flex: 1; display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 480px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }
 .split-list { min-width: 0; padding: var(--space-3); overflow: auto; border-right: 1px solid var(--line); background: var(--sidebar); }
 .split-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: var(--space-6); overflow: auto; }
@@ -99,6 +98,9 @@
 .empty .button { margin-top: var(--space-2); }
 .banner { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--tone, var(--raised)); color: var(--tone-ink, var(--text)); font-size: var(--text-sm); }
 .banner > span { flex: 1; }
+
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.path { overflow-wrap: anywhere; }
 
 /* Skeletons keep the exact size of what replaces them. */
 .skeleton { position: relative; display: block; overflow: hidden; width: 100%; height: 14px; border-radius: var(--radius-xs); background: var(--skeleton); }
