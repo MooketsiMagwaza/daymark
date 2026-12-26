@@ -1,0 +1,21 @@
+.chart { margin-top: 15px; padding: 15px 16px 12px; }
+.chart-header { display: flex; justify-content: space-between; gap: 12px; }
+.chart h2 { font-size: 16px; }
+.chart-header p { color: var(--quiet); font-size: 11px; margin-top: 3px; }
+.chart-legend { display: flex; gap: 13px; margin: 12px 0; color: var(--muted); font-size: 10px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend i { width: 7px; height: 7px; border-radius: 2px; background: var(--chart-focus); }
+.chart-legend span + span i { background: var(--chart-collaboration); }
+.chart-body { --chart-height: 112px; display: grid; grid-template-columns: 23px minmax(0, 1fr); gap: 6px; }
+.chart-axis { display: flex; flex-direction: column; justify-content: space-between; align-items: start; height: var(--chart-height); transform: translateY(-5px); color: var(--muted); font-size: 9px; }
+.chart-plot { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.chart-grid { position: absolute; inset: 0 0 auto; height: var(--chart-height); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.chart-grid i { height: 1px; background: var(--line); }
+.chart-day { min-width: 0; padding: 0 2px; position: relative; border: 0; background: transparent; border-radius: 8px; color: var(--muted); }
+.chart-day .bars { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: var(--chart-height); }
+.chart-day i { display: block; width: min(27%, 18px); height: calc(var(--hours) * 12.5%); border-radius: 4px 4px 2px 2px; background: var(--chart-focus); transform-origin: bottom center; transition: filter var(--fast), transform var(--medium) var(--curve); }
+.chart-day i + i { background: var(--chart-collaboration); }
+.chart-day:hover i, .chart-day:focus-visible i { filter: brightness(1.22); transform: scaleX(1.14); }
+.chart-day small { display: block; padding-top: 5px; font-size: 9px; }
+.activity-metrics { margin-bottom: 16px; }
+.activity-metrics + .chart .chart-body { --chart-height: clamp(220px, 45dvh, 520px); }

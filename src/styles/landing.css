@@ -1,0 +1,88 @@
+.landing { min-height: 100dvh; background: #c0e5f9; }
+.landing-header {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  min-height: var(--topbar-height); padding: 0 var(--gutter); background: var(--sidebar); border-bottom: 1px solid var(--line);
+}
+.landing-header .brand { align-self: center; justify-self: start; }
+.landing-header > .button { justify-self: end; border-radius: 23px; white-space: nowrap; }
+.product-nav { display: flex; align-items: center; gap: 4px; }
+.product-nav a {
+  padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: 650;
+  color: var(--muted); transition: background var(--fast), color var(--fast);
+}
+.product-nav a:hover { background: var(--hover); color: var(--text); }
+
+.landing-hero {
+  display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); align-items: center;
+  min-height: max(490px, calc(100dvh - var(--topbar-height) - 117px));
+  padding: 34px clamp(25px, 6.3vw, 105px) clamp(105px, 10vw, 160px);
+  gap: clamp(24px, 6vw, 90px);
+}
+.landing-copy h1 {
+  max-width: 9em; font: 400 clamp(57px, 7.5vw, 120px)/.88 Georgia, 'Times New Roman', serif; letter-spacing: -.088em;
+}
+.landing-copy em { color: #244f69; font-weight: 400; }
+.landing-copy > p { margin-top: 17px; color: var(--muted); max-width: 41ch; font-size: 16px; line-height: 1.55; }
+.landing-copy .button { margin-top: 20px; min-height: 44px; border-radius: 32px; background: #142027; color: white; padding-inline: 15px; }
+.landing-copy .button:hover { background: #324751; }
+
+.landing-agenda {
+  justify-self: end; width: min(100%, 510px); min-width: 0; padding: 15px;
+  border-radius: 24px; border: 1px solid #faffffb5; background: #d8edf8ab;
+  box-shadow: 0 15px 40px #38637823;
+}
+.landing-agenda-header { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.landing-agenda-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); }
+.landing-agenda h2 { font-size: 19px; letter-spacing: -.041em; }
+.landing-agenda p { margin-top: 3px; font-size: 11px; color: var(--muted); }
+.landing-agenda .agenda-list { gap: 8px; }
+.landing-agenda .text-link { display: inline-flex; min-height: 31px; margin-top: 6px; }
+.landing-agenda .agenda-card { min-height: 0; }
+.landing-agenda .agenda-card > strong { font-size: clamp(16px, 1.63vw, 22px); }
+.landing-agenda .agenda-info { gap: 5px; }
+.landing-agenda .landing-agenda-empty { margin-block: 10px; }
+.landing-features {
+  scroll-margin-top: calc(var(--topbar-height) + 7px);
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px;
+  padding: 13px var(--gutter) 19px; background: #d1e8f6;
+}
+.landing-feature {
+  position: relative; padding: 12px; min-height: 84px; display: block; border-color: #eef8fb95;
+  transition: background var(--fast), border-radius var(--medium) var(--curve);
+}
+.landing-feature:hover { border-radius: 20px; background: var(--raised); }
+.landing-feature h2 { font-size: 16px; margin-top: 8px; overflow-wrap: anywhere; letter-spacing: -.035em; }
+.landing-feature > .icon:last-child { position: absolute; width: 15px; height: 15px; top: 10px; right: 10px; color: var(--lavender); }
+
+@media (max-width: 940px) {
+  .landing-hero { gap: 20px; padding-inline: var(--gutter); }
+  .landing-features { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .landing-hero { grid-template-columns: minmax(0,1fr); padding-block: 26px 92px; }
+  .landing-copy h1 { font-size: clamp(57px, 12vw, 86px); }
+  .landing-agenda { justify-self: start; }
+}
+@media (max-width: 520px) {
+  .landing-header { min-height: 58px; gap: 4px; }
+  .landing-header > .button { font-size: 10px; padding-inline: 6px; gap: 4px; }
+  .landing-header > .button .icon { width: 12px; height: 12px; }
+  .landing-header .brand { gap: 4px; align-self: center; }
+  .landing-header .brand img { width: 24px; height: 24px; }
+  .landing-header .brand > span { font-size: 20px; }
+  .product-nav a { font-size: 10px; padding-inline: 4px; }
+  .landing-features { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 365px) {
+  .landing-header { padding-inline: 7px; }
+  .landing-agenda { padding: 9px; }
+}
+
+@media (max-width: 365px) {
+  .landing-header { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; padding-top: 5px; }
+  .product-nav { grid-column: 1 / -1; grid-row: 2; }
+  .product-nav a { min-height: 30px; padding-inline: 8px; }
+  .landing-header > .button { grid-column: 2; grid-row: 1; }
+  .landing-features { scroll-margin-top: 85px; }
+}

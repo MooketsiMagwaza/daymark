@@ -1,0 +1,38 @@
+# Development log
+
+## 2026-12-22 · Prototype
+
+- Set up a static Astro build with server-rendered demo markup and a small browser runtime for interaction.
+- Started with Overview, Tasks, Timeline, Activity, Settings, and a product landing page. Added browser-local edits, motion controls, loading skeletons, adaptive popovers, and rescheduling.
+- The workspace initially blocked local ports. An offline HTML preview made the prototype available before the dev server could run.
+
+## 2026-12-23 · Reference revisions
+
+- Reworked the overview around the sky-blue workspace, three-column composition, layered white cards, and a green horizon.
+- Built the timeline around a light calendar, a dark queue, a yellow utility strip, and three analytics panels. Added search, Cards/Blocks/Table modes, workweek and full-week views, a density control, and archive and restore.
+- Used separate task-card treatments for schedule events and the queue. Added participant portraits, checklist progress, a meeting action, and an arrow morph on hover and focus.
+- Adapted the rental reference into project cards with studio-object cutouts and a sculpted dark progress rail.
+- Separated the root product home from the workspace overview. Added Issues, Notes, Chat, Mail, and Meetings under shared navigation. Notes and messages link to the issues and pages they refer to.
+- Added source panels for metrics. Focus uses the sample time log, while planned time sums issue durations. Separate sources keep those two figures meaningful when the schedule changes.
+
+## 2026-12-23 · Full-viewport layout and theming
+
+- Removed the outer presentation margins from the product home and overview. Standardized the page gutter and pinned the workspace header.
+- Sized the desktop timeline against the viewport and gave the calendar and queue independent scrolling. The timeline stacks at tablet and phone widths.
+- Split the styles into tokens, shared primitives, the shell, individual screens, overlays, and motion. Each feature stylesheet owns its responsive rules.
+- Added independently selectable color modes and accent palettes. Dark and Daymark are the defaults. System mode responds to the device color scheme. Existing saved settings merge with the palette default.
+- Updated the route map and interaction guide, documented the data and CSS modules, and recorded the release as 0.2.0.
+
+### Verification
+
+- Production build emits 12 static routes.
+- Browser checks cover desktop and phone navigation, responsive details, project and chart drilldowns, issue editing, notes persistence, chat threads, the local outbox, meetings, and timeline drag-and-drop.
+- Appearance checks cover persisted palettes, system color-mode changes, the replayable loader, and the full-viewport desktop timeline.
+
+## 2026-12-23 · Product and workspace navigation
+
+- Reserved the top navbar for product navigation and made the workspace sidebar the common app navigation. Search, issue creation, notifications, projects, and Settings live there.
+- Kept the timeline rail as a calendar utility strip. Timeline and overview use container widths to reflow when the sidebar takes up space.
+- Adapted the overview landscape and agenda cards to the product home. Landing cards open real demo records. On the overview, the grass stays in the viewport while the content scrolls over it.
+- Added shared CSS for the grass sway and drifting air trails. Both scenes respect the artwork and motion preferences.
+- Verified the product links and agenda preview, desktop sidebar, phone drawer, wind animation, reduced motion, and full-width layouts at five viewport widths. Re-ran the suite, timeline, and palette checks.

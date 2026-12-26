@@ -1,0 +1,48 @@
+---
+import '../styles/index.css';
+import { createInitialState, createViews } from '../scripts/workspace.js';
+
+export function getStaticPaths() {
+  return [
+    { params: { page: undefined }, props: { title: 'Product home' } },
+    { params: { page: 'home' }, props: { title: 'Product home' } },
+    { params: { page: 'dashboard' }, props: { title: 'Overview' } },
+    { params: { page: 'projects' }, props: { title: 'Projects' } },
+    { params: { page: 'tasks' }, props: { title: 'Issues' } },
+    { params: { page: 'notes' }, props: { title: 'Notes' } },
+    { params: { page: 'chat' }, props: { title: 'Chat' } },
+    { params: { page: 'mail' }, props: { title: 'Mail' } },
+    { params: { page: 'meetings' }, props: { title: 'Meetings' } },
+    { params: { page: 'timeline' }, props: { title: 'Timeline' } },
+    { params: { page: 'activity' }, props: { title: 'Activity' } },
+    { params: { page: 'settings' }, props: { title: 'Settings' } },
+  ];
+}
+
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { renderPage } = createViews(createInitialState(Astro.params.page || 'home'), base);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content={title === "Overview" || title === "Product home" ? "#c6e7f8" : "#141318"}>
+    <meta name="description" content="Daymark is an interactive dashboard template for planning projects, tasks, and time.">
+    <title>{title} · Daymark</title>
+    <link rel="icon" href={base + 'assets/mark.svg'} type="image/svg+xml">
+  </head>
+  <body data-base={base}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="app" set:html={renderPage()}></div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="popover" hidden></div>
+    <div id="announcement" class="sr-only" role="status"></div>
+    <div id="toast" hidden></div>
+    <noscript>Enable JavaScript to use the interactive controls.</noscript>
+    <script>
+      import '../scripts/demo.js';
+    </script>
+  </body>
+</html>
