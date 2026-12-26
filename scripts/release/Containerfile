@@ -1,12 +1,18 @@
-# Builds the Linux and Windows installers. Ubuntu 22.04 is the oldest system with the web view Daymark needs,
-# so what is built here also runs on newer ones.
+# Builds the installers. Windows needs a recent installer maker (NSIS); Linux needs an old system library. So there are two.
+FROM docker.io/library/node:24-trixie-slim AS windows
+ENV DEBIAN_FRONTEND=noninteractive RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential ca-certificates curl mingw-w64 nsis && rm -rf /var/lib/apt/lists/*
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --target x86_64-pc-windows-gnu
+WORKDIR /w
+
+# Ubuntu 22.04 is the oldest system with the web view Daymark needs, so what is built here also runs on newer ones.
 FROM docker.io/library/node:24-bookworm-slim AS node
-FROM docker.io/library/ubuntu:22.04
+FROM docker.io/library/ubuntu:22.04 AS linux
 ENV DEBIAN_FRONTEND=noninteractive RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential ca-certificates curl file patchelf pkg-config rpm xdg-utils \
-  libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev mingw-w64 nsis && rm -rf /var/lib/apt/lists/*
+  libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev && rm -rf /var/lib/apt/lists/*
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
-  && curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --target x86_64-pc-windows-gnu
+  && curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
 WORKDIR /w
