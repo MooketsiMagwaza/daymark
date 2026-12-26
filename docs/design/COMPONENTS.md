@@ -1,21 +1,24 @@
 # Component catalogue
 
-Every component, its variants, and what it replaced. See them on `/design/`. Source: `src/scripts/ui.js` (generic) and `src/scripts/records.js` (issues and projects).
+Every component, its variants, and what it replaced. See them on `/design/`. Source: `src/scripts/ui.js` (generic) and `src/scripts/records.js` (tasks, projects, and files).
 
 | Component | Variants | Use | Replaced |
 | --- | --- | --- | --- |
 | `card` | surface: panel, paper, tone, glass · size: xs, sm, md, lg · any tone | One object worth recognising | Separate agenda, queue, calendar, project, statistic, meeting, and landing cards |
-| `taskCard` | density: agenda, queue, board, event | An issue as a card | Four unrelated card designs with different colours for the same issue |
+| `taskCard` | density: agenda, queue, board, event | A task as a card | Four unrelated card designs with different colours for the same task |
 | `projectCard` | project tone and artwork | A project | A project card plus a separate landing tile |
 | `row` | link or button · lead · trailing facts · current · context menu | A record in a list | Separate issue, note, channel, mail, search, and quick-action rows |
-| `taskRow` | with or without checkbox | An issue in a list | Three issue rows |
+| `taskRow` | with or without checkbox | A task in a list | Three issue rows |
+| `anyRow` | task, note, file | Something connected to this record | |
+| Board card (`board.js`) | panel for text, notes, files; tone for tasks | A `card` with a place on the board | |
+| `tagList` | | Tags on a note, task, or file | |
 | `button` | primary, secondary, ghost, inverse, danger · sm, md, lg · icon either side | Actions | Per-screen buttons |
 | `iconButton` | same sizes and variants; the label is required | Actions with a familiar icon | |
 | `segments` | 2 to 4 options | Exclusive view or filter | Tab strips and toggles |
 | `filterChip` | pressed, tone | Filters that combine | |
 | `chip` | neutral, any tone, icon | Status or type. Not pressable | Badges, tags, pills |
 | `emblem` | sm, md · tone | Icon tile | |
-| `avatar`, `people` | sm, md, lg | A person, a team | Three treatments of the same user |
+| `avatar` | sm, md, lg | The person using Daymark | Three treatments of the same user |
 | `progress` | any percent | Completion | |
 | `pageHeader`, `sectionHeader`, `toolbar` | caption, actions | Top of a page, region, or list | |
 | `panel` | title, action, caption | A framed region | |
@@ -37,7 +40,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 
 ## Templates
 
-`src/scripts/templates.js`, shown at `/design/#templates`: list, cards, list and record, record page, project page, summary, form, settings, people, first run, sign in, empty, loading, long task, error, not found.
+`src/scripts/templates.js`, shown at `/design/#templates`: list, cards, list and record, record page, record with its own work, summary, form, settings, first run, empty, loading, long task, error, not found.
 
 ## Screens and what they are made of
 
@@ -46,10 +49,15 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | Product home | `card` paper/md, `taskCard` agenda, `projectCard`, `row`, `button` |
 | Overview | `taskCard` agenda, `card` tone and glass, `row`, `segments` |
 | Projects | `projectCard` |
-| Issues | `taskRow` or `taskCard` board, `segments`, `select` |
+| Tasks | `taskRow` or `taskCard` board, `segments`, `select` |
+| Project | `pageHeader` parts, `segments`, then one of Tasks, Files, Board, Notes, Log |
+| Files | list and record template, `row` as a tree, `anyRow` |
+| Board | `card` sm, `row` tray, seven-day strip |
+| Map | `filterChip`, one drawing |
 | Timeline | `taskCard` event and queue, `filterChip`, `segments`, `panel` |
-| Notes, Chat, Mail | list and record template, `row` |
-| Meetings, Activity | `card`, `row`, `segments` |
+| Notes | list and record template, `row` |
+| Log | `segments`, `emblem`, dated entries |
+| Welcome | `card` paper and glass |
 | Settings | `panel`, `toggle`, `select` |
 
 The full audit of the 142 older items and where each went is in [../audit/UI_INVENTORY.md](../audit/UI_INVENTORY.md).

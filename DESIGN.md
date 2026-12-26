@@ -9,10 +9,10 @@ A daymark is a landmark sailors steer by in daylight. Three materials follow fro
 | Material | Use | Context class |
 | --- | --- | --- |
 | Daylight | Arriving: Overview and the product home | `.on-daylight` |
-| Ink | Working: lists, projects, conversations | default |
-| Paper | Writing and scheduling: notes and the calendar | `.on-paper` |
+| Ink | Working: lists, projects, files | default |
+| Paper | Writing and scheduling: notes, boards, and the calendar | `.on-paper` |
 
-The original three references still show: the scenic dashboard gave daylight and white agenda cards, the rental cards gave saturated project cards with objects, and the calendar gave the paper schedule beside a dark queue. The reference images themselves are not in the project; only their written breakdown was.
+The original three references still show: the scenic dashboard gave daylight and white agenda cards, the rental cards gave saturated project cards with objects, and the calendar gave the paper schedule beside a dark queue. The images are kept out of the repository because their rights are unknown; [the prompts](docs/brief/PROMPTS.md) describe them.
 
 ## Principles
 
@@ -22,20 +22,20 @@ The original three references still show: the scenic dashboard gave daylight and
 4. **Everything moves one way.** Fade in over a short distance; leave immediately.
 5. **Nothing jumps.** Messages, scrollbars, and fonts have their space reserved.
 6. **Numbers open.** A total leads to the records behind it.
-7. **It says what is simulated.**
+7. **Files are the person's.** Originals are never touched, and the interface says so where it matters.
 
 ## How each rule from the brief is met
 
 | Rule | In Daymark |
 | --- | --- |
 | Feels fast | Route changes render in the click itself. The measured script and layout time is in the dev log. |
-| Labour illusion | Only for real waits. The "Long task" template names the step. There is nothing slow in the demo, so nothing pretends to be. |
+| Labour illusion | Only for real waits. The "Long task" template names the step. Local work is instant, so nothing pretends to be slow. |
 | 10-second rule | Past ten seconds: progress, and a way to leave. |
 | Uncertain wait | Saved state is always shown. Storage failures are reported. |
 | Skeletons | `skeleton()` matches content size and appears only after 150 ms. |
 | Inline validation | Checked on leaving a field, cleared while fixing it, in a reserved line. |
 | Postel's law | `2pm`, `14:00`, and `930` all work; so do `45m`, `1.5h`, and `1h 30m`. |
-| Default effect | New issues start with today, a free time, one hour, and the current project. |
+| Default effect | New tasks start with today, a free time, one hour, and the current project. |
 | Progressive disclosure | Title, project, type, date, and time first; the rest under "More options". |
 | Recognition over recall | Search shows choices before typing. Every shortcut has a visible control. |
 

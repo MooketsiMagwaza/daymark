@@ -1,6 +1,6 @@
 # Where Daymark should go
 
-2026-12-26. A recommendation for the owner to accept or change. No users have been interviewed; market facts come from the sources at the end, several of them secondary.
+2026-12-26. **Accepted by the owner the same day.** Version 0.4.0 builds stages 1 to 3 and the tags and map from stage 5. Three details changed while building: no search index was needed, the desktop app rereads the folder on focus instead of watching it, and the licence is AGPL-3.0-or-later. No users have been interviewed; market facts come from the sources at the end, several of them secondary.
 
 ## Recommendation
 

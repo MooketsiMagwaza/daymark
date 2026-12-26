@@ -11,18 +11,19 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 
 ## Steps
 
-1. **Pick a template.** `src/scripts/templates.js` has 16. Choose the closest: list, cards, list and record, record page, project page, summary, form, settings, people, first run, sign in, empty, loading, long task, error, not found.
-2. **Call components.** Use `ui.js` for generic parts and `records.js` for issues and projects. Do not write `class="card"`, `class="row"`, or `class="button"` markup yourself.
-3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `landing.css`) and uses only `var(--…)` values.
-4. **Follow the interaction contract** in `docs/design/INTERACTIONS.md`. Each input already has a meaning.
-5. **Cover the states:** empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
-6. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
+1. **Pick a template.** `src/scripts/templates.js` has 14. Choose the closest: list, cards, list and record, record page, record with its own work, summary, form, settings, first run, empty, loading, long task, error, not found.
+2. **Call components.** Use `ui.js` for generic parts and `records.js` for tasks, projects, and files. Do not write `class="card"`, `class="row"`, or `class="button"` markup yourself.
+3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `board.css`, `landing.css`) and uses only `var(--…)` values.
+4. **Change records only through `commit()`** in `runtime.js`, so Undo works. Refer to records by id.
+5. **Follow the interaction contract** in `docs/design/INTERACTIONS.md`. Each input already has a meaning.
+6. **Cover the states:** no records, no projects, empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
+7. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
 
 ## Rules that decide most questions
 
 | Question | Answer |
 | --- | --- |
-| Which card? | `card()`. Set `surface` (panel, paper, tone, glass), `size` (xs, sm, md, lg), and `tone`. Issues use `taskCard(task, density)`. |
+| Which card? | `card()`. Set `surface` (panel, paper, tone, glass), `size` (xs, sm, md, lg), and `tone`. Tasks use `taskCard(db, task, density)`. |
 | Card or row? | Rows by default. Cards when colour or a picture helps people recognise the item. |
 | Which colour? | A role (`--text`, `--panel`, `--line`). A tone only for its meaning: yellow meeting, peach design, mint focus, lilac task, sky information. A project keeps its one tone. |
 | Which radius? | 8 controls and rows, 12 small cards and menus, 16 cards, panels and dialogs, 24 large project cards. |
@@ -38,7 +39,7 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 
 ## Words
 
-Sentence case. Short. Buttons name the result ("Create issue"). One word per thing: *issue*, never task or ticket, except the issue type called Task. Errors say what to do. Anything simulated says so.
+Sentence case. Short. Buttons name the result ("Create task"). One word per thing: *task*, never issue or ticket; *board* for what you arrange, *map* for what draws itself. Say plainly when the person's own files are untouched. Errors say what to do. Anything simulated says so.
 
 ## Extending the system
 
@@ -49,7 +50,7 @@ Extend only when no variant fits and at least two places need the change.
 3. Show it on `/design/` in every state.
 4. Record it in `CHANGELOG.md`, with the reason in `DEVLOG.md`.
 
-`scripts/check-design.mjs` rejects raw colours, sizes, radii, shadows, durations, easings, spacing, layers, breakpoints other than 560, 860 and 1140, undefined tokens, and component markup outside `ui.js` and `records.js`. If it fails, fix the code. Do not add an exception to make it pass.
+`scripts/check-design.mjs` rejects raw colours, sizes, radii, shadows, durations, easings, spacing, layers, breakpoints other than 560, 860 and 1140, undefined tokens, and component markup outside `ui.js`, `records.js`, `frame.js`, and `templates.js`. If it fails, fix the code. Do not add an exception to make it pass.
 
 ## Commits
 

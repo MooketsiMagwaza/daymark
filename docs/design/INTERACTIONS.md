@@ -18,24 +18,33 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | Ctrl/Cmd-click or middle-click a link | New tab |
 | Hover | Card rises 2 px, controls appear. Nothing is available only on hover |
 | Drag a calendar card by its grip | Starts after 6 px, snaps to half hours, Escape cancels, Undo restores ✓ |
+| Click an empty calendar slot | New task at that time |
+| Drag a board card | Moves it on a 16 px grid. Dropped on a day, it is scheduled and returns to its place ✓ |
+| Drop a file, note, or text card on a day | Makes a task for it, connected on the board ✓ |
+| Drag a card's link button to another card | Connects them ✓ |
+| Click a line | Menu to remove the connection |
+| Drag from the list beside the board | Places it there. Selecting it places it in the first free spot ✓ |
 | Scroll | Moves only the region under the pointer |
 
 ## Touch
 
-Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. Dialogs and panels become bottom sheets. The sidebar becomes a drawer ✓.
+Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On the board, drag cards; select list items to add them. Dialogs and panels become bottom sheets. The sidebar becomes a drawer ✓.
 
 ## Keyboard
 
 | Key | Result |
 | --- | --- |
 | Ctrl/Cmd+K, `/` | Search ✓ |
-| C | New issue ✓ |
+| C | New task ✓ |
 | G, then a letter | Go to a screen ✓ |
 | ? | Shortcut list |
-| Ctrl/Cmd+Enter | Submit the form or send the message ✓ |
+| Ctrl/Cmd+Enter | Submit the form ✓ |
 | Ctrl/Cmd+Z outside a text field | Undo the last change ✓ |
 | Shift+F10 | Item menu |
 | Arrows on a calendar grip | Move by a day or half hour ✓ |
+| Arrows on a board card | Move it by 16 px ✓ |
+| Enter on a card's link button | Choose what to connect it to ✓ |
+| Arrows in the file tree | Move between rows; open and close folders |
 | Enter, Backspace in a note | Add a block; remove an empty one ✓ |
 | Escape | Close the top layer; focus returns to where it was ✓ |
 
@@ -49,8 +58,8 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. Dialo
 | Anything leaves | Immediately |
 | Reduced motion, or motion off in Settings | No animation ✓ |
 | Invalid field | Message in a reserved line; the form does not change size ✓ |
-| Browser storage blocked or full | A message that changes will not be kept |
+| Browser storage blocked or full, or a file cannot be written | A message that changes will not be kept |
 
-## Later, when there is a server
+## Real waits
 
-Apply the change at once and send it in the background. If it fails, put the record back and say so, with "Try again". Never leave a spinner without a label. Under 150 ms show nothing; up to 1 s a skeleton; past 1 s name the step; past 10 s show progress and a way to leave.
+Saving to disk happens in the background and is mentioned only if it fails. Never leave a spinner without a label. Under 150 ms show nothing; up to 1 s a skeleton; past 1 s name the step; past 10 s show progress and a way to leave.

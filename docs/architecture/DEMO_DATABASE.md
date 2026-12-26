@@ -1,5 +1,7 @@
 # Daymark demo database plan
 
+> Superseded in 0.4.0. Kept for its reasoning. What was built is in [../ARCHITECTURE.md](../ARCHITECTURE.md).
+
 Written 2026-12-26 against baseline 0.2.1. This is a plan; none of it is built.
 
 ## Decision

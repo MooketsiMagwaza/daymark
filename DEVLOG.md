@@ -61,3 +61,24 @@
 
 - Compared three futures: a full workplace suite, a local project home, and a demo only. Recommended the local project home; reasons, risks, and stages are in `docs/product/DIRECTION.md`. Waiting for the owner's decision.
 - The owner confirmed that the landscape, portraits, and project art are AI-generated.
+
+## 2026-12-26 · The overhaul
+
+- The owner accepted the direction and chose the AGPL. Built stages 1 to 3 together, plus tags and the map.
+- Replaced project names as references with ids, and hand-written undo functions with a before-and-after comparison. Undo now touches only the records a change touched, which matters once delete can remove a whole project.
+- Chose files over a database for the desktop app. A year of one person's projects is small enough to read whole, and the files stay useful without Daymark.
+- The desktop app rereads the folder when its window gets focus. Watching large folders and links inside them is untested in Tauri, and focus covers the usual case of editing elsewhere and coming back.
+- Split `app.js` into runtime, dialogs, actions, and events.
+
+### Found while testing
+
+- Idiomorph's option to protect the focused field skips everything inside the focused element. After navigation that is the whole page, so the next change was saved but not drawn. The option is now used only for fields.
+- Dragging in from the list crossed the board's edge and scrolled it. Edge scrolling now starts only after the pointer has been well inside.
+
+### Verification
+
+- 32 unit tests, 33 browser tests in Chromium, 7 file tests in Rust. Screens viewed at 1440 px in dark and light and at 390 px in dark.
+- The Linux app was run with a temporary folder: first-run screen, opening an existing folder, saving a task and a note, picking up an outside edit, and refusing a path outside the folder. A script drove the page, so the system file dialogs, opening files in other apps, and copying files in were not exercised.
+- Built a deb and an rpm. The AppImage was not built.
+- Not tested: Safari, Firefox, Windows, macOS, real phones, screen readers, and installing the packages.
+- `npm audit` reports 5 issues in SVG tooling that Astro uses while building. None of it is in the built site. The offered fix is an older Astro, so it was not applied.

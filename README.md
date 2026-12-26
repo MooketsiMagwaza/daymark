@@ -1,57 +1,77 @@
 # Daymark
 
-Daymark is a full-viewport studio workspace prototype built with Astro. The product home introduces the workspace. Inside, projects, issues, calendar events, notes, and conversations link to the records behind them.
+A home for personal projects. Each project keeps its tasks, files, notes, board, and log together, and shows when you will work on it. For one person, on their own computer. No account and no server.
 
-## Run locally
+**Drag a file onto the board. Connect it to a task. Drop the task on a day.**
 
-Use Node 22.23.4 or newer.
+## Two ways to run it
+
+**In a browser.** The demo opens with three sample projects and saves in that browser. It cannot link folders on your computer.
 
 ```sh
 npm ci
 npm run dev -- --port 4327
 ```
 
-Open the URL printed by Astro. The product home is at `/` and the workspace overview is at `/dashboard/`.
+**On the desktop.** Same interface, saved as ordinary files in a folder you choose. Needs [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
-npm run build
-npm run preview
+npm run desktop          # run it
+npm run desktop:build    # make a deb, rpm, and AppImage
 ```
 
-Astro generates static HTML in `dist/`. Deploy that directory to a static host that serves directory indexes.
+Node 22.23.4 or newer. Only Linux has been tried.
+
+## Your files
+
+Linked files stay where they are. Daymark never moves, renames, or deletes them. Its own work looks like this and can be read without it:
+
+```
+Your folder/
+  Garden shed/
+    project.json     details, tasks, links to files
+    notes/Plan.md    notes, as Markdown
+    board.canvas     the board, as JSON Canvas
+    log.json         the log
+    files/           copies you asked to keep
+  .daymark/
+    settings.json
+    trash/           earlier versions of anything replaced or removed
+```
+
+To back up, copy the folder. To sync, keep it in a folder that already syncs.
 
 ## Screens
 
-| Route | Screen | Try |
-| --- | --- | --- |
-| `/` | Product home | Read what is real and what is simulated |
-| `/dashboard/` | Overview | Switch Today and This week; select a number to see its records |
-| `/projects/` | Projects | Open a card for its issues, notes, and people |
-| `/tasks/` | Issues | Press C to create one; right-click a row |
-| `/timeline/` | Timeline | Drag a card, then Undo |
-| `/notes/` | Notes | Press Enter for a new block |
-| `/chat/`, `/mail/`, `/meetings/`, `/activity/` | Simulated screens | Nothing is sent |
-| `/settings/` | Settings | Change mode and accent, or reset the demo |
-| `/design/` | Design system | Tokens, components, templates, and rules |
+| Route | Screen |
+| --- | --- |
+| `/` | Product home |
+| `/dashboard/` | Overview: today, across projects |
+| `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, notes, and log |
+| `/timeline/` | A week, 7 AM to 11 PM. Drag to reschedule |
+| `/tasks/`, `/notes/`, `/log/` | The same records from every project |
+| `/map/` | Everything and how it is connected |
+| `/settings/` | Name, appearance, export and import |
+| `/design/` | The design system |
 
-Press **?** for shortcuts and **Ctrl/Cmd+K** to search. Changes stay in the current browser. The sample week starts May 19, 2025.
+Press **?** for shortcuts and **Ctrl/Cmd+K** to search.
 
 ## Checks
 
 ```sh
-npm run check          # design lock and unit tests
+npm run check                           # design lock and unit tests
 npm run build && npm run test:browser   # the built site in Chromium
+npm run test:desktop                    # file handling in the desktop app
 git config core.hooksPath .githooks     # run the first check before each commit
 ```
-
-## Building something new
-
-Start from [the design skill](.claude/skills/daymark-design/SKILL.md). Screens are arranged from existing components and tokens; the build fails if a stylesheet invents its own values.
 
 ## Documentation
 
 - [Work orders](docs/WORK_ORDERS.md): what is done and what comes next
-- [Design language](DESIGN.md) and [exact specifications](docs/design/)
-- [Architecture](docs/ARCHITECTURE.md) and [theming](docs/THEMING.md)
-- [Everything else](docs/README.md): audits, research, the original brief
-- [Changelog](CHANGELOG.md) and [dev log](DEVLOG.md)
+- [Architecture](docs/ARCHITECTURE.md), [design language](DESIGN.md), [theming](docs/THEMING.md)
+- [The design skill](.claude/skills/daymark-design/SKILL.md): how to build a new screen
+- [Everything else](docs/README.md), [changelog](CHANGELOG.md), [dev log](DEVLOG.md)
+
+## Licence
+
+Code: [AGPL-3.0-or-later](LICENSE). Fonts: SIL Open Font License. Artwork is AI-generated; see [assets](docs/design/ASSETS.md).

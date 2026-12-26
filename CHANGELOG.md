@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.4.0 · 2026-12-26
+
+Daymark is now a home for one person's projects instead of a workplace demo.
+
+### Added
+
+- Projects you can create, edit, archive, and delete, each with tasks, files, a board, notes, and a log.
+- A board: place cards, connect them, and drop them on a day to schedule them.
+- Files: a tree of folders, files, and web links, with tags and what each one belongs to.
+- A map of everything and its connections, and a log of what you wrote and finished.
+- A desktop app for Linux that links real folders and saves notes as Markdown, boards as JSON Canvas, and the rest as JSON.
+- Export and import, start empty, late and undated tasks on Overview, and click an empty calendar slot to add a task.
+- Licence: AGPL-3.0-or-later.
+
+### Changed
+
+- Dates follow the real day. The sample is always current.
+- "Issue" is now "task". The calendar runs from 7 AM to 11 PM.
+- Undo restores only the records a change touched.
+- Work saved by 0.3 is copied into its own project. The old copy is left in place.
+
+### Removed
+
+- Chat, Mail, Meetings, and Activity. Old addresses lead to the log, Overview, and timeline.
+- Teams, owners, and sample people.
+
+### Fixed
+
+- After changing screens, the first change on the new screen was saved but not shown.
+
 ## 0.3.0 · 2026-12-26
 
 ### Added

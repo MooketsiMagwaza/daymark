@@ -1,69 +1,36 @@
 # Work orders
 
-Updated 2026-12-26 for 0.3.0. Numbers match the evaluation in [audit/PRODUCT.md](audit/PRODUCT.md), which holds the acceptance check for each. Priorities: **P0** makes the demo wrong or loses work, **P1** needed for a convincing demo, **P2** makes it better, **P3** needed for a real product.
+Updated 2026-12-26 for 0.4.0, around the accepted [direction](product/DIRECTION.md). The list up to 0.3.0 is in git: `git show e21e2c1:docs/WORK_ORDERS.md`. **P1** before a public release, **P2** makes it better, **P3** when people ask.
 
 ## Next, in order
 
-| # | Work | Priority | Needs |
+| # | Work | Priority | Done when |
 | --- | --- | --- | --- |
-| 1 | **WO-20** Decide the scope of Mail, Meetings, Activity, and Chat. Recommendation: [product/DIRECTION.md](product/DIRECTION.md). If accepted, this list is rewritten around it | P1 | Owner |
-| 2 | **WO-23** Artwork is AI-generated (confirmed). Record which generator, and check its terms | P1 | Owner |
-| 3 | **WO-06** Versioned data source with members; move old saves across ([plan](architecture/DEMO_DATABASE.md), phases 1 to 4) | P1 | |
-| 4 | **WO-07** Dates relative to today | P1 | WO-06 |
-| 5 | **WO-21** Apply the scope decision | P1 | WO-20 |
-| 6 | **WO-11** Project page with its own URL | P1 | WO-06 |
-| 7 | **WO-12** Create, edit, archive projects | P1 | WO-11 |
-| 8 | **WO-13** Assignee and "My issues" | P1 | WO-06 |
-| 9 | Demo chip, five-step checklist, simulation labels (database plan, phase 6) | P1 | WO-06 |
-| 10 | **WO-18** Show the timeline on the landing page | P1 | WO-20 |
-| 11 | **WO-19** Set the public address in `astro.config.mjs`, which turns on canonical and share-image tags | P1 | Owner |
-
-## Done in 0.3.0
-
-| Work order | Result |
-| --- | --- |
-| WO-01 | Future days no longer count as logged time |
-| WO-02 | An issue can have no date |
-| WO-03 | Artificial loading removed |
-| WO-04 | Dismissed forms keep a draft |
-| WO-05 | Landing page says what is real, simulated, and private |
-| WO-08 | Storage failures reported; open tabs stay in step |
-| WO-09 | Reset demo, with Undo |
-| WO-10 | Issue link `/tasks/?id=…` opens that issue |
-| WO-14 | "Issue" everywhere; "Task" is only an issue type |
-| WO-15 | Delete issues, notes, and blocks, with Undo |
-| WO-16 | Search covers issue keys and note text, and offers to create |
-| WO-17 | Daymark 404 page |
-| WO-22 | Notes keyboard flow; saves as you type |
-| WO-28 | Timeline controls each have one place |
-| WO-31 | Copied links say they work in this browser |
-| WO-32 | Right-click menu |
-| WO-35 | Shortcuts and a list of them |
-| WO-36 | One avatar treatment |
-| WO-37 | Loader replay removed from Settings |
-
-Partly done: **WO-18** (hero, how it works, projects, what's real, FAQ, closing call; timeline section missing), **WO-19** (icons, share image, robots; needs the address), **WO-40** (keyboard paths and contrast are tested; no screen-reader pass).
+| 1 | **DM-01** Use it for one real project for two weeks | P1 | The owner has a list of what got in the way |
+| 2 | **DM-02** Try the desktop app by hand on Linux: pick a folder, link files, close, reopen, edit a note elsewhere | P1 | Each step works as the README says |
+| 3 | **DM-03** Public address in `astro.config.mjs`; turns on canonical and share-image tags | P1 | Link previews show the image |
+| 4 | **DM-04** Repository, contributor guide, first release with installers | P1 | Someone else installs it unaided |
+| 5 | **DM-05** Screen-reader pass; Safari, Firefox, and a real phone | P1 | Findings fixed or listed |
+| 6 | **DM-06** Confirm OpenAI's current consumer terms for the artwork | P1 | Noted in [ASSETS.md](design/ASSETS.md) |
 
 ## Later
 
-| Work | Priority | Needs |
-| --- | --- | --- |
-| **WO-24** In-progress tab, sorting, grouping | P2 | WO-13 |
-| **WO-25** Comments on issues | P2 | |
-| **WO-26** Edit checklist items | P2 | |
-| **WO-27** Overdue, unscheduled, and recent on Overview | P2 | |
-| **WO-29** Click an empty slot to create | P2 | |
-| **WO-30** Day view on phones | P2 | |
-| **WO-33** Members page | P2 | WO-13 |
-| **WO-34** Create links between notes, issues, and messages | P2 | |
-| **WO-38** Export and import | P2 | WO-06 |
-| **WO-39** Check text contrast over the grass on phones | P2 | |
-| **WO-40** Screen-reader pass | P2 | |
-| Split `app.js` into state, router, actions, and forms | P2 | WO-06 |
-| Remove unused `focus-landscape.webp` (92 KB) | P2 | Owner |
-| **WO-41** Server, database, sync | P3 | WO-06 |
-| **WO-42** Accounts, invitations, first run | P3 | WO-41 |
-| **WO-43** Roles and permissions | P3 | WO-42 |
-| **WO-44** Inbox and notifications | P3 | WO-42 |
-| **WO-45** Real-time chat or calendar sync | P3 | WO-42 |
-| **WO-46** Privacy, terms, billing | P3 | WO-42 |
+| Work | Priority |
+| --- | --- |
+| **DM-07** Drop files from the file manager onto a project | P2 |
+| **DM-08** Preview images and text files in the file panel | P2 |
+| **DM-09** Find a moved file by name and size, not only by picking it | P2 |
+| **DM-10** Groups and card sizes on the board; keep those made in other apps | P2 |
+| **DM-11** Watch the folder while the window is open, not only on focus | P2 |
+| **DM-12** Repeating tasks | P2 |
+| **DM-13** Day view for phones | P2 |
+| **DM-14** Bold, links, and lists inside note paragraphs | P2 |
+| **DM-15** Windows and macOS builds | P2 |
+| **DM-16** Read a calendar file or subscription | P3 |
+| **DM-17** Remove unused `focus-landscape.webp` (92 KB) | P3 |
+
+Not planned: accounts, teams, a server, mail, calls.
+
+## Done in 0.4.0
+
+Closes the earlier WO-06 (data layer), 07 (dates from today), 11 and 12 (project page, create, edit, archive), 18 (landing), 20 and 21 (scope), 23 (generator recorded), 24 (in-progress shown), 26 (edit steps), 27 (late and undated on Overview), 29 (click an empty slot), 34 (links), 38 (export and import), and the split of `app.js`. Dropped with the workplace idea: WO-13, 25, 33, 41 to 46.
