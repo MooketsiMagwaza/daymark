@@ -122,3 +122,8 @@
 - Single letters are Orca's own browse keys, so C, G, and ? can clash with it. They can be turned off in Settings.
 - Still open: after an empty title, Orca says "invalid entry" but was not heard reading "Enter a title." The message is attached to the field as its description.
 - Checks: 36 unit, 10 Rust, and 58 Chromium, 54 Firefox, 54 WebKit tests.
+
+## 2026-12-26 · Installers for other systems
+
+- Linux packages are built on Ubuntu 22.04 and need glibc 2.34. Installed and opened in containers: `.deb` on Ubuntu 22.04, `.rpm` on Fedora; the AppImage opened on Arch. Checked as far as the first screen.
+- Windows has its own container. The NSIS in Ubuntu 22.04 (3.08) lacks a file that Tauri's installer script includes; Debian 13 has 3.11, which has it.

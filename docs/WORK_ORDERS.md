@@ -9,16 +9,14 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 | 1 | **DM-01** Use it for one real project for two weeks | P1 | There is a list of what got in the way |
 | 2 | **DM-03** Choose the public address, then build with `SITE_URL` (and `BASE_PATH`). The settings are built and tested | P1 | Link previews show the image |
 | 3 | **DM-04** Create the public repository and publish the first release. The contributor guide is written | P1 | Someone else installs it unaided |
-| 4 | **DM-05** Try a real iPhone or Android phone, Safari on a Mac, and a screen reader (Orca, NVDA, or VoiceOver) | P1 | Findings fixed or listed |
+| 4 | **DM-05** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux; it does not yet read the message under an empty title | P1 | Findings fixed or listed |
 
 ## Next: work
 
 | Work | Priority |
 | --- | --- |
 | **DM-15** Windows and macOS builds. Icons and settings are ready; nothing has been built or run there. Needs those systems, or automatic builds on the public repository | P2 |
-| **DM-18** Build Linux packages on an older system. The ones built here need glibc 2.39 (Ubuntu 24.04 or newer) | P1 |
-| **DM-19** Automatic checks and installers on the public repository | P2 |
-| **DM-20** Install the rpm on Fedora; build and try the AppImage | P2 |
+| **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
 
 ## Future surfaces
 
@@ -27,6 +25,10 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 | **DM-21** Mind maps: type ideas into a tree that arranges itself, then turn branches into tasks and notes. [Plan](product/MINDMAP.md) | P2, after DM-01 |
 
 Not planned: accounts, teams, a server, mail, calls.
+
+## Done since 0.5.0
+
+DM-18 and DM-20: the `.deb`, `.rpm`, and AppImage are built on Ubuntu 22.04. The `.deb` installs and opens on Ubuntu 22.04, the `.rpm` on Fedora, and the AppImage opens on Arch.
 
 ## Done in 0.5.0
 
