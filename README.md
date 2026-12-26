@@ -20,30 +20,38 @@ npm run preview
 
 Astro generates static HTML in `dist/`. Deploy that directory to a static host that serves directory indexes.
 
-## Explore the workspace
+## Screens
 
 | Route | Screen | Try |
 | --- | --- | --- |
-| `/` | Product home | Preview the agenda over the landscape, open the workspace, or jump to an app page. |
-| `/dashboard/` | Overview | Switch Today and This week. Select the focus goal or an issue count to inspect its calculation. |
-| `/projects/` | Projects | Open an illustrated project card to see its issues, notes, owner, and completion calculation. |
-| `/tasks/` | Issues | Create an issue, switch List and Cards, or filter by project and status. |
-| `/timeline/` | Timeline | Switch Cards, Blocks, and Table. Drag an event, open an analytics panel, or archive and restore an issue. |
-| `/notes/` | Notes | Add paragraphs, headings, and checklist blocks to a page. |
-| `/chat/` | Chat | Post in a demo channel, reply in a thread, or open a linked note or issue. |
-| `/mail/` | Mail | Read or reply to a demo message and save a message to the local outbox. |
-| `/meetings/` | Meetings | Inspect a scheduled issue or open a demo room. |
-| `/activity/` | Activity | Compare sample weeks and inspect the time entries behind a bar or total. |
-| `/settings/` | Settings | Change color mode and accent palette, toggle motion and artwork, or replay the overview loader. |
+| `/` | Product home | Read what is real and what is simulated |
+| `/dashboard/` | Overview | Switch Today and This week; select a number to see its records |
+| `/projects/` | Projects | Open a card for its issues, notes, and people |
+| `/tasks/` | Issues | Press C to create one; right-click a row |
+| `/timeline/` | Timeline | Drag a card, then Undo |
+| `/notes/` | Notes | Press Enter for a new block |
+| `/chat/`, `/mail/`, `/meetings/`, `/activity/` | Simulated screens | Nothing is sent |
+| `/settings/` | Settings | Change mode and accent, or reset the demo |
+| `/design/` | Design system | Tokens, components, templates, and rules |
 
-The `/home/` route also opens the product home. The product home has a top navbar. Every workspace page uses the sidebar, including the **Connect** group for Chat, Mail, Meetings, and Activity. At smaller widths, that sidebar opens from the menu button. Open global search with **Command/Ctrl+K**.
+Press **?** for shortcuts and **Ctrl/Cmd+K** to search. Changes stay in the current browser. The sample week starts May 19, 2025.
 
-Changes persist in the current browser. The initial schedule starts May 19, 2025. Activity uses a separate, fixed demo log. The overview and home share the grass and wind scene. Turn artwork or motion off in Settings. Chat, Mail, and meeting rooms simulate those workflows locally.
+## Checks
+
+```sh
+npm run check          # design lock and unit tests
+npm run build && npm run test:browser   # the built site in Chromium
+git config core.hooksPath .githooks     # run the first check before each commit
+```
+
+## Building something new
+
+Start from [the design skill](.claude/skills/daymark-design/SKILL.md). Screens are arranged from existing components and tokens; the build fails if a stylesheet invents its own values.
 
 ## Documentation
 
-- [Design and interaction guide](DESIGN.md) covers reference choices, screen behavior, responsive layout, and motion.
-- [Architecture and data](docs/ARCHITECTURE.md) covers rendering, routes, state, persistence, and metric calculations.
-- [CSS and theming](docs/THEMING.md) covers the stylesheet map, tokens, palettes, and theme verification.
-- [Changelog](CHANGELOG.md) records changes by version.
-- [Dev log](DEVLOG.md) records implementation decisions and verification.
+- [Work orders](docs/WORK_ORDERS.md): what is done and what comes next
+- [Design language](DESIGN.md) and [exact specifications](docs/design/)
+- [Architecture](docs/ARCHITECTURE.md) and [theming](docs/THEMING.md)
+- [Everything else](docs/README.md): audits, research, the original brief
+- [Changelog](CHANGELOG.md) and [dev log](DEVLOG.md)

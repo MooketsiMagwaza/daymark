@@ -1,0 +1,56 @@
+---
+name: daymark-design
+description: Use before adding or changing anything a person sees in Daymark - a screen, component, card, dialog, menu, form, animation, colour, spacing, copy, or landing section. Holds the locked design system, the steps for building with it, and the only way to extend it.
+---
+
+# Building in Daymark
+
+Every screen comes from one set of tokens and components. A new screen is a new arrangement of existing parts, never a new look.
+
+The living reference is `/design/` (`src/pages/design.astro`). It renders the real components.
+
+## Steps
+
+1. **Pick a template.** `src/scripts/templates.js` has 16. Choose the closest: list, cards, list and record, record page, project page, summary, form, settings, people, first run, sign in, empty, loading, long task, error, not found.
+2. **Call components.** Use `ui.js` for generic parts and `records.js` for issues and projects. Do not write `class="card"`, `class="row"`, or `class="button"` markup yourself.
+3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `landing.css`) and uses only `var(--…)` values.
+4. **Follow the interaction contract** in `docs/design/INTERACTIONS.md`. Each input already has a meaning.
+5. **Cover the states:** empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
+6. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
+
+## Rules that decide most questions
+
+| Question | Answer |
+| --- | --- |
+| Which card? | `card()`. Set `surface` (panel, paper, tone, glass), `size` (xs, sm, md, lg), and `tone`. Issues use `taskCard(task, density)`. |
+| Card or row? | Rows by default. Cards when colour or a picture helps people recognise the item. |
+| Which colour? | A role (`--text`, `--panel`, `--line`). A tone only for its meaning: yellow meeting, peach design, mint focus, lilac task, sky information. A project keeps its one tone. |
+| Which radius? | 8 controls and rows, 12 small cards and menus, 16 cards, panels and dialogs, 24 large project cards. |
+| Which gap? | 8 related, 16 between groups, 24 or more between sections. |
+| Where does the main action go? | Top right of its page or region. One primary button per region. In dialogs: bottom right, Cancel to its left. |
+| Panel, dialog, menu, or toast? | Read in a side panel. Create in a dialog. Act from a menu. Confirm with a toast that has Undo. |
+| Ask before deleting? | No. Do it and offer Undo. |
+| How does it move? | Fade in over a short distance with `--ease`. 100 ms feedback, 160 ms entering, 240 ms panels. Leaving is immediate. |
+| Loading state? | None for local data. For real waits: nothing until 150 ms, then a skeleton the size of the content; past 1 s name the step; past 10 s show progress and a way out. Never fake a wait. |
+| Form field? | `field()` with `input()`. Fill in the likely answer. Accept loose input, tidy on blur, put the message in the reserved line. |
+| Too many options? | Show the first four or five. Put the rest under "More options". |
+| Something new and clever? | No. Use the pattern people know from Linear, Notion, Google Calendar, or Slack. See `docs/research/PATTERNS.md`. |
+
+## Words
+
+Sentence case. Short. Buttons name the result ("Create issue"). One word per thing: *issue*, never task or ticket, except the issue type called Task. Errors say what to do. Anything simulated says so.
+
+## Extending the system
+
+Extend only when no variant fits and at least two places need the change.
+
+1. Add a **variant** to an existing function in `ui.js` before considering a new function.
+2. A new value goes in `src/styles/tokens.css`, then run `npm run docs:tokens`.
+3. Show it on `/design/` in every state.
+4. Record it in `CHANGELOG.md`, with the reason in `DEVLOG.md`.
+
+`scripts/check-design.mjs` rejects raw colours, sizes, radii, shadows, durations, easings, spacing, layers, breakpoints other than 560, 860 and 1140, undefined tokens, and component markup outside `ui.js` and `records.js`. If it fails, fix the code. Do not add an exception to make it pass.
+
+## Commits
+
+No AI attribution: no `Co-Authored-By`, no "Generated with" line.

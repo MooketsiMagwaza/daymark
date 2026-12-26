@@ -1,59 +1,63 @@
-# Architecture and data
+# Architecture
 
-## Rendering and navigation
+Astro builds static HTML. The same functions render that HTML and every later update in the browser. There is no server and no framework.
 
-[The Astro route](../src/pages/%5B...page%5D.astro) generates static HTML for each page. It renders starter data through the same view functions used in the browser. The initial document supplies the product navbar or workspace sidebar, page markup, dialog, popover, announcement, and toast regions.
+## Code map
 
-[The browser runtime](../src/scripts/demo.js) restores the current browser’s demo state and handles keyboard, pointer, form, and navigation events. App links use ordinary URLs and intercept unmodified clicks for in-place scene changes. Browser back and forward select the route and its record again. Notes, channels, and mail support an `id` query parameter. The landing preview uses the same issue cards and detail dialog as the overview. The route list and examples are in [the README](../README.md).
-
-| Module | Owns |
+| File in `src/` | Owns |
 | --- | --- |
-| `data.js` | Issue fixtures, workspace defaults, navigation labels, categories, date and time helpers, and the fixed activity log. |
-| `suite-data.js` | Project profiles, starter notes, chat and mail fixtures, and issue keys and stage labels. |
-| `workspace.js` | Shared navigation, page composition, product home, overview, activity, issues, settings, and loading skeleton. |
-| `suite.js` | Projects, notes, channel, mailbox, and meeting views. |
-| `timeline.js` | Visible schedule selection, calendar grid and table, queue, and schedule analytics. |
-| `demo.js` | Session state, persistence, record drilldowns, forms, search, transitions, and rescheduling. |
+| `styles/tokens.css` | Every visual value |
+| `styles/` base, controls, surfaces, shell, overlays, motion | The components' appearance |
+| `styles/` screens, timeline, landing, design | Layout only |
+| `scripts/ui.js` | Component functions |
+| `scripts/records.js` | Issues and projects drawn with those components |
+| `scripts/screens.js`, `timeline.js`, `landing.js` | One function per screen |
+| `scripts/workspace.js` | Sidebar, page frame, choice of screen |
+| `scripts/templates.js` | Starting points for new screens |
+| `scripts/data.js`, `suite-data.js` | Sample records, dates, icons, navigation |
+| `scripts/parse.js`, `forms.js` | Loose input, validation |
+| `scripts/overlays.js`, `drag.js` | Dialogs, menus, toasts; calendar dragging |
+| `scripts/app.js` | State, navigation, actions, saving |
+| `pages/[...page].astro` | All product routes |
+| `pages/design.astro`, `404.astro` | Design sheet, not found |
 
-The HTML renderers escape user text before interpolation. UI stubs use local browser data. Mail actions write to a demo outbox, and meeting mic and camera controls toggle local UI state.
+Dependencies point one way: `app` → screens → records → `ui` → `data`. `ui.js` never knows about a screen.
 
-## Saved and session state
+## An update
 
-Daymark uses the origin’s `localStorage` key `daymark.demo.v1`. The saved value contains:
+1. A click finds its `data-action` and runs the function of that name in `app.js`.
+2. The function changes `state` and pushes the reverse change for Undo.
+3. The page is rendered to a string and Idiomorph changes only the parts of the document that differ. Focus, scroll, and the sidebar survive.
+4. State is saved to `localStorage`.
 
-| Key | Contents |
+## Saved data
+
+Key `daymark.demo.v1`: `tasks`, `suite.notes`, `suite.messages`, `suite.mail`, `preferences`, `notificationsRead`. Damaged records are skipped on load. Other tabs pick up changes. The planned replacement, with versions and migration, is in [architecture/DEMO_DATABASE.md](architecture/DEMO_DATABASE.md).
+
+## Where numbers come from
+
+| Number | Source |
 | --- | --- |
-| `tasks` | Issue IDs, titles, projects, categories, dates, start times, durations, status, stage, priority, notes, checklist, origin, and archive state. |
-| `suite.notes` | Page IDs, titles, project references, and ordered blocks. A checklist block also stores its checked state. |
-| `suite.messages` | Channel, author, body, timestamp, linked note or issue, and parent message ID for a reply. |
-| `suite.mail` | Inbox or outbox messages, recipient or sender, subject, body, read state, and linked records. |
-| `preferences` | Name, color mode, accent palette, motion, artwork, compact issues, and loading previews. |
-| `notificationsRead` | Whether the sample notification has been read. |
+| Issue counts, project completion, timeline totals | Active issues, done divided by all |
+| Planned time | Sum of issue durations |
+| Focus and activity hours | A fixed sample log, separate from the schedule |
 
-The runtime merges saved preferences with the defaults. Existing issue records pick up any unset demo checklist metadata by ID. Issues marked archived are kept in storage and excluded from active views. The timeline can restore them. Week offset, layout, search, filters, and open detail panels are session state. Notes, chat, mail, and issue forms persist as they are edited or submitted. A blocked browser store leaves the current session usable.
+Each opens a panel with its records.
 
-## Metric sources
+## Safety
 
-| Display | Calculation and drilldown |
+Text from people goes through `safe()` before it becomes HTML; a test covers issues and projects.
+
+## Checks
+
+| Command | Covers |
 | --- | --- |
-| Overview issue counts | Counts active records scheduled for the selected demo day or week, grouped by open or done status. The sheet lists the contributing issues. |
-| Overview focus goal | Logged focus hours divided by the demo target of 5 hours for the day or 36 for the week. The sheet lists entries and the formula. |
-| Project completion | Done issues divided by active project issues. The project sheet lists those issues, the owner, and project notes. |
-| Calendar task progress | Done issues divided by visible scheduled issues after the date, search, and type filters. |
-| Calendar work mix | Counts visible schedule records by category. |
-| Calendar planned time | Adds the durations of visible issues. The completed portion of a daily bar adds the durations of done issues. Overlapping events each contribute their own duration. |
-| Activity | Reads the two prefilled weeks of daily focus and collaboration hours. Each bar and total opens its entries. |
+| `npm run check:design` | Raw values, stray component markup, out-of-date token reference |
+| `npm test` | Parsers, contrast, tone consistency, escaping, empty data |
+| `npm run test:browser` | The built site in Chromium. Set `CHROMIUM` if it is not at `/usr/bin/chromium` |
 
-The demo week begins on May 19, 2025. Date and time display is formatted with a fixed timezone to keep the sample data consistent. Planned hours come from the current events and fixed logged hours come from the activity fixture.
+`npm run build` runs the design check first. To run `npm run check` before each commit: `git config core.hooksPath .githooks`.
 
-## Detail surfaces and rescheduling
+## Known limit
 
-A native dialog hosts issue details, project drilldowns, metric sources, note and message records, edit forms, search, and demo rooms. Task and project details use an edge panel on desktop and a bottom sheet on phones. Popovers use their trigger and the visual viewport to choose a position. They flip above when needed and move horizontally to stay in view. If neither side has enough space, interactive popovers dock near the bottom. Escape dismisses the open surface, and focus returns to the trigger when it still exists.
-
-The timeline maps a pointer to a day column and a half-hour slot after a 6 px movement threshold. The handle captures the pointer. A floating preview uses edge resistance, and the drop target is clamped to the visible days and the valid hours for the event’s duration. The scroll region moves near its edges. Pointer release commits the move; cancellation restores the original placement. Arrow keys on the handle adjust the day or time. A separate edit form supports direct entry and checks that events end by 6 PM.
-
-## Build and assets
-
-Astro writes one static HTML entry per route, bundled CSS and JavaScript under `_astro/`, and the files in `public/assets/`. The assets include the brand mark, landscape artwork, project cutouts, and the portrait sheet. `npm run build` builds the deployable site; `npm run preview` serves that build locally. The runtime uses the Astro base path when constructing navigation and image URLs in markup.
-
-See [CSS and theming](THEMING.md) and the [design and interaction guide](../DESIGN.md) for the layout rules and motion timings.
+`app.js` is the largest file and mixes state, routing, and forms. Splitting it belongs with the data work, since both touch every action.

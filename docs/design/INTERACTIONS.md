@@ -1,0 +1,56 @@
+# Interaction contract
+
+Each input means one thing everywhere. The behaviours marked ✓ are covered by `tests/browser.mjs`.
+
+## Pointer
+
+| Input | Result |
+| --- | --- |
+| Click a card or row | Opens the record in the side panel |
+| Click a checkbox | Completes or reopens. Toast with Undo |
+| Click navigation | Shows the screen in the same frame ✓ |
+| Click a segment or chip | Changes the view in place |
+| Click a number | Opens the records behind it |
+| Click outside | Closes the top layer. An edited form keeps a draft |
+| Double-click | Counts once ✓ |
+| Right-click a record | Same menu as its ⋯ button ✓ |
+| Right-click text, inputs, or empty space | The browser's own menu ✓ |
+| Ctrl/Cmd-click or middle-click a link | New tab |
+| Hover | Card rises 2 px, controls appear. Nothing is available only on hover |
+| Drag a calendar card by its grip | Starts after 6 px, snaps to half hours, Escape cancels, Undo restores ✓ |
+| Scroll | Moves only the region under the pointer |
+
+## Touch
+
+Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. Dialogs and panels become bottom sheets. The sidebar becomes a drawer ✓.
+
+## Keyboard
+
+| Key | Result |
+| --- | --- |
+| Ctrl/Cmd+K, `/` | Search ✓ |
+| C | New issue ✓ |
+| G, then a letter | Go to a screen ✓ |
+| ? | Shortcut list |
+| Ctrl/Cmd+Enter | Submit the form or send the message ✓ |
+| Ctrl/Cmd+Z outside a text field | Undo the last change ✓ |
+| Shift+F10 | Item menu |
+| Arrows on a calendar grip | Move by a day or half hour ✓ |
+| Enter, Backspace in a note | Add a block; remove an empty one ✓ |
+| Escape | Close the top layer; focus returns to where it was ✓ |
+
+## Feedback
+
+| Moment | Response |
+| --- | --- |
+| Press | 98% scale, 100 ms |
+| Page, dialog, menu, toast enters | Fade and 8 px, 160 ms |
+| Side panel, drawer enters | Fade and slide, 240 ms |
+| Anything leaves | Immediately |
+| Reduced motion, or motion off in Settings | No animation ✓ |
+| Invalid field | Message in a reserved line; the form does not change size ✓ |
+| Browser storage blocked or full | A message that changes will not be kept |
+
+## Later, when there is a server
+
+Apply the change at once and send it in the background. If it fails, put the record back and say so, with "Try again". Never leave a spinner without a label. Under 150 ms show nothing; up to 1 s a skeleton; past 1 s name the step; past 10 s show progress and a way to leave.

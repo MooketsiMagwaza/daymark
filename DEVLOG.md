@@ -36,3 +36,23 @@
 - Adapted the overview landscape and agenda cards to the product home. Landing cards open real demo records. On the overview, the grass stays in the viewport while the content scrolls over it.
 - Added shared CSS for the grass sway and drifting air trails. Both scenes respect the artwork and motion preferences.
 - Verified the product links and agenda preview, desktop sidebar, phone drawer, wind animation, reduced motion, and full-width layouts at five viewport widths. Re-ran the suite, timeline, and palette checks.
+
+## 2026-12-26 · Audit
+
+- Recorded the request word for word. Wrote one reading of it, then had an agent write another from the raw text, and compared them in `docs/brief/COMPARISON.md`.
+- Six parallel Sonnet audits covered intent, interface inventory, interactions, code and data, outside patterns, and the product. The inventory found 142 interface items with 42 radii, 41 font sizes, 320 hex colours, and 15 breakpoints.
+- No reference images exist in the project, only the written breakdown in the old design guide.
+
+## 2026-12-26 · One system
+
+- Rebuilt from tokens up, because the drift was in every stylesheet. Codebase CSS went from 3,170 lines to about 720 before the design sheet was added.
+- Stayed with Astro and plain JavaScript. The data is local and the screens are few; a framework would add weight without solving a present problem. Idiomorph (0BSD) gives in-place updates.
+- Kept skeletons as components but took them off local screens. A fake wait contradicts "answers instantly".
+- Chose Undo over confirmation dialogs, since every action is reversible.
+- The design check reads the source for raw values and stray component markup. Tested by adding a deliberately wrong rule set: all eight mistakes were reported and the check failed.
+
+### Verification
+
+- Build: 14 pages. Unit tests: 11 pass, including 4.5:1 text contrast on every surface in every mode. Browser tests: 26 pass, covering navigation, undo, menus, forms, dragging, storage damage, layout shift, and overflow at 390, 768, and 1024 px.
+- Time from click to finished layout, median of nine, headless Chromium on the development machine: Overview 433 ms before, 5.6 ms after. Other screens 3 to 8 ms before, 3 to 4 ms after.
+- Not tested: screen readers, Safari and Firefox, real phones, and orchid and lagoon by eye. Accent contrast is covered by a unit test.

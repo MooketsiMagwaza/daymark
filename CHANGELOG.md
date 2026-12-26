@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.3.0 · 2026-12-26
+
+### Added
+
+- One design system: tokens, a component catalogue, 16 page templates, and a living sheet at `/design/`.
+- A design check that runs before every build, unit tests, and browser tests.
+- A project skill that describes how to build with the system.
+- Undo for every change to a record, by toast or Ctrl/Cmd+Z. Delete for issues, notes, and blocks.
+- Right-click menus, keyboard shortcuts with a list, and links that open an issue.
+- Issues without a date. Loose time and length entry, such as `2pm` and `1.5h`. Errors beside the field.
+- Reset demo, a warning when the browser cannot save, and tabs that stay in step.
+- Logo files, app icons, a share image, a 404 page, and self-hosted Inter and Newsreader.
+
+### Changed
+
+- Every screen is drawn from shared components. An issue or project has the same colour everywhere.
+- Screens open without a loading animation. Pages update in place, so focus and scrolling survive.
+- One easing curve and three durations replace the mixed motion.
+- The product home explains how Daymark works and what is simulated.
+- Search covers issue keys and note text, and can create an issue.
+- Closing an edited form keeps a draft.
+
+### Removed
+
+- The overview's artificial loading screen and its setting.
+- The timeline's yellow action rail. Its actions were already available elsewhere on the page.
+- Card tilt and the corner change on hover.
+
+### Fixed
+
+- Activity and focus totals no longer include future days.
+- A double-click no longer opens and then closes a dialog.
+
 ## 0.2.1 · 2026-12-23
 
 - Reserved the top navbar for the product home and made the workspace sidebar the shared navigation across app pages. On small screens, the sidebar opens as a drawer.
