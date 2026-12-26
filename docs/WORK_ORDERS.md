@@ -15,7 +15,9 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 
 | Work | Priority |
 | --- | --- |
-| **DM-15** Windows and macOS builds. Icons and settings are ready; nothing has been built or run there. Needs those systems, or automatic builds on the public repository | P2 |
+| **DM-15** macOS build. It needs a Mac, or the automatic build on the public repository | P2 |
+| **DM-22** On Windows, the keyboard does nothing after Daymark opens until Tab is pressed once. Put focus in the page at start | P2 |
+| **DM-23** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
 | **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
 
 ## Future surfaces
@@ -29,6 +31,8 @@ Not planned: accounts, teams, a server, mail, calls.
 ## Done since 0.5.0
 
 DM-18 and DM-20: the `.deb`, `.rpm`, and AppImage are built on Ubuntu 22.04. The `.deb` installs and opens on Ubuntu 22.04, the `.rpm` on Fedora, and the AppImage opens on Arch.
+
+The Windows half of DM-15: the installer is built in a container and was tried on Windows 11.
 
 ## Done in 0.5.0
 

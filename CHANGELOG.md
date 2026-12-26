@@ -9,7 +9,8 @@
 - A line on the timeline for the time now, and "Coming up" under Projects.
 - A setting that turns off single-letter shortcuts, for screen readers and dictation.
 - A plan for mind maps, a future surface: `docs/product/MINDMAP.md`.
-- A container that builds the installers: `scripts/release/build.sh`.
+- A Windows installer, tried on Windows 11.
+- Containers that build the Windows and Linux installers: `scripts/release/build.sh`. The Linux packages now also run on Ubuntu 22.04.
 
 ### Changed
 

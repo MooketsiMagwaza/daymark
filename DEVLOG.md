@@ -127,3 +127,9 @@
 
 - Linux packages are built on Ubuntu 22.04 and need glibc 2.34. Installed and opened in containers: `.deb` on Ubuntu 22.04, `.rpm` on Fedora; the AppImage opened on Arch. Checked as far as the first screen.
 - Windows has its own container. The NSIS in Ubuntu 22.04 (3.08) lacks a file that Tauri's installer script includes; Debian 13 has 3.11, which has it.
+
+## 2026-12-26 · Windows 11
+
+- Tried in a virtual machine with Microsoft's evaluation copy. Checked: silent install, first screen, sample, folder chooser, a folder with a space in its name, a project called "Garden: shed?" (saved in "Garden shed"), a new task, an edit made by another program, and closing and reopening.
+- Not checked: drag from Explorer, linked files, previews, calendars, uninstalling, and the warning for unsigned installers.
+- The machine froze at 53% on the first try. Setup finished after keeping it on the fast processor cores and turning on the Hyper-V timing options; both changed at once, so which one mattered is unknown.
