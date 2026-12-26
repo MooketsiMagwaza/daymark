@@ -1,8 +1,9 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
-import { artworks, colorModes, defaults, newId, palettes, tones, types } from '../core.js';
+import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, today, tones, types } from '../core.js';
 
 export const SCHEMA = 2;
-export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'log'];
+export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'log', 'calendars'];
+export const repeats = [['', 'Never'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['fortnightly', 'Every two weeks'], ['monthly', 'Every month']];
 export const emptyWorkspace = () => ({ schema: SCHEMA, ...Object.fromEntries(tables.map(name => [name, []])), settings: { ...defaults } });
 
 const text = (value, fallback = '') => typeof value === 'string' ? value : fallback;
@@ -15,6 +16,9 @@ const number = (value, fallback) => Number.isFinite(value) ? value : fallback;
 
 export const cleanTags = value => [...new Set((Array.isArray(value) ? value : String(value || '').split(/[,\s]+/)).map(tag => String(tag).trim().replace(/^#+/, '').toLowerCase()).filter(Boolean))].slice(0, 12);
 
+// Only a size someone chose is kept; other cards follow the design system.
+const sizes = ({ w, h }) => Number.isFinite(w) && Number.isFinite(h) ? { w: Math.min(4000, Math.max(112, w)), h: Math.min(4000, Math.max(48, h)) } : { w: undefined, h: undefined };
+
 const shape = {
   projects: item => ({ ...item, name: text(item.name, 'Untitled project'), key: text(item.key, 'DM').slice(0, 4), tone: oneOf(tones, item.tone, 'lilac'), art: oneOf(artworks, item.art, ''), summary: text(item.summary), target: isDate(item.target) ? item.target : '', archived: Boolean(item.archived), dir: text(item.dir) }),
   tasks: item => ({
@@ -23,15 +27,20 @@ const shape = {
     status: item.status === 'done' ? 'done' : 'open', stage: item.status === 'done' ? 'done' : item.stage === 'progress' ? 'progress' : 'todo', doneOn: isDate(item.doneOn) ? item.doneOn : '',
     priority: item.priority === 'high' ? 'high' : 'normal', description: text(item.description), url: text(item.url), archived: Boolean(item.archived),
     checklist: list(item.checklist).filter(step => step?.label).map(step => ({ label: String(step.label), done: Boolean(step.done) })), links: strings(item.links), tags: cleanTags(item.tags),
+    repeat: isDate(item.date) ? oneOf(repeats, item.repeat, '') : '', repeatDay: Math.min(31, Math.max(0, number(item.repeatDay, 0))),
   }),
   notes: item => ({ ...item, title: text(item.title), project: text(item.project), tags: cleanTags(item.tags), blocks: list(item.blocks).filter(block => ['text', 'heading', 'check'].includes(block?.type)).map(block => ({ type: block.type, text: text(block.text), ...(block.type === 'check' ? { done: Boolean(block.done) } : {}) })) }),
   files: item => ({ ...item, name: text(item.name, 'Untitled'), project: text(item.project), parent: text(item.parent), kind: ['file', 'folder', 'link'].includes(item.kind) ? item.kind : 'file', path: text(item.path), url: text(item.url), size: number(item.size, null), modified: text(item.modified), mode: item.mode === 'kept' ? 'kept' : 'linked', tags: cleanTags(item.tags), note: text(item.note) }),
   boards: item => {
-    const nodes = list(item.nodes).filter(node => node?.id && ['text', 'task', 'note', 'file'].includes(node.kind)).map(node => ({ ...node, x: Math.max(0, number(node.x, 32)), y: Math.max(0, number(node.y, 32)), text: text(node.text), ref: text(node.ref) }));
+    const nodes = list(item.nodes).filter(node => node?.id && ['text', 'task', 'note', 'file', 'group'].includes(node.kind)).map(node => ({ ...node, ...sizes(node), x: Math.max(0, number(node.x, 32)), y: Math.max(0, number(node.y, 32)), text: text(node.text), ref: text(node.ref) }));
     const ids = new Set(nodes.map(node => node.id));
     return { ...item, nodes, edges: list(item.edges).filter(edge => edge?.id && ids.has(edge.from) && ids.has(edge.to)) };
   },
   log: item => ({ ...item, project: text(item.project), at: Number.isNaN(Date.parse(item.at)) ? new Date(0).toISOString() : item.at, kind: item.kind === 'change' ? 'change' : 'note', text: text(item.text) }),
+  calendars: item => ({
+    ...item, name: text(item.name, 'Calendar'), url: text(item.url), updated: text(item.updated), hidden: Boolean(item.hidden),
+    events: list(item.events).filter(event => event && isDate(event.date)).slice(0, 5000).map(event => ({ title: text(event.title, 'Busy'), date: event.date, time: isTime(event.time) ? event.time : '', duration: Math.max(0, number(event.duration, 0)), place: text(event.place) })),
+  }),
 };
 
 // Repairs what it can and drops only what has no identity. Records whose project is gone are kept in "Recovered".
@@ -102,13 +111,50 @@ export function connections(db, id) {
   return [...found].map(ref => ['tasks', 'notes', 'files'].map(table => ({ table, item: find(db, table, ref) })).find(entry => entry.item)).filter(Boolean);
 }
 
+// Events from calendars the person added. They are shown, never changed.
+export const eventsOn = (db, dates) => db.calendars.filter(calendar => !calendar.hidden).flatMap(calendar => calendar.events.flatMap((event, index) => dates.includes(event.date) ? [{ ...event, id: `${calendar.id}:${index}`, calendar: calendar.name }] : []))
+  .sort((left, right) => (left.date + left.time).localeCompare(right.date + right.time));
+
+/* ---------- Repeating tasks ---------- */
+
+// The next date after this one. A task finished late continues from today instead of catching up.
+export function nextDate({ date, repeat, repeatDay }, from = today) {
+  if (!date || !repeat) return '';
+  const day = repeatDay || Number(date.slice(8));
+  const step = current => {
+    if (repeat === 'daily') return addDays(current, 1);
+    if (repeat === 'weekly') return addDays(current, 7);
+    if (repeat === 'fortnightly') return addDays(current, 14);
+    if (repeat === 'weekdays') { let next = addDays(current, 1); while (isWeekend(next)) next = addDays(next, 1); return next; }
+    const [year, month] = current.split('-').map(Number);
+    // The 31st becomes the last day of a shorter month, and the 31st again after it.
+    const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(year, month, Math.min(day, last))).toISOString().slice(0, 10);
+  };
+  let next = step(date);
+  while (next < from) next = step(next);
+  return next;
+}
+// Finishing a repeating task leaves the finished one in place and adds the next.
+export function finishTask(db, id) {
+  const task = find(db, 'tasks', id);
+  Object.assign(task, { status: 'done', stage: 'done', doneOn: today });
+  const date = nextDate(task);
+  if (!date) return '';
+  db.tasks.push({ ...structuredClone(task), id: newId(), number: nextNumber(db, task.project), date, status: 'open', stage: 'todo', doneOn: '', repeatDay: task.repeat === 'monthly' ? task.repeatDay || Number(task.date.slice(8)) : 0, checklist: task.checklist.map(step => ({ ...step, done: false })) });
+  Object.assign(task, { repeat: '', repeatDay: 0 });
+  return date;
+}
+
 /* ---------- Changes ---------- */
 
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+// A calendar can hold thousands of events. They are only ever replaced as a whole, so the list itself is never copied.
+const sameCalendar = (left, right) => left.events === right.events && same({ ...left, events: 0 }, { ...right, events: 0 });
 
 // Runs `change`, then returns exactly which records it touched, so undo never disturbs later work elsewhere.
 export function transact(db, change) {
-  const before = structuredClone(Object.fromEntries([...tables, 'settings'].map(name => [name, db[name]])));
+  const before = { ...structuredClone(Object.fromEntries([...tables, 'settings'].filter(name => name !== 'calendars').map(name => [name, db[name]]))), calendars: db.calendars.map(calendar => ({ ...calendar })) };
   change(db);
   const changes = [];
   for (const table of tables) {
@@ -116,7 +162,7 @@ export function transact(db, change) {
     for (const item of db[table]) {
       const previous = old.get(item.id);
       if (!previous) changes.push({ table, id: item.id });
-      else if (!same(previous.item, item)) changes.push({ table, id: item.id, item: previous.item, index: previous.index });
+      else if (!(table === 'calendars' ? sameCalendar : same)(previous.item, item)) changes.push({ table, id: item.id, item: previous.item, index: previous.index });
       old.delete(item.id);
     }
     for (const [id, { item, index }] of old) changes.push({ table, id, item, index });

@@ -1,8 +1,12 @@
-// Drives the built site in Chromium. Needs `npm run build` first. Set CHROMIUM to use another browser binary.
+// Drives the built site. Needs `npm run build` first. CHROMIUM names another Chromium binary.
+// ENGINE=firefox or ENGINE=webkit uses Playwright's own copy: `npx playwright-core install firefox webkit`.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import playwright from 'playwright-core';
+
+const engine = process.env.ENGINE || 'chromium';
+const axe = await readFile('node_modules/axe-core/axe.min.js', 'utf8');
 
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2' };
 const server = createServer(async (request, response) => {
@@ -15,23 +19,57 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const results = [];
 const day = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-'); };
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+const browser = await playwright[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM || '/usr/bin/chromium' } : {});
 
+// A card is a few pixels away from its place while it enters, so wait before measuring one.
+const settled = page => page.evaluate(() => Promise.allSettled(document.getAnimations().filter(item => item.effect.getComputedTiming().endTime < 5000).map(item => item.finished)).then(() => {}));
 const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('daymark.workspace')));
-async function check(name, path, run, options = {}) {
+async function check(name, path, run, { before, only, ...options } = {}) {
+  if (only && !only.includes(engine)) return;
+  // Firefox has no phone mode in Playwright; the size and touch are what matter here.
+  if (engine === 'firefox') delete options.isMobile;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   const page = await context.newPage();
   page.setDefaultTimeout(4000);
   const errors = [];
+  await before?.(page);
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(origin + path);
     await run(page, context);
     assert.deepEqual(errors, []);
     results.push([true, name]);
-  } catch (error) { results.push([false, name, String(error.message).split('\n').slice(0, 6).join(' | ')]); }
+  } catch (error) { results.push([false, name, String(error.message).split("\n").slice(0, process.env.FULL ? 80 : 6).join(' | ')]); }
   await context.close();
 }
+
+// Stands in for the desktop shell, so its screens can be driven here. `files` is the disk; `calls` is what was asked.
+const shell = files => page => page.addInitScript(start => {
+  const disk = new Map(Object.entries(JSON.parse(sessionStorage.getItem('disk') || 'null') || start));
+  const heard = {};
+  const calls = [];
+  const entry = path => disk.has(path) ? { name: path.split('/').at(-1), path, kind: 'file', size: disk.get(path).length, modified: '2026-01-02T03:04:05Z' } : [...disk.keys()].some(key => key.startsWith(`${path}/`)) ? { name: path.split('/').at(-1), path, kind: 'folder', size: null, modified: '' } : null;
+  const keep = () => sessionStorage.setItem('disk', JSON.stringify(Object.fromEntries(disk)));
+  const commands = {
+    startup: () => '/home/me/Daymark',
+    read_workspace: () => [...disk].filter(([path]) => !path.startsWith('/')).map(([path, text]) => ({ path, text })),
+    apply: ({ operations }) => { for (const step of operations) { if (step.kind === 'write') disk.set(step.path, step.text); else { if (step.kind === 'move') disk.set(step.path, disk.get(step.from)); disk.delete(step.from || step.path); } } keep(); },
+    describe: ({ paths }) => paths.map(entry),
+    list_folder: ({ path }) => [...new Set([...disk.keys()].filter(key => key.startsWith(`${path}/`)).map(key => `${path}/${key.slice(path.length + 1).split('/')[0]}`))].map(entry),
+    preview: ({ path }) => /\.svg$/.test(path) ? { kind: 'image', mime: 'image/svg+xml', text: '', cut: false } : { kind: 'text', mime: '', text: disk.get(path), cut: false },
+    read_image: ({ path }) => new TextEncoder().encode(disk.get(path)).buffer,
+    find_moved: ({ path }) => ({ exact: [...disk.keys()].filter(key => key !== path && key.startsWith('/') && key.endsWith(path.slice(path.lastIndexOf('/')))).map(entry), close: [] }),
+    fetch_calendar: ({ url }) => { if (!disk.has(url)) throw 'The calendar could not be read: 404'; return disk.get(url); },
+  };
+  window.shell = { disk, calls, say: (name, payload) => (heard[name] || []).forEach(callback => callback({ payload })) };
+  window.__TAURI__ = {
+    core: { invoke: async (name, args) => { calls.push(name); return commands[name]?.(args) ?? null; } },
+    event: { listen: async (name, callback) => { (heard[name] ||= []).push(callback); return () => {}; } },
+  };
+}, files);
+const shed = (more = {}) => ({ 'Shed/project.json': JSON.stringify({ daymark: 2, id: 'shed', name: 'Shed', key: 'SH', tone: 'mint', tasks: [], files: [], ...more }) });
+const ics = body => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Family\r\n${body}\r\nEND:VCALENDAR\r\n`;
+const stamp = offset => day(offset).replaceAll('-', '');
 
 const checks = [
   ['every tab is ready in the click’s own frame', '/dashboard/', async page => {
@@ -90,7 +128,7 @@ const checks = [
     const task = (await stored(page)).tasks.at(-1);
     assert.deepEqual([task.title, task.time, task.duration], ['Write the invite', '14:00', 90]);
     await page.keyboard.press('Control+z');
-    assert.equal((await stored(page)).tasks.length, 14);
+    assert.equal((await stored(page)).tasks.length, 15);
   }],
   ['errors appear in place without moving the form', '/tasks/', async page => {
     await page.keyboard.press('c');
@@ -144,6 +182,30 @@ const checks = [
     await page.keyboard.press('Control+z');
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').date, day(0));
   }],
+  ['a whole week fits, and no calendar title is cut across', '/timeline/', async page => {
+    const found = await page.evaluate(() => {
+      const calendar = document.querySelector('#calendar');
+      const cut = [...document.querySelectorAll('.event')].filter(card => card.querySelector('.card-title').getBoundingClientRect().bottom > card.getBoundingClientRect().bottom + 1);
+      return [calendar.scrollWidth - calendar.clientWidth, cut.map(card => card.id)];
+    });
+    assert.deepEqual(found, [0, []]);
+  }],
+  ['a quick flick lands where the pointer was let go', '/timeline/', async page => {
+    const found = await page.evaluate(() => {
+      const handle = document.querySelector('#event-wire [data-drag]');
+      const from = handle.getBoundingClientRect();
+      const columns = [...document.querySelectorAll('.day-column')];
+      const goal = columns.find(column => !column.contains(handle)).getBoundingClientRect();
+      const send = (type, x, y) => handle.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, clientX: x, clientY: y }));
+      handle.setPointerCapture = () => {};
+      // All in one frame, as a fast hand does.
+      send('pointerdown', from.x + 4, from.y + 4);
+      send('pointermove', from.x + 14, from.y + 4);
+      send('pointerup', goal.x + goal.width / 2, from.y + 4);
+      return columns.find(column => column.getBoundingClientRect().x === goal.x).dataset.date;
+    });
+    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').date, found);
+  }],
   ['Escape cancels a drag with no side effect', '/timeline/', async page => {
     await page.hover('#event-wire');
     const grip = await page.locator('#event-wire [data-drag]').boundingBox();
@@ -173,6 +235,14 @@ const checks = [
     assert.equal(await blocks.count(), count + 1);
     await page.keyboard.press('Backspace');
     assert.equal(await blocks.count(), count);
+  }],
+  ['Escape closes search and gives focus back', '/tasks/', async page => {
+    await page.focus('.page-header [data-action="new"]');
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('wire');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'new');
   }],
   ['search finds a task key and text inside a note', '/dashboard/', async page => {
     await page.keyboard.press('Control+k');
@@ -233,11 +303,14 @@ const checks = [
     const middle = async selector => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
     const drag = async (from, to) => { await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(from[0] + 20, from[1] + 20, { steps: 3 }); await page.mouse.move(...to, { steps: 8 }); await page.mouse.up(); };
     const board = async () => (await stored(page)).boards.find(item => item.id === 'portfolio');
+    await settled(page);
     const frame = await page.locator('#board').boundingBox();
     await drag(await middle('#tray-f-type'), [frame.x + 460, frame.y + 460]);
     const node = (await board()).nodes.find(item => item.ref === 'f-type');
     assert.ok(node, 'the file is on the board');
-    await page.hover(`#node-${node.id}`);
+    // Not page.hover(): it scrolls the board while the new card is still fading in.
+    await settled(page);
+    await page.mouse.move(...await middle(`#node-${node.id}`));
     await drag(await middle(`#node-${node.id} .connect`), await middle('#node-b8'));
     assert.ok((await board()).edges.some(edge => edge.from === node.id && edge.to === 'b8'), 'the cards are connected');
     const tasks = (await stored(page)).tasks.length;
@@ -291,6 +364,8 @@ const checks = [
   }],
   ['files: folders open, links are checked, removal says the file is safe', '/project/?id=portfolio&view=files', async page => {
     await page.click('#tree-d-design .twist');
+    const left = id => page.locator(`#tree-${id} .row-lead`).evaluate(element => element.getBoundingClientRect().left);
+    assert.ok(await left('f-wireframes') > await left('d-design'), 'what is inside a folder is indented');
     await page.click('#tree-f-wireframes .row-main');
     assert.match(await page.textContent('.split-main'), /design\/wireframes\.pdf[\s\S]*Settle the homepage layout/);
     await page.click('.page-header [data-popover="add-files"]');
@@ -314,6 +389,208 @@ const checks = [
     await page.keyboard.press('Enter');
     assert.match(page.url(), /project\/\?id=timer/);
   }],
+  ['finishing a repeating task adds the next one, and one Undo removes it', '/tasks/', async page => {
+    await page.click('#row-backup [data-action="status"]');
+    let { tasks } = await stored(page);
+    assert.deepEqual([tasks.length, tasks.at(-1).date, tasks.at(-1).status, tasks.at(-1).repeat, tasks.find(task => task.id === 'backup').repeat], [16, day(12), 'open', 'weekly', '']);
+    assert.match(await page.textContent('#toast'), /Next one:/);
+    await page.click('#toast >> text=Undo');
+    ({ tasks } = await stored(page));
+    assert.deepEqual([tasks.length, tasks.find(task => task.id === 'backup').status], [15, 'open']);
+  }],
+  ['a repeat needs a date', '/tasks/', async page => {
+    await page.keyboard.press('c');
+    await page.fill('[name="title"]', 'Water the plants');
+    await page.fill('[name="date"]', '');
+    await page.click('summary');
+    await page.selectOption('[name="repeat"]', 'daily');
+    await page.click('#dialog [type="submit"]');
+    assert.match(await page.textContent('#message-repeat'), /date/);
+  }],
+  ['notes show formatting, keep the typed text, and never move', '/notes/?id=n-build', async page => {
+    const text = page.locator('.note-block textarea').last();
+    await text.fill('**Order** spares from [the shop](example.com/parts) and *test* them');
+    const during = await page.locator('.note-blocks').boundingBox();
+    await page.click('.note-title');
+    const view = page.locator('.note-view').last();
+    assert.equal(await view.locator('strong').textContent(), 'Order');
+    assert.equal(await view.locator('a').getAttribute('href'), 'https://example.com/parts');
+    assert.equal(await view.isVisible(), true);
+    assert.deepEqual(await page.locator('.note-blocks').boundingBox(), during);
+    assert.match((await stored(page)).notes.find(note => note.id === 'n-build').blocks.at(-1).text, /^\*\*Order\*\*/);
+    await text.focus();
+    assert.equal(await view.evaluate(element => getComputedStyle(element).visibility), 'hidden');
+    await text.evaluate(element => element.setSelectionRange(2, 7));
+    await page.keyboard.press('Control+b');
+    assert.match(await text.inputValue(), /^Order spares/);
+    await page.keyboard.press('Control+b');
+    assert.match(await text.inputValue(), /^\*\*Order\*\* spares/);
+  }],
+  ['Enter continues a list, and an empty item ends it', '/notes/?id=n-build', async page => {
+    await page.click('.note-tools >> text="List"');
+    await page.keyboard.type('one');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('two');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('after');
+    const { blocks } = (await stored(page)).notes.find(note => note.id === 'n-build');
+    assert.deepEqual(blocks.slice(-2).map(block => block.text), ['- one\n- two', 'after']);
+    assert.equal(await page.locator('.note-view li').count(), 2);
+  }],
+  ['a group carries its cards, and one Undo puts them all back', '/project/?id=zine&view=board', async page => {
+    const board = async () => Object.fromEntries((await stored(page)).boards.find(item => item.id === 'zine').nodes.map(node => [node.id, [node.x, node.y, node.w, node.h]]));
+    await page.click('.board-tools >> text=Card');
+    await page.fill('[name="text"]', 'x');
+    await page.click('#dialog [type="submit"]');
+    const before = await board();
+    const box = await page.locator('#node-zg').boundingBox();
+    await page.mouse.move(box.x + 8, box.y + box.height - 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 72, box.y + box.height + 36, { steps: 6 });
+    await page.mouse.up();
+    const after = await board();
+    const moved = id => [after[id][0] - before[id][0], after[id][1] - before[id][1]];
+    assert.deepEqual(moved('zg'), [64, 48]);
+    assert.deepEqual([moved('z3'), moved('z4'), moved('z1')], [[64, 48], [64, 48], [0, 0]]);
+    assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
+    await page.keyboard.press('Control+z');
+    assert.deepEqual(await board(), before);
+  }],
+  ['board cards resize by corner and by key, and return to the usual size', '/project/?id=timer&view=board', async page => {
+    const size = async () => { const node = (await stored(page)).boards.find(item => item.id === 'timer').nodes[0]; return [node.w, node.h, node.x]; };
+    await settled(page);
+    await page.hover('#node-t1');
+    const box = await page.locator('#node-t1').boundingBox();
+    await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width + 59, box.y + box.height + 43, { steps: 5 });
+    await page.mouse.up();
+    assert.deepEqual(await size(), [272, 144, 48]);
+    await page.focus('#node-t1 .card-open');
+    await page.keyboard.press('Shift+ArrowRight');
+    assert.deepEqual(await size(), [288, 144, 48]);
+    const now = await page.locator('#node-t1').boundingBox();
+    await page.mouse.click(now.x + 40, now.y + 70, { button: 'right' });
+    await page.click('.menu >> text=Usual size');
+    assert.equal((await size())[0], undefined);
+    assert.equal(Math.round((await page.locator('#node-t1').boundingBox()).width), 208);
+  }],
+  ['a calendar file shows its events, which can become tasks', '/settings/', async page => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.click('[data-action="calendar-file"]');
+    await (await chooser).setFiles({ name: 'family.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics(`BEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Dentist <b>\r\nDTSTART:${stamp(0)}T110000\r\nDTEND:${stamp(0)}T120000\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:2\r\nSUMMARY:Holiday\r\nDTSTART;VALUE=DATE:${stamp(0)}\r\nEND:VEVENT`)) });
+    await page.waitForSelector('.settings >> text=Family');
+    await page.click('.sidebar [data-route="timeline"]');
+    assert.equal(await page.locator('.event-outside').count(), 1);
+    assert.match(await page.textContent('.all-day .button'), /Holiday/);
+    await page.click('.event-outside .card-open');
+    assert.equal(await page.textContent('#dialog-title'), 'Dentist <b>');
+    await page.click('#dialog >> text=Add as a task');
+    await page.click('#dialog [type="submit"]');
+    const task = (await stored(page)).tasks.at(-1);
+    assert.deepEqual([task.title, task.time, task.duration], ['Dentist <b>', '11:00', 60]);
+    await page.click('.sidebar [data-route="dashboard"]');
+    assert.equal(await page.locator('.overview >> text=Holiday').count(), 1);
+  }],
+  ['a file that is not a calendar changes nothing', '/settings/', async page => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.click('[data-action="calendar-file"]');
+    await (await chooser).setFiles({ name: 'x.ics', mimeType: 'text/calendar', buffer: Buffer.from('hello') });
+    await page.waitForSelector('#toast >> text=not a calendar');
+  }],
+  ['day view moves by day and keeps its place when the span changes', '/timeline/', async page => {
+    await page.click('[data-popover="timeline-settings"]');
+    await page.click('#popover >> text="Day"');
+    const shown = () => page.locator('.day-column').evaluateAll(columns => columns.map(column => column.dataset.date));
+    assert.deepEqual(await shown(), [day(0)]);
+    for (let step = 0; step < 8; step += 1) await page.click('[aria-label="Next day"]');
+    assert.deepEqual(await shown(), [day(8)]);
+    await page.click('.day-picker button >> nth=0');
+    const monday = (await shown())[0];
+    assert.equal(new Date(`${monday}T12:00:00`).getDay(), 1);
+    await page.click('[data-popover="timeline-settings"]');
+    await page.click('#popover >> text="Week"');
+    assert.equal((await shown())[0], monday);
+    assert.equal((await shown()).length, 7);
+  }],
+  ['a phone opens the timeline on one day', '/timeline/', async page => {
+    assert.equal(await page.locator('.day-column').count(), 1);
+    assert.ok((await page.locator('#event-wire').boundingBox()).width > 200);
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
+  ['files dropped on a project are added; anywhere else says where to drop them', '/dashboard/', async page => {
+    const drop = (selector, name) => page.evaluate(([to, label]) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(['hello'], label));
+      const box = document.querySelector(to).getBoundingClientRect();
+      const [clientX, clientY] = [box.left + box.width / 2, box.top + Math.min(200, box.height / 2)];
+      for (const type of ['dragover', 'drop']) document.elementFromPoint(clientX, clientY).dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, clientX, clientY }));
+    }, [selector, name]);
+    await drop('#main', 'lost.txt');
+    assert.match(await page.textContent('#toast'), /on a project/);
+    await drop('#nav-timer', 'photo.jpg');
+    let { files } = await stored(page);
+    assert.deepEqual([files.at(-1).name, files.at(-1).project, files.at(-1).size], ['photo.jpg', 'timer', 5]);
+    await page.goto(`${origin}/project/?id=timer&view=board`);
+    await drop('#board', 'on-board.txt');
+    const db = await stored(page);
+    ({ files } = db);
+    assert.ok(db.boards.find(board => board.id === 'timer').nodes.some(node => node.ref === files.at(-1).id));
+    assert.equal(await page.locator('.is-drop-target').count(), 0);
+  }],
+  ['desktop: files preview, dropped files link, and a moved one is found', '/project/?id=shed&view=files', async page => {
+    await page.click('text=drawing.svg');
+    await page.waitForFunction(() => document.querySelector('.preview img')?.naturalWidth > 0);
+    await page.click('#tree-notes .row-main');
+    assert.equal(await page.textContent('.preview pre'), 'a <b> c');
+    await page.evaluate(() => window.shell.say('tauri://drag-drop', { paths: ['/home/me/plan.txt'], position: { x: 700, y: 500 } }));
+    await page.waitForSelector('.split-main h2 >> text="plan.txt"');
+    await page.evaluate(() => { const { disk, say } = window.shell; disk.set('/home/me/archive/plan.txt', disk.get('/home/me/plan.txt')); disk.delete('/home/me/plan.txt'); say('folder-changed'); });
+    await page.click('text=Find it');
+    await page.waitForSelector('.path >> text="/home/me/archive/plan.txt"');
+    assert.equal(await page.locator('.banner').count(), 0);
+  }, { before: shell({ ...shed({ files: [{ id: 'pic', name: 'drawing.svg', kind: 'file', path: '/home/me/drawing.svg' }, { id: 'notes', name: 'a.txt', kind: 'file', path: '/home/me/a.txt' }] }), '/home/me/drawing.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30"/></svg>', '/home/me/a.txt': 'a <b> c', '/home/me/plan.txt': 'the plan' }) }],
+  ['desktop: an outside edit appears at once, but waits for someone who is writing', '/notes/?id=n1', async page => {
+    const change = text => page.evaluate(value => { window.shell.disk.set('Shed/notes/Plan.md', `---\nid: n1\n---\n\n# Plan\n\n${value}\n`); window.shell.say('folder-changed'); }, text);
+    await change('from outside');
+    await page.waitForFunction(() => document.querySelector('.note-block textarea')?.value === 'from outside');
+    await page.focus('.note-title');
+    await change('later');
+    await page.waitForTimeout(150);
+    assert.equal(await page.inputValue('.note-block textarea'), 'from outside');
+    await page.evaluate(() => document.activeElement.blur());
+    await page.waitForFunction(() => document.querySelector('.note-block textarea')?.value === 'later');
+  }, { before: shell({ ...shed(), 'Shed/notes/Plan.md': '---\nid: n1\n---\n\n# Plan\n\nfirst\n' }) }],
+  ['desktop: a calendar address is followed and saved in the folder', '/settings/', async page => {
+    await page.click('[data-action="calendar-address"]');
+    await page.fill('[name="url"]', 'webcal://example.com/missing.ics');
+    await page.click('#dialog [type="submit"]');
+    await page.waitForSelector('#toast >> text=could not be read');
+    await page.click('[data-action="calendar-address"]');
+    await page.fill('[name="url"]', 'webcal://example.com/a.ics');
+    await page.click('#dialog [type="submit"]');
+    await page.waitForSelector('.settings >> text=Family');
+    await page.waitForFunction(() => window.shell.disk.has('.daymark/calendars.json'));
+    await page.reload();
+    await page.waitForSelector('.settings >> text=Family');
+  }, { before: shell({ ...shed(), 'https://example.com/a.ics': ics(`BEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Swim\r\nDTSTART:${stamp(1)}T180000Z\r\nEND:VEVENT`) }) }],
+  ...[['dark', 1440], ['light', 1440], ['dark', 390], ['light', 390]].map(([theme, width]) => [`no accessibility faults: ${theme}, ${width} px`, '/settings/', async page => {
+    await page.click(`[data-action="theme"][data-value="${theme}"]`);
+    const faults = [];
+    const audit = async where => {
+      await page.evaluate(axe);
+      // Wait for entrances to finish, so a half-faded screen is not measured.
+      const found = await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(item => item.effect.getTiming().iterations !== Infinity).map(item => item.finished.catch(() => {}))); return (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 2).map(node => `${node.target} ${(node.any[0] || node.all[0] || node.none[0])?.message || ''}`).join(' ; ')}`); });
+      faults.push(...found.map(text => `${where} ${text}`));
+    };
+    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/?id=n-build', '/map/', '/log/', '/settings/', '/project/?id=portfolio&view=files', '/project/?id=zine&view=board']) { await page.goto(origin + path); await audit(path); }
+    await page.goto(`${origin}/tasks/`);
+    await page.click('#row-wire .row-main');
+    await audit('task panel');
+    await page.click('#dialog >> text=Edit');
+    await audit('task form');
+    assert.deepEqual(faults, []);
+  }, { viewport: { width, height: 900 }, reducedMotion: 'reduce', only: ['chromium'] }]),
   ['pages from earlier versions lead somewhere useful', '/chat/', async page => {
     await page.waitForURL(/\/log\//);
     await page.goto(`${origin}/meetings/`);
@@ -329,7 +606,7 @@ const checks = [
 
 try {
   const queue = [...checks];
-  await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await check(...queue.shift()); }));
+  await Promise.all(Array.from({ length: Number(process.env.WORKERS) || 4 }, async () => { while (queue.length) await check(...queue.shift()); }));
 } finally { await browser.close(); server.close(); }
 for (const [passed, name, detail] of results) console.log(`${passed ? '✔' : '✖'} ${name}${detail ? `\n    ${detail}` : ''}`);
 const failed = results.filter(([passed]) => !passed).length;

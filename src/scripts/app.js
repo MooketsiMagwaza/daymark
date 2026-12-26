@@ -2,14 +2,18 @@
 import { addDays, localDate, timelineEnd, timelineStart, today, toTime } from './core.js';
 import { find } from './data/workspace.js';
 import { timelineRecords } from './timeline.js';
+import { continueList } from './markdown.js';
+import { boardPoint } from './board-drag.js';
+import { setupDrop } from './drop.js';
 import { checkField, checkForm, tidyField } from './forms.js';
 import { finishDrag, isDragging, keyboardSlot, setupDrag } from './drag.js';
 import { finishBoardDrag, isBoardDragging, setupBoardDrag } from './board-drag.js';
 import { grid } from './board.js';
+import { sizeOf } from './data/format.js';
 import { announce, closePopover, dialogOpener, isDialogOpen, popoverAnchor } from './overlays.js';
-import { app, base, navigate, openAddress, openFile, persist, render, setView, showRoute, state, store, undoLast, whenShown } from './runtime.js';
-import { draftKey, formValues, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
-import { actions, addBlock, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, saveNote, schedule, submit } from './actions.js';
+import { app, base, navigate, openAddress, openFile, persist, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
+import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
+import { actions, addBlock, addFiles, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, previewBlock, saveNote, schedule, submit, toggleMark, typeText } from './actions.js';
 import { desktop } from './desktop.js';
 
 const task = id => find(state.db, 'tasks', id);
@@ -30,7 +34,7 @@ document.addEventListener('click', event => {
     return;
   }
   // The second click of a double-click never acts twice.
-  if (event.detail > 1 && /^(new|status|undo|place|add-card)/.test(control.dataset.action || '')) return;
+  if (event.detail > 1 && /^(new|status|undo|place|add-)/.test(control.dataset.action || '')) return;
   if (control.classList.contains('skip-link')) { event.preventDefault(); app.querySelector('#main')?.focus(); return; }
   const { action, value, id, route, record, view, metric, task: taskId, file, tree, drag, map } = control.dataset;
   if (route) {
@@ -47,7 +51,8 @@ document.addEventListener('click', event => {
   if (inPopover) closePopover(false);
   if (metric) openMetric(metric, value, source);
   else if (map) { if (openMapItem(map, control) === 'file') openFile(map); }
-  else if (tree) setView({ fileId: tree });
+  else if (tree) selectFile(tree);
+  else if (control.dataset.event) openEvent(control.dataset.event, source);
   else if (file) openFile(file);
   else if (taskId && task(taskId)) openTask(task(taskId), source);
   else if (drag && !isDragging()) openTask(task(drag), source);
@@ -81,6 +86,7 @@ document.addEventListener('input', event => {
   if (target.id === 'search-input') document.querySelector('#search-results').innerHTML = searchResults(target.value);
   if (target.id === 'timeline-search') setView({ timelineQuery: target.value });
   if (target.form?.id === 'note-form') saveNote(target.form);
+  if (target.dataset.block) previewBlock(target);
   if (['log-form', 'profile-form'].includes(target.form?.id)) state.drafts[draftKey(target.form)] = formValues(target.form);
   if (target.getAttribute('aria-invalid') === 'true') checkField(target);
 });
@@ -127,7 +133,9 @@ document.addEventListener('keydown', event => {
     if (isDragging()) finishDrag(false);
     else if (isBoardDragging()) finishBoardDrag(false);
     else if (popoverAnchor()) { event.preventDefault(); closePopover(true); }
-    else if (!isDialogOpen() && state.mobileNav) actions.menu();
+    // WebKit gives Escape to a search box first, so the dialog would never hear about it.
+    else if (isDialogOpen()) { event.preventDefault(); actions.dismiss(); }
+    else if (state.mobileNav) actions.menu();
     return;
   }
   if (target.id === 'search-input' && ['ArrowDown', 'Enter'].includes(key)) {
@@ -142,10 +150,20 @@ document.addEventListener('keydown', event => {
     (rows[rows.indexOf(target) + (key === 'ArrowDown' ? 1 : -1)] || document.querySelector('#search-input')).focus();
     return;
   }
-  if (target.dataset.block && !command && !event.shiftKey) {
+  if (target.dataset.block && command && ['b', 'i'].includes(key.toLowerCase())) { event.preventDefault(); toggleMark(target, key.toLowerCase() === 'b' ? '**' : '*'); return; }
+  if (target.dataset.block && !command && !event.shiftKey && !event.isComposing) {
     const index = Number(target.dataset.block);
     const note = find(state.db, 'notes', target.form.dataset.id);
     const block = note.blocks[index];
+    const list = key === 'Enter' && block.type === 'text' && target.selectionStart === target.selectionEnd && continueList(target.value, target.selectionStart);
+    if (list?.insert) { event.preventDefault(); typeText(target, list.insert); return; }
+    if (list?.end) {
+      event.preventDefault();
+      target.setSelectionRange(Math.max(0, list.start - 1), target.selectionStart);
+      typeText(target, '');
+      if (list.text.trim()) addBlock(target.form, 'text', index + 1);
+      return;
+    }
     if (key === 'Enter') { event.preventDefault(); addBlock(target.form, block.type === 'check' ? 'check' : 'text', index + 1); }
     if (key === 'Backspace' && !target.value && note.blocks.length > 1) {
       event.preventDefault();
@@ -162,14 +180,16 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     const item = task(target.dataset.drag);
     const date = addDays(item.date, arrows[key][0]);
-    if (!timelineRecords(state).dates.includes(date)) { announce('That is the edge of this week'); return; }
+    if (!timelineRecords(state).dates.includes(date)) { announce('That is the edge of what is shown'); return; }
     moveTask(item, date, keyboardSlot(item, key));
     return;
   }
   const node = target.closest('[data-node]');
   if (node && arrows[key]) {
     event.preventDefault();
-    const { x, y } = currentBoard().nodes.find(entry => entry.id === node.dataset.node);
+    const entry = currentBoard().nodes.find(item => item.id === node.dataset.node);
+    const { x, y } = entry;
+    if (event.shiftKey) { const { w, h } = sizeOf(entry); moveNode(entry.id, { w: Math.max(8 * grid, w + arrows[key][0] * grid), h: Math.max(4 * grid, h + arrows[key][1] * grid) }); return; }
     moveNode(node.dataset.node, { x: Math.max(0, x + arrows[key][0] * grid), y: Math.max(0, y + arrows[key][1] * grid) });
     return;
   }
@@ -203,6 +223,13 @@ document.addEventListener('visibilitychange', () => {
   else if (localDate() !== today && !isDialogOpen()) Promise.resolve(store.flush?.()).then(() => location.reload());
 });
 addEventListener('pagehide', () => store.flush?.());
+
+// A phone has room for one day at a time.
+if (matchMedia('(max-width: 560px)').matches) state.scheduleView = 'day';
+whenSelected(id => desktop.preview(id));
+setupDrop({ add: (entries, project, point) => addFiles(entries, project, { spot: point && boardPoint(point.x, point.y) }), listen: desktop.available ? desktop.onDrop : null });
+// Changes on disk wait until nobody is in the middle of something.
+if (desktop.available) for (const type of ['focusout', 'pointerup', 'close']) document.addEventListener(type, () => setTimeout(desktop.catchUp), true);
 
 const ready = () => delete document.documentElement.dataset.loading;
 if (desktop.available) {

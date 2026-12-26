@@ -38,6 +38,8 @@ export function closeDialog({ returnFocus = true, dismissed = false } = {}) {
   if (!dialog.open) return;
   const form = dialog.querySelector('form');
   dialog.close();
+  // WebKit can leave focus on a field that is no longer shown, which would swallow the next shortcut.
+  if (dialog.contains(document.activeElement)) document.activeElement.blur();
   if (!toastElement.hidden) document.body.append(toastElement);
   if (dismissed && form) onDismissForm(form);
   const target = opener;
@@ -49,7 +51,8 @@ export function closeDialog({ returnFocus = true, dismissed = false } = {}) {
 
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog({ dismissed: true }); });
 dialog.addEventListener('click', event => {
-  if (event.target !== dialog || performance.now() - openedAt < 300) return;
+  // The second click of a slow double-click must not close what the first one opened.
+  if (event.target !== dialog || event.detail > 1 || performance.now() - openedAt < 300) return;
   const box = dialog.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog({ dismissed: true });
 });

@@ -10,6 +10,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | --- | --- |
 | `--font-ui` | `"Inter Daymark", Inter, system-ui, -apple-system, "Segoe UI", sans-serif` |
 | `--font-display` | `"Newsreader Daymark", Newsreader, Georgia, "Times New Roman", serif` |
+| `--font-code` | `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace` |
 | `--text-2xs` | `11px` |
 | `--text-xs` | `12px` |
 | `--text-sm` | `13px` |

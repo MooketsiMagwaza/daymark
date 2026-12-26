@@ -6,7 +6,8 @@ import { icons } from '../scripts/core.js';
 import { createSample } from '../scripts/data/seed.js';
 import { createState } from '../scripts/frame.js';
 import { renderBoard } from '../scripts/board.js';
-import { projectCard, taskCard, taskRow } from '../scripts/records.js';
+import { eventRow, projectCard, taskCard, taskRow } from '../scripts/records.js';
+import { formatted } from '../scripts/markdown.js';
 import { templates } from '../scripts/templates.js';
 import * as ui from '../scripts/ui.js';
 
@@ -89,9 +90,11 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
         <h3>The same task at four densities</h3><div class="card-grid"><Fragment set:html={taskCard(db, review, 'agenda') + taskCard(db, review, 'queue') + taskCard(db, review, 'board')} /><div class="card tone peach" data-surface="tone" data-size="xs" set:html={`<div class="card-top">${ui.icon('design', 14)}<span class="card-overline">9:30 AM</span></div><strong class="card-title">Settle the homepage layout</strong>`} /></div>
         <h3>Projects and statistics</h3><div class="card-grid"><Fragment set:html={projectCard(db, db.projects[1], { base, href }) + ui.card({ title: '<span class="stat-value">20h</span><span class="stat-label">Focus time</span>', size: 'sm', glyph: 'focus', open: 'data-demo' })} /></div></section>
 
-      <section id="rows"><h2>Rows</h2><p class="lead">One row for tasks, notes, files, and search results. Lead, title, and caption on the left; facts and actions on the right.</p><div class="list" set:html={taskRow(db, sync, { check: true, scope: 'ds' }) + taskRow(db, roadmap, { scope: 'ds' }) + taskRow(db, brief, { check: true, scope: 'ds' }) + ui.row({ title: 'Selected record', caption: 'Uses the current role', lead: ui.icon('doc', 16), attrs: 'data-demo', current: true })} /></section>
+      <section id="rows"><h2>Rows</h2><p class="lead">One row for tasks, notes, files, and search results. Lead, title, and caption on the left; facts and actions on the right.</p><div class="list" set:html={taskRow(db, sync, { check: true, scope: 'ds' }) + taskRow(db, roadmap, { scope: 'ds' }) + taskRow(db, brief, { check: true, scope: 'ds' }) + ui.row({ title: 'Selected record', caption: 'Uses the current role', lead: ui.icon('doc', 16), attrs: 'data-demo', current: true }) + eventRow({ id: 'ds', title: 'Dentist', date: brief.date || db.tasks[0].date, time: '11:00', duration: 60, place: '', calendar: 'Family calendar' })} /></section>
 
-      <section id="boards"><h2>Board</h2><p class="lead">Ordinary small cards on a 16 px grid. Panel for things you keep, tone for tasks. Every drag also has a menu item and a key.</p><div class="template-frame" inert set:html={renderBoard(db, db.projects[1], state)} /></section>
+      <section id="notes"><h2>Note text</h2><p class="lead">A paragraph shows its formatting until it is selected, then the Markdown it is made of.</p><div class="note-view" set:html={formatted('Glue the **long edges** first, then *wait*. See [the guide](https://example.com).\n- Two clamps\n- One damp cloth')} /></section>
+
+      <section id="boards"><h2>Board</h2><p class="lead">Ordinary small cards on a 16 px grid. Panel for things you keep, tone for tasks. Every drag also has a menu item and a key. A group carries the cards inside it. Cards resize from the corner.</p><div class="template-frame" inert set:html={renderBoard(db, db.projects[1], state)} /></section>
 
       <section id="overlays"><h2>Overlays</h2><table class="table"><thead><tr><th>Surface</th><th>Use it for</th><th>Not for</th></tr></thead><tbody><tr><td>Side panel</td><td>Reading a record without losing the list</td><td>Creating</td></tr><tr><td>Dialog</td><td>One short form</td><td>Messages, long content</td></tr><tr><td>Menu</td><td>Actions on one item</td><td>Navigation</td></tr><tr><td>Popover</td><td>View options, a day’s totals</td><td>Forms</td></tr><tr><td>Toast</td><td>What just changed, with Undo</td><td>Errors that need an answer</td></tr></tbody></table>
         <h3>Menu</h3><Fragment set:html={box(`<div class="popover" data-kind="menu" style="position:static">${ui.menu('Example', [{ label: 'Open', glyph: 'upRight', attrs: '' }, { label: 'Mark complete', glyph: 'check', attrs: '' }, '-', { label: 'Delete', glyph: 'trash', attrs: '', danger: true }])}</div>`)} /></section>

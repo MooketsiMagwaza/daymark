@@ -39,12 +39,19 @@ function begin() {
 
 function frame() {
   if (!drag?.active) return;
-  const { x, y, scroller, columns, task, preview, target, grip } = drag;
+  const { x, y, scroller } = drag;
   const view = scroller.getBoundingClientRect();
   if (x > view.right - 32) scroller.scrollLeft += 8;
   if (x < view.left + 64) scroller.scrollLeft -= 8;
   if (y > view.bottom - 32) scroller.scrollTop += 8;
   if (y < view.top + 64) scroller.scrollTop -= 8;
+  place(drag);
+  drag.frame = requestAnimationFrame(frame);
+}
+
+// Works out the day and time under the pointer, and shows them.
+function place(drag) {
+  const { x, y, columns, task, preview, target, grip } = drag;
   const first = columns[0].getBoundingClientRect();
   const slot = first.height * 60 / (timelineEnd - timelineStart);
   const column = columns[clamp(Math.floor((x - first.left) / first.width), 0, columns.length - 1)];
@@ -56,7 +63,6 @@ function frame() {
   target.style.top = `${(time - timelineStart) * slot / 60}px`;
   preview.style.transform = `translate3d(${clamp(x - grip.x, 4, innerWidth - 80)}px, ${clamp(y - grip.y, 4, innerHeight - 48)}px, 0)`;
   preview.lastElementChild.textContent = `${friendlyDate(drag.date, dateFormat)} · ${friendlyTime(drag.time)}`;
-  drag.frame = requestAnimationFrame(frame);
 }
 
 export const isDragging = () => Boolean(drag?.active);
@@ -68,6 +74,8 @@ export function finishDrag(commit) {
   cancelAnimationFrame(session.frame);
   if (session.handle.hasPointerCapture(session.pointer)) session.handle.releasePointerCapture(session.pointer);
   if (!session.active) return;
+  // A quick flick can end before the next frame, so the drop goes by where the pointer was let go.
+  if (commit) place(session);
   ignoreNextClick();
   session.source.classList.remove('drag-source');
   session.preview.remove();
@@ -89,7 +97,11 @@ export function setupDrag({ findTask, onMove }) {
     Object.assign(drag, { x: event.clientX, y: event.clientY });
     if (!drag.active && Math.hypot(drag.x - drag.start.x, drag.y - drag.start.y) >= 6) begin();
   });
-  document.addEventListener('pointerup', event => { if (drag?.pointer === event.pointerId) finishDrag(true); });
+  document.addEventListener('pointerup', event => {
+    if (drag?.pointer !== event.pointerId) return;
+    Object.assign(drag, { x: event.clientX, y: event.clientY });
+    finishDrag(true);
+  });
   for (const type of ['pointercancel', 'lostpointercapture']) document.addEventListener(type, event => { if (drag?.pointer === event.pointerId) finishDrag(false); });
 }
 

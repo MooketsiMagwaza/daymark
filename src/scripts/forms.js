@@ -2,6 +2,8 @@
 import { friendlyTime, minutes, timelineEnd, timelineStart } from './core.js';
 import { formatDuration, parseDuration, parseTime, parseUrl } from './parse.js';
 
+// Calendar apps hand out webcal:// addresses, which are ordinary web addresses.
+export const calendarUrl = value => value.trim().replace(/^webcals?:/i, 'https:');
 const required = message => value => value.trim() ? '' : message;
 const rules = {
   'task-form': {
@@ -19,7 +21,9 @@ const rules = {
       return length === null ? 'Enter a length, such as 45m or 1h 30m.' : length < 15 || length > 600 ? 'Use a length from 15m to 10h.' : '';
     },
     url: value => !value.trim() || parseUrl(value) ? '' : 'Enter a web address, such as example.com.',
+    repeat: (value, form) => value && !form.elements.date.value ? 'Give it a date to repeat from.' : '',
   },
+  'calendar-form': { url: value => parseUrl(calendarUrl(value)) ? '' : 'Enter the address of a calendar.' },
   'project-form': { name: required('Enter a name.') },
   'file-form': {
     url: value => parseUrl(value) ? '' : 'Enter a web address, such as example.com.',

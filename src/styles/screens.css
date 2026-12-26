@@ -40,17 +40,31 @@ h1.greeting { font: var(--weight-body) var(--text-display)/1 var(--font-display)
 .note-meta label .input { max-width: 100%; }
 .note-meta .input, .note-tools .input { width: auto; }
 .save-state { margin-left: auto; color: var(--quiet); font-size: var(--text-xs); }
-.note-title, .note-block textarea { width: 100%; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); resize: none; field-sizing: content; }
+.note-title, .note-block textarea, .note-view { width: 100%; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); resize: none; field-sizing: content; }
 .note-title { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-3xl); font-weight: var(--weight-heavy); line-height: var(--leading-tight); letter-spacing: var(--track-heading); }
 .note-blocks { display: grid; gap: var(--space-1); padding-bottom: var(--space-4); }
 .note-block { display: flex; align-items: center; gap: var(--space-1); }
-.note-block textarea { font-size: var(--text-lg); line-height: var(--leading-body); }
+/* The formatted view lies over its text box and gives way when someone writes. Both take the same space, so nothing moves. */
+.note-text { flex: 1; min-width: 0; display: grid; border-radius: var(--radius-sm); }
+.note-text > * { grid-area: 1 / 1; }
+.note-view { display: none; pointer-events: none; overflow-wrap: anywhere; }
+.note-view a { position: relative; z-index: var(--z-raised); pointer-events: auto; }
+.note-text[data-formatted] .note-view { display: block; }
+.note-text[data-formatted]:has(textarea:focus) .note-view { visibility: hidden; }
+.note-blocks .note-text[data-formatted] > textarea:not(:focus) { color: transparent; text-decoration: none; }
+:is(.note-view, .rich) .text-link { display: inline; font-size: inherit; white-space: normal; }
+.note-block :is(textarea, .note-view) { font-size: var(--text-lg); line-height: var(--leading-body); }
+:is(.note-view, .rich) :is(ul, ol) { margin: 0; padding-left: var(--space-5); list-style: revert; }
+:is(.note-view, .rich) strong { font-weight: var(--weight-strong); }
+:is(.note-view, .rich) :is(code, pre), .preview pre { border-radius: var(--radius-xs); background: var(--raised); font-family: var(--font-code); font-size: var(--text-sm); }
+:is(.note-view, .rich) code { padding: 0 var(--space-1); }
+:is(.note-view, .rich) pre { padding: var(--space-2); white-space: pre-wrap; }
 .note-block textarea:hover { background: var(--hover); }
-.note-heading textarea { font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: var(--track-heading); }
+.note-heading :is(textarea, .note-view) { font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: var(--track-heading); }
 
 .note-tools + .tags { margin-top: var(--space-4); }
 .note-links { margin-top: var(--space-6); }
-.note-check input:checked + textarea { color: var(--muted); text-decoration: line-through; }
+.note-check input:checked + .note-text > * { color: var(--muted); text-decoration: line-through; }
 
 /* Project */
 .project-header { align-items: center; justify-content: flex-start; margin-bottom: var(--space-4); }
@@ -60,7 +74,7 @@ h1.greeting { font: var(--weight-body) var(--text-display)/1 var(--font-display)
 .after { margin-top: var(--space-8); }
 
 /* Files */
-.tree-row { padding-left: calc(var(--depth) * var(--tree-indent)); }
+.tree > .tree-row { padding-left: calc(var(--depth) * var(--tree-indent)); }
 .tree-row .row-main { min-height: var(--row-compact); gap: var(--space-2); padding-left: 0; }
 .twist { display: grid; place-items: center; flex: none; width: var(--control-sm); height: var(--control-sm); color: var(--muted); }
 .twist .icon { transition: transform var(--dur-feedback) var(--ease); }
@@ -72,6 +86,11 @@ h1.greeting { font: var(--weight-body) var(--text-display)/1 var(--font-display)
 .file-head > div { flex: 1; min-width: 0; }
 .file-head h2 { overflow-wrap: anywhere; }
 .file-head p { color: var(--muted); font-size: var(--text-sm); }
+.preview { display: grid; gap: var(--space-2); margin: 0; }
+.preview img { justify-self: start; max-width: 100%; max-height: 420px; border: 1px solid var(--line); border-radius: var(--radius-md); object-fit: contain; }
+.preview pre { max-height: 420px; margin: 0; padding: var(--space-3); overflow: auto; border-radius: var(--radius-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+.preview figcaption { color: var(--muted); font-size: var(--text-xs); }
+.is-drop-target { outline: 2px dashed var(--focus) !important; outline-offset: -4px; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .letter { max-width: var(--measure); white-space: pre-line; overflow-wrap: anywhere; }
 

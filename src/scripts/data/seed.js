@@ -8,6 +8,7 @@ const step = (label, done = false) => ({ label, done });
 const file = (id, project, parent, name, kind, extra = {}) => ({ id, project, parent, name, kind, ...extra });
 
 export const createSample = () => repair({
+  settings: { name: 'Alex Morgan' },
   projects: [
     { id: 'portfolio', name: 'Portfolio site', key: 'PS', tone: 'yellow', art: 'launch', target: addDays(today, 18), summary: 'A small site for recent work, with three case studies written properly.' },
     { id: 'zine', name: 'Sketchbook zine', key: 'SZ', tone: 'peach', art: 'design', target: addDays(today, 32), summary: 'Twenty-four printed pages from this year’s sketchbooks.' },
@@ -23,6 +24,7 @@ export const createSample = () => repair({
     task('deploy', 'portfolio', 'Put a test version online', 'task', 3, '16:00', 60, { description: 'A private address is enough for now.', tags: ['web'] }),
     task('case-fit', 'timer', 'Fit the board into the case', 'task', 4, '18:30', 90, { description: 'The original screws are in the small tin.', links: ['f-case'], tags: ['electronics'] }),
     task('cover', 'zine', 'Draw two cover ideas', 'design', null, '09:00', 120, { description: 'One quiet, one loud.', tags: ['layout'] }),
+    task('backup', 'zine', 'Back up the scans', 'task', 5, '17:00', 30, { repeat: 'weekly', description: 'Two copies: the external drive and the shelf drive.', tags: ['print'] }),
     task('about', 'portfolio', 'Rewrite the about page', 'focus', null, '09:00', 60, { tags: ['writing'] }),
     task('photos', 'portfolio', 'Photograph the printed work', 'task', -1, '15:00', 90, { status: 'done', tags: ['web'] }),
     task('firmware', 'timer', 'Get the countdown working', 'focus', -2, '18:00', 120, { status: 'done', links: ['f-firmware'], tags: ['electronics'] }),
@@ -58,7 +60,7 @@ export const createSample = () => repair({
       { id: 'b5', kind: 'note', ref: 'n-case', x: 336, y: 272 }, { id: 'b6', kind: 'task', ref: 'case', x: 624, y: 368 },
       { id: 'b7', kind: 'task', ref: 'deploy', x: 624, y: 208 }, { id: 'b8', kind: 'file', ref: 'd-images', x: 48, y: 368 },
     ], edges: [['b1', 'b2'], ['b2', 'b3'], ['b3', 'b4'], ['b5', 'b6'], ['b4', 'b7'], ['b6', 'b7'], ['b8', 'b5']].map(([from, to], index) => ({ id: `pe${index}`, from, to })) },
-    { id: 'zine', nodes: [{ id: 'z1', kind: 'file', ref: 'f-scans', x: 48, y: 64 }, { id: 'z2', kind: 'task', ref: 'scan', x: 336, y: 64 }, { id: 'z3', kind: 'note', ref: 'n-print', x: 48, y: 240 }, { id: 'z4', kind: 'task', ref: 'print', x: 336, y: 240 }, { id: 'z5', kind: 'file', ref: 'f-layout', x: 624, y: 144 }], edges: [{ id: 'ze1', from: 'z1', to: 'z2' }, { id: 'ze2', from: 'z3', to: 'z4' }, { id: 'ze3', from: 'z2', to: 'z5' }] },
+    { id: 'zine', nodes: [{ id: 'zg', kind: 'group', text: 'Before printing', x: 16, y: 192, w: 560, h: 176, extra: { color: '3' } }, { id: 'z1', kind: 'file', ref: 'f-scans', x: 48, y: 64 }, { id: 'z2', kind: 'task', ref: 'scan', x: 336, y: 64 }, { id: 'z3', kind: 'note', ref: 'n-print', x: 48, y: 240 }, { id: 'z4', kind: 'task', ref: 'print', x: 336, y: 240 }, { id: 'z5', kind: 'file', ref: 'f-layout', x: 624, y: 144 }], edges: [{ id: 'ze1', from: 'z1', to: 'z2' }, { id: 'ze2', from: 'z3', to: 'z4' }, { id: 'ze3', from: 'z2', to: 'z5' }] },
     { id: 'timer', nodes: [{ id: 't1', kind: 'file', ref: 'f-schematic', x: 48, y: 64 }, { id: 't2', kind: 'task', ref: 'solder', x: 336, y: 64 }, { id: 't3', kind: 'task', ref: 'case-fit', x: 624, y: 64 }], edges: [{ id: 'te1', from: 't1', to: 't2' }, { id: 'te2', from: 't2', to: 't3' }] },
   ],
   log: [

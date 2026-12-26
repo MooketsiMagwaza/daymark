@@ -4,10 +4,13 @@
 //   <project>/board.canvas   JSON Canvas 1.0, opens in other apps
 //   <project>/log.json       the log
 //   .daymark/settings.json   preferences
+//   .daymark/calendars.json  events from calendars the person added
 import { SCHEMA, boardOf, find, repair } from './workspace.js';
 
 export const nodeWidth = 208;
 export const nodeHeight = 96;
+export const groupSize = { w: 480, h: 320 };
+export const sizeOf = node => ({ w: node.w || (node.kind === 'group' ? groupSize.w : nodeWidth), h: node.h || (node.kind === 'group' ? groupSize.h : nodeHeight) });
 
 export function slug(value, fallback = 'untitled') {
   // Letters of any language are kept. Characters that Windows, macOS, or Linux refuse are not.
@@ -55,20 +58,26 @@ export function markdownToNote(source, path) {
   return note;
 }
 
-const canvasColor = { peach: '1', yellow: '3', mint: '4', sky: '5', lilac: '6' };
+export const canvasColor = { peach: '1', yellow: '3', mint: '4', sky: '5', lilac: '6' };
+// JSON Canvas numbers its colours. Orange has no tone here, so it borrows the nearest; a hex colour is kept but not shown.
+export const canvasTone = color => ({ 2: 'peach', ...Object.fromEntries(Object.entries(canvasColor).map(([tone, key]) => [key, tone])) })[color] || '';
 export function boardToCanvas(db, project, notePaths) {
   const { nodes, edges } = boardOf(db, project.id);
   return `${JSON.stringify({
     nodes: nodes.map(node => {
-      const base = { id: node.id, x: node.x, y: node.y, width: nodeWidth, height: nodeHeight, daymark: { kind: node.kind, ref: node.ref || undefined } };
+      const { w, h } = sizeOf(node);
+      // `extra` is whatever another app wrote that Daymark does not use. It goes back as it came.
+      const base = { id: node.id, x: node.x, y: node.y, width: w, height: h, ...node.extra, daymark: { kind: node.kind, ref: node.ref || undefined, sized: node.w ? true : undefined } };
+      if (node.kind === 'group') return { ...base, type: 'group', label: node.text };
+      if (node.source) return { ...base, ...node.source };
       const file = node.kind === 'file' && find(db, 'files', node.ref);
       const task = node.kind === 'task' && find(db, 'tasks', node.ref);
       if (node.kind === 'note') return { ...base, type: 'file', file: notePaths.get(node.ref) || '' };
       if (file && file.kind === 'link') return { ...base, type: 'link', url: file.url };
       if (file) return { ...base, type: 'file', file: file.path };
-      return { ...base, type: 'text', text: task ? task.title : node.text, ...(task ? { color: canvasColor.lilac } : {}) };
+      return { ...base, type: 'text', text: task ? task.title : node.text, ...(task && !node.extra?.color ? { color: canvasColor.lilac } : {}) };
     }),
-    edges: edges.map(edge => ({ id: edge.id, fromNode: edge.from, toNode: edge.to })),
+    edges: edges.map(edge => ({ id: edge.id, fromNode: edge.from, toNode: edge.to, ...edge.extra })),
   }, null, 2)}\n`;
 }
 
@@ -93,8 +102,33 @@ export function toFiles(db, reserved = []) {
     const log = own('log');
     if (log.length) files.set(`${dir}/log.json`, { id: `log:${project.id}`, text: `${JSON.stringify(log, null, 2)}\n` });
   }
+  if (db.calendars.length) files.set('.daymark/calendars.json', { id: 'calendars', text: `${JSON.stringify(db.calendars, null, 1)}\n` });
   files.set('.daymark/settings.json', { id: 'settings', text: `${JSON.stringify(db.settings, null, 2)}\n` });
   return files;
+}
+
+function fromCanvas(canvas, notes) {
+  const items = (Array.isArray(canvas.nodes) ? canvas.nodes : []).filter(node => node && typeof node === 'object');
+  // Other apps place cards around zero. This board starts at the top left, so everything moves together.
+  const shift = axis => { const least = Math.min(...items.map(node => node[axis]).filter(Number.isFinite)); return least < 0 ? 32 - least : 0; };
+  const [dx, dy] = [shift('x'), shift('y')];
+  return {
+    nodes: items.map(({ id, x, y, width, height, type, text, label, file, subpath, url, daymark, ...extra }) => {
+      const usual = type !== 'group' && width === nodeWidth && height === nodeHeight;
+      const place = { id, x: x + dx, y: y + dy, ...(usual && !daymark?.sized ? {} : { w: width, h: height }), ...(Object.keys(extra).length ? { extra } : {}) };
+      if (type === 'group') return { ...place, kind: 'group', text: label || '' };
+      if (daymark?.ref) {
+        // The lilac on a task is written by Daymark, so it is not a choice to keep.
+        if (daymark.kind === 'task' && extra.color === canvasColor.lilac) { const { color, ...rest } = extra; if (Object.keys(rest).length) place.extra = rest; else delete place.extra; }
+        return { ...place, kind: daymark.kind, ref: daymark.ref };
+      }
+      // Cards added in another app: match a note by its path, otherwise show the words and keep what it pointed to.
+      if (type === 'file' && notes.has(file)) return { ...place, kind: 'note', ref: notes.get(file) };
+      const source = type === 'file' ? { type, file, ...(subpath ? { subpath } : {}) } : type === 'link' ? { type, url } : null;
+      return { ...place, kind: 'text', text: text || label || url || file || '', ...(source ? { source } : {}) };
+    }),
+    edges: (Array.isArray(canvas.edges) ? canvas.edges : []).filter(edge => edge && typeof edge === 'object').map(({ id, fromNode, toNode, ...extra }) => ({ id, from: fromNode, to: toNode, ...(Object.keys(extra).length ? { extra } : {}) })),
+  };
 }
 
 // `entries` is [{ path, text }]. Files that cannot be read are reported, never overwritten.
@@ -124,17 +158,11 @@ export function fromFiles(entries) {
     const canvas = byPath.has(`${dir}/board.canvas`) && json(`${dir}/board.canvas`);
     if (canvas) raw.boards.push({
       id: project.id,
-      nodes: (canvas.nodes || []).map(node => {
-        const place = { id: node.id, x: node.x, y: node.y };
-        if (node.daymark?.ref) return { ...place, kind: node.daymark.kind, ref: node.daymark.ref };
-        // Cards added in another app: match a note by its path, otherwise keep the words.
-        if (node.type === 'file' && notes.has(node.file)) return { ...place, kind: 'note', ref: notes.get(node.file) };
-        return { ...place, kind: 'text', text: node.text || node.label || node.url || node.file || '' };
-      }),
-      edges: (canvas.edges || []).map(edge => ({ id: edge.id, from: edge.fromNode, to: edge.toNode })),
+      ...fromCanvas(canvas, notes),
     });
   }
   if (byPath.has('.daymark/settings.json')) raw.settings = json('.daymark/settings.json') || undefined;
+  if (byPath.has('.daymark/calendars.json')) raw.calendars = json('.daymark/calendars.json') || [];
   return { db: repair(raw), unreadable };
 }
 

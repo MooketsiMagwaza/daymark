@@ -9,8 +9,8 @@ import { avatar, button, iconButton, kbd } from './ui.js';
 export const createState = (db, route = 'dashboard') => ({
   db, route, desktop: null, projectId: '', view: 'tasks', noteId: '', fileId: '', openFolders: {}, folders: {},
   period: 'today', filter: 'all', project: '', taskMode: 'list', logKind: 'all', zoom: 1, mapHidden: [],
-  week: 0, scheduleView: isWeekend(today) ? 'full' : 'workweek', timelineMode: 'cards', timelineDensity: 'regular', timelineQuery: '', timelineType: 'all', timelineArchive: false, priorityOnly: false,
-  mobileNav: false, drafts: {}, missing: new Set(),
+  week: 0, day: 0, scheduleView: isWeekend(today) ? 'full' : 'workweek', timelineMode: 'cards', timelineDensity: 'regular', timelineQuery: '', timelineType: 'all', timelineArchive: false, priorityOnly: false,
+  mobileNav: false, drafts: {}, missing: new Set(), preview: null,
 });
 
 export function createViews(state, base) {
@@ -36,7 +36,7 @@ export function createViews(state, base) {
         <div class="nav-heading"><h2>Projects</h2>${iconButton('New project', 'plus', { size: 'sm', attrs: 'data-action="new-project"' })}</div>
         ${activeProjects(db).map(project => `<a href="${projectHref(project.id)}" class="nav-link" id="nav-${safe(project.id)}" data-route="project" data-record="${safe(project.id)}" data-context="project" data-id="${safe(project.id)}" ${current === project.id ? 'aria-current="page"' : ''}><span class="dot ${project.tone}"></span><span>${safe(project.name)}</span></a>`).join('')}</nav>
       <div class="sidebar-end">${link(['settings', 'Settings', 'settings'])}
-        <a class="profile" href="${pathFor('settings')}" data-route="settings" aria-label="Settings for ${safe(db.settings.name)}">${avatar(initials())}<span><strong>${safe(db.settings.name)}</strong><small id="save-state">${state.desktop ? safe(state.desktop.label) : 'Demo in this browser'}</small></span></a></div>
+        <a class="profile" href="${pathFor('settings')}" data-route="settings">${avatar(initials())}<span><span class="sr-only">Settings for</span> <strong>${safe(db.settings.name)}</strong><small id="save-state">${state.desktop ? safe(state.desktop.label) : 'Demo in this browser'}</small></span></a></div>
     </aside>`;
   }
 

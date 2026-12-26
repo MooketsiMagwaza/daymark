@@ -61,7 +61,7 @@ const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'T
 
 const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
-const defaults = { name: 'Alex Morgan', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false };
+const defaults = { name: 'You', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false };
 const mainNav = [['dashboard', 'Overview', 'grid'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', welcome: 'Welcome', home: 'Product home' };
 

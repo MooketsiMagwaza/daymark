@@ -76,11 +76,11 @@ export function renderMap(db, state) {
   if (cache.key !== key) cache = { key, layout: arrange(graph) };
   const place = new Map(graph.nodes.map((node, index) => [node.id, cache.layout[index]]));
   const radius = node => node.kind === 'project' ? 20 : Math.min(13, 6 + node.links);
-  const cut = label => label.length > 26 ? `${label.slice(0, 25)}…` : label;
+  const cut = label => label.length > 26 ? `${label.slice(0, 25).replace(/(\S)\s+\S*$/, '$1')}…` : label;
   return `${pageHeader('Map', { caption: `${plural(graph.nodes.length, 'item')}, ${plural(graph.edges.length, 'connection')}. Drawn from your links, tags, and boards.` })}
     ${toolbar(mapKinds.map(([kind, label, tone]) => filterChip(label, { tone, pressed: !state.mapHidden.includes(kind), attrs: `data-action="map-kind" data-value="${kind}"` })).join(''))}
     ${graph.nodes.length ? `<section class="map" aria-label="Map of the workspace"><svg id="map" viewBox="0 0 ${width} ${height}" role="group" aria-label="Connected items">
       ${graph.edges.map(edge => { const [a, b] = [place.get(edge.from), place.get(edge.to)]; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-strength="${edge.strength}" data-ends="${safe(edge.from)} ${safe(edge.to)}"/>`; }).join('')}
-      ${[...graph.nodes].sort((left, right) => Number(left.kind === 'project') - Number(right.kind === 'project')).map(node => { const { x, y } = place.get(node.id); return `<g class="map-node ${node.tone || mapKinds.find(([kind]) => kind === node.kind)?.[2] || ''}" id="map-${safe(node.id)}" data-kind="${node.kind}" data-map="${safe(node.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${safe(node.label)}, ${plural(node.links, 'connection')}"><circle r="${radius(node)}"/><text y="${radius(node) + 14}">${safe(cut(node.label))}</text></g>`; }).join('')}
+      ${[...graph.nodes].sort((left, right) => Number(left.kind === 'project') - Number(right.kind === 'project')).map(node => { const { x, y } = place.get(node.id); return `<g class="map-node ${node.tone || mapKinds.find(([kind]) => kind === node.kind)?.[2] || ''}" id="map-${safe(node.id)}" data-kind="${node.kind}" data-map="${safe(node.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${safe(node.label)}, ${plural(node.links, 'connection')}"><circle r="${radius(node)}"/><text y="${radius(node) + 14}" aria-hidden="true">${safe(cut(node.label))}</text></g>`; }).join('')}
     </svg></section>` : empty('Nothing to map yet', 'Add a project, then link its files, notes, and tasks.', button('New project', { variant: 'primary', glyph: 'plus', attrs: 'data-action="new-project"' }), 'map')}`;
 }

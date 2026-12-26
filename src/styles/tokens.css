@@ -9,6 +9,7 @@
   /* Type: Inter does the work, Newsreader greets. */
   --font-ui: "Inter Daymark", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Newsreader Daymark", Newsreader, Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; /* code in notes, text previews */
   --text-2xs: 11px;
   --text-xs: 12px;
   --text-sm: 13px;

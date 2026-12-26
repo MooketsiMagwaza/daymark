@@ -4,18 +4,26 @@
 .board-scroll { grid-area: 1 / 1; position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .board-scroll:focus-visible { outline-offset: -2px; }
 .board-scroll > .empty { position: absolute; inset: 0; align-content: center; }
-.board-surface { position: relative; width: var(--w); height: var(--h); background: radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 16px 16px; transform: scale(var(--zoom)); transform-origin: 0 0; }
+.board-surface { position: relative; width: var(--w); min-width: 100%; height: var(--h); min-height: 100%; background: radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 16px 16px; transform: scale(var(--zoom)); transform-origin: 0 0; }
 .board-lines { position: absolute; inset: 0; pointer-events: none; }
 .edge { fill: none; stroke: var(--control-line); stroke-width: 1.5; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
 [data-edge]:hover .edge, .edge-draft { stroke: var(--focus); stroke-width: 2.5; }
 .edge-draft { stroke-dasharray: 5 4; }
 .card.board-node { position: absolute; left: var(--x); top: var(--y); width: var(--node-width); height: var(--node-height); box-shadow: var(--shadow-1); cursor: grab; touch-action: none; user-select: none; }
-.board-node:hover, .board-node:focus-within { z-index: var(--z-raised); }
-.board-node .card-title { display: -webkit-box; overflow: hidden; font-size: var(--text-md); letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.board-node:not(.board-group):is(:hover, :focus-within) { z-index: var(--z-raised); }
+.board-node .card-title { display: -webkit-box; overflow: hidden; font-size: var(--text-md); letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
 .board-node .card-top { padding-right: var(--space-16); }
 .board-node .card-controls { top: var(--space-1); right: var(--space-1); opacity: 0; }
 .board-node:is(:hover, :focus-within) .card-controls { opacity: 1; }
+/* A group sits behind its cards. Its name opens it; the rest of it is for dragging. */
+.card.board-group { border: 1px dashed var(--tone-line, var(--control-line)); background: color-mix(in srgb, var(--tone, var(--raised)) 24%, transparent); color: var(--text); box-shadow: none; }
+.board-group .card-open::after { content: none; }
+.board-group .card-open { justify-self: start; max-width: calc(100% - var(--space-16)); }
+.board-group .card-top .emblem { display: none; }
+.resize { position: absolute; z-index: calc(var(--z-raised) + 1); right: 0; bottom: 0; width: var(--space-5); height: var(--space-5); cursor: nwse-resize; touch-action: none; opacity: 0; }
+.resize::after { content: ""; position: absolute; right: var(--space-1); bottom: var(--space-1); width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 0 0 var(--radius-xs) 0; }
+.board-node:is(:hover, :focus-within) > .resize { opacity: .6; }
 .board-node .connect { cursor: crosshair; touch-action: none; }
 .board-node.is-target { outline: 2px solid var(--focus); outline-offset: 2px; }
 .board-node.drag-source { z-index: calc(var(--z-raised) + 1); box-shadow: var(--shadow-3); }
@@ -35,7 +43,7 @@
 .tray .row { cursor: grab; user-select: none; }
 .tray-empty { color: var(--muted); font-size: var(--text-sm); }
 .shell[data-view="board"] .content { height: 100dvh; min-height: 720px; }
-@media (pointer: coarse) { .board-node .card-controls { opacity: 1; } }
+@media (pointer: coarse) { .board-node .card-controls { opacity: 1; } .board-node > .resize { opacity: .6; } }
 
 .map { flex: 1; min-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }
 .map svg { display: block; width: 100%; min-width: 860px; height: 100%; }

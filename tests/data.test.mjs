@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createBrowserStore, storageKey } from '../src/scripts/data/browser-store.js';
 import { fromFiles, markdownToNote, noteToMarkdown, planWrites, slug, toFiles } from '../src/scripts/data/format.js';
 import { createSample } from '../src/scripts/data/seed.js';
-import { cleanTags, connections, newKey, removeProject, removeRecord, repair, revert, tables, transact } from '../src/scripts/data/workspace.js';
+import { readCalendar } from '../src/scripts/data/calendar.js';
+import { continueList, formatted, plain } from '../src/scripts/markdown.js';
+import { cleanTags, connections, newKey, nextDate, removeProject, removeRecord, repair, revert, tables, transact } from '../src/scripts/data/workspace.js';
 import { today } from '../src/scripts/core.js';
 
 const memory = (entries = {}) => { const map = new Map(Object.entries(entries)); return { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), map }; };
@@ -15,7 +17,7 @@ test('the sample has work today and no broken references', () => {
   assert.ok(!db.projects.some(project => project.id === 'recovered'));
   const ids = new Set(tables.flatMap(table => db[table].map(item => item.id)));
   for (const task of db.tasks) for (const link of task.links) assert.ok(ids.has(link), link);
-  for (const board of db.boards) for (const node of board.nodes) assert.ok(node.kind === 'text' || ids.has(node.ref), node.ref);
+  for (const board of db.boards) for (const node of board.nodes) assert.ok(['text', 'group'].includes(node.kind) || ids.has(node.ref), node.ref);
   for (const file of db.files) assert.ok(!file.parent || ids.has(file.parent), file.parent);
 });
 test('undo restores the change and leaves later work alone', () => {
@@ -110,6 +112,63 @@ test('names are safe as files and stay distinct', () => {
   assert.equal(slug('...'), 'untitled');
   const db = repair({ projects: [{ id: 'a', name: 'Same' }, { id: 'b', name: 'same' }], notes: [{ id: '1', project: 'a', title: 'x' }, { id: '2', project: 'a', title: 'X' }] });
   assert.deepEqual([...toFiles(db).keys()].sort(), ['.daymark/settings.json', 'Same/notes/X 2.md', 'Same/notes/x.md', 'Same/project.json', 'same 2/project.json']);
+});
+test('repeats land on the right days', () => {
+  const next = (date, repeat, from = date, repeatDay = 0) => nextDate({ date, repeat, repeatDay }, from);
+  assert.equal(next('2026-12-31', 'daily'), '2027-01-01');
+  assert.equal(next('2026-12-25', 'weekdays'), '2026-12-28');
+  assert.equal(next('2026-12-26', 'fortnightly'), '2027-01-09');
+  assert.equal(next('2027-01-31', 'monthly'), '2027-02-28');
+  assert.equal(next('2027-02-28', 'monthly', '2027-02-28', 31), '2027-03-31');
+  assert.equal(next('2027-12-31', 'monthly'), '2028-01-31');
+  assert.equal(next('2026-11-02', 'weekly', '2026-12-26'), '2026-12-28', 'a late one does not pile up');
+  assert.equal(next('', 'daily'), '');
+});
+test('a board from another app keeps what Daymark does not use', () => {
+  const canvas = { nodes: [
+    { id: 'g', type: 'group', x: -200, y: -100, width: 600, height: 400, label: 'Ideas', background: 'bg.png', color: '4' },
+    { id: 't', type: 'text', x: -180, y: -80, width: 300, height: 220, text: '# Long', color: '#ff0000' },
+    { id: 'f', type: 'file', x: 10, y: 0, width: 208, height: 96, file: 'elsewhere/pic.png', subpath: '#top' },
+    { id: 'l', type: 'link', x: 10, y: 120, width: 300, height: 100, url: 'https://example.com' },
+    { id: 'odd' }, null,
+  ], edges: [{ id: 'e', fromNode: 't', toNode: 'l', fromSide: 'right', toSide: 'left', label: 'because', color: '2' }] };
+  const entries = [{ path: 'P/project.json', text: '{"id":"p","name":"P"}' }, { path: 'P/board.canvas', text: JSON.stringify(canvas) }];
+  const { db } = fromFiles(entries);
+  const out = JSON.parse(toFiles(db).get('P/board.canvas').text);
+  const without = ({ daymark, ...node }) => node;
+  assert.deepEqual(without(out.nodes[0]), { ...canvas.nodes[0], x: 32, y: 32 });
+  assert.deepEqual(without(out.nodes[1]), { ...canvas.nodes[1], x: 52, y: 52 });
+  assert.deepEqual(without(out.nodes[2]), { ...canvas.nodes[2], x: 242, y: 132 });
+  assert.deepEqual(without(out.nodes[3]), { ...canvas.nodes[3], x: 242, y: 252 });
+  assert.deepEqual(out.edges, canvas.edges);
+  const again = fromFiles([entries[0], { path: 'P/board.canvas', text: JSON.stringify(out) }]).db;
+  assert.equal(toFiles(again).get('P/board.canvas').text, `${JSON.stringify(out, null, 2)}\n`, 'saving twice changes nothing');
+});
+test('formatting is shown safely and plain text is left alone', () => {
+  assert.equal(formatted('Just words, 3 * 4 * 5, snake_case_name'), '');
+  assert.equal(formatted('**a** *b* _c_ `d*e*`'), '<div><strong>a</strong> <em>b</em> <em>c</em> <code>d*e*</code></div>');
+  assert.equal(formatted('- one\n- **two**\n3. three'), '<ul><li>one</li><li><strong>two</strong></li></ul><ol start="3"><li>three</li></ol>');
+  for (const attack of ['[x](javascript:alert(1))', '**<img src=x onerror=alert(1)>**', '[<script>](https://a.b/"onclick=1)', '`<b>`']) assert.doesNotMatch(formatted(attack), /<(?:img|script|b)>|<img|href="java|"onclick/);
+  assert.match(formatted('see https://example.com/a_b_c.'), /href="https:\/\/example.com\/a_b_c"[^>]*>https:\/\/example.com\/a_b_c<\/a>\./);
+  assert.equal(plain('**Order** [spares](a.b)\n- `x`'), 'Order spares\nx');
+  assert.deepEqual(continueList('9. a', 4), { insert: '\n10. ' });
+  assert.equal(continueList('words', 5), null);
+});
+test('calendars: repeats, exceptions, zones, and whole days', async () => {
+  const wrap = body => `BEGIN:VCALENDAR\nX-WR-CALNAME:Test\n${body}\nEND:VCALENDAR`;
+  const event = lines => `BEGIN:VEVENT\n${lines}\nEND:VEVENT`;
+  const read = async body => (await readCalendar(wrap(body), { from: '2026-10-01', to: '2026-12-31' })).events;
+  const weekly = await read([event('UID:1\nSUMMARY:Class\nDTSTART:20260106T100000\nDTEND:20260106T113000\nRRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20261020T235959\nEXDATE:20261006T100000'), event('UID:1\nRECURRENCE-ID:20261013T100000\nSUMMARY:Class moved\nDTSTART:20261014T140000\nDTEND:20261014T150000')].join('\n'));
+  assert.deepEqual(weekly.map(({ title, date, time, duration }) => [title, date, time, duration]), [['Class moved', '2026-10-14', '14:00', 60], ['Class', '2026-10-20', '10:00', 90]]);
+  const days = await read(event('UID:2\nSUMMARY:Trip\nDTSTART;VALUE=DATE:20261030\nDTEND;VALUE=DATE:20261102'));
+  assert.deepEqual(days.map(item => [item.date, item.time]), [['2026-10-30', ''], ['2026-10-31', ''], ['2026-11-01', '']]);
+  const [zoned] = await read(event('UID:3\nSUMMARY:Call\nDTSTART;TZID=America/New_York:20261201T090000\nDURATION:PT45M'));
+  const expected = new Date('2026-12-01T14:00:00Z');
+  assert.deepEqual([zoned.time, zoned.duration], [`${String(expected.getHours()).padStart(2, '0')}:${String(expected.getMinutes()).padStart(2, '0')}`, 45]);
+  const night = await read(event('UID:4\nSUMMARY:Night\nDTSTART:20261205T220000\nDTEND:20261206T013000'));
+  assert.deepEqual(night.map(item => [item.date, item.time, item.duration]), [['2026-12-05', '22:00', 120], ['2026-12-06', '00:00', 90]]);
+  assert.equal((await read(event('UID:5\nSUMMARY:Off\nSTATUS:CANCELLED\nDTSTART:20261201T100000'))).length, 0);
+  await assert.rejects(readCalendar('hello'));
 });
 test('tags and keys are tidied', () => {
   assert.deepEqual(cleanTags('#Print, layout  print'), ['print', 'layout']);

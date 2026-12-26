@@ -1,11 +1,12 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
-import { addDays, colorModes, dateFormat, friendlyDate, icon, palettes, plural, safe, sorted, today } from './core.js';
-import { activeProjects, activeTasks, connections, projectOf } from './data/workspace.js';
-import { anyRow, contents, fileFacts, fileGlyph, isLate, more, projectCard, projectDot, projectStats, tagList, taskCard, taskRow } from './records.js';
+import { addDays, colorModes, dateFormat, defaults, friendlyDate, icon, palettes, plural, safe, sorted, today } from './core.js';
+import { activeProjects, activeTasks, connections, eventsOn, projectOf } from './data/workspace.js';
+import { anyRow, contents, eventRow, fileFacts, fileGlyph, isLate, more, projectCard, projectDot, projectStats, tagList, taskCard, taskRow } from './records.js';
 import { renderBoard } from './board.js';
 import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
 import { formatDuration } from './parse.js';
+import { formatted, plain } from './markdown.js';
 import { button, card, empty, emblem, field, input, pageHeader, panel, row, sectionHeader, segments, select, textLink, toggle, toolbar } from './ui.js';
 
 const longDay = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -24,6 +25,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const all = activeTasks(db);
     const range = all.filter(task => task.date && task.date >= today && task.date <= (isWeek ? addDays(today, 6) : today));
     const open = sorted(range.filter(task => task.status === 'open'));
+    const events = eventsOn(db, Array.from({ length: isWeek ? 7 : 1 }, (_, index) => addDays(today, index)));
     const late = all.filter(isLate);
     const loose = all.filter(task => !task.date && task.status === 'open');
     const done = range.length - open.length;
@@ -34,7 +36,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const finished = history.reduce((sum, count) => sum + count, 0);
     const most = Math.max(1, ...history);
     const stat = (metric, value, label) => `<button type="button" data-metric="${metric}"><strong class="stat-value">${value}</strong><span class="stat-label">${label}</span></button>`;
-    return `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting">Hi, ${safe(db.settings.name.split(/\s+/)[0])}.</h1></div>
+    return `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting">${db.settings.name === defaults.name ? 'Hello.' : `Hi, ${safe(db.settings.name.split(/\s+/)[0])}.`}</h1></div>
         <div class="page-actions">${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Overview period')}</div></header>
       <div class="overview">
         <section aria-label="Progress">
@@ -44,6 +46,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         </section>
         <section aria-labelledby="agenda-title">${sectionHeader(isWeek ? 'Next 7 days' : 'Today’s agenda', textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), { id: 'agenda-title' })}
           <div class="card-stack">${open.length ? open.slice(0, 3).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('') : empty(done ? 'All done' : 'Nothing planned', done ? 'Everything for this time is finished.' : 'Pick something from a project, or add a task.', button('Add a task', { attrs: 'data-action="new"' }), done ? 'check' : 'calendar')}</div>
+          ${events.length ? card({ title: 'From your calendars', surface: 'paper', size: 'sm', heading: 'h3', html: `<div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` }) : ''}
           ${open.length > 3 ? textLink(`${open.length - 3} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
         </section>
         <section aria-labelledby="attention-title">${sectionHeader('Needs a decision', '', { id: 'attention-title' })}
@@ -78,7 +81,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   const taskTools = extra => toolbar(`${segments([['all', 'All'], ['open', 'Open'], ['done', 'Done']], state.filter, 'filter', 'Task status')}${extra}`, segments([['list', 'List'], ['cards', 'Cards']], state.taskMode, 'task-mode', 'Task layout'));
 
   function noteRow(note, current) {
-    return row({ title: safe(note.title || 'Untitled'), caption: state.route === 'project' ? safe(note.blocks.find(block => block.text)?.text || 'Empty note') : safe(projectOf(state.db, note.project)?.name || ''), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: routeAttrs('notes', note.id), current, context: `id="note-${safe(note.id)}" data-context="note" data-id="${safe(note.id)}"` });
+    return row({ title: safe(note.title || 'Untitled'), caption: state.route === 'project' ? safe(plain(note.blocks.find(block => block.text)?.text || '') || 'Empty note') : safe(projectOf(state.db, note.project)?.name || ''), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: routeAttrs('notes', note.id), current, context: `id="note-${safe(note.id)}" data-context="note" data-id="${safe(note.id)}"` });
   }
 
   // Saved items and, in the desktop app, what is really inside a linked folder.
@@ -107,6 +110,15 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     return files.filter(file => !file.parent || !parents.has(file.parent)).sort(byName).map(file => line(file, 0)).join('');
   }
 
+  // Filled in by desktop.js once the file has been read. The browser demo has no real files to show.
+  function preview(file) {
+    const { preview: shown } = state;
+    if (!shown || shown.path !== file.path || !file.path) return '';
+    if (shown.kind === 'image') return `<figure class="preview"><img src="${safe(shown.url)}" alt="${safe(file.name)}"></figure>`;
+    if (shown.kind === 'text') return `<figure class="preview"><pre tabindex="0" aria-label="${safe(file.name)}">${safe(shown.text)}</pre>${shown.cut ? '<figcaption>The first part of the file. Open it to see the rest.</figcaption>' : ''}</figure>`;
+    return '';
+  }
+
   function fileDetail(project) {
     const { db } = state;
     const disk = state.fileId.startsWith('disk:') ? Object.values(state.folders).flatMap(list => list || []).find(item => `disk:${item.path}` === state.fileId) : null;
@@ -118,13 +130,13 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const attrs = action => `data-action="${action}" data-id="${id}" ${disk ? `data-path="${safe(file.path)}"` : ''}`;
     const canOpen = file.kind === 'link' || state.desktop;
     return `<div class="file-head">${emblem(fileGlyph(file), { tone: 'sky' })}<div><h2>${safe(file.name)}</h2><p>${safe(fileFacts(file))}</p></div>${disk ? '' : more('file', file.id, file.name, { size: 'md' })}</div>
-      ${state.missing.has(file.path) ? `<div class="banner peach">${icon('alert', 16)}<span>This was moved or deleted outside Daymark.</span>${button('Find it', { size: 'sm', attrs: attrs('relink') })}</div>` : ''}
+      ${state.missing.has(file.path) ? `<div class="banner peach">${icon('alert', 16)}<span>This was moved or deleted outside Daymark.</span>${button('Find it', { size: 'sm', attrs: attrs('find-moved') })}${button('Choose it', { size: 'sm', attrs: attrs('relink') })}</div>` : ''}
       <div class="actions">${canOpen ? button('Open', { variant: 'primary', glyph: 'upRight', ...(file.kind === 'link' && !state.desktop ? { href: safe(file.url), attrs: 'target="_blank" rel="noreferrer"' } : { attrs: attrs('open-file') }) }) : ''}
         ${placed ? button('Show on board', { glyph: 'board', attrs: `data-action="project-view" data-value="board"` }) : button('Put on board', { glyph: 'board', attrs: attrs('file-to-board') })}
         ${button('Plan time for it', { glyph: 'calendar', attrs: attrs('file-task') })}</div>
-      ${file.tags.length ? tagList(file.tags) : ''}
+      ${preview(file)}${file.tags.length ? tagList(file.tags) : ''}
       ${file.note ? `<p class="letter">${safe(file.note)}</p>` : ''}
-      <dl class="facts"><div><dt>${file.kind === 'link' ? 'Address' : 'Location'}</dt><dd class="path">${safe(file.url || file.path || 'Only in Daymark')}</dd></div>${file.kind === 'link' ? '' : `<div><dt>Storage</dt><dd>${file.mode === 'kept' ? 'A copy in your Daymark folder' : 'Linked. The original stays where it is'}</dd></div>`}</dl>
+      <dl class="facts"><div><dt>${file.kind === 'link' ? 'Address' : 'Location'}</dt><dd class="path">${safe(file.url || file.path || 'Only in Daymark')}</dd></div>${file.kind === 'link' ? '' : `<div><dt>Storage</dt><dd>${file.mode === 'kept' ? 'A copy in your Daymark folder' : file.path || file.kind === 'folder' ? 'Linked. The original stays where it is' : 'Details only. The desktop app links the file itself'}</dd></div>`}</dl>
       ${related.length ? `<section>${sectionHeader('Connected to', '', { level: 3 })}<div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'file-link' })).join('')}</div></section>` : ''}`;
   }
 
@@ -183,14 +195,14 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const visible = new Set(activeProjects(db).map(item => item.id));
     const list = db.notes.filter(note => visible.has(note.project) || note.id === state.noteId);
     const note = list.find(item => item.id === state.noteId) || list[0];
-    const names = { check: 'Checklist item', heading: 'Heading', text: 'Paragraph' };
+    const names = { check: 'Checklist item', heading: 'Heading', text: 'Paragraph', list: 'List' };
     const related = note ? connections(db, note.id) : [];
     const editor = note ? `<form id="note-form" class="note-form" data-id="${safe(note.id)}">
         <div class="note-meta"><label><span class="sr-only">Project</span>${select('project', db.projects.map(item => [item.id, item.name]), note.project, { id: `note-project-${safe(note.id)}` })}</label><span class="save-state">${savedText()}</span>${more('note', note.id, 'this note', { size: 'md' })}</div>
         <textarea class="note-title" id="title-${safe(note.id)}" name="title" rows="1" maxlength="90" aria-label="Note title" placeholder="Untitled">${safe(note.title)}</textarea>
         <div class="note-blocks">${note.blocks.map((block, index) => `<div class="note-block note-${block.type}">${block.type === 'check' ? `<input type="checkbox" name="done-${index}" aria-label="Complete item ${index + 1}" ${block.done ? 'checked' : ''}>` : ''}
-          <textarea id="block-${safe(note.id)}-${index}" name="block-${index}" data-block="${index}" rows="1" maxlength="20000" aria-label="${names[block.type]} ${index + 1}" placeholder="Write something">${safe(block.text)}</textarea></div>`).join('')}</div>
-        <div class="note-tools">${['text', 'heading', 'check'].map(type => button(names[type], { size: 'sm', glyph: 'plus', attrs: `data-action="note-block" data-value="${type}"` })).join('')}</div>
+          <div class="note-text" ${formatted(block.text) ? 'data-formatted' : ''}><textarea id="block-${safe(note.id)}-${index}" name="block-${index}" data-block="${index}" rows="1" maxlength="20000" aria-label="${names[block.type]} ${index + 1}" placeholder="Write something">${safe(block.text)}</textarea><div class="note-view">${formatted(block.text)}</div></div></div>`).join('')}</div>
+        <div class="note-tools">${['text', 'heading', 'check', 'list'].map(type => button(names[type], { size: 'sm', glyph: 'plus', attrs: `data-action="note-block" data-value="${type}"` })).join('')}</div>
         ${note.tags.length ? tagList(note.tags) : ''}
         ${related.length ? `<section class="note-links">${sectionHeader('Connected to', '', { level: 3 })}<div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'note-link' })).join('')}</div></section>` : ''}
       </form>` : empty('No notes yet', 'Write a plan, a question, or a decision.', primary('New note', 'new-note'), 'doc');
@@ -202,6 +214,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   function settings() {
     const { settings: preferences } = state.db;
     const setting = (label, caption, control) => `<div class="setting"><span><strong>${label}</strong><small>${caption}</small></span>${control}</div>`;
+    const { calendars } = state.db;
+    const calendarRows = calendars.map(calendar => row({ title: safe(calendar.name), caption: `${plural(calendar.events.length, 'event')} · ${calendar.hidden ? 'Hidden' : calendar.url ? `Updated ${friendlyDate(calendar.updated.slice(0, 10) || today, dateFormat)}` : `Read ${friendlyDate(calendar.updated.slice(0, 10) || today, dateFormat)}`}`, lead: icon('calendar', 16), context: `id="calendar-${safe(calendar.id)}" data-context="calendar" data-id="${safe(calendar.id)}"`, after: more('calendar', calendar.id, calendar.name) })).join('');
     return `${pageHeader('Settings', { caption: 'Saved as you change them.' })}<div class="settings">
       ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
@@ -209,6 +223,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'Hills on Overview and objects on project cards.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}`)}
+      ${panel('Calendars', `${calendars.length ? `<div class="list list-plain">${calendarRows}</div>` : ''}${setting('Add a calendar file', 'An .ics file from Google Calendar, Outlook, or Apple Calendar. Daymark shows its events and never changes them.', button('Choose file', { attrs: 'data-action="calendar-file"' }))}
+        ${state.desktop ? setting('Follow a calendar address', 'Read again a few times a day. Daymark contacts only that address.', button('Add address', { attrs: 'data-action="calendar-address"' })) : ''}`)}
       ${state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { glyph: 'folder', attrs: 'data-action="open-root"' }))}
         ${setting('Use a different folder', 'Nothing is moved. Daymark reads the folder you choose.', button('Choose folder', { attrs: 'data-action="choose-root"' }))}`)
         : panel('This demo', `${setting('Save a copy', 'Everything in one file.', button('Export', { attrs: 'data-action="export"' }))}

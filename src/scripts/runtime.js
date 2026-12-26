@@ -43,8 +43,11 @@ export function render() {
   applyPreferences();
   const name = state.route === 'project' ? projectOf(state.db, state.projectId)?.name || 'Project' : routeLabels[state.route];
   document.title = state.route === 'home' ? 'Daymark · A home for personal projects' : `${name} · Daymark`;
+  const focused = document.activeElement;
   // The option skips everything inside the focused element, so it is only for a field being typed in.
-  Idiomorph.morph(app, renderPage(), { morphStyle: 'innerHTML', ignoreActiveValue: Boolean(document.activeElement?.matches('input, textarea, select')) });
+  Idiomorph.morph(app, renderPage(), { morphStyle: 'innerHTML', ignoreActiveValue: Boolean(focused?.matches('input, textarea, select')) });
+  // WebKit lets go of focus when an element changes place, which would stop a second arrow key from working.
+  if (focused !== document.activeElement && focused?.isConnected && app.contains(focused)) focused.focus({ preventScroll: true });
 }
 export const setView = patch => { Object.assign(state, patch); render(); };
 
@@ -108,10 +111,15 @@ history.scrollRestoration = 'manual';
 addEventListener('popstate', event => showRoute(currentRoute(), { ...query(), scroll: event.state?.scroll || 0 }));
 export const openAddress = options => showRoute(currentRoute(), { ...query(), ...options });
 
+// Selecting a file also lets the desktop app read it for a preview.
+let onSelect = () => {};
+export const whenSelected = callback => { onSelect = callback; };
+export function selectFile(id) { setView({ fileId: id }); onSelect(id); }
+
 export function openFile(id) {
   const file = find(state.db, 'files', id);
   if (!file) return;
   for (let parent = file.parent; parent; parent = find(state.db, 'files', parent)?.parent) state.openFolders[parent] = true;
   navigate('project', { record: file.project, view: 'files' });
-  setView({ fileId: id });
+  selectFile(id);
 }

@@ -1,26 +1,38 @@
 /* Timeline layout: calendar, queue, analytics. Cards, chips and buttons come from the system. */
 .shell[data-page="timeline"] .content { padding: var(--space-4) var(--gutter); }
 .timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-4); height: calc(100dvh - var(--space-8)); min-height: 640px; }
-.timeline-main { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.timeline-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .timeline .page-header { min-height: 0; margin-bottom: var(--space-3); }
 .timeline .page-header h1 { white-space: nowrap; }
 .timeline .search-box { width: 144px; }
 .timeline .toolbar select { width: 128px; }
 .timeline .toolbar { margin-bottom: var(--space-3); }
-.calendar { min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-lg); scrollbar-width: thin; }
-.calendar-grid { display: grid; grid-template-columns: 56px repeat(var(--days), minmax(112px, 1fr)); }
+.calendar { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-lg); scrollbar-width: thin; }
+.calendar-grid { display: grid; grid-template-columns: 56px repeat(var(--days), minmax(104px, 1fr)); }
 .calendar-corner, .day-head { position: sticky; top: 0; z-index: var(--z-sticky); height: var(--row); background: var(--panel); border-bottom: 1px solid var(--line); }
 .calendar-corner { left: 0; z-index: calc(var(--z-sticky) + 1); }
 .day-head { display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
 .day-head strong { font-size: var(--text-xl); }
 .day-head.is-today { color: var(--text); box-shadow: inset 0 -2px 0 var(--focus); }
+/* Events from other calendars: outlined, so they never look like a task. */
+.all-day-label, .all-day { padding: var(--space-1); border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--text-2xs); }
+.all-day-label, .all-day { position: sticky; top: var(--row); z-index: var(--z-sticky); max-height: 96px; background: var(--panel); }
+.all-day-label { left: 0; z-index: calc(var(--z-sticky) + 1); text-align: center; }
+.all-day { display: grid; align-content: start; gap: var(--space-0); min-width: 0; overflow: auto; border-left: 1px solid var(--line); scrollbar-width: thin; }
+.all-day .button { width: 100%; min-width: 0; justify-content: flex-start; }
+.all-day .button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card.event-outside { border: 1px solid var(--control-line); border-left-width: 4px; box-shadow: none; }
+.day-picker { margin-bottom: var(--space-3); }
+.day-picker .segments { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); white-space: normal; }
 .time-rail { position: sticky; left: 0; z-index: calc(var(--z-sticky) - 1); background: var(--panel); color: var(--muted); font-size: var(--text-2xs); text-align: center; }
 .time-rail div { height: var(--slot); padding-top: var(--space-1); }
 .day-column { position: relative; height: calc(var(--slot) * var(--hours)); border-left: 1px solid var(--line); background: repeating-linear-gradient(180deg, transparent 0 calc(var(--slot) - 1px), var(--line) calc(var(--slot) - 1px) var(--slot)); }
 .day-column.is-today { background-color: color-mix(in srgb, var(--focus) 6%, transparent); }
 .event { position: absolute; z-index: var(--layer); top: var(--top); left: calc(var(--space-1) + var(--offset)); right: var(--space-1); height: var(--height); overflow: hidden; touch-action: pan-x pan-y; }
 .event:is(:hover, :focus-within) { z-index: calc(var(--z-sticky) - 2); }
-.event .card-top { padding-right: var(--space-5); }
+.event:is(:hover, :focus-within) .card-top { padding-right: var(--space-5); }
+.card.event-short .card-title.card-title { -webkit-line-clamp: 1; }
 .event .card-controls { top: 0; right: 0; opacity: 0; }
 .event:is(:hover, :focus-within) .card-controls { opacity: 1; }
 .event .drag-handle { cursor: grab; touch-action: none; }
@@ -34,7 +46,7 @@
 .mix { display: flex; gap: var(--space-0); height: 12px; margin-bottom: var(--space-3); overflow: hidden; border-radius: var(--radius-full); background: var(--raised); }
 .mix i { flex: var(--count); background: var(--tone); }
 .mix-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); font-size: var(--text-xs); }
-.mix-legend > div { display: flex; align-items: center; gap: var(--space-2); }
+.mix-legend :is(div, dt) { display: flex; align-items: center; gap: var(--space-2); }
 .mix-legend dd { margin-left: auto; font-variant-numeric: tabular-nums; }
 .plan { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .plan button { display: grid; justify-items: center; gap: var(--space-1); border-radius: var(--radius-sm); color: var(--muted); font-size: var(--text-2xs); }
@@ -51,11 +63,12 @@
 @media (pointer: coarse) {
   /* Touch reschedules from the menu; a small grip over text is hard to hit. */
   .event .card-controls { opacity: 1; }
+  .event .card-top { padding-right: var(--space-5); }
   .event .drag-handle { display: none; }
 }
 @container workspace (max-width: 1140px) {
   .timeline { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .timeline-main { grid-template-rows: auto auto 60dvh auto; }
+  .calendar { flex: none; height: 60dvh; }
   .queue .card-stack { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 }
 @container workspace (max-width: 560px) {

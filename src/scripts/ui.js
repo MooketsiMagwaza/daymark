@@ -96,7 +96,7 @@ export function textLink(label, href, attrs = '', glyph = 'right') {
 }
 
 export function empty(title, copy, action = '', glyph = 'task') {
-  return `<div class="empty">${emblem(glyph)}<h3>${safe(title)}</h3><p>${safe(copy)}</p>${action}</div>`;
+  return `<div class="empty">${emblem(glyph)}<h2>${safe(title)}</h2><p>${safe(copy)}</p>${action}</div>`;
 }
 
 /* A field always has a visible label, optional help, and a reserved line for its message, so errors never move the form. */
