@@ -15,8 +15,6 @@
         "title": "Daymark",
         "width": 1440,
         "height": 900,
-        "center": true,
-        "preventOverflow": true,
         "minWidth": 390,
         "minHeight": 560,
         "backgroundColor": "#141318",

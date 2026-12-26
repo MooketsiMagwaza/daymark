@@ -95,3 +95,10 @@ test('the map draws the same picture every time, inside its frame', () => {
   for (const { x, y } of points) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 720);
   assert.ok(!graphOf(createSample(), ['tag', 'file']).nodes.some(node => ['tag', 'file'].includes(node.kind)));
 });
+
+test('the Windows window differs only in where it opens', () => {
+  const windowOf = name => JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url))).app.windows[0];
+  const { center, preventOverflow, ...rest } = windowOf('tauri.windows.conf.json');
+  assert.deepEqual([center, preventOverflow], [true, true]);
+  assert.deepEqual(rest, windowOf('tauri.conf.json'));
+});

@@ -36,6 +36,8 @@ export function openDialog({ kind = 'form', title, kicker = '', tone = '', body,
   dialog.setAttribute('aria-label', dialog.querySelector('#dialog-title')?.textContent || 'Dialog');
   if (!dialog.open) dialog.showModal();
   openedAt = performance.now();
+  // A message left over from before would cover the dialog's buttons. One with Undo is still useful.
+  if (!toastElement.querySelector('button')) hideToast();
   if (!toastElement.hidden) dialog.append(toastElement);
   (dialog.querySelector('[autofocus]') || dialog.querySelector('button, a'))?.focus({ preventScroll: true });
 }
@@ -123,7 +125,8 @@ export function toast(message, { undo = false } = {}) {
   (dialog.open ? dialog : document.body).append(toastElement);
   toastElement.hidden = false;
   announce(undo ? `${message}. Undo is available.` : message);
-  holdToast(undo ? 8000 : 3000);
+  // A sentence takes longer to read than "Copied".
+  holdToast(undo ? 8000 : message.length > 30 ? 6000 : 3000);
 }
 function holdToast(duration) {
   clearTimeout(toastTimer);

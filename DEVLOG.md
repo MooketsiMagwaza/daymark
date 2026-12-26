@@ -149,4 +149,6 @@
 - Found there and fixed: dates cut from a universal-time stamp, a window larger than the screen, a preview lost after Find it, wide scrollbars, and text over the grass on short windows. All but the scrollbars and window also applied to Linux.
 - Still not checked: the warning for unsigned installers. The test copy was fetched with curl, which does not mark a file as downloaded, so Windows had no reason to warn.
 - Orca reads "Enter a title." on returning to the field. The live announcement is in the page and correctly marked, but Orca's log shows no event for it from WebKitGTK.
-- Checks: 37 unit, 10 Rust, and 58 Chromium, 54 Firefox, 54 WebKit tests.
+- Checks: 38 unit, 10 Rust, and 58 Chromium, 54 Firefox, 54 WebKit tests.
+- The window setting is only in `tauri.windows.conf.json`. On Linux the same setting pushed the window 62 px down, and window managers there place windows themselves. A test keeps the two files alike.
+- "Find it" searched only the old folder and below. It now widens to the two folders above when nothing matches, but never the top of a disk.

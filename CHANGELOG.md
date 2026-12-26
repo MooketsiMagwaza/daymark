@@ -21,7 +21,9 @@
 ### Fixed
 
 - File and calendar dates use your own time zone. In the Americas, a file changed in the evening showed tomorrow's date.
-- The desktop window opens inside the screen on small displays.
+- On Windows, the window opens inside the screen on small displays.
+- "Find it" also looks in the two folders above, so a file moved up or sideways is found.
+- Longer messages stay for six seconds, and no longer cover the buttons of a dialog you open meanwhile.
 - The preview comes back after "Find it", and a missing file no longer offers Open.
 - "Needs a decision" sits on a card, so it stays readable over the hills.
 - Thin scrollbars, so Windows no longer draws them over rounded corners.

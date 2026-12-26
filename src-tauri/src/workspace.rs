@@ -215,17 +215,19 @@ pub fn matters(root: &Path, path: &Path) -> bool {
     !parts.is_empty() && !(parts[0] == ".daymark" && parts.get(1).is_some_and(|part| part == "trash" || part == "moving")) && !parts.iter().any(|part| part.starts_with(".daymark-"))
 }
 
-/// Looks for a file that moved: near where it was, in the other linked folders, and in the workspace. It stops after
-/// three seconds or 200,000 items, and never follows links.
+/// Looks for a file that moved: near where it was, in the other linked folders, and in the workspace. If it is in none of
+/// them, the two folders above are next. It stops after three seconds or 200,000 items, and never follows links.
 pub fn find_moved(old: &Path, folder: bool, size: Option<u64>, modified: &str, near: impl Iterator<Item = PathBuf>) -> Found {
     let started = Instant::now();
     let mut found = Found::default();
     let Some(name) = old.file_name() else { return found };
     let mut queue: VecDeque<(PathBuf, u8)> = VecDeque::new();
-    queue.extend(old.ancestors().skip(1).find(|path| path.is_dir()).filter(|path| path.parent().is_some()).map(|path| (path.to_path_buf(), 0)));
+    // The top of a disk is never searched.
+    let mut above = old.ancestors().skip(1).skip_while(|path| !path.is_dir()).filter(|path| path.parent().is_some()).take(3);
+    queue.extend(above.next().map(|path| (path.to_path_buf(), 0)));
     queue.extend(near.map(|path| (path, 0)));
     let (mut seen, mut looked) = (HashSet::new(), 0);
-    while let Some((at, depth)) = queue.pop_front() {
+    while let Some((at, depth)) = queue.pop_front().or_else(|| above.next().filter(|_| found.exact.is_empty()).map(|path| (path.to_path_buf(), 0))) {
         if !seen.insert(at.clone()) {
             continue;
         }
@@ -427,6 +429,9 @@ mod tests {
         let time = describe(&at("work/deep/final.pdf")).unwrap().modified;
         assert!(look(5, &time).exact[0].path.ends_with("final.pdf"), "a renamed file is known by its size and time");
         assert!(look(5, "").exact.is_empty());
+        fs::create_dir_all(at("aside")).unwrap();
+        fs::write(at("aside/plan.pdf"), "1234567").unwrap();
+        assert!(look(7, "").exact[0].path.ends_with("aside/plan.pdf"), "a file moved up or sideways is found too");
         let gone = at("lost/deep");
         assert_eq!(find_moved(&gone, true, None, "", std::iter::empty()).exact.len(), 1, "folders are known by name");
     }

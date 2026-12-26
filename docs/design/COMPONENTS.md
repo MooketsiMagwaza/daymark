@@ -41,7 +41,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | Side panel | Read a record | 440 px; bottom sheet on phones |
 | Dialog | One short form, or search | 520 px; bottom sheet on phones |
 | Popover, menu | Options for one control | 224 px menu |
-| Toast | What changed, with Undo | 8 seconds with Undo |
+| Toast | What changed, with Undo | 8 seconds with Undo; 6 for a sentence; 3 for a word or two |
 
 ## Templates
 
