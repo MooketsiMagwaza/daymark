@@ -7,3 +7,6 @@ dist/
 *.log
 .DS_Store
 test-results/
+references/
+src-tauri/target/
+src-tauri/gen/
