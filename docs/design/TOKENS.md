@@ -1,0 +1,267 @@
+# Token values
+
+Generated from `src/styles/tokens.css` by `npm run docs:tokens`. Do not edit by hand.
+
+## `:root`
+
+Daymark tokens. Every visual value in the product comes from this file. `npm run check:design` fails if another stylesheet introduces its own.
+
+| Token | Value |
+| --- | --- |
+| `--font-ui` | `"Inter Daymark", Inter, system-ui, -apple-system, "Segoe UI", sans-serif` |
+| `--font-display` | `"Newsreader Daymark", Newsreader, Georgia, "Times New Roman", serif` |
+| `--text-2xs` | `11px` |
+| `--text-xs` | `12px` |
+| `--text-sm` | `13px` |
+| `--text-md` | `14px` |
+| `--text-lg` | `16px` |
+| `--text-xl` | `20px` |
+| `--text-2xl` | `28px` |
+| `--text-3xl` | `40px` |
+| `--text-display` | `clamp(48px, 6vw, 88px)` |
+| `--leading-tight` | `1.1` |
+| `--leading-snug` | `1.3` |
+| `--leading-body` | `1.5` |
+| `--track-display` | `-.04em` |
+| `--track-heading` | `-.025em` |
+| `--track-caps` | `.08em` |
+| `--weight-body` | `400` |
+| `--weight-medium` | `500` |
+| `--weight-strong` | `600` |
+| `--weight-heavy` | `700` |
+| `--space-0` | `2px` |
+| `--space-1` | `4px` |
+| `--space-2` | `8px` |
+| `--space-3` | `12px` |
+| `--space-4` | `16px` |
+| `--space-5` | `20px` |
+| `--space-6` | `24px` |
+| `--space-8` | `32px` |
+| `--space-10` | `40px` |
+| `--space-12` | `48px` |
+| `--space-16` | `64px` |
+| `--space-24` | `96px` |
+| `--radius-xs` | `4px` |
+| `--radius-control` | `6px` |
+| `--radius-sm` | `8px` |
+| `--radius-md` | `12px` |
+| `--radius-lg` | `16px` |
+| `--radius-xl` | `24px` |
+| `--radius-full` | `999px` |
+| `--control-sm` | `28px` |
+| `--control-md` | `36px` |
+| `--control-lg` | `44px` |
+| `--row` | `48px` |
+| `--row-compact` | `36px` |
+| `--icon-sm` | `14px` |
+| `--icon-md` | `16px` |
+| `--icon-lg` | `20px` |
+| `--sidebar-width` | `224px` |
+| `--topbar-height` | `64px` |
+| `--mobilebar-height` | `56px` |
+| `--gutter` | `clamp(16px, 2.4vw, 32px)` |
+| `--measure` | `68ch` |
+| `--panel-width` | `440px` |
+| `--dialog-width` | `520px` |
+| `--menu-width` | `224px` |
+| `--sky-top` | `#d0ecfc` |
+| `--sky` | `#c0e5f9` |
+| `--sky-clear` | `#c0e5f900` |
+| `--wind` | `#f5fcffb0` |
+| `--content-width` | `1200px` |
+| `--scene-clear` | `180px` |
+| `--ease` | `cubic-bezier(.2, .8, .2, 1)` |
+| `--dur-feedback` | `100ms` |
+| `--dur-enter` | `160ms` |
+| `--dur-sheet` | `240ms` |
+| `--enter-distance` | `8px` |
+| `--lift` | `-2px` |
+| `--press` | `.98` |
+| `--z-raised` | `1` |
+| `--z-sticky` | `10` |
+| `--z-scrim` | `20` |
+| `--z-drawer` | `21` |
+| `--z-popover` | `30` |
+| `--z-drag` | `40` |
+| `--z-toast` | `50` |
+
+## `:root`
+
+Colour roles: dark is the default mode.
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#141318` |
+| `--sidebar` | `#17161c` |
+| `--panel` | `#1e1d25` |
+| `--raised` | `#25232d` |
+| `--hover` | `#2b2934` |
+| `--line` | `#34313e` |
+| `--control-line` | `#787287` |
+| `--text` | `#f7f5fa` |
+| `--muted` | `#b4afc1` |
+| `--quiet` | `#a39eb1` |
+| `--focus` | `#d7bfff` |
+| `--link` | `#cbb6fb` |
+| `--current` | `#302844` |
+| `--current-text` | `#e5d7ff` |
+| `--skeleton` | `#252330` |
+| `--sheen` | `#a198bd22` |
+| `--scrim` | `#0d0914a3` |
+| `--danger` | `#ff9f8f` |
+| `--success` | `#8fdcae` |
+| `--inverse` | `#f7f5fa` |
+| `--inverse-text` | `#19171f` |
+| `--shadow-1` | `0 1px 2px #0003, 0 4px 12px #0003` |
+| `--shadow-2` | `0 8px 24px #0006` |
+| `--shadow-3` | `0 16px 56px #0008` |
+
+## `:root[data-theme="light"], .on-paper, .on-daylight`
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#f5f3fa` |
+| `--sidebar` | `#fcfbff` |
+| `--panel` | `#fff` |
+| `--raised` | `#f6f3fb` |
+| `--hover` | `#eee8f7` |
+| `--line` | `#ded8e8` |
+| `--control-line` | `#857d92` |
+| `--text` | `#211c2d` |
+| `--muted` | `#5f586b` |
+| `--quiet` | `#635970` |
+| `--focus` | `#69509d` |
+| `--link` | `#5f488c` |
+| `--current` | `#eadffb` |
+| `--current-text` | `#443064` |
+| `--skeleton` | `#e8e1f1` |
+| `--sheen` | `#ffffffa0` |
+| `--danger` | `#9f332b` |
+| `--success` | `#1c6b43` |
+| `--chart-1` | `var(--chart-1-paper)` |
+| `--chart-2` | `var(--chart-2-paper)` |
+| `--inverse` | `#211c2d` |
+| `--inverse-text` | `#fff` |
+| `--shadow-1` | `0 1px 2px #2b26391a, 0 4px 12px #2b263914` |
+| `--shadow-2` | `0 8px 24px #2b263929` |
+| `--shadow-3` | `0 16px 56px #2b26393d` |
+
+## `.on-paper`
+
+Paper: where content is written or scheduled.
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#fbfaf8` |
+| `--panel` | `#fffefb` |
+| `--sidebar` | `#f7f5f2` |
+| `--raised` | `#f5f2ef` |
+| `--hover` | `#eeeae8` |
+| `--line` | `#e6e1e1` |
+
+## `.on-daylight`
+
+Daylight: the sky and hills behind Overview and the product home.
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#c0e5f9` |
+| `--panel` | `#f8fcff` |
+| `--sidebar` | `#f8fbfe` |
+| `--raised` | `#ecf8fd` |
+| `--hover` | `#ddecf5` |
+| `--line` | `#8fbbd083` |
+| `--text` | `#101a20` |
+| `--muted` | `#385465` |
+| `--quiet` | `#3d5a6b` |
+| `--link` | `#284d65` |
+| `--focus` | `#174f70` |
+| `--current` | `#152027` |
+| `--current-text` | `#fff` |
+| `--inverse` | `#142027` |
+| `--skeleton` | `#edfaff9c` |
+| `--glass` | `#edfaffb8` |
+| `--shadow-1` | `0 1px 2px #386e881f, 0 8px 20px #386e8824` |
+
+## `:root, [data-palette="daymark"]`
+
+Accent palettes.
+
+| Token | Value |
+| --- | --- |
+| `--accent` | `#ffec81` |
+| `--accent-ink` | `#211e11` |
+| `--accent-hover` | `#fff5a4` |
+| `--accent-border` | `#b39a40` |
+| `--chart-1` | `#b6a2f0` |
+| `--chart-2` | `#79baa6` |
+| `--chart-1-paper` | `#6f56b8` |
+| `--chart-2-paper` | `#3e8a74` |
+
+## `[data-palette="orchid"]`
+
+| Token | Value |
+| --- | --- |
+| `--accent` | `#d8bcff` |
+| `--accent-ink` | `#2d1846` |
+| `--accent-hover` | `#ebd9ff` |
+| `--accent-border` | `#a482c8` |
+| `--chart-1` | `#bc9bf4` |
+| `--chart-2` | `#8faadd` |
+| `--chart-1-paper` | `#7a52bd` |
+| `--chart-2-paper` | `#4a6fb0` |
+
+## `[data-palette="lagoon"]`
+
+| Token | Value |
+| --- | --- |
+| `--accent` | `#a9edd8` |
+| `--accent-ink` | `#103629` |
+| `--accent-hover` | `#c7f7e7` |
+| `--accent-border` | `#629e8c` |
+| `--chart-1` | `#72cfba` |
+| `--chart-2` | `#93bce8` |
+| `--chart-1-paper` | `#237f6b` |
+| `--chart-2-paper` | `#3d72ab` |
+
+## `.lilac`
+
+Tones: one hue, one meaning, on every screen. yellow = meeting, peach = design, mint = focus, lilac = task, sky = information.
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#d9c5ff` |
+| `--tone-ink` | `#25183c` |
+| `--tone-line` | `#a68bce` |
+
+## `.peach`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#ffac96` |
+| `--tone-ink` | `#391e18` |
+| `--tone-line` | `#cc8070` |
+
+## `.mint`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#bbefcf` |
+| `--tone-ink` | `#172f27` |
+| `--tone-line` | `#75aa91` |
+
+## `.yellow`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#ffeb87` |
+| `--tone-ink` | `#393013` |
+| `--tone-line` | `#bba955` |
+
+## `.sky`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#b5e2fa` |
+| `--tone-ink` | `#17374c` |
+| `--tone-line` | `#6faccd` |
