@@ -8,7 +8,7 @@ import { nodeHeight, nodeWidth } from '../src/scripts/data/format.js';
 import { anyRow, projectCard, taskCard, taskRow } from '../src/scripts/records.js';
 import { createState, createViews } from '../src/scripts/frame.js';
 import { freeSpot } from '../src/scripts/board.js';
-import { arrange, graphOf } from '../src/scripts/map.js';
+import { arrange, graphOf, placeLabels } from '../src/scripts/map.js';
 
 const css = readFileSync('src/styles/tokens.css', 'utf8');
 const block = selector => css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)[1];
@@ -94,6 +94,15 @@ test('the map draws the same picture every time, inside its frame', () => {
   assert.deepEqual(points, arrange(graph));
   for (const { x, y } of points) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 720);
   assert.ok(!graphOf(createSample(), ['tag', 'file']).nodes.some(node => ['tag', 'file'].includes(node.kind)));
+});
+
+test('names on the map never cover each other or a dot', () => {
+  const { nodes, edges } = graphOf(createSample());
+  const sides = placeLabels(nodes, arrange({ nodes, edges }));
+  assert.ok(sides.filter(Boolean).length > nodes.length * .9);
+  nodes.forEach((node, index) => { if (node.kind === 'project') assert.ok(sides[index], node.label); });
+  const stacked = placeLabels([{ kind: 'note', label: 'First note', links: 2 }, { kind: 'note', label: 'Other note', links: 1 }], [{ x: 300, y: 300 }, { x: 300, y: 330 }]);
+  assert.deepEqual(stacked, ['right', 'below']);
 });
 
 test('the Windows window differs only in where it opens', () => {

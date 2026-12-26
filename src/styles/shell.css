@@ -40,5 +40,7 @@
   .content { padding-top: var(--space-4); }
 }
 @media (max-width: 560px) {
-  .page-header { flex-wrap: wrap; }
+  /* The main action stays at the top right, as on a wide screen. */
+  .page-header:not(.project-header, .overview-header) > div:first-child { flex: 1; min-width: 0; }
+  .project-header, .overview-header, .timeline .page-header { flex-wrap: wrap; }
 }

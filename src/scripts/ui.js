@@ -18,8 +18,9 @@ export function segments(options, active, action, label) {
   return `<div class="segments" role="group" aria-label="${safe(label)}">${options.map(([value, text]) => `<button type="button" data-action="${action}" data-value="${value}" aria-pressed="${value === active}">${safe(text)}</button>`).join('')}</div>`;
 }
 
-export function chip(label, { tone = '', glyph } = {}) {
-  return `<span class="chip ${tone}">${glyph ? icon(glyph, 14) : ''}${safe(label)}</span>`;
+// `stage` is for progress: an outline to do, filled while in progress, and a plain tick when done.
+export function chip(label, { tone = '', glyph, stage = '' } = {}) {
+  return `<span class="chip ${tone}" ${stage ? `data-stage="${stage}"` : ''}>${glyph ? icon(glyph, 14) : ''}${safe(label)}</span>`;
 }
 
 // A filter is a chip that can be pressed.
@@ -60,7 +61,7 @@ export function bubbles(parts) {
   // The largest on the left, the next two stacked beside it, the smallest at the end.
   const places = [[a, 46], [2 * a + b - 6, b + 1], [2 * a + c - 4, 91 - c], [2 * a + Math.max(2 * b - 6, 2 * c - 4) + d - 5, 46]];
   const right = Math.max(...radii.map((r, index) => places[index][0] + r), 60);
-  return `<svg class="bubbles" viewBox="0 0 ${Math.ceil(right)} 92" aria-hidden="true">${shown.map((part, index) => `<g class="${part.tone}"><circle cx="${places[index][0].toFixed(1)}" cy="${places[index][1].toFixed(1)}" r="${radii[index].toFixed(1)}"/><text x="${places[index][0].toFixed(1)}" y="${(places[index][1] + 4).toFixed(1)}" text-anchor="middle">${Math.round(part.count * 100 / total)}${radii[index] > 18 ? '%' : ''}</text></g>`).join('')}</svg>`;
+  return `<svg class="bubbles" viewBox="0 0 ${Math.ceil(right)} 92" aria-hidden="true">${shown.map((part, index) => `<g class="${part.tone}"><circle cx="${places[index][0].toFixed(1)}" cy="${places[index][1].toFixed(1)}" r="${radii[index].toFixed(1)}"/><text x="${places[index][0].toFixed(1)}" y="${(places[index][1] + 4).toFixed(1)}" text-anchor="middle">${Math.round(part.count * 100 / total)}%</text></g>`).join('')}</svg>`;
 }
 
 export function kbd(keys) {

@@ -17,9 +17,18 @@
 - Cards follow the original references: stronger colours, rounder corners, a round open button, dark pills, striped progress, and a dark corner with the due date on projects.
 - The timeline shows progress as a gauge, the mix of work as circles, and finished time as stripes. An hour is taller, so cards show their steps.
 - The sample has 26 tasks across two weeks.
+- Every screen has the same header: title, caption, and actions at the same height. The timeline's caption counts its tasks and planned time.
+- To do, In progress, and Done look different from each other: an outline, a filled label, and a tick.
+- Checkboxes look the same everywhere, in notes and steps as well as task lists.
+- New task in the sidebar is quieter, so each screen has one main button.
+- Accent is chosen the same way as Color mode. Pressed filters without a color of their own match other selections.
+- On a phone, the main button stays at the top right on Projects, and the day picker puts every date on its own line.
 
 ### Fixed
 
+- Names on the map no longer cover each other. One without room shows when you point at its dot.
+- Dates line up in task lists, and log entries line up with finished tasks.
+- The interface and sample use one spelling: color.
 - File and calendar dates use your own time zone. In the Americas, a file changed in the evening showed tomorrow's date.
 - On Windows, the window opens inside the screen on small displays.
 - "Find it" also looks in the two folders above, so a file moved up or sideways is found.

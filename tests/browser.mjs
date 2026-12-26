@@ -341,6 +341,20 @@ const checks = [
       assert.ok(shift < 0.02, `${path} shifted ${shift.toFixed(3)}`);
     }
   }],
+  ['every screen starts at the same place, with one main action', '/tasks/', async page => {
+    const seen = {};
+    for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/', '/settings/', ...['tasks', 'files', 'board', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
+      await page.goto(origin + path);
+      await settled(page);
+      seen[path] = await page.evaluate(() => {
+        const header = document.querySelector('#main .page-header');
+        const top = element => Math.round(element.getBoundingClientRect().top);
+        return [top(header.querySelector('h1')), top(header.nextElementSibling), Math.round(header.querySelector('h1').getBoundingClientRect().height)].join();
+      });
+      assert.ok(await page.locator('.page-header .button[data-variant="primary"], .sidebar .button[data-variant="primary"]').count() <= 1, `${path} has two main actions`);
+    }
+    assert.equal(new Set(Object.values(seen)).size, 1, JSON.stringify(seen));
+  }],
   ...[390, 768, 1024].map(width => [`no sideways scroll at ${width} px`, '/', async page => {
     for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/', '/map/', '/log/', '/settings/', '/project/?id=portfolio', '/project/?id=portfolio&view=files', '/project/?id=portfolio&view=board', '/project/?id=portfolio&view=log', '/design/']) {
       await page.goto(origin + path);

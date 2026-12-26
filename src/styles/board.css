@@ -53,6 +53,9 @@
 .map-node { cursor: pointer; transition: opacity var(--dur-feedback); }
 .map-node circle { fill: var(--tone, var(--raised)); stroke: var(--tone-line, var(--control-line)); stroke-width: 1.5; }
 .map-node text { fill: var(--muted); font-size: var(--text-xs); text-anchor: middle; paint-order: stroke; stroke: var(--panel); stroke-width: 3; }
+.map-node text[data-side="right"] { text-anchor: start; }
+.map-node text[data-side="left"] { text-anchor: end; }
+.map-node:not(:hover, :focus-visible) text[data-side="hidden"] { opacity: 0; }
 .map-node[data-kind="project"] text { fill: var(--text); font-size: var(--text-md); font-weight: var(--weight-strong); }
 .map-node[data-kind="tag"] circle { fill: none; }
 .map-node:is(:hover, :focus-visible) text { fill: var(--text); }

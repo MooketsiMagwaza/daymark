@@ -17,7 +17,7 @@ const db = createSample();
 const state = createState(db, 'project');
 const href = () => '#';
 const [review, sync, roadmap, brief] = db.tasks;
-const nav = [['lab', 'Component lab'], ['brand', 'Brand'], ['colour', 'Colour'], ['type', 'Type'], ['space', 'Space and size'], ['radius', 'Radius'], ['elevation', 'Elevation'], ['motion', 'Motion'], ['icons', 'Icons'], ['controls', 'Controls'], ['cards', 'Cards'], ['rows', 'Rows'], ['boards', 'Board'], ['overlays', 'Overlays'], ['interaction', 'Interaction'], ['templates', 'Templates']];
+const nav = [['lab', 'Component lab'], ['brand', 'Brand'], ['colour', 'Color'], ['type', 'Type'], ['space', 'Space and size'], ['radius', 'Radius'], ['elevation', 'Elevation'], ['motion', 'Motion'], ['icons', 'Icons'], ['controls', 'Controls'], ['cards', 'Cards'], ['rows', 'Rows'], ['boards', 'Board'], ['overlays', 'Overlays'], ['interaction', 'Interaction'], ['templates', 'Templates']];
 const roles = ['bg', 'sidebar', 'panel', 'raised', 'hover', 'line', 'text', 'muted', 'link', 'current', 'accent', 'danger', 'success'];
 const tones = [['yellow', 'Meeting'], ['peach', 'Design'], ['mint', 'Focus time'], ['lilac', 'Task'], ['sky', 'Information']];
 const type = [['display', 'Hi, Alex.', 'Greeting and product headline. Newsreader.'], ['3xl', 'What this site is for', 'Note titles, landing sections'], ['2xl', 'Tasks', 'Page titles, statistics'], ['xl', 'Today’s agenda', 'Section titles, medium cards'], ['lg', 'Solder the display board', 'Small card titles, long reading'], ['md', 'Test each digit before moving on.', 'Body, row titles, inputs'], ['sm', 'New task', 'Buttons, navigation, captions'], ['xs', 'Today · 9:30 AM', 'Metadata, chips you press'], ['2xs', '9:30 AM', 'Chips, calendar cards. The smallest size allowed.']];
@@ -28,7 +28,7 @@ const interactions = [
   ['Click a card or row', 'Opens the record in the side panel', 'Panel enters from the right, 240 ms', 'Enter'],
   ['Click a navigation item', 'Shows the screen in the same frame', 'Content fades in, 160 ms', 'G, then a letter'],
   ['Click a button', 'Does what the label says', 'Press to 98%, 100 ms', 'Enter or Space'],
-  ['Click a segment, chip, or switch', 'Changes state in place', 'Colour change, 100 ms', 'Space'],
+  ['Click a segment, chip, or switch', 'Changes state in place', 'Color change, 100 ms', 'Space'],
   ['Click a number', 'Opens the records behind it', 'Side panel', 'Enter'],
   ['Click outside, or Escape', 'Closes the top layer. An edited form keeps a draft', 'Immediate', 'Escape'],
   ['Double-click', 'Counts once', 'None', 'Not needed'],
@@ -64,9 +64,9 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
           <tr><th>Clear space</th><td>Half the mark’s height on every side. Smallest mark: 16 px. Smallest lockup: 88 px wide.</td></tr>
           <tr><th>Voice</th><td>Plain and short. Buttons name the result: “Create task”, not “Submit”. Say when something is simulated.</td></tr>
           <tr><th>Artwork</th><td>Hills only on Overview and the product home. One object per project card, on its own tone.</td></tr>
-          <tr><th>Never</th><td>Recolour, tilt, or outline the mark. Set body text in Newsreader. Use a tone for decoration.</td></tr></tbody></table></section>
+          <tr><th>Never</th><td>Recolor, tilt, or outline the mark. Set body text in Newsreader. Use a tone for decoration.</td></tr></tbody></table></section>
 
-      <section id="colour"><h2>Colour</h2><p class="lead">Roles describe the job, so they work in both modes. Tones carry meaning and keep it on every screen.</p>
+      <section id="colour"><h2>Color</h2><p class="lead">Roles describe the job, so they work in both modes. Tones carry meaning and keep it on every screen.</p>
         <h3>Roles</h3><div class="token-grid">{roles.map(name => <div class="token"><div class="token-swatch" style={`--show:var(--${name})`}></div><strong>{name}</strong><br><code data-token={'--' + name}></code></div>)}</div>
         <h3>Tones</h3><div class="token-grid">{tones.map(([name, meaning]) => <div class={'token ' + name}><div class="token-swatch" style="--show:var(--tone)"></div><strong>{meaning}</strong><br><code>.{name}</code></div>)}</div></section>
 
@@ -88,7 +88,7 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
       <section id="controls"><h2>Controls</h2>
         <h3>Buttons</h3><p class="lead">One primary action per view, at the top right of its region.</p><Fragment set:html={box(['primary', 'secondary', 'ghost', 'inverse', 'danger'].map(variant => ui.button(variant[0].toUpperCase() + variant.slice(1), { variant })).join('') + ['sm', 'md', 'lg'].map(size => ui.button(size, { size })).join('') + ui.iconButton('More', 'more', { variant: 'secondary' }) + ui.button('Disabled', { attrs: 'disabled' }))} />
         <h3>Choice</h3><Fragment set:html={box(ui.segments([['a', 'List'], ['b', 'Cards']], 'a', '', 'Layout') + ui.filterChip('Priority', { pressed: false }) + ui.filterChip('Meeting', { pressed: true, tone: 'yellow' }) + ui.checkControl('Done', true) + ui.checkControl('Open', false) + '<input class="switch" type="checkbox" role="switch" checked aria-label="On"><input class="switch" type="checkbox" role="switch" aria-label="Off">')} />
-        <h3>Labels</h3><Fragment set:html={box(tones.map(([tone, label]) => ui.chip(label, { tone })).join('') + ui.chip('To do') + ui.emblem('calendar', { tone: 'peach' }) + ui.emblem('doc', { size: 'sm' }) + ui.avatar('AM', { size: 'lg' }) + ui.kbd(['Ctrl', 'K']))} />
+        <h3>Labels</h3><Fragment set:html={box(tones.map(([tone, label]) => ui.chip(label, { tone })).join('') + ui.chip('To do', { stage: 'todo' }) + ui.chip('In progress', { stage: 'progress' }) + ui.chip('Done', { stage: 'done', glyph: 'check' }) + ui.emblem('calendar', { tone: 'peach' }) + ui.emblem('doc', { size: 'sm' }) + ui.avatar('AM', { size: 'lg' }) + ui.kbd(['Ctrl', 'K']))} />
         <h3>Fields</h3><Fragment set:html={box(`<form class="form-grid">${ui.field('Title', ui.input('ds-title', { value: 'Sand the first panel' }), { name: 'ds-title' })}${ui.field('Start', ui.input('ds-time', { value: '2pm' }), { name: 'ds-time', help: 'Try 9:30 or 2pm.' })}${ui.field('Project', ui.select('ds-project', db.projects.map(item => [item.id, item.name]), 'zine'), { name: 'ds-project' })}${ui.field('Duration', ui.input('ds-length', { value: 'later', attrs: 'aria-invalid="true"' }), { name: 'ds-length' }).replace('class="field"', 'class="field" data-invalid').replace(/(data-help="">)/, '$1Enter a length, such as 45m or 1h 30m.')}</form>`, true)} /></section>
 
       <section id="cards"><h2>Cards</h2><p class="lead">One card. Its surface sets the material, its size sets the scale, and its tone sets the meaning. The order inside never changes: overline, title, note, facts, caption, progress, footer.</p>

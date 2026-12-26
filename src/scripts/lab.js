@@ -39,7 +39,7 @@ export function setupLab(base) {
   const code = document.querySelector('#lab-code');
   const values = { ...start };
   const slider = (name, label, min, max, step = 1) => field(`${label}: ${values[name]}`, `<input type="range" id="field-${name}" name="${name}" min="${min}" max="${max}" step="${step}" value="${values[name]}">`, { name });
-  const choice = { type: () => field('Kind', select('type', kinds, values.type), { name: 'type' }), tone: () => field('Colour', select('tone', tones, values.tone), { name: 'tone' }), state: () => field('State', select('state', states, values.state), { name: 'state' }), variant: () => field('Style', select('variant', ['primary', 'secondary', 'ghost', 'inverse', 'danger'].map(name => [name, name]), values.variant), { name: 'variant' }),
+  const choice = { type: () => field('Kind', select('type', kinds, values.type), { name: 'type' }), tone: () => field('Color', select('tone', tones, values.tone), { name: 'tone' }), state: () => field('State', select('state', states, values.state), { name: 'state' }), variant: () => field('Style', select('variant', ['primary', 'secondary', 'ghost', 'inverse', 'danger'].map(name => [name, name]), values.variant), { name: 'variant' }),
     steps: () => slider('steps', 'Steps done', 0, 4), height: () => slider('height', 'Height', 36, 240, 4), percent: () => slider('percent', 'Percent', 0, 100), link: () => toggle('link', 'Has a link', '', values.link), high: () => toggle('high', 'High priority', '', values.high) };
   const draw = () => {
     const [, , , render, source] = parts[values.part];

@@ -152,3 +152,12 @@
 - Checks: 38 unit, 10 Rust, and 58 Chromium, 54 Firefox, 54 WebKit tests.
 - The window setting is only in `tauri.windows.conf.json`. On Linux the same setting pushed the window 62 px down, and window managers there place windows themselves. A test keeps the two files alike.
 - "Find it" searched only the old folder and below. It now widens to the two folders above when nothing matches, but never the top of a disk.
+
+## 2026-12-26 · One product, checked side by side
+
+- Photographed every screen, dialog, menu and side panel, then measured title position, header height and control sizes at 1440 and 390 px. The differences came from a few exceptions in the stylesheets, so most of the work was removing them: the timeline's own padding and header, the project header's offset, the accent's own buttons.
+- The sidebar's New task lost its yellow. On Tasks it sat beside an identical yellow button, and two main actions are no main action.
+- All stages had the same lilac label, so a list of 26 tasks showed no progress at a glance. Shape and a tick now tell them apart, not only colour.
+- Map names choose a free side in order of connections, and hide when there is none. The layout is unchanged, so a known map keeps its shape.
+- Left alone on purpose: the calendar, boards and notes stay light paper in dark mode, as in the references; Settings and Log keep a 720 px column, which is easier to read; List or Cards on Tasks is a saved preference, so it has no address.
+- A browser test now fails when a screen's title or content starts at another height or a screen has two main buttons. A unit test covers names on the map.

@@ -6,7 +6,7 @@ import { button, empty, filterChip, pageHeader, toolbar } from './ui.js';
 export const mapKinds = [['task', 'Tasks', 'lilac'], ['note', 'Notes', ''], ['file', 'Files', 'sky'], ['tag', 'Tags', '']];
 const width = 1200;
 const height = 720;
-let cache = { key: '', layout: null };
+let cache = { key: '', layout: null, sides: [] };
 
 export function graphOf(db, hidden = []) {
   const nodes = new Map();
@@ -70,17 +70,46 @@ export function arrange({ nodes, edges }) {
   return at.map(point => ({ x: Math.round(point.x), y: Math.round(point.y) }));
 }
 
+const radius = node => node.kind === 'project' ? 20 : Math.min(13, 6 + node.links);
+const cut = label => label.length > 26 ? `${label.slice(0, 25).replace(/(\S)\s+\S*$/, '$1')}…` : label;
+
+// Names go under their dot, or beside or above it when that spot is taken. The most connected choose first.
+// A name with no free spot stays hidden until its dot is pointed at or focused.
+export function placeLabels(nodes, layout) {
+  const taken = nodes.map((node, index) => { const { x, y } = layout[index]; const r = radius(node); return [x - r, y - r, x + r, y + r]; });
+  const sides = nodes.map(() => null);
+  const order = nodes.map((node, index) => index).sort((left, right) => Number(nodes[right].kind === 'project') - Number(nodes[left].kind === 'project') || nodes[right].links - nodes[left].links || left - right);
+  for (const index of order) {
+    const node = nodes[index];
+    const { x, y } = layout[index];
+    const r = radius(node);
+    const wide = cut(node.label).length * (node.kind === 'project' ? 7.6 : 6.4) + 4;
+    const spots = {
+      below: [x - wide / 2, y + r + 2, x + wide / 2, y + r + 18],
+      right: [x + r + 4, y - 8, x + r + 4 + wide, y + 8],
+      left: [x - r - 4 - wide, y - 8, x - r - 4, y + 8],
+      above: [x - wide / 2, y - r - 18, x + wide / 2, y - r - 2],
+    };
+    const free = Object.keys(spots).find(side => {
+      const [left, top, right, bottom] = spots[side];
+      return left >= 0 && right <= width && top >= 0 && bottom <= height && taken.every((box, other) => other === index || right <= box[0] || left >= box[2] || bottom <= box[1] || top >= box[3]);
+    });
+    if (free) { sides[index] = free; taken.push(spots[free]); }
+  }
+  return sides;
+}
+const labelAt = (side, r) => side === 'right' ? `x="${r + 6}" y="4"` : side === 'left' ? `x="${-r - 6}" y="4"` : side === 'above' ? `y="${-r - 6}"` : `y="${r + 14}"`;
+
 export function renderMap(db, state) {
   const graph = graphOf(db, state.mapHidden);
-  const key = JSON.stringify([graph.nodes.map(node => node.id), graph.edges]);
-  if (cache.key !== key) cache = { key, layout: arrange(graph) };
+  const key = JSON.stringify([graph.nodes.map(node => [node.id, node.label]), graph.edges]);
+  if (cache.key !== key) { const layout = arrange(graph); cache = { key, layout, sides: placeLabels(graph.nodes, layout) }; }
   const place = new Map(graph.nodes.map((node, index) => [node.id, cache.layout[index]]));
-  const radius = node => node.kind === 'project' ? 20 : Math.min(13, 6 + node.links);
-  const cut = label => label.length > 26 ? `${label.slice(0, 25).replace(/(\S)\s+\S*$/, '$1')}…` : label;
+  const side = new Map(graph.nodes.map((node, index) => [node.id, cache.sides[index]]));
   return `${pageHeader('Map', { caption: `${plural(graph.nodes.length, 'item')}, ${plural(graph.edges.length, 'connection')}. Drawn from your links, tags, and boards.` })}
     ${toolbar(mapKinds.map(([kind, label, tone]) => filterChip(label, { tone, pressed: !state.mapHidden.includes(kind), attrs: `data-action="map-kind" data-value="${kind}"` })).join(''))}
     ${graph.nodes.length ? `<section class="map" aria-label="Map of the workspace"><svg id="map" viewBox="0 0 ${width} ${height}" role="group" aria-label="Connected items">
       ${graph.edges.map(edge => { const [a, b] = [place.get(edge.from), place.get(edge.to)]; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-strength="${edge.strength}" data-ends="${safe(edge.from)} ${safe(edge.to)}"/>`; }).join('')}
-      ${[...graph.nodes].sort((left, right) => Number(left.kind === 'project') - Number(right.kind === 'project')).map(node => { const { x, y } = place.get(node.id); return `<g class="map-node ${node.tone || mapKinds.find(([kind]) => kind === node.kind)?.[2] || ''}" id="map-${safe(node.id)}" data-kind="${node.kind}" data-map="${safe(node.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${safe(node.label)}, ${plural(node.links, 'connection')}"><circle r="${radius(node)}"/><text y="${radius(node) + 14}" aria-hidden="true">${safe(cut(node.label))}</text></g>`; }).join('')}
+      ${[...graph.nodes].sort((left, right) => Number(left.kind === 'project') - Number(right.kind === 'project')).map(node => { const { x, y } = place.get(node.id); return `<g class="map-node ${node.tone || mapKinds.find(([kind]) => kind === node.kind)?.[2] || ''}" id="map-${safe(node.id)}" data-kind="${node.kind}" data-map="${safe(node.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${safe(node.label)}, ${plural(node.links, 'connection')}"><circle r="${radius(node)}"/><text ${labelAt(side.get(node.id), radius(node))} data-side="${side.get(node.id) || 'hidden'}" aria-hidden="true">${safe(cut(node.label))}</text></g>`; }).join('')}
     </svg></section>` : empty('Nothing to map yet', 'Add a project, then link its files, notes, and tasks.', button('New project', { variant: 'primary', glyph: 'plus', attrs: 'data-action="new-project"' }), 'map')}`;
 }

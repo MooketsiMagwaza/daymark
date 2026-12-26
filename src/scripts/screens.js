@@ -49,12 +49,12 @@ export function createScreens(state, { pathFor, projectHref, base }) {
           ${events.length ? card({ title: 'From your calendars', surface: 'paper', size: 'sm', heading: 'h3', html: `<div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` }) : ''}
           ${open.length > 3 ? textLink(`${open.length - 3} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
         </section>
-        <section aria-label="Needs a decision">
-          ${card({ title: 'Needs a decision', surface: 'paper', size: 'sm', heading: 'h2', html: `<div class="list list-plain">
+        <section aria-labelledby="attention-title">${sectionHeader('Needs a decision', '', { id: 'attention-title' })}
+          <div class="list">
             ${row({ title: late.length ? `${plural(late.length, 'late task')}` : 'Nothing late', caption: late.length ? 'Reschedule or finish' : 'You are up to date', lead: icon('clock', 16), attrs: 'data-metric="late"' })}
             ${row({ title: `${loose.length} without a date`, caption: 'Give them a day, or leave them', lead: icon('calendar', 16), attrs: 'data-metric="loose"' })}
             ${row({ title: 'Write in the log', caption: 'What happened, what you decided', lead: icon('log', 16), href: pathFor('log'), attrs: 'data-route="log"' })}
-          </div>` })}
+          </div>
           ${card({ title: `${finished} finished`, surface: 'glass', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map(count => `<i style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
         </section>
       </div>`;
@@ -83,7 +83,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   const taskTools = extra => toolbar(`${segments([['all', 'All'], ['open', 'Open'], ['done', 'Done']], state.filter, 'filter', 'Task status')}${extra}`, segments([['list', 'List'], ['cards', 'Cards']], state.taskMode, 'task-mode', 'Task layout'));
 
   function noteRow(note, current) {
-    return row({ title: safe(note.title || 'Untitled'), caption: state.route === 'project' ? safe(plain(note.blocks.find(block => block.text)?.text || '') || 'Empty note') : safe(projectOf(state.db, note.project)?.name || ''), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: routeAttrs('notes', note.id), current, context: `id="note-${safe(note.id)}" data-context="note" data-id="${safe(note.id)}"` });
+    return row({ title: safe(note.title || 'Untitled'), caption: state.route === 'project' ? safe(plain(note.blocks.find(block => block.text)?.text || '') || 'Empty note') : safe(projectOf(state.db, note.project)?.name || ''), lead: emblem('doc', { size: 'sm' }), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: routeAttrs('notes', note.id), current, context: `id="note-${safe(note.id)}" data-context="note" data-id="${safe(note.id)}"` });
   }
 
   // Saved items and, in the desktop app, what is really inside a linked folder.
@@ -125,7 +125,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const { db } = state;
     const disk = state.fileId.startsWith('disk:') ? Object.values(state.folders).flatMap(list => list || []).find(item => `disk:${item.path}` === state.fileId) : null;
     const file = disk ? { ...disk, id: state.fileId, tags: [], note: '' } : db.files.find(item => item.id === state.fileId && item.project === project.id);
-    if (!file) return empty('Choose a file', 'Select something on the left to see where it is and what it belongs to.', '', 'folder');
+    if (!file) return empty('Choose a file', 'Select one from the list to see where it is and what it belongs to.', '', 'folder');
     const id = safe(file.id);
     const related = disk ? [] : connections(db, file.id);
     const placed = !disk && db.boards.some(board => board.nodes.some(node => node.ref === file.id));
@@ -221,7 +221,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     return `${pageHeader('Settings', { caption: 'Saved as you change them.' })}<div class="settings">
       ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
-        ${setting('Accent', 'Used for the main action and selection.', `<div class="swatches" role="group" aria-label="Accent">${palettes.map(([value, label]) => button(label, { size: 'sm', attrs: `data-action="palette" data-value="${value}" aria-pressed="${preferences.palette === value}"` })).join('')}</div>`)}
+        ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'Hills on Overview and objects on project cards.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}

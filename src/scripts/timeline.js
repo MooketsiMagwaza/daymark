@@ -1,9 +1,10 @@
-import { addDays, dateFormat, friendlyDate, friendlyTime, icon, minutes, mondayOf, monthFormat, safe, sorted, timelineEnd, timelineSlotSize, timelineStart, today, toTime, types } from './core.js';
-import { activeProjects, activeTasks, eventsOn, projectOf, stageLabel } from './data/workspace.js';
+import { addDays, dateFormat, friendlyDate, friendlyTime, icon, minutes, mondayOf, monthFormat, plural, safe, sorted, timelineEnd, timelineSlotSize, timelineStart, today, toTime, types } from './core.js';
+import { activeProjects, activeTasks, eventsOn, projectOf } from './data/workspace.js';
 import { formatDuration } from './parse.js';
-import { eventCard, eventTime, taskCard } from './records.js';
-import { bubbles, button, chip, empty, gauge, filterChip, iconButton, pageHeader, panel, sectionHeader, segments, select, toolbar } from './ui.js';
+import { eventCard, eventTime, stageChip, taskCard } from './records.js';
+import { bubbles, button, empty, gauge, filterChip, iconButton, pageHeader, panel, sectionHeader, segments, select, toolbar } from './ui.js';
 
+const total = list => list.reduce((sum, task) => sum + task.duration, 0);
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
 const kinds = Object.entries(types);
 
@@ -42,13 +43,12 @@ function table(db, tasks, archived) {
   if (!tasks.length) return `<div class="calendar">${archived ? empty('The archive is empty', 'Archived tasks are kept here and can be restored.', '', 'archive') : empty('No tasks in this view', 'Change the dates or clear the filters.', button('Clear filters', { attrs: 'data-action="timeline-reset"' }), 'calendar')}</div>`;
   return `<div class="calendar"><table class="table"><thead><tr><th>Task</th><th>Project</th><th>Scheduled</th><th class="number">Duration</th><th>${archived ? '<span class="sr-only">Action</span>' : 'Status'}</th></tr></thead><tbody>
     ${tasks.map(task => `<tr data-context="task" data-id="${safe(task.id)}"><td><button type="button" class="text-link" data-task="${safe(task.id)}"><span class="dot ${types[task.type].tone}"></span>${safe(task.title)}</button></td><td>${safe(projectOf(db, task.project)?.name || '')}</td><td>${task.date ? `${friendlyDate(task.date, dateFormat)} · ${friendlyTime(task.time)}` : 'No date'}</td><td class="number">${formatDuration(task.duration)}</td>
-      <td>${archived ? button('Restore', { size: 'sm', attrs: `data-action="archive-task" data-id="${safe(task.id)}"` }) : chip(stageLabel(task))}</td></tr>`).join('')}</tbody></table></div>`;
+      <td>${archived ? button('Restore', { size: 'sm', attrs: `data-action="archive-task" data-id="${safe(task.id)}"` }) : stageChip(task)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function stats(tasks, dates) {
   const done = tasks.filter(task => task.status === 'done').length;
   const percent = tasks.length ? Math.round(done * 100 / tasks.length) : 0;
-  const total = list => list.reduce((sum, task) => sum + task.duration, 0);
   const plan = dates.map(date => {
     const list = tasks.filter(task => task.date === date);
     return { date, planned: total(list), done: total(list.filter(task => task.status === 'done')) };
@@ -93,13 +93,13 @@ export function renderTimeline(state) {
   const range = isDay ? friendlyDate(dates[0]) : `${friendlyDate(dates[0], dateFormat)} – ${friendlyDate(dates.at(-1), dateFormat)}`;
   const body = state.timelineArchive ? table(state.db, archive.filter(visible), true) : state.timelineMode === 'table' ? table(state.db, tasks, false) : calendar(state.db, tasks, dates, timelineSlotSize(state), state.timelineMode);
   return `<div class="timeline"><section class="timeline-main" aria-label="Schedule">
-      ${pageHeader(state.timelineArchive ? 'Archive' : friendlyDate(dates[0], monthFormat), { actions: `${iconButton(`Previous ${unit}`, 'left', { attrs: 'data-action="week" data-value="-1"' })}${button(range, { attrs: 'data-action="week" data-value="0" title="Return to today"' })}${iconButton(`Next ${unit}`, 'chevron', { attrs: 'data-action="week" data-value="1"' })}${iconButton('View options', 'settings', { attrs: 'data-popover="timeline-settings" aria-expanded="false"' })}` })}
+      ${pageHeader(state.timelineArchive ? 'Archive' : friendlyDate(dates[0], monthFormat), { caption: state.timelineArchive ? plural(archive.length, 'task') : `${plural(tasks.length, 'task')}, ${formatDuration(total(tasks)) || '0m'} planned`, actions: `${iconButton(`Previous ${unit}`, 'left', { attrs: 'data-action="week" data-value="-1"' })}${button(range, { attrs: 'data-action="week" data-value="0" title="Return to today"' })}${iconButton(`Next ${unit}`, 'chevron', { attrs: 'data-action="week" data-value="1"' })}${iconButton('View options', 'settings', { attrs: 'data-popover="timeline-settings" aria-expanded="false"' })}` })}
       ${toolbar(`<label class="search-box">${icon('search', 16)}<input type="search" id="timeline-search" spellcheck="false" autocomplete="off" maxlength="80" placeholder="Filter tasks" aria-label="Filter tasks" value="${safe(state.timelineQuery)}"></label>${kinds.map(([key, kind]) => filterChip(kind.label, { tone: kind.tone, pressed: state.timelineType === key, attrs: `data-action="timeline-type" data-value="${key}"` })).join('')}<label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>`,
         segments([['cards', 'Cards'], ['blocks', 'Blocks'], ['table', 'Table']], state.timelineMode, 'timeline-mode', 'Timeline layout'))}
       ${isDay && !state.timelineArchive ? `<div class="day-picker">${segments(weekOf(state).map(date => [date, `${friendlyDate(date, weekday)} ${Number(date.slice(-2))}`]), dates[0], 'timeline-day', 'Day shown')}</div>` : ''}
       ${body}${stats(tasks, dates)}
     </section>
-    <aside class="queue" aria-labelledby="queue-title">${sectionHeader(`Up next <small>${queue.length}</small>`, filterChip('Priority', { pressed: state.priorityOnly, attrs: 'data-action="timeline-priority"' }), { id: 'queue-title' })}
+    <aside class="queue" aria-labelledby="queue-title">${sectionHeader('Up next', filterChip('Priority', { pressed: state.priorityOnly, attrs: 'data-action="timeline-priority"' }), { id: 'queue-title', caption: plural(queue.length, 'open task') })}
       <div class="card-stack" id="queue-list">${queue.length ? queue.map(task => taskCard(state.db, task, 'queue')).join('') : empty('Nothing up next', `Open tasks for this ${unit} appear here.`, button('New task', { attrs: 'data-action="new"' }), 'calendar')}</div></aside>
   </div>`;
 }

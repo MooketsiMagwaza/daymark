@@ -31,7 +31,7 @@ export function createViews(state, base) {
       <div class="sidebar-brand">${brand()}</div>
       <div class="sidebar-actions">
         <button class="button workspace-search" data-variant="secondary" data-size="md" type="button" data-action="search" aria-keyshortcuts="Control+k Meta+k">${icon('search', 16)}<span>Search</span>${kbd(['Ctrl', 'K'])}</button>
-        ${button('New task', { variant: 'primary', glyph: 'plus', attrs: 'data-action="new" aria-keyshortcuts="c"' })}</div>
+        ${button('New task', { glyph: 'plus', attrs: 'data-action="new" aria-keyshortcuts="c"' })}</div>
       <nav aria-label="Workspace">${mainNav.map(link).join('')}
         <div class="nav-heading"><h2>Projects</h2>${iconButton('New project', 'plus', { size: 'sm', attrs: 'data-action="new-project"' })}</div>
         ${activeProjects(db).map(project => `<a href="${projectHref(project.id)}" class="nav-link" id="nav-${safe(project.id)}" data-route="project" data-record="${safe(project.id)}" data-context="project" data-id="${safe(project.id)}" ${current === project.id ? 'aria-current="page"' : ''}><span class="dot ${project.tone}"></span><span>${safe(project.name)}</span></a>`).join('')}</nav>

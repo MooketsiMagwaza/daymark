@@ -1,12 +1,9 @@
 /* Timeline layout: calendar, queue, analytics. Cards, chips and buttons come from the system. */
-.shell[data-page="timeline"] .content { padding: var(--space-4) var(--gutter); }
-.timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); height: calc(100dvh - var(--space-8)); min-height: 640px; }
+.timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); height: calc(100dvh - var(--space-12)); min-height: 700px; }
 .timeline-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.timeline .page-header { min-height: 0; margin-bottom: var(--space-3); }
 .timeline .page-header h1 { white-space: nowrap; }
 .timeline .search-box { width: 144px; }
 .timeline .toolbar select { width: 128px; }
-.timeline .toolbar { margin-bottom: var(--space-3); }
 .calendar { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-lg); scrollbar-width: thin; }
 .calendar-grid { display: grid; grid-template-columns: 56px repeat(var(--days), minmax(104px, 1fr)); }
 .calendar-corner, .day-head { position: sticky; top: 0; z-index: var(--z-sticky); height: var(--day-head); background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -25,7 +22,7 @@
 .card.event-outside { border: 1px solid var(--control-line); border-left-width: 4px; box-shadow: none; }
 .day-picker { margin-bottom: var(--space-3); }
 .day-picker .segments { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); white-space: normal; }
+.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); height: var(--control-lg); white-space: normal; word-spacing: 100vw; }
 .time-rail { position: sticky; left: 0; z-index: calc(var(--z-sticky) - 1); background: var(--panel); color: var(--muted); font-size: var(--text-2xs); text-align: center; }
 .time-rail div { height: var(--slot); padding-top: var(--space-1); }
 .day-column { position: relative; height: calc(var(--slot) * var(--hours)); border-left: 1px solid var(--line); background: repeating-linear-gradient(180deg, transparent 0 calc(var(--slot) - 1px), var(--line) calc(var(--slot) - 1px) var(--slot)); }
@@ -58,7 +55,7 @@
 .plan-bar i { position: absolute; inset: auto 0 0; height: var(--planned); background: var(--chart-1); }
 .plan-bar i::after { content: ""; position: absolute; inset: auto 0 0; height: var(--done); background: var(--hatch); color: var(--panel); }
 .queue { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-right: 0; }
-.queue .section-header { padding-right: var(--space-4); }
+.queue .section-header { align-items: flex-start; min-height: 60px; padding-right: var(--space-4); }
 .queue .card-stack { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 2px var(--space-4) 2px 0; scrollbar-width: thin; }
 .now-line { position: absolute; z-index: calc(var(--z-sticky) - 3); top: var(--top); inset-inline: 0; height: 2px; background: var(--text); pointer-events: none; }
 .now-line::before { content: ""; position: absolute; top: -3px; left: -4px; width: 8px; height: 8px; border-radius: var(--radius-full); background: inherit; }
@@ -78,5 +75,5 @@
 }
 @container workspace (max-width: 560px) {
   .timeline-stats { grid-template-columns: minmax(0, 1fr); }
-  .timeline .page-header { flex-wrap: wrap; }
+  .timeline .page-header > div:first-child { flex-basis: 100%; }
 }

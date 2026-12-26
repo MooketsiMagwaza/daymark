@@ -17,6 +17,8 @@ export const isLate = task => Boolean(task.date) && task.date < today && task.st
 const roomy = height => height >= 40;
 const shortTitle = (title, when) => `${safe(title)}<span class="sr-only">, ${when}</span>`;
 
+export const stageChip = task => { const stage = task.status === 'done' ? 'done' : task.stage || 'todo'; return chip(stageLabel(task), { stage, glyph: stage === 'done' ? 'check' : undefined }); };
+
 // When a checklist has to be cut, keep the next open step in view.
 const aroundNext = (list, room) => { const from = Math.max(0, Math.min(list.findIndex(item => !item.done) - 1, list.length - room)); return list.slice(from, from + room); };
 
@@ -43,7 +45,7 @@ export function taskCard(db, task, density, extra = {}) {
     queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${time(task)}${task.priority === 'high' ? ' · Important' : ''}`, note: safe(task.description), inset, percent: progress, controls: more('task', task.id, task.title),
       footer: `<span><small>Project</small>${project}</span>${move}` }),
     board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
-      footer: `<span>${time(task)}</span>${chip(stageLabel(task))}` }),
+      footer: `<span>${time(task)}</span>${stageChip(task)}` }),
     event: () => ({ surface: 'tone', size: 'xs', className: 'event', style: extra.style,
       ...(roomy(extra.height) ? { overline: friendlyTime(task.time) } : { glyph: '', className: 'event event-short', title: shortTitle(task.title, friendlyTime(task.time)) }),
       ...(extra.height < 72 && roomy(extra.height) ? { className: 'event event-short' } : {}), caption: extra.height >= 88 && !(total && extra.height >= 144) ? project : '', percent: extra.height >= 108 ? progress : undefined,
@@ -59,7 +61,7 @@ export function taskRow(db, task, { check = false, scope = 'row', project = true
     title: safe(task.title), attrs: `data-task="${safe(task.id)}"`, caption: `${safe(taskKey(db, task))}${project ? ` · ${safe(projectOf(db, task.project)?.name || '')}` : ''}`,
     lead: emblem(glyph, { size: 'sm', tone }),
     before: check ? checkControl(`Mark ${task.title} ${task.status === 'done' ? 'open' : 'complete'}`, task.status === 'done', `data-action="status" data-id="${safe(task.id)}"`) : '',
-    trail: `${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? `${icon('flag', 14)}<span class="sr-only">High priority</span>` : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : chip(stageLabel(task))}<span class="text">${time(task)}</span>`,
+    trail: `${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? `${icon('flag', 14)}<span class="sr-only">High priority</span>` : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${time(task)}</span>`,
     context: `id="${scope}-${safe(task.id)}" ${context('task', task.id)}`, after: check ? more('task', task.id, task.title) : '',
   });
 }
