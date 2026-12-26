@@ -137,3 +137,8 @@
 ## 2026-12-26 · Focus after an error
 
 - Removed a delayed refocus added for Orca. It did not make Orca read the message, and for a moment typing had nowhere to go. A browser test caught it, but only on some runs.
+
+## 2026-12-26 · AppImage step failed once
+
+- After the focus fix, one Linux build stopped with "failed to run linuxdeploy" and no reason. The same step then passed twice without any change, so the cause is unknown. If it returns, run `npx tauri bundle --bundles appimage --verbose` in the container to see the full output.
+- The rebuilt AppImage opens on Arch. The rebuilt `.deb`, `.rpm`, and Windows installer were not installed again; only the focus fix differs from the ones that were.
