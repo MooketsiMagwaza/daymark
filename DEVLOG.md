@@ -82,3 +82,27 @@
 - Built a deb and an rpm. The AppImage was not built.
 - Not tested: Safari, Firefox, Windows, macOS, real phones, screen readers, and installing the packages.
 - `npm audit` reports 5 issues in SVG tooling that Astro uses while building. None of it is in the built site. The offered fix is an older Astro, so it was not applied.
+
+## 2026-12-26 · Working through the orders, 0.5.0
+
+- Calendars are read-only. Writing back would need accounts, which the direction rules out. `ical.js` reads them, because repeats, exceptions, and time zones are easy to get wrong. It loads only when a calendar is read.
+- The folder is watched, but a change waits while someone is typing, dragging, or in a dialog.
+- "Find it" stops after three seconds. One certain match is linked at once, with Undo; otherwise it lists what it found.
+- Calendar events are never copied when a change is compared. With 500 extra tasks and 5,000 events, finishing a task fell from 166 to 138 ms; most of the rest is drawing the long list.
+
+### Found by trying the real app
+
+- A new folder greeted its owner with the sample person's name and portrait.
+- WebKit, which the Linux and macOS app uses, gives Escape to a search box, drops focus when an element moves, and leaves it on a field in a closed dialog. Search could not be closed, only the first arrow key worked, and Undo did nothing after a form. All three are fixed.
+- The file tree was not indented on any system: a list rule was stronger.
+- A quick drop on the timeline used the last drawn position, not the place of release.
+- The resize handle missed its own corner, because the handle was rounded.
+- Half-hour titles were cut across, Sunday was clipped at 1440 px, and calendar events on Overview were unreadable over the hills.
+
+### Verification
+
+- 36 unit tests and 10 file tests. Browser tests: 54 in Chromium, with an accessibility audit in four combinations of theme and width; 50 each in Firefox and WebKit, where the audit is not run.
+- The desktop app was driven by mouse and keyboard on a separate virtual screen: choosing a folder in the system dialog, linking a folder, keeping a copy, previews, opening a file in another app, dragging a file in from another program, an outside edit arriving after leaving a field, finding a folder that had moved, following a calendar address, closing and reopening.
+- The deb was installed on clean Ubuntu 24.04 and opened to the first screen.
+- A build for a sub-address was served from one, with nothing missing.
+- Not tested: Windows, macOS, real phones, screen readers, the rpm, the AppImage, and a real calendar provider over https.

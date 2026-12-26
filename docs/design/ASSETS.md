@@ -11,14 +11,16 @@ All paths are inside `public/assets/`.
 | `daylight-hills.webp` | Overview and product home |
 | `project-*.webp` | Project card objects |
 | `team-portraits.webp` | The sample person in the profile |
-| `focus-landscape.webp` | Not used |
 
 The landscape, project objects, and portraits are AI-generated, as confirmed by the owner on 2026-12-26. The people are not real. They were made with OpenAI's image generation through Codex, on 2026-12-22 and 23. The prompts are in [../brief/PROMPTS.md](../brief/PROMPTS.md).
 
 What that means, as far as could be checked; this is not legal advice:
 
-- OpenAI's API and EU terms give the output to the person who made it. The wording of the current consumer terms was not confirmed (DM-06).
-- Similar images may be made for others, and the images must not be presented as made by a person.
+- OpenAI's [Terms of Use](https://openai.com/policies/row-terms-of-use/) (rest of world, effective January 1, 2026; read December 26, 2026) assign the output to the person who made it: "we hereby assign to you all our right, title, and interest, if any, in and to Output", as far as the law allows. Europe has separate terms, which were not read again.
+- The same terms say others may receive similar output, and that output must not be presented as made by a person when it was not. Say it is AI-generated wherever the artwork is credited.
+- The [Service Terms](https://openai.com/policies/service-terms/) (updated December 14, 2026) have no rule about labelling or publishing generated images. They note that code from Codex may be subject to other people's licences.
 - Images made wholly by AI may have no copyright protection in the US, so others may be free to reuse them. The AGPL in `LICENSE` covers the code.
+
+Calendar files are read with [ical.js](https://github.com/kewisch/ical.js), under the Mozilla Public License 2.0. It is used unchanged.
 
 Fonts in `public/fonts/` are Inter and Newsreader, under the SIL Open Font License included there.

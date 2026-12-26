@@ -1,6 +1,6 @@
 # Architecture
 
-Astro builds static HTML. The same functions render that HTML and every later update in the page. There is no server and no framework. The desktop app is a window around the same build, plus eleven commands written in Rust.
+Astro builds static HTML. The same functions render that HTML and every later update in the page. There is no server and no framework. The desktop app is a window around the same build, plus a short list of commands written in Rust.
 
 ## Code map
 
@@ -10,6 +10,7 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/workspace.js` | What a record contains, repair, lookups, changes and undo |
 | `data/seed.js` | Sample projects, dated from today |
 | `data/format.js` | How a workspace looks as files |
+| `data/calendar.js` | Reads a calendar file into plain events. Loaded only when one is read |
 | `data/browser-store.js`, `data/desktop-store.js` | Saving, in a browser or through the shell |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
 | `screens.js`, `timeline.js`, `board.js`, `map.js`, `landing.js` | Screens |
@@ -18,7 +19,8 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `dialogs.js` | Panels, forms, menus, search |
 | `actions.js` | What each `data-action` and form does |
 | `desktop.js` | Bridge to the shell |
-| `drag.js`, `board-drag.js` | Pointer work on the calendar and the board |
+| `drag.js`, `board-drag.js`, `drop.js` | Pointer work on the calendar and the board; files dropped from outside |
+| `markdown.js` | Bold, links, and lists inside a note |
 | `parse.js`, `forms.js`, `overlays.js` | Loose input, validation, dialog mechanics |
 | `app.js` | Start-up and events |
 
@@ -37,15 +39,18 @@ View state (filters, zoom, open folders) lives beside the data in `state` and is
 
 ## Data
 
-`projects`, `tasks`, `notes`, `files`, `boards`, `log`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
+`projects`, `tasks`, `notes`, `files`, `boards`, `log`, `calendars`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
 
 | Where | Browser | Desktop |
 | --- | --- | --- |
 | Saved in | `localStorage`, key `daymark.workspace` | The chosen folder |
 | When | At once | 400 ms after the last change, and on closing |
-| Changed elsewhere | Other tabs follow | Read again when the window gets focus |
+| Changed elsewhere | Other tabs follow | The folder is watched. The change waits while someone is typing, dragging, or in a dialog |
 
 Version 0.3 data (`daymark.demo.v1`) is left in place. Tasks, notes, and messages the person wrote are copied once into a project called "From the earlier version".
+
+- A repeating task is one record. Finishing it makes the next one, with a fresh date.
+- A calendar keeps events from 90 days back to 400 days ahead, at most 5,000. They are replaced as a whole and never edited.
 
 ## Saving files safely
 
@@ -55,7 +60,7 @@ Version 0.3 data (`daymark.demo.v1`) is left in place. Tasks, notes, and message
 - Nothing is deleted. Removed files, and files another app changed since Daymark read them, go to `.daymark/trash/`.
 - A `project.json` that cannot be read is reported and left alone; its folder name is not reused.
 
-The page can only call the commands in `main.rs`. They can list any folder and open any existing file, because linked files can be anywhere. They can write only inside the chosen folder.
+The page can only call the commands in `main.rs`. They can list any folder, and preview and open any existing file, because linked files can be anywhere. They can write only inside the chosen folder. One command uses the network: it reads a calendar address the person entered. The page itself cannot connect anywhere.
 
 ## Where numbers come from
 
@@ -67,12 +72,13 @@ Every total is counted from tasks. Finished means the day a task was marked done
 | --- | --- |
 | `npm run check:design` | Raw values, stray component markup, out-of-date token reference |
 | `npm test` | Data, file format, storage, parsers, contrast, escaping, empty data |
-| `npm run test:browser` | The built site in Chromium. Set `CHROMIUM` if it is not at `/usr/bin/chromium` |
+| `npm run test:browser` | The built site, and an accessibility audit. `ENGINE` is `chromium`, `firefox`, or `webkit`; `CHROMIUM` is its path if it is not `/usr/bin/chromium`; `FULL=1` prints long failures; `WORKERS` is how many run at once |
 | `npm run test:desktop` | Reading, writing, refusing, and keeping files |
 
 ## Known limits
 
 - Two devices editing one synced folder at the same moment: the last save wins, and the other version goes to `.daymark/trash/`.
-- `board.canvas` keeps text, notes, files, links, and lines. Groups, colours, and sizes set in another app are lost when Daymark saves the board.
-- A Markdown note keeps its words. Formatting inside a paragraph shows as typed.
+- Notes show bold, italic, code, links, and lists. Other Markdown, such as tables, is kept and shown as typed.
+- Calendars are read-only. Mail, calls, and invitations are out of scope.
+- A moved file is looked for in nearby and linked folders, not on the whole disk.
 - Text files over 8 MB are refused, and folders show their first 1,000 items.

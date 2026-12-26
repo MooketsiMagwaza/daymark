@@ -22,13 +22,18 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | Drag a board card | Moves it on a 16 px grid. Dropped on a day, it is scheduled and returns to its place ✓ |
 | Drop a file, note, or text card on a day | Makes a task for it, connected on the board ✓ |
 | Drag a card's link button to another card | Connects them ✓ |
+| Drag a card's corner | Resizes it on the 16 px grid. The card menu has Usual size ✓ |
+| Drag a group | Takes the cards inside it along ✓ |
+| Drop files from outside | Adds them to the project, or to the board where they land ✓ |
+| Click a paragraph in a note | Shows its Markdown for editing ✓ |
+| Click an event from a calendar | Its details, and Make a task ✓ |
 | Click a line | Menu to remove the connection |
 | Drag from the list beside the board | Places it there. Selecting it places it in the first free spot ✓ |
 | Scroll | Moves only the region under the pointer |
 
 ## Touch
 
-Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On the board, drag cards; select list items to add them. Dialogs and panels become bottom sheets. The sidebar becomes a drawer ✓.
+Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On the board, drag cards; select list items to add them. Dialogs and panels become bottom sheets. The timeline starts with one day ✓. The sidebar becomes a drawer ✓.
 
 ## Keyboard
 
@@ -43,6 +48,8 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 | Shift+F10 | Item menu |
 | Arrows on a calendar grip | Move by a day or half hour ✓ |
 | Arrows on a board card | Move it by 16 px ✓ |
+| Shift+arrows on a board card | Resize it by 16 px ✓ |
+| Ctrl/Cmd+B, Ctrl/Cmd+I in a note | Bold, italic ✓ |
 | Enter on a card's link button | Choose what to connect it to ✓ |
 | Arrows in the file tree | Move between rows; open and close folders |
 | Enter, Backspace in a note | Add a block; remove an empty one ✓ |

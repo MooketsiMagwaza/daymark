@@ -17,10 +17,10 @@ npm run dev -- --port 4327
 
 ```sh
 npm run desktop          # run it
-npm run desktop:build    # make a deb, rpm, and AppImage
+npm run desktop:build    # make installers for the system you are on
 ```
 
-Node 22.23.4 or newer. Only Linux has been tried.
+Node 22.23.4 or newer. Only Linux has been tried. The desktop app also previews pictures and text files, takes files dragged from a file manager, notices edits made in other apps, and looks for linked files that have moved.
 
 ## Your files
 
@@ -41,6 +41,10 @@ Your folder/
 
 To back up, copy the folder. To sync, keep it in a folder that already syncs.
 
+## Calendars
+
+Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop app. Its events appear on the timeline and Overview beside your tasks. Daymark only reads them. Reading an address is the one time the app uses the network. A private calendar address is saved in `.daymark/calendars.json`, so share that folder with care.
+
 ## Screens
 
 | Route | Screen |
@@ -48,10 +52,10 @@ To back up, copy the folder. To sync, keep it in a folder that already syncs.
 | `/` | Product home |
 | `/dashboard/` | Overview: today, across projects |
 | `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, notes, and log |
-| `/timeline/` | A week, 7 AM to 11 PM. Drag to reschedule |
+| `/timeline/` | A week or a day, 7 AM to 11 PM. Drag to reschedule |
 | `/tasks/`, `/notes/`, `/log/` | The same records from every project |
 | `/map/` | Everything and how it is connected |
-| `/settings/` | Name, appearance, export and import |
+| `/settings/` | Name, appearance, calendars, export and import |
 | `/design/` | The design system |
 
 Press **?** for shortcuts and **Ctrl/Cmd+K** to search.
@@ -61,6 +65,7 @@ Press **?** for shortcuts and **Ctrl/Cmd+K** to search.
 ```sh
 npm run check                           # design lock and unit tests
 npm run build && npm run test:browser   # the built site in Chromium
+ENGINE=firefox npm run test:browser     # or webkit, once Playwright's own copy is installed
 npm run test:desktop                    # file handling in the desktop app
 git config core.hooksPath .githooks     # run the first check before each commit
 ```
@@ -70,7 +75,16 @@ git config core.hooksPath .githooks     # run the first check before each commit
 - [Work orders](docs/WORK_ORDERS.md): what is done and what comes next
 - [Architecture](docs/ARCHITECTURE.md), [design language](DESIGN.md), [theming](docs/THEMING.md)
 - [The design skill](.claude/skills/daymark-design/SKILL.md): how to build a new screen
+- [Contributing](CONTRIBUTING.md)
 - [Everything else](docs/README.md), [changelog](CHANGELOG.md), [dev log](DEVLOG.md)
+
+## Put the demo online
+
+```sh
+SITE_URL=https://example.com BASE_PATH=/daymark npm run build   # leave out BASE_PATH at the top of a domain
+```
+
+Upload `dist/`. `SITE_URL` turns on canonical links and the preview image shown when a link is shared.
 
 ## Licence
 

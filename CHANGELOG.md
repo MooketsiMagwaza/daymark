@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.0 · 2026-12-26
+
+### Added
+
+- Drop files from a file manager onto a project or its board.
+- Previews of pictures and text files.
+- "Find it" looks for a linked file that moved, by name, size, and date.
+- Groups, colours, and card sizes on the board. Those made in other JSON Canvas apps are kept.
+- Tasks that repeat every day, weekday, week, two weeks, or month.
+- A one-day timeline, which phones start with.
+- Bold, italic, code, links, and lists in notes, with Ctrl/Cmd+B and Ctrl/Cmd+I.
+- Calendars: add an `.ics` file, or an address in the desktop app. Events are read-only and can become tasks.
+- `SITE_URL` and `BASE_PATH` for putting the demo at a public address, and a contributor guide.
+
+### Changed
+
+- The desktop app notices changes in its folder while it is open. It waits until you stop typing or dragging.
+- A new workspace no longer starts with the sample person's name and portrait.
+- A file added from inside a linked folder appears in that folder.
+
+### Fixed
+
+- What is inside a folder is indented in the file tree.
+- Dropping quickly on the timeline uses the place where you let go.
+- In Safari's engine, which the desktop app uses on Linux and macOS: Escape closes search, arrow keys keep working after the first press, and Undo works after closing a form.
+- The resize corner of a board card can be grabbed at its very tip.
+- Short tasks on the timeline show a whole title, and a full week fits at 1440 px.
+- A slow double-click no longer closes the dialog it opened.
+- Accessibility: the profile link has a name, headings are in order, and map labels are cut at whole words.
+
+### Removed
+
+- `focus-landscape.webp`, which nothing used.
+
 ## 0.4.0 · 2026-12-26
 
 Daymark is now a home for one person's projects instead of a workplace demo.
