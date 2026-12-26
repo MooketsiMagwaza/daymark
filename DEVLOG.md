@@ -115,3 +115,10 @@
 - The lab draws with the same functions as the app and has its own test, which puts long text into every component. It found that long button labels ran out of their space.
 - Checks: 36 unit tests; 56 browser tests in Chromium, 52 in Firefox, 52 in WebKit. Screens viewed at 1440 px in both modes and at 390 px.
 
+## 2026-12-26 · Listening with a screen reader
+
+- Drove the real desktop app in a container with Orca and read its speech log. Three faults the automatic checks had missed: every dialog was announced with the first dialog's name, opening a screen said nothing about where you were, and card buttons said only "Start".
+- Orca keeps the first name it hears for an element, so the dialog is put back in the page each time it opens. Focus moves to the screen's heading.
+- Single letters are Orca's own browse keys, so C, G, and ? can clash with it. They can be turned off in Settings.
+- Still open: after an empty title, Orca says "invalid entry" but was not heard reading "Enter a title." The message is attached to the field as its description.
+- Checks: 36 unit, 10 Rust, and 58 Chromium, 54 Firefox, 54 WebKit tests.

@@ -4,6 +4,7 @@
 | --- | --- |
 | [WORK_ORDERS.md](WORK_ORDERS.md) | What to do next, by priority and dependency |
 | [product/DIRECTION.md](product/DIRECTION.md) | What Daymark is for and why. Accepted 2026-12-26 |
+| [product/MINDMAP.md](product/MINDMAP.md) | Plan for mind maps, a future surface |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the code is organised and runs |
 | [design/](design/) | [Token values](design/TOKENS.md), [components](design/COMPONENTS.md), [interactions](design/INTERACTIONS.md), [assets](design/ASSETS.md) |
 | [architecture/DEMO_DATABASE.md](architecture/DEMO_DATABASE.md) | The earlier plan for demo data. Replaced by the data layer in [ARCHITECTURE.md](ARCHITECTURE.md) |

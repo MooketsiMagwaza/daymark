@@ -203,7 +203,7 @@ document.addEventListener('keydown', event => {
     rows[rows.indexOf(branch.querySelector('.row-main')) + ({ ArrowDown: 1, ArrowUp: -1 }[key] || 0)]?.focus();
     return;
   }
-  if (typing || command || event.altKey || isDialogOpen() || popoverAnchor() || ['home', 'welcome'].includes(state.route)) return;
+  if (!state.db.settings.letters || typing || command || event.altKey || isDialogOpen() || popoverAnchor() || ['home', 'welcome'].includes(state.route)) return;
   if (performance.now() < goUntil && goTo[key]) { event.preventDefault(); goUntil = 0; navigate(goTo[key]); }
   else if (key === 'g') goUntil = performance.now() + 1200;
   else if (key === 'c') { event.preventDefault(); openTaskForm(null, document.activeElement); }

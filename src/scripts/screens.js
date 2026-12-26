@@ -36,7 +36,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const finished = history.reduce((sum, count) => sum + count, 0);
     const most = Math.max(1, ...history);
     const stat = (metric, value, label) => `<button type="button" data-metric="${metric}"><strong class="stat-value">${value}</strong><span class="stat-label">${label}</span></button>`;
-    return `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting">${db.settings.name === defaults.name ? 'Hello.' : `Hi, ${safe(db.settings.name.split(/\s+/)[0])}.`}</h1></div>
+    return `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting" tabindex="-1">${db.settings.name === defaults.name ? 'Hello.' : `Hi, ${safe(db.settings.name.split(/\s+/)[0])}.`}</h1></div>
         <div class="page-actions">${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Overview period')}</div></header>
       <div class="overview">
         <section aria-label="Progress">
@@ -176,7 +176,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       notes: () => notes.length ? `<div class="list">${notes.map(note => noteRow(note, false)).join('')}</div>` : empty('No notes yet', 'Write a plan, a question, or a decision.', adding.notes, 'doc'),
       log: () => logView(db.log.filter(entry => entry.project === item.id), { project: false }, item.id),
     };
-    return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1>${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button('Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : adding[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
+    return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button('Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : adding[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
       <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}
         <p>${completed} of ${plural(tasks.length, 'task')} done${tasks.length ? ` · ${percent}%` : ''}${item.target ? ` · Due ${friendlyDate(item.target, dateFormat)}` : ''}</p></div>
       ${views[view]()}`;
@@ -224,7 +224,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${setting('Accent', 'Used for the main action and selection.', `<div class="swatches" role="group" aria-label="Accent">${palettes.map(([value, label]) => button(label, { size: 'sm', attrs: `data-action="palette" data-value="${value}" aria-pressed="${preferences.palette === value}"` })).join('')}</div>`)}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'Hills on Overview and objects on project cards.', preferences.artwork)}
-        ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}`)}
+        ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}
+        ${toggle('letters', 'Single-letter shortcuts', 'C, G, and ? without Ctrl. Turn this off if you use a screen reader or dictation.', preferences.letters)}`)}
       ${panel('Calendars', `${calendars.length ? `<div class="list list-plain">${calendarRows}</div>` : ''}${setting('Add a calendar file', 'An .ics file from Google Calendar, Outlook, or Apple Calendar. Daymark shows its events and never changes them.', button('Choose file', { attrs: 'data-action="calendar-file"' }))}
         ${state.desktop ? setting('Follow a calendar address', 'Read again a few times a day. Daymark contacts only that address.', button('Add address', { attrs: 'data-action="calendar-address"' })) : ''}`)}
       ${state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { glyph: 'folder', attrs: 'data-action="open-root"' }))}
@@ -238,7 +239,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   }
 
   function welcome() {
-    return `<div class="welcome-body"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting">Choose a home for your projects.</h1>
+    return `<div class="welcome-body"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting" tabindex="-1">Choose a home for your projects.</h1>
       <p>Daymark keeps notes, boards, and plans as ordinary files in one folder you pick. Files you link stay where they are.</p>
       <div class="card-stack">${card({ title: 'Choose a folder', note: 'An empty folder, or one Daymark has used before.', surface: 'paper', size: 'md', glyph: 'folder', open: 'data-action="choose-root"' })}
         ${card({ title: 'Look around first', note: 'Opens sample projects. Nothing is saved to disk.', surface: 'glass', size: 'md', glyph: 'spark', open: 'data-action="use-sample"' })}</div></div>`;

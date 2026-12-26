@@ -98,7 +98,8 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
     main.classList.add('page-enter');
     if (route === 'timeline') { const calendar = app.querySelector('#calendar'); if (calendar) calendar.scrollTop = calendar.querySelector('.time-rail div').offsetHeight; }
   }
-  if (focus) main.focus({ preventScroll: true });
+  // The heading, so a screen reader says where it is. Keyboard order carries on from there.
+  if (focus) { (main.querySelector('h1') || main).focus({ preventScroll: true }); announce(document.title.split(' · ')[0]); }
   onShow({ route, record });
 }
 export function navigate(route, { record, view, focus } = {}) {

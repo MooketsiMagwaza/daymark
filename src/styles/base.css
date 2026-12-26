@@ -9,7 +9,7 @@ button { padding: 0; border: 0; background: none; text-align: left; cursor: poin
 button:disabled { opacity: .45; cursor: default; }
 a, button, input, select, textarea, [tabindex] { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-main:focus { outline: none; }
+:is(main, h1):focus { outline: none; }
 h1, h2, h3, h4, p, dl, dd, fieldset { margin: 0; }
 fieldset { padding: 0; border: 0; min-width: 0; }
 h1, h2, h3, h4 { font-weight: var(--weight-strong); line-height: var(--leading-snug); letter-spacing: var(--track-heading); overflow-wrap: anywhere; }

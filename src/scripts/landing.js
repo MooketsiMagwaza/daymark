@@ -15,7 +15,7 @@ export function renderLanding(state, { brand, daylightScene, pathFor, projectHre
     <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#files">Your files</a></nav>${enter('md')}</header>
     <main id="main" tabindex="-1">
       <section class="landing-hero daylight">${daylightScene()}
-        <div class="landing-copy"><h1>Give work a<br><em>place to land.</em></h1><p>Daymark shows everything a personal project is made of, and when you will work on it. It runs on your computer and leaves your files where they are.</p>
+        <div class="landing-copy"><h1 tabindex="-1">Give work a<br><em>place to land.</em></h1><p>Daymark shows everything a personal project is made of, and when you will work on it. It runs on your computer and leaves your files where they are.</p>
           <div class="landing-actions">${enter()}<small>No account. The demo stays in this browser.</small></div></div>
         <div class="card-stack">${agenda.map(task => taskCard(db, task, 'agenda')).join('')}</div>
       </section>

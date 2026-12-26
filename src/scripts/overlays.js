@@ -4,6 +4,7 @@ import { iconButton, button, safe } from './ui.js';
 const dialog = document.querySelector('#dialog');
 const popover = document.querySelector('#popover');
 const toastElement = document.querySelector('#toast');
+const announcement = document.querySelector('#announcement');
 let opener = null;
 let openedAt = 0;
 let anchor = null;
@@ -16,18 +17,23 @@ export const popoverAnchor = () => anchor;
 export const keepDraftsWith = callback => { onDismissForm = callback; };
 
 export function announce(message) {
-  document.querySelector('#announcement').textContent = message;
+  // While a dialog is open, everything outside it is silent to a screen reader.
+  if (dialog.open && !dialog.contains(announcement)) dialog.append(announcement);
+  announcement.textContent = message;
 }
 
 /* kind: form (centred), panel (record, right edge), search (near the top). */
 export function openDialog({ kind = 'form', title, kicker = '', tone = '', body, footer = '', bare = false }, trigger) {
   closePopover(false);
-  if (dialog.contains(toastElement)) document.body.append(toastElement);
+  for (const element of [toastElement, announcement]) if (dialog.contains(element)) document.body.append(element);
   const swap = dialog.open && dialog.dataset.kind === kind;
   if (dialog.open && !swap) dialog.close();
   if (trigger && !dialog.contains(trigger)) opener = trigger;
   dialog.dataset.kind = kind;
   dialog.innerHTML = bare ? body : `<header class="dialog-header ${tone}"><div>${kicker ? `<p>${kicker}</p>` : ''}<h2 id="dialog-title">${title}</h2></div>${iconButton('Close', 'close', { attrs: 'data-action="dismiss"' })}</header><div class="dialog-body">${body}</div>${footer ? `<footer class="dialog-footer">${footer}</footer>` : ''}`;
+  // Orca keeps the first name it heard for an element. Putting the dialog in the page again makes it a new one.
+  if (!dialog.open) document.body.append(dialog);
+  dialog.setAttribute('aria-label', dialog.querySelector('#dialog-title')?.textContent || 'Dialog');
   if (!dialog.open) dialog.showModal();
   openedAt = performance.now();
   if (!toastElement.hidden) dialog.append(toastElement);
@@ -41,6 +47,7 @@ export function closeDialog({ returnFocus = true, dismissed = false } = {}) {
   // WebKit can leave focus on a field that is no longer shown, which would swallow the next shortcut.
   if (dialog.contains(document.activeElement)) document.activeElement.blur();
   if (!toastElement.hidden) document.body.append(toastElement);
+  document.body.append(announcement);
   if (dismissed && form) onDismissForm(form);
   const target = opener;
   opener = null;

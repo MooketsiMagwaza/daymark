@@ -20,6 +20,12 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 | **DM-19** Automatic checks and installers on the public repository | P2 |
 | **DM-20** Install the rpm on Fedora; build and try the AppImage | P2 |
 
+## Future surfaces
+
+| Work | Priority |
+| --- | --- |
+| **DM-21** Mind maps: type ideas into a tree that arranges itself, then turn branches into tasks and notes. [Plan](product/MINDMAP.md) | P2, after DM-01 |
+
 Not planned: accounts, teams, a server, mail, calls.
 
 ## Done in 0.5.0

@@ -26,7 +26,7 @@ const { renderPage } = createViews(createState(createSample(), Astro.params.page
 ---
 <Document title={title === 'Product home' ? 'Daymark · A home for personal projects' : `${title} · Daymark`} wait={!['Product home'].includes(title)} themeColor={['Overview', 'Product home'].includes(title) ? '#c6e7f8' : '#141318'}>
   <div id="app" set:html={renderPage()}></div>
-  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <dialog id="dialog"></dialog>
   <div id="popover" hidden></div>
   <div id="announcement" class="sr-only" role="status"></div>
   <div id="toast" hidden></div>

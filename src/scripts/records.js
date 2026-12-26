@@ -30,11 +30,12 @@ export function taskCard(db, task, density, extra = {}) {
   const linked = db.files.find(file => task.links.includes(file.id));
   // One thing worth reaching from the card: a link, then a file, then the next step.
   const inset = task.url ? { glyph: 'link', text: new URL(task.url).hostname } : linked ? { glyph: fileGlyph(linked), text: linked.name } : next ? { glyph: 'right', text: next.label } : undefined;
-  const act = `data-id="${safe(task.id)}" data-action=`;
-  const move = task.url && task.status !== 'done' ? button('Open link', { size: 'sm', variant: 'inverse', glyph: 'link', href: safe(task.url), attrs: 'target="_blank" rel="noreferrer"' })
-    : task.status === 'done' ? button('Reopen', { size: 'sm', glyph: 'undo', attrs: `${act}"status"` })
-    : task.stage === 'progress' ? button('Finish', { size: 'sm', variant: 'inverse', glyph: 'check', attrs: `${act}"status"` })
-    : button('Start', { size: 'sm', variant: 'inverse', trailing: 'right', attrs: `${act}"start"` });
+  // A screen reader hears these one after another, so each says which task it is for.
+  const act = word => `data-id="${safe(task.id)}" aria-label="${word}: ${safe(task.title)}" data-action=`;
+  const move = task.url && task.status !== 'done' ? button('Open link', { size: 'sm', variant: 'inverse', glyph: 'link', href: safe(task.url), attrs: `target="_blank" rel="noreferrer" aria-label="Open link: ${safe(task.title)}"` })
+    : task.status === 'done' ? button('Reopen', { size: 'sm', glyph: 'undo', attrs: `${act('Reopen')}"status"` })
+    : task.stage === 'progress' ? button('Finish', { size: 'sm', variant: 'inverse', glyph: 'check', attrs: `${act('Finish')}"status"` })
+    : button('Start', { size: 'sm', variant: 'inverse', trailing: 'right', attrs: `${act('Start')}"start"` });
   const variants = {
     agenda: () => ({ surface: 'paper', size: 'md', inline: true, tag: `${task.priority === 'high' ? chip('High priority', { glyph: 'flag', tone: 'peach' }) : ''}${chip(label, { tone })}`,
       facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]],

@@ -218,6 +218,27 @@ const checks = [
     await page.selectOption('#field-state', 'done');
     assert.equal(await page.locator('#lab-stage [data-done]').count(), 1);
   }],
+  ['dialogs, screens, and card buttons say what they are to a screen reader', '/tasks/', async page => {
+    const named = () => page.getAttribute('#dialog', 'aria-label');
+    await page.click('.page-header [data-action="new"]');
+    assert.equal(await named(), 'New task');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+k');
+    assert.equal(await named(), 'Search');
+    await page.keyboard.press('Escape');
+    await page.click('.sidebar [data-route="dashboard"]');
+    assert.equal(await page.textContent('#announcement'), 'Overview');
+    assert.equal(await page.getAttribute('#agenda-wire [data-action="start"]', 'aria-label'), 'Start: Settle the homepage layout');
+    assert.equal(await page.locator('#announcement').count(), 1);
+  }],
+  ['single-letter shortcuts can be turned off', '/settings/', async page => {
+    await page.click('[name="letters"]');
+    await page.focus('#main');
+    await page.keyboard.press('c');
+    assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
+    await page.keyboard.press('Control+k');
+    assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), true);
+  }],
   ['a quick flick lands where the pointer was let go', '/timeline/', async page => {
     const found = await page.evaluate(() => {
       const handle = document.querySelector('#event-wire [data-drag]');
