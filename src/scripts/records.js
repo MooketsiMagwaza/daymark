@@ -6,6 +6,7 @@ import { formatDuration, formatSize } from './parse.js';
 
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
 export const more = (kind, id, name, { size = 'sm' } = {}) => iconButton(`Actions for ${name}`, 'more', { size, attrs: `data-popover="${kind}" data-id="${safe(id)}" aria-haspopup="menu" aria-expanded="false"` });
+const highPriority = `${icon('flag', 14)}<span class="sr-only">High priority</span>`;
 const time = task => `<time ${task.date ? `datetime="${safe(task.date)}T${safe(task.time)}"` : ''}>${scheduleLabel(task)}</time>`;
 export const repeatLabel = task => repeats.find(([key]) => key === task.repeat)?.[1] || '';
 const stepsOf = task => ({ total: task.checklist.length, done: task.checklist.filter(item => item.done).length });
@@ -42,7 +43,7 @@ export function taskCard(db, task, density, extra = {}) {
     agenda: () => ({ surface: 'paper', size: 'md', inline: true, tag: `${task.priority === 'high' ? chip('High priority', { glyph: 'flag', tone: 'peach' }) : ''}${chip(label, { tone })}`,
       facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]],
       footer: `${total ? `<span class="card-steps">${steps(done, total)}<small>${done} of ${plural(total, 'step')}</small></span>` : `<small>${stageLabel(task)}</small>`}${move}` }),
-    queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${time(task)}${task.priority === 'high' ? ' · Important' : ''}`, note: safe(task.description), inset, percent: progress, controls: more('task', task.id, task.title),
+    queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${time(task)}${task.priority === 'high' ? ` ${highPriority}` : ''}`, note: safe(task.description), inset, percent: progress, controls: more('task', task.id, task.title),
       footer: `<span><small>Project</small>${project}</span>${move}` }),
     board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
       footer: `<span>${time(task)}</span>${stageChip(task)}` }),
@@ -61,7 +62,7 @@ export function taskRow(db, task, { check = false, scope = 'row', project = true
     title: safe(task.title), attrs: `data-task="${safe(task.id)}"`, caption: `${safe(taskKey(db, task))}${project ? ` · ${safe(projectOf(db, task.project)?.name || '')}` : ''}`,
     lead: emblem(glyph, { size: 'sm', tone }),
     before: check ? checkControl(`Mark ${task.title} ${task.status === 'done' ? 'open' : 'complete'}`, task.status === 'done', `data-action="status" data-id="${safe(task.id)}"`) : '',
-    trail: `${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? `${icon('flag', 14)}<span class="sr-only">High priority</span>` : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${time(task)}</span>`,
+    trail: `${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? highPriority : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${time(task)}</span>`,
     context: `id="${scope}-${safe(task.id)}" ${context('task', task.id)}`, after: check ? more('task', task.id, task.title) : '',
   });
 }
@@ -78,8 +79,8 @@ export function projectCard(db, project, { base, href }) {
   const { tasks, completed, percent } = projectStats(db, project.id);
   const coming = sorted(tasks.filter(task => task.status === 'open' && task.date))[0];
   return card({
-    title: safe(project.name), surface: 'tone', size: 'lg', tone: project.tone, glyph: 'spark', overline: `${safe(project.key)} · ${completed} of ${plural(tasks.length, 'task')}`,
-    caption: coming ? `Next: ${safe(coming.title)}` : contents(db, project.id), percent, media: project.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
+    title: safe(project.name), surface: 'tone', size: 'lg', tone: project.tone, glyph: 'spark', overline: `${safe(project.key)} · ${tasks.length ? `${completed} of ${plural(tasks.length, 'task')}` : 'No tasks yet'}`,
+    caption: coming ? `Next: ${safe(coming.title)}` : contents(db, project.id), percent: tasks.length ? percent : undefined, media: project.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
     tab: project.target ? { label: project.target < today ? 'Was due' : 'Due', value: friendlyDate(project.target, dateFormat) } : { label: 'Open', value: String(tasks.length - completed) },
     href: href(project.id), open: `data-route="project" data-record="${safe(project.id)}"`, attrs: `id="project-${safe(project.id)}" ${context('project', project.id)}`, controls: more('project', project.id, project.name),
   });

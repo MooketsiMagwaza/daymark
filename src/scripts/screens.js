@@ -15,6 +15,8 @@ const localDay = at => { const date = new Date(at); return [date.getFullYear(), 
 
 export function createScreens(state, { pathFor, projectHref, base }) {
   const primary = (label, action, attrs = '') => button(label, { variant: 'primary', glyph: 'plus', attrs: `data-action="${action}" ${attrs}` });
+  // An empty screen repeats the header's button, but quietly: the header holds the main one.
+  const adding = (label, action, attrs = '') => button(label, { glyph: 'plus', attrs: `data-action="${action}" ${attrs}` });
   const routeAttrs = (route, id) => `data-route="${route}"${id ? ` data-record="${safe(id)}"` : ''}`;
   const split = (label, rows, main, { mainClass = '', mainId = '', bare = false } = {}) => `<div class="split"><aside class="split-list" aria-label="${label}">${bare ? rows : `<div class="list list-plain">${rows}</div>`}</aside><section class="split-main ${mainClass}" ${mainId ? `id="${mainId}"` : ''}>${main}</section></div>`;
   const savedText = () => state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
@@ -40,21 +42,21 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         <div class="page-actions">${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Overview period')}</div></header>
       <div class="overview">
         <section aria-label="Progress">
-          <button class="figure" type="button" data-metric="done"><strong>${range.length ? Math.round(done * 100 / range.length) : 0}%</strong><span>${isWeek ? 'of the next 7 days done' : 'of today done'}</span><small>${done} of ${plural(range.length, 'task')}</small></button>
+          <button class="figure" type="button" data-metric="done"><strong>${range.length ? Math.round(done * 100 / range.length) : 0}%</strong><span>${isWeek ? 'of the next 7 days done' : 'of today done'}</span><small>${range.length ? `${done} of ${plural(range.length, 'task')}` : 'No tasks planned'}</small></button>
           ${card({ title: isWeek ? 'Next 7 days' : 'Today', surface: 'tone', size: 'sm', tone: 'yellow', heading: 'h2', html: `<div class="stats">${stat('open', open.length, 'Open')}${stat('done', done, 'Done')}${stat('planned', formatDuration(planned), 'Planned')}</div>` })}
           ${next ? card({ title: safe(next.name), surface: 'glass', size: 'sm', overline: daysLeft ? `Due in ${plural(daysLeft, 'day')}` : 'Due today', glyph: 'flag', href: projectHref(next.id), open: routeAttrs('project', next.id) }) : ''}
         </section>
         <section aria-labelledby="agenda-title">${sectionHeader(isWeek ? 'Next 7 days' : 'Today’s agenda', textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), { id: 'agenda-title' })}
-          <div class="card-stack">${open.length ? open.slice(0, 3).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('') : empty(done ? 'All done' : 'Nothing planned', done ? 'Everything for this time is finished.' : 'Pick something from a project, or add a task.', button('Add a task', { attrs: 'data-action="new"' }), done ? 'check' : 'calendar')}</div>
+          <div class="card-stack">${open.length ? open.slice(0, 3).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('') : empty(done ? 'All done' : 'Nothing planned', done ? 'Everything for this time is finished.' : 'Pick something from a project, or add a task.', adding('New task', 'new'), done ? 'check' : 'calendar')}</div>
           ${events.length ? card({ title: 'From your calendars', surface: 'paper', size: 'sm', heading: 'h3', html: `<div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` }) : ''}
           ${open.length > 3 ? textLink(`${open.length - 3} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
         </section>
-        <section aria-labelledby="attention-title">${sectionHeader('Needs a decision', '', { id: 'attention-title' })}
-          <div class="list">
+        <section aria-label="Needs a decision">
+          ${card({ title: 'Needs a decision', surface: 'paper', size: 'sm', heading: 'h2', html: `<div class="list list-plain">
             ${row({ title: late.length ? `${plural(late.length, 'late task')}` : 'Nothing late', caption: late.length ? 'Reschedule or finish' : 'You are up to date', lead: icon('clock', 16), attrs: 'data-metric="late"' })}
-            ${row({ title: `${loose.length} without a date`, caption: 'Give them a day, or leave them', lead: icon('calendar', 16), attrs: 'data-metric="loose"' })}
+            ${row({ title: loose.length ? `${loose.length} without a date` : 'Nothing without a date', caption: loose.length ? 'Give them a day, or leave them' : 'Every open task has a day', lead: icon('calendar', 16), attrs: 'data-metric="loose"' })}
             ${row({ title: 'Write in the log', caption: 'What happened, what you decided', lead: icon('log', 16), href: pathFor('log'), attrs: 'data-route="log"' })}
-          </div>
+          </div>` })}
           ${card({ title: `${finished} finished`, surface: 'glass', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map(count => `<i style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
         </section>
       </div>`;
@@ -66,7 +68,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const archived = db.projects.filter(project => project.archived);
     const coming = sorted(activeTasks(db).filter(task => task.status === 'open' && task.date)).slice(0, 5);
     return `${pageHeader('Projects', { caption: 'Each one holds its files, notes, board, and plan.', actions: primary('New project', 'new-project') })}
-      ${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>` : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', primary('New project', 'new-project'), 'folder')}
+      ${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>` : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', adding('New project', 'new-project'), 'folder')}
       ${coming.length ? `<section class="after">${sectionHeader('Coming up', textLink('All tasks', pathFor('tasks'), 'data-route="tasks"'))}<div class="list">${coming.map(task => taskRow(db, task, { check: true, scope: 'coming' })).join('')}</div></section>` : ''}
       ${archived.length ? `<section class="after">${sectionHeader('Archived')}<div class="list">${archived.map(project => row({ title: safe(project.name), caption: contents(db, project.id), lead: projectDot(project), href: projectHref(project.id), attrs: routeAttrs('project', project.id), context: `id="archived-${safe(project.id)}" data-context="project" data-id="${safe(project.id)}"`, after: more('project', project.id, project.name) })).join('')}</div></section>` : ''}`;
   }
@@ -165,20 +167,20 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const item = projectOf(db, state.projectId);
     if (!item) return empty('This project isn’t here', 'It may have been deleted, or the link is from another workspace.', button('All projects', { variant: 'primary', href: pathFor('projects'), attrs: 'data-route="projects"' }), 'folder');
     const { percent, completed, tasks } = projectStats(db, item.id);
-    const adding = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in timeline', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), notes: primary('New note', 'new-note'), log: '' };
+    const actions = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in timeline', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), notes: primary('New note', 'new-note'), log: '' };
     const notes = db.notes.filter(note => note.project === item.id);
     const files = db.files.filter(file => file.project === item.id);
     const views = {
-      tasks: () => `${taskTools('')}${taskCollection(openFirst(tasks.filter(byStatus)), { project: false, create: adding.tasks })}`,
+      tasks: () => `${taskTools('')}${taskCollection(openFirst(tasks.filter(byStatus)), { project: false, create: adding('New task', 'new', `data-project="${safe(item.id)}"`) })}`,
       files: () => files.length ? split('Files', `<div class="list list-plain tree" id="tree">${tree(item)}</div>`, fileDetail(item), { mainId: `file-${safe(state.fileId || 'none')}`, bare: true })
-        : empty('No files yet', state.desktop ? 'Link a folder you already use. Nothing is moved or copied.' : 'Add a web link or a folder. The desktop app can link real folders on your computer.', button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), 'folder'),
+        : empty('No files yet', state.desktop ? 'Link a folder you already use. Nothing is moved or copied.' : 'Add a web link or a folder. The desktop app can link real folders on your computer.', button('Add files', { glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), 'folder'),
       board: () => renderBoard(db, item, state),
-      notes: () => notes.length ? `<div class="list">${notes.map(note => noteRow(note, false)).join('')}</div>` : empty('No notes yet', 'Write a plan, a question, or a decision.', adding.notes, 'doc'),
+      notes: () => notes.length ? `<div class="list">${notes.map(note => noteRow(note, false)).join('')}</div>` : empty('No notes yet', 'Write a plan, a question, or a decision.', adding('New note', 'new-note'), 'doc'),
       log: () => logView(db.log.filter(entry => entry.project === item.id), { project: false }, item.id),
     };
-    return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button('Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : adding[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
+    return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button('Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : actions[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
       <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}
-        <p>${completed} of ${plural(tasks.length, 'task')} done${tasks.length ? ` · ${percent}%` : ''}${item.target ? ` · Due ${friendlyDate(item.target, dateFormat)}` : ''}</p></div>
+        <p>${tasks.length ? `${completed} of ${plural(tasks.length, 'task')} done · ${percent}%` : 'No tasks yet'}${item.target ? ` · Due ${friendlyDate(item.target, dateFormat)}` : ''}</p></div>
       ${views[view]()}`;
   }
 
@@ -189,7 +191,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const list = openFirst(activeTasks(db).filter(task => (!state.project || task.project === state.project) && byStatus(task)));
     return `${pageHeader('Tasks', { caption: plural(list.length, 'task'), actions: primary('New task', 'new') })}
       ${taskTools(`<label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(db).map(item => [item.id, item.name])], state.project, { id: 'project-filter', attrs: 'data-change="project"' })}</label>`)}
-      ${taskCollection(list, { create: primary('New task', 'new') })}`;
+      ${taskCollection(list, { create: adding('New task', 'new') })}`;
   }
 
   function notes() {
@@ -207,8 +209,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         <div class="note-tools">${['text', 'heading', 'check', 'list'].map(type => button(names[type], { size: 'sm', glyph: 'plus', attrs: `data-action="note-block" data-value="${type}"` })).join('')}</div>
         ${note.tags.length ? tagList(note.tags) : ''}
         ${related.length ? `<section class="note-links">${sectionHeader('Connected to', '', { level: 3 })}<div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'note-link' })).join('')}</div></section>` : ''}
-      </form>` : empty('No notes yet', 'Write a plan, a question, or a decision.', primary('New note', 'new-note'), 'doc');
-    return `${pageHeader('Notes', { caption: 'From every project.', actions: primary('New note', 'new-note') })}${split('Notes', list.map(item => noteRow(item, item === note)).join(''), editor, { mainClass: 'on-paper', mainId: note ? `editor-${safe(note.id)}` : '' })}`;
+      </form>` : '';
+    return `${pageHeader('Notes', { caption: 'From every project.', actions: primary('New note', 'new-note') })}${!note ? empty('No notes yet', 'Write a plan, a question, or a decision.', adding('New note', 'new-note'), 'doc') : split('Notes', list.map(item => noteRow(item, item === note)).join(''), editor, { mainClass: 'on-paper', mainId: note ? `editor-${safe(note.id)}` : '' })}`;
   }
 
   const log = () => `${pageHeader('Log', { caption: 'What you wrote, and what you finished.' })}${state.db.projects.length ? logView(state.db.log, {}, '') : empty('Nothing here yet', 'The log belongs to a project. Start one first.', primary('New project', 'new-project'), 'log')}`;
@@ -228,13 +230,13 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${toggle('letters', 'Single-letter shortcuts', 'C, G, and ? without Ctrl. Turn this off if you use a screen reader or dictation.', preferences.letters)}`)}
       ${panel('Calendars', `${calendars.length ? `<div class="list list-plain">${calendarRows}</div>` : ''}${setting('Add a calendar file', 'An .ics file from Google Calendar, Outlook, or Apple Calendar. Daymark shows its events and never changes them.', button('Choose file', { attrs: 'data-action="calendar-file"' }))}
         ${state.desktop ? setting('Follow a calendar address', 'Read again a few times a day. Daymark contacts only that address.', button('Add address', { attrs: 'data-action="calendar-address"' })) : ''}`)}
-      ${state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { glyph: 'folder', attrs: 'data-action="open-root"' }))}
+      ${state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { attrs: 'data-action="open-root"' }))}
         ${setting('Use a different folder', 'Nothing is moved. Daymark reads the folder you choose.', button('Choose folder', { attrs: 'data-action="choose-root"' }))}`)
         : panel('This demo', `${setting('Save a copy', 'Everything in one file.', button('Export', { attrs: 'data-action="export"' }))}
         ${setting('Open a copy', 'Replaces what is here. You can undo it.', button('Import', { attrs: 'data-action="import"' }))}
         ${setting('Start empty', 'Removes the sample projects. You can undo it.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
-        ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', glyph: 'refresh', attrs: 'data-action="reset-demo"' }))}`)}
-      ${panel('Help', setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { glyph: 'keyboard', attrs: 'data-action="shortcuts"' })))}
+        ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
+      ${panel('Help', setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { attrs: 'data-action="shortcuts"' })))}
     </div>`;
   }
 

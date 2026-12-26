@@ -27,6 +27,10 @@
 ### Fixed
 
 - Names on the map no longer cover each other. One without room shows when you point at its dot.
+- Empty screens show one main button, and say "No tasks yet" where they said "0 of 0 tasks". Empty Notes no longer shows a blank column.
+- High priority has one name everywhere. It was also called Important and priority.
+- Reopen has its own symbol, not a tick. Titles in the timeline's table no longer look like links.
+- On a phone, Overview starts with its title like every other screen.
 - Dates line up in task lists, and log entries line up with finished tasks.
 - The interface and sample use one spelling: color.
 - File and calendar dates use your own time zone. In the Americas, a file changed in the evening showed tomorrow's date.

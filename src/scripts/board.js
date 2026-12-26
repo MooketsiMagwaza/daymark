@@ -104,6 +104,6 @@ export function renderBoard(db, project, state) {
         title: safe(item.title || item.name || 'Untitled'), caption: kind === 'task' ? 'Task' : kind === 'note' ? 'Note' : { folder: 'Folder', link: 'Web link' }[item.kind] || 'File',
         lead: kind === 'task' ? emblem(types[item.type].icon, { size: 'sm', tone: types[item.type].tone }) : emblem(kind === 'note' ? 'doc' : fileGlyph(item), { size: 'sm', tone: kind === 'file' ? 'sky' : '' }),
         attrs: `data-action="place" data-value="${kind}" data-id="${safe(item.id)}"`, context: `id="tray-${safe(item.id)}" data-tray="${kind}" data-id="${safe(item.id)}"`,
-      })).join('')}</div>` : '<p class="tray-empty">Everything in this project is on the board.</p>'}</aside>
+      })).join('')}</div>` : `<p class="tray-empty">${nodes.length ? 'Everything in this project is on the board.' : 'Tasks, files, and notes you add to this project appear here.'}</p>`}</aside>
   </div>`;
 }

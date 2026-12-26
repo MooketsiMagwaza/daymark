@@ -161,3 +161,10 @@
 - Map names choose a free side in order of connections, and hide when there is none. The layout is unchanged, so a known map keeps its shape.
 - Left alone on purpose: the calendar, boards and notes stay light paper in dark mode, as in the references; Settings and Log keep a 720 px column, which is easier to read; List or Cards on Tasks is a saved preference, so it has no address.
 - A browser test now fails when a screen's title or content starts at another height or a screen has two main buttons. A unit test covers names on the map.
+
+### Second pass
+
+- Looked at what the first pass skipped: empty workspaces, menus, the other timeline layouts, 820 px, and dialogs on a phone.
+- The first pass had taken the "Needs a decision" heading off its card, which put it back over the hills at tablet width. It is on the card again, and a test covers it.
+- An empty screen repeated the yellow header button. The header keeps it, because that place never moves; the empty state now has a quiet copy.
+- On coloured cards the card's own label rule hid the difference between To do and In progress. Both rules now agree.

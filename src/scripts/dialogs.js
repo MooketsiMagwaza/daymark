@@ -89,7 +89,7 @@ export function openTask(task, trigger) {
       ${related.length ? `<section><h3>Connected to</h3><div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'panel' })).join('')}</div></section>` : ''}
       ${tagList(task.tags)}`,
     footer: task.archived ? button('Restore', { variant: 'primary', attrs: `data-action="archive-task" data-id="${id}"` }) :
-      `${iconButton('More actions', 'more', { variant: 'secondary', attrs: `data-popover="task" data-id="${id}" aria-haspopup="menu" aria-expanded="false"` })}${button('Edit', { attrs: `data-action="edit" data-id="${id}"` })}${button(task.status === 'done' ? 'Reopen' : 'Mark done', { variant: 'primary', glyph: 'check', attrs: `data-action="status" data-id="${id}"` })}`,
+      `${iconButton('More actions', 'more', { variant: 'secondary', attrs: `data-popover="task" data-id="${id}" aria-haspopup="menu" aria-expanded="false"` })}${button('Edit', { attrs: `data-action="edit" data-id="${id}"` })}${button(task.status === 'done' ? 'Reopen' : 'Mark done', { variant: 'primary', glyph: task.status === 'done' ? 'undo' : 'check', attrs: `data-action="status" data-id="${id}"` })}`,
   }, trigger);
 }
 
@@ -223,7 +223,7 @@ const menus = {
     const task = find(state.db, 'tasks', id);
     if (!task) return null;
     if (task.archived) return [item('Restore', 'archive', 'archive-task', id), '-', item('Delete', 'trash', 'delete-task', id, { danger: true })];
-    return [{ label: 'Open', glyph: 'upRight', attrs: `data-task="${safe(id)}"` }, item(task.date ? 'Edit or reschedule' : 'Give it a day', 'calendar', 'edit', id), item(task.status === 'done' ? 'Reopen' : 'Mark done', 'check', 'status', id), item(task.priority === 'high' ? 'Clear priority' : 'Mark as priority', 'flag', 'priority', id), ...(state.desktop ? [] : [item('Copy link', 'link', 'copy-link', id)]), '-', item('Archive', 'archive', 'archive-task', id), item('Delete', 'trash', 'delete-task', id, { danger: true })];
+    return [{ label: 'Open', glyph: 'upRight', attrs: `data-task="${safe(id)}"` }, item(task.date ? 'Edit or reschedule' : 'Give it a day', 'calendar', 'edit', id), item(task.status === 'done' ? 'Reopen' : 'Mark done', task.status === 'done' ? 'undo' : 'check', 'status', id), item(task.priority === 'high' ? 'Clear high priority' : 'Mark as high priority', 'flag', 'priority', id), ...(state.desktop ? [] : [item('Copy link', 'link', 'copy-link', id)]), '-', item('Archive', 'archive', 'archive-task', id), item('Delete', 'trash', 'delete-task', id, { danger: true })];
   },
   project(id) {
     const project = projectOf(state.db, id);

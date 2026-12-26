@@ -355,6 +355,29 @@ const checks = [
     }
     assert.equal(new Set(Object.values(seen)).size, 1, JSON.stringify(seen));
   }],
+  ['empty screens offer one main action and no odd numbers', '/settings/', async page => {
+    await page.click('[data-action="clear-workspace"]');
+    for (const path of ['/dashboard/', '/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/']) {
+      await page.goto(origin + path);
+      assert.ok(await page.locator('#main .button[data-variant="primary"]').count() <= 1, `${path} has two main actions`);
+      assert.doesNotMatch(await page.locator('#main').innerText(), /0 of 0|NaN|undefined/, path);
+    }
+    await page.goto(`${origin}/projects/`);
+    await page.click('.page-header [data-action="new-project"]');
+    await page.fill('#dialog [name="name"]', 'Shed');
+    await page.click('#dialog [type="submit"]');
+    await page.goto(`${origin}/projects/`);
+    await page.click('.project-deck .card-title a, .project-deck a.card-title, .project-deck .card a');
+    for (const view of ['tasks', 'files', 'board', 'notes', 'log']) {
+      await page.click(`[data-action="project-view"][data-value="${view}"]`);
+      assert.ok(await page.locator('#main .button[data-variant="primary"]').count() <= 1, `${view} has two main actions`);
+      assert.doesNotMatch(await page.locator('#main').innerText(), /0 of 0|Everything in this project/, view);
+    }
+  }],
+  ['text over the hills sits on a card', '/dashboard/', async page => {
+    const loose = await page.locator('.overview > section:last-child h2').evaluateAll(list => list.filter(item => !item.closest('.card')).map(item => item.textContent));
+    assert.deepEqual(loose, []);
+  }, { viewport: { width: 820, height: 900 } }],
   ...[390, 768, 1024].map(width => [`no sideways scroll at ${width} px`, '/', async page => {
     for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/', '/map/', '/log/', '/settings/', '/project/?id=portfolio', '/project/?id=portfolio&view=files', '/project/?id=portfolio&view=board', '/project/?id=portfolio&view=log', '/design/']) {
       await page.goto(origin + path);

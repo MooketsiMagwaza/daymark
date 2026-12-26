@@ -174,7 +174,7 @@ export const actions = {
     refreshTask(id);
   },
   start(control, value, id) { patchTask(id, { stage: 'progress' }, 'Started'); refreshTask(id); },
-  priority(control, value, id) { const high = get('tasks', id).priority !== 'high'; patchTask(id, { priority: high ? 'high' : 'normal' }, high ? 'Marked as priority' : 'Priority cleared'); refreshTask(id); },
+  priority(control, value, id) { const high = get('tasks', id).priority !== 'high'; patchTask(id, { priority: high ? 'high' : 'normal' }, high ? 'Marked as high priority' : 'High priority cleared'); refreshTask(id); },
   'archive-task'(control, value, id) { const archived = !get('tasks', id).archived; leaveDialog(); patchTask(id, { archived }, archived ? 'Task archived' : 'Task restored'); },
   'delete-task'(control, value, id) { leaveDialog(); commit('Task deleted', db => removeRecord(db, 'tasks', id)); },
   'copy-link': (control, value, id) => copy(new URL(`${pathFor('tasks')}?id=${encodeURIComponent(id)}`, location.href).href, 'Link copied. It works in this browser.'),

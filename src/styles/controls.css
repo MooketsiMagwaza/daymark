@@ -111,6 +111,7 @@ input[type="checkbox"]:not(.switch):checked::after { content: ""; width: 5px; he
 .setting > span small { max-width: 48ch; color: var(--muted); }
 
 @media (pointer: coarse) {
+  .sidebar .keys { display: none; }
   .button, .icon-button, .input, .search-box { height: var(--control-lg); }
   .icon-button[data-size="sm"], .button[data-size="sm"], button.chip { height: var(--control-md); }
   .segments button { height: var(--control-md); }

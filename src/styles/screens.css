@@ -131,7 +131,7 @@ h1.greeting { font: var(--weight-body) var(--text-display)/1 var(--font-display)
   .row-trail .text { display: none; }
 }
 @container workspace (max-width: 560px) {
-  .overview-header > div:first-child { order: 1; width: 100%; }
+  .overview-header > div:first-child { width: 100%; }
   .overview, .project-deck { grid-template-columns: minmax(0, 1fr); }
   .overview-header { align-items: flex-start; }
   .project-header > div:nth-child(2) { flex-basis: calc(100% - var(--space-16)); }
