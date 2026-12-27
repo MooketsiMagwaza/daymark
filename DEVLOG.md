@@ -204,3 +204,4 @@
 - Opened in a container, the packaged app cut "Two bookshops" to "Two…". Branch sizes came from one average letter width. They now use the font's own letter widths plus a little, and a test with wide, narrow, accented, and Japanese words runs in all three engines.
 - One Linux build stopped with exit code 126 because its log filled the space allowed in `/tmp`. Send long build logs to disk.
 - "Every tab is ready in the click's own frame" failed while another project was compiling. Compared with the commit before, over 30 rounds each, the times are the same. The test now takes the best of up to three loads, with the same 100 ms limit.
+- Installers rebuilt. The `.deb` on Ubuntu 22.04, the `.rpm` on Fedora, and the AppImage on Arch each opened a real folder, found a mind map by search, and saved a new idea to its Markdown file. The Windows installer was built but not opened this time.
