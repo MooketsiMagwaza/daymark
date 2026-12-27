@@ -30,7 +30,7 @@ export async function journey(page, origin, { say, click, type, drag } = quickHa
 
   await say('Daymark', 'A home for personal projects');
   await page.goto(`${origin}/`);
-  assert.equal(await page.locator('#lifecycle .row').count(), 7);
+  assert.equal(await page.locator('.story-chapter').count(), 5);
   assert.ok(await page.locator('#questions details').count() >= 6);
 
   await say('Take the tour', 'Eight short stops, on real screens');

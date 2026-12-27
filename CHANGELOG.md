@@ -4,6 +4,8 @@
 
 ### Added
 
+- Build docs at `/docs/`: how Daymark is designed, built, tested, and released, with search. They show the project's own Markdown.
+- Guides for setting up, common changes, testing, and releasing.
 - Help: 20 topics and 21 questions in the app, also found by search. The landing page and `docs/guide/` use the same text.
 - A tour of eight stops on the real screens. It starts from the landing page, Help, or an empty Overview, and ends with "Start my own".
 - First steps on Overview for a new workspace. Each ticks itself off. Settings can hide or show them.
@@ -21,6 +23,7 @@
 
 ### Changed
 
+- A new product home. It follows one task through one day, from morning to night, with full-screen projects and real pictures of the app.
 - Empty screens say what belongs there, how to begin in two or three steps, and where to read more. Without a project, they lead to making one.
 - Choosing an empty folder on the desktop opens Overview with the first steps, not an empty Projects screen.
 - Cards follow the original references: stronger colours, rounder corners, a round open button, dark pills, striped progress, and a dark corner with the due date on projects.

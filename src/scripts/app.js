@@ -16,6 +16,7 @@ import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, open
 import { actions, addBlock, addFiles, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, previewBlock, saveNote, schedule, submit, toggleMark, typeText } from './actions.js';
 import { desktop } from './desktop.js';
 import { tourSteps } from './help.js';
+import { moveLanding } from './landing-motion.js';
 
 const task = id => find(state.db, 'tasks', id);
 
@@ -217,7 +218,9 @@ document.addEventListener('keydown', event => {
 
 setupDrag({ findTask: task, onMove: moveTask });
 setupBoardDrag(currentBoard, { move: moveNode, connect, schedule, place, cancel: render });
-whenShown(({ route, record }) => { if (route === 'tasks' && record && task(record)) openTask(task(record)); });
+whenShown(({ route, record }) => {
+  if (route === 'home') moveLanding();
+  if (route === 'tasks' && record && task(record)) openTask(task(record)); });
 matchMedia('(max-width: 860px)').addEventListener('change', () => { if (state.mobileNav) setView({ mobileNav: false }); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) store.flush?.();

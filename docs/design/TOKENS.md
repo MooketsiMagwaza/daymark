@@ -20,10 +20,17 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--text-2xl` | `28px` |
 | `--text-3xl` | `40px` |
 | `--text-display` | `clamp(48px, 6vw, 88px)` |
+| `--text-giant` | `clamp(40px, 6.4vw, 104px)` |
+| `--text-hero` | `clamp(56px, 12.4vw, 208px)` |
+| `--text-band` | `clamp(52px, 9.2vw, 156px)` |
+| `--text-piece` | `clamp(14px, 2.6cqw, 22px)` |
+| `--text-piece-sm` | `clamp(11px, 1.8cqw, 14px)` |
 | `--leading-tight` | `1.1` |
 | `--leading-snug` | `1.3` |
 | `--leading-body` | `1.5` |
+| `--leading-read` | `1.65` |
 | `--track-display` | `-.04em` |
+| `--track-giant` | `-.055em` |
 | `--track-heading` | `-.025em` |
 | `--track-caps` | `.08em` |
 | `--weight-body` | `400` |
@@ -42,12 +49,17 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--space-12` | `48px` |
 | `--space-16` | `64px` |
 | `--space-24` | `96px` |
+| `--space-section` | `clamp(88px, 13vw, 200px)` |
+| `--space-piece` | `clamp(12px, 2cqw, 20px)` |
+| `--space-field` | `clamp(220px, 30vw, 460px)` |
+| `--edge` | `max(var(--gutter), calc((100vw - 1360px) / 2))` |
 | `--radius-xs` | `4px` |
 | `--radius-control` | `6px` |
 | `--radius-sm` | `8px` |
 | `--radius-md` | `12px` |
 | `--radius-lg` | `16px` |
 | `--radius-xl` | `24px` |
+| `--radius-band` | `clamp(28px, 5vw, 72px)` |
 | `--radius-full` | `999px` |
 | `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
 | `--gauge` | `var(--success)` |
@@ -58,6 +70,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--control-sm` | `28px` |
 | `--control-md` | `36px` |
 | `--control-lg` | `44px` |
+| `--control-xl` | `56px` |
 | `--row` | `48px` |
 | `--row-compact` | `36px` |
 | `--day-head` | `60px` |
@@ -79,12 +92,27 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--sky` | `#c0e5f9` |
 | `--sky-clear` | `#c0e5f900` |
 | `--wind` | `#f5fcffb0` |
+| `--sun` | `#fff8d6` |
+| `--ground` | `#12300f99` |
+| `--grass` | `#5f9a2f` |
+| `--dusk-top` | `#ffd9a0` |
+| `--dusk` | `#ff9f86` |
+| `--dusk-low` | `#b06a9d` |
+| `--dusk-text` | `#2a1020` |
+| `--evening` | `#3a2759` |
+| `--night` | `#15122a` |
+| `--night-text` | `#f7f5fa` |
+| `--night-muted` | `#bdb5d2` |
+| `--night-line` | `#ffffff2e` |
+| `--moon` | `#fff3cf` |
+| `--done` | `#a6f0ba` |
 | `--content-width` | `1200px` |
 | `--scene-clear` | `180px` |
 | `--ease` | `cubic-bezier(.2, .8, .2, 1)` |
 | `--dur-feedback` | `100ms` |
 | `--dur-enter` | `160ms` |
 | `--dur-sheet` | `240ms` |
+| `--dur-scene` | `700ms` |
 | `--enter-distance` | `8px` |
 | `--lift` | `-2px` |
 | `--press` | `.98` |

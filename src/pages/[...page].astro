@@ -25,7 +25,7 @@ const { title } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const { renderPage } = createViews(createState(createSample(), Astro.params.page || 'home'), base);
 ---
-<Document title={title === 'Product home' ? 'Daymark · A home for personal projects' : `${title} · Daymark`} wait={!['Product home'].includes(title)} themeColor={['Overview', 'Product home'].includes(title) ? '#c6e7f8' : '#141318'}>
+<Document title={title === 'Product home' ? 'Daymark · A home for personal projects' : `${title} · Daymark`} italic={title === 'Product home'} wait={!['Product home'].includes(title)} themeColor={['Overview', 'Product home'].includes(title) ? '#c6e7f8' : '#141318'}>
   <div id="app" set:html={renderPage()}></div>
   <dialog id="dialog"></dialog>
   <div id="popover" hidden></div>

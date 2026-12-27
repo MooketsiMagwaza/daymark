@@ -1,0 +1,17 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { readDocs } from '../../docs.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+export async function getStaticPaths() {
+  return (await readDocs(import.meta.env.BASE_URL.replace(/\/?$/, '/'))).map(page => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<Docs title={page.title} description={page.about} current={page.slug} headings={page.headings}>
+  <article class="docs-text">
+    <header><h1>{page.title}</h1><p>{page.about}.</p></header>
+    <Fragment set:html={page.html} />
+    <footer><p>From <code>{page.file}</code></p><nav aria-label="Next and previous">{page.before && <a href={`${base}docs/${page.before.slug}/`}><small>Before</small><strong>{page.before.title}</strong></a>}{page.next && <a href={`${base}docs/${page.next.slug}/`} data-next><small>Next</small><strong>{page.next.title}</strong></a>}</nav></footer>
+  </article>
+</Docs>

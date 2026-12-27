@@ -14,6 +14,8 @@ A daymark is a landmark sailors steer by in daylight. Three materials follow fro
 
 The original three references still show: the scenic dashboard gave daylight and white agenda cards, the rental cards gave saturated project cards with objects, and the calendar gave the paper schedule beside a dark queue. The images are kept out of the repository because their rights are unknown; [the prompts](docs/brief/PROMPTS.md) describe them.
 
+The product home may use what no other screen does: type up to 208 px, whole screens in a project's color, and an evening palette. It tells the idea as one day, from morning sky to the same hills at night. The reasons are in [the landing page research](docs/research/LANDING.md).
+
 ## Principles
 
 1. **The basics are borrowed.** Sidebar on the left, main action top right, search on Ctrl+K, details from the right. Character comes from colour, type, and artwork.

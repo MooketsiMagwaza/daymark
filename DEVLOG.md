@@ -179,3 +179,12 @@
 - The log test failed only because it ran at 2 AM: the sample had an entry stamped 8:21 AM that day. Sample times are now never later than the present.
 - Checks: 42 unit, 10 Rust, 70 Chromium, 66 Firefox, and 66 WebKit tests. Three Firefox tests timed out when it shared the machine with WebKit and the film; run alone, all passed.
 - Not checked: the new screens in the installed desktop app, and the tour with a real screen reader.
+
+## 2026-12-27 · A product home worth arriving at, and build docs
+
+- The owner called the landing page horrendous and pointed to Awwwards. Winners were measured, not only looked at: see [the research](docs/research/LANDING.md). Ours was one size of type on one blue, and never showed the app.
+- The idea comes from the name. A daymark is seen by daylight, so the page is one day.
+- Scroll-driven CSS animation is new in Firefox, so a small listener reports the scroll position instead. It works in every engine.
+- `align-content: center` also acts on ordinary blocks, which pushed the phone's text 359 px below its picture. A test now measures that distance.
+- Fumadocs needs React. Astro already includes a Markdown reader and code highlighter, so the build docs add no package. A test follows every link in them, and another fails when a document is not listed.
+- Checks: 43 unit, 10 Rust, 74 Chromium, 70 Firefox, and 70 WebKit tests. Looked at 390, 820, and 1440 px, and the docs in both color modes. Not checked: a real phone, and the pages inside an installed desktop app.

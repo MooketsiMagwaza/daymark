@@ -52,6 +52,7 @@ Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop a
 | Route | Screen |
 | --- | --- |
 | `/` | Product home |
+| `/docs/` | How Daymark is built |
 | `/dashboard/` | Overview: today, across projects |
 | `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, notes, and log |
 | `/timeline/` | A week or a day, 7 AM to 11 PM. Drag to reschedule |

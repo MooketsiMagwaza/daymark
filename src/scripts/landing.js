@@ -1,37 +1,103 @@
-import { sorted, today } from './core.js';
-import { activeProjects } from './data/workspace.js';
-import { projectCard, taskCard } from './records.js';
-import { lifecycle, questions } from './help-content.js';
+// The product home. The page is one day: it opens in the morning, follows one task to done, and ends on the same hills at night.
+// landing-motion.js moves it. Without that, everything is still readable. Why it looks like this: docs/research/LANDING.md.
+import { icon, safe } from './core.js';
+import { createSample } from './data/seed.js';
+import { projectStats } from './records.js';
+import { questions } from './help-content.js';
 import { renderQuestions } from './help.js';
-import { button, card, emblem, row, textLink } from './ui.js';
+import { button, card, chip, textLink } from './ui.js';
 
-export function renderLanding(state, { brand, daylightScene, pathFor, projectHref, base }) {
-  const { db } = state;
-  const agenda = sorted(db.tasks.filter(task => !task.archived && task.date === today && task.status === 'open')).slice(0, 2);
-  const shown = activeProjects(db)[0];
-  const enter = (size = 'lg') => button('Open the demo', { variant: 'inverse', size, trailing: 'right', href: pathFor('dashboard'), attrs: 'data-route="dashboard"' });
-  const step = (glyph, title, note, view) => card({ title, note, surface: 'paper', size: 'md', heading: 'h3', glyph, ...(shown ? { href: projectHref(shown.id, view), open: `data-route="project" data-record="${shown.id}" data-view="${view}"` } : {}) });
-  const fact = (label, caption, glyph, tone) => row({ title: label, caption, lead: emblem(glyph, { size: 'sm', tone }) });
-  const front = questions.flatMap(group => group.items).filter(item => item.front);
+// The page describes the sample, never the visitor's own projects.
+const sample = createSample();
+const objects = { portfolio: ['project-launch', 560, 542], zine: ['project-design', 560, 428], timer: ['project-ops', 534, 582] };
+
+const statement = 'The files are in a folder. The notes are in an app. The dates are in a calendar. *The plan is in your head.*';
+
+const chapters = [
+  ['It starts scattered.', 'A file in Downloads. A note somewhere. A tab you never close. A plan you keep in your head.'],
+  ['Bring it in.', 'Link the files, pages, and notes you already have. The originals stay exactly where they are.'],
+  ['Connect it.', 'Lay everything on a board. Draw a line between the things that belong together.'],
+  ['Give it a day.', 'Drop the task on Wednesday. It has a time now, and it is on your timeline.'],
+  ['Finish it.', 'Tick it off. The project moves forward, and the log remembers why.'],
+];
+
+const lines = {
+  portfolio: 'Wireframes, three case studies, and a test version online by Wednesday.',
+  zine: 'Fourteen scans, two cover ideas, and one print shop to call back.',
+  timer: 'A parts list, a wiring plan, and a dial that drifts one second an hour.',
+};
+
+const screens = [
+  ['timeline', 900, 'Your week, with room to breathe', 'Drag a task to move it. Late work, progress, and planned hours are counted for you, and every number opens what is behind it.'],
+  ['board', 900, 'A board for each project', 'You arrange it. Tasks, notes, files, and loose thoughts, with lines between them.'],
+  ['map', 860, 'A map that draws itself', 'Every project at once, from the links and tags you already made.'],
+];
+
+const files = [
+  ['Your folder/', '', 0], ['Garden shed/', 'one folder for each project', 1], ['project.json', 'details, tasks, links', 2], ['notes/Plan.md', 'plain Markdown', 2],
+  ['board.canvas', 'opens in other canvas apps', 2], ['log.json', 'what happened, and when', 2], ['.daymark/trash/', 'earlier versions, kept', 1],
+];
+
+const without = [
+  ['account', 'Open it and start.'], ['server', 'It runs on your computer.'], ['tracking', 'Nothing you write is sent anywhere.'],
+  ['AI', 'It does not read, sort, or write for you.'], ['reminders', 'Late work is listed, quietly.'],
+];
+
+const words = text => { let strong = false; const list = text.split(' '); return list.map((word, index) => { if (word.startsWith('*')) strong = true; const html = `<span style="--i:${index}" ${strong ? 'data-strong' : ''}>${safe(word.replaceAll('*', ''))}</span>`; return html; }).join(' '); };
+
+export function renderLanding(state, { brand, pathFor, projectHref, base }) {
+  const toDemo = 'data-route="dashboard"';
+  const enter = (size = 'lg') => button('Open the demo', { variant: 'inverse', size, trailing: 'right', href: pathFor('dashboard'), attrs: toDemo });
   const tour = button('Take the tour', { size: 'lg', href: `${pathFor('dashboard')}?tour=1` });
-  return `<div class="landing on-daylight">
-    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#files">Your files</a><a class="nav-link" href="#questions">Questions</a></nav>${enter('md')}</header>
+  const picture = (name, width, height, attrs = 'loading="lazy"') => `<img src="${base}assets/${name}.webp" width="${width}" height="${height}" alt="" ${attrs}>`;
+  const object = id => picture(...objects[id], 'fetchpriority="high"');
+  const front = questions.flatMap(group => group.items).filter(item => item.front);
+  const piece = (name, label, options) => `<div class="piece" data-piece="${name}"><span class="piece-from">${label}</span>${card({ size: 'sm', surface: 'paper', ...options })}</div>`;
+
+  return `<div class="landing on-daylight" data-landing>
+    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#screens">Screens</a><a class="nav-link" href="#files">Your files</a><a class="nav-link" href="#questions">Questions</a></nav><time class="landing-clock" aria-hidden="true">6:40 AM</time>${enter('md')}</header>
     <main id="main" tabindex="-1">
-      <section class="landing-hero daylight">${daylightScene()}
-        <div class="landing-copy"><h1 tabindex="-1">Give work a<br><em>place to land.</em></h1><p>Daymark shows everything a personal project is made of, and when you will work on it. It runs on your computer and leaves your files where they are.</p>
-          <div class="landing-actions">${enter()}${tour}<small>No account. The demo stays in this browser.</small></div></div>
-        <div class="card-stack">${agenda.map(task => taskCard(db, task, 'agenda')).join('')}</div>
+      <section class="landing-hero" data-progress>
+        <h1 tabindex="-1"><span>Give work a</span> <em>place to land.</em></h1>
+        <div class="landing-intro"><p>A home for the things you make after work. Files, notes, a board, and a plan for each project, on your own computer.</p><div class="landing-actions">${enter()}${tour}</div></div>
+        <div class="landing-field" aria-hidden="true"><i class="landing-sun"></i>${['zine', 'portfolio', 'timer'].map(id => `<div class="landing-object" data-object="${id}">${object(id)}</div>`).join('')}</div>
       </section>
-      <section class="landing-section" id="how"><h2 class="landing-title">Drag a file in. Connect it. Give it a day.</h2>
-        <div class="card-grid">${step('folder', 'Bring in what you have', 'Link folders, files, and web pages. Nothing is moved.', 'files')}${step('board', 'Lay it out', 'Place cards on a board and draw lines between them.', 'board')}${step('calendar', 'Make time for it', 'Drop a card on a day and it is on your timeline.', 'board')}</div></section>
-      <section class="landing-section" id="lifecycle"><h2 class="landing-title">From the first idea to finished.</h2>
-        <div class="list">${lifecycle.map((stage, index) => row({ title: `${index + 1}. ${stage.title}`, caption: stage.text, className: 'row-wrap', lead: emblem(stage.glyph, { size: 'sm' }), href: `${pathFor('help')}?id=${stage.topic}`, attrs: `data-route="help" data-record="${stage.topic}"` })).join('')}</div></section>
-      ${shown ? `<section class="landing-section landing-pair"><div><h2 class="landing-title">One place per project.</h2><p>Tasks, files, a board, notes, and a log. Progress is finished tasks divided by all tasks.</p>${textLink('See the projects', pathFor('projects'), 'data-route="projects"')}</div>${projectCard(db, shown, { base, href: projectHref })}</section>` : ''}
-      <section class="landing-section landing-pair" id="files"><div><h2 class="landing-title">Your files stay yours.</h2><p>The desktop app keeps its own work as Markdown, JSON, and canvas files in a folder you choose. You can read them without Daymark.</p></div>
-        <div class="list">${fact('Linked', 'Originals are never moved, renamed, or deleted', 'link', 'sky')}${fact('Readable', 'Notes open in any text editor, boards in any JSON Canvas app', 'doc', 'mint')}${fact('Private', 'No account, server, or tracking', 'user', 'lilac')}</div></section>
-      <section class="landing-section landing-pair" id="questions"><div><h2 class="landing-title">Before you start.</h2>${textLink('All questions and guides', pathFor('help'), 'data-route="help"')}</div>${renderQuestions(front)}</section>
-      <section class="landing-section landing-close"><h2 class="landing-title">Try it with three sample projects.</h2><div class="landing-actions">${enter()}${tour}</div></section>
+
+      <section class="landing-statement" data-progress><p style="--count:${statement.split(' ').length}">${words(statement)}</p></section>
+
+      <section class="story on-paper" id="how" data-step="0" aria-label="How it works">
+        <div class="story-text">${chapters.map(([title, text], index) => `<div class="story-chapter" data-chapter="${index}"><div><h2>${title}</h2><p>${text}</p></div></div>`).join('')}</div>
+        <div class="story-stage" aria-hidden="true"><div class="story-table">
+          <svg class="story-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M36 25C46 25 44 47 54 47"/><path d="M36 47H54"/><path d="M36 69C46 69 44 47 54 47"/></svg>
+          <div class="story-week">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(name => `<span>${name}</span>`).join('')}</div>
+          ${piece('file', 'Downloads', { title: 'wireframes.pdf', glyph: 'file', overline: 'File' })}
+          ${piece('note', 'A notes app', { title: 'What this site is for', glyph: 'doc', overline: 'Note' })}
+          ${piece('link', 'Tab 23', { title: 'Homepage design file', glyph: 'globe', overline: 'Web link' })}
+          ${piece('task', 'In your head', { title: 'Settle the homepage layout', glyph: 'design', overline: '<b data-when="undated">Task</b><b data-when="dated">Wed · 9:30 AM</b>', surface: 'tone', tone: 'peach', html: `<ul class="story-checks">${['Look at it on a phone', 'Ask one friend', 'Choose'].map(step => `<li><i>${icon('check', 14)}</i>${step}</li>`).join('')}</ul>` })}
+          <div class="story-done">${icon('check', 20)}<span>Done, Wednesday</span></div>
+        </div></div>
+      </section>
+
+      <section class="bands" id="projects" aria-label="Three sample projects">
+        ${sample.projects.map(project => { const { completed, tasks } = projectStats(sample, project.id); return `<article class="band ${project.tone}"><div class="band-text"><h2>${safe(project.name)}</h2><p>${lines[project.id]}</p><div class="band-foot">${chip(`${completed} of ${tasks.length} tasks done`)}${textLink('Look inside', projectHref(project.id), `data-route="project" data-record="${project.id}"`)}</div></div>${picture(...objects[project.id])}</article>`; }).join('')}
+      </section>
+
+      <section class="landing-screens" id="screens"><h2 class="landing-title">Then sit down<br><em>and do the work.</em></h2>
+        ${screens.map(([name, height, title, text]) => `<figure data-screen="${name}">${picture(`screens/${name}`, name === 'map' ? 1200 : 1440, height, `loading="lazy" data-alt`).replace('alt="" ', `alt="${title}, in the Daymark app" `)}<figcaption><h3>${title}</h3><p>${text}</p></figcaption></figure>`).join('')}</section>
+
+      <section class="landing-files on-paper" id="files"><div><h2 class="landing-title">Your files<br><em>stay yours.</em></h2><p>The desktop app writes ordinary files in a folder you choose. Read them without Daymark. Copy the folder and you have a backup. What you link is never moved, renamed, or deleted.</p></div>
+        <ul class="file-tree" aria-label="What Daymark keeps in your folder">${files.map(([name, note, level]) => `<li style="--level:${level}">${icon(name.endsWith('/') ? 'folder' : 'file', 20)}<code>${name}</code>${note ? `<span>${note}</span>` : ''}</li>`).join('')}</ul></section>
+
+      <section class="landing-without" aria-label="What Daymark leaves out"><ul>${without.map(([thing, note]) => `<li><strong>No ${thing}</strong><span>${note}</span></li>`).join('')}</ul></section>
+
+      <div class="landing-evening">
+        <section class="landing-questions" id="questions"><div><h2 class="landing-title">Before<br><em>you start.</em></h2>${textLink('All questions and guides', pathFor('help'), 'data-route="help"')}</div>${renderQuestions(front)}</section>
+        <section class="landing-close" data-progress><h2>Good night.<br><em>It will be here in the morning.</em></h2><div class="landing-actions">${button('Open the demo', { variant: 'primary', size: 'lg', trailing: 'right', href: pathFor('dashboard'), attrs: toDemo })}${tour}</div>
+          <div class="landing-field" aria-hidden="true"><i class="landing-moon"></i>${['zine', 'portfolio', 'timer'].map(id => `<div class="landing-object" data-object="${id}">${picture(...objects[id])}</div>`).join('')}</div></section>
+        <footer class="landing-footer"><p>Daymark is free and open source. Made for one person at a time.</p>
+          <nav aria-label="Product pages"><strong>Use it</strong><a href="${pathFor('dashboard')}" ${toDemo}>Demo</a><a href="${pathFor('help')}" data-route="help">Help</a><a href="${pathFor('help')}#questions" data-route="help">Questions</a></nav>
+          <nav aria-label="How it is built"><strong>See how it is built</strong><a href="${base}docs/">Build docs</a><a href="${base}design/">Design system</a><a href="${base}docs/changelog/">Changelog</a></nav></footer>
+      </div>
     </main>
-    <footer class="landing-footer"><span>Daymark · A home for personal projects</span><nav aria-label="More"><a href="${pathFor('help')}" data-route="help">Help</a><a href="${base}design/">Design system</a></nav></footer>
   </div>`;
 }

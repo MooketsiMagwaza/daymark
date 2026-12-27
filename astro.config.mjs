@@ -10,5 +10,7 @@ export default defineConfig({
   base,
   // Pages from 0.3 and earlier.
   redirects: { '/chat': at('/log/'), '/mail': at('/dashboard/'), '/meetings': at('/timeline/'), '/activity': at('/log/') },
+  // Code in the build docs follows the color mode.
+  markdown: { shikiConfig: { themes: { light: 'github-light-default', dark: 'github-dark-default' }, defaultColor: 'light-dark()' } },
   devToolbar: { enabled: false },
 });

@@ -14,7 +14,7 @@ For the desktop app, also install [Rust and the Tauri system packages](https://v
 
 ## Make a change
 
-1. Find your way with the [code map](docs/ARCHITECTURE.md). Open work is in [work orders](docs/WORK_ORDERS.md).
+1. Find your way with the [code map](docs/ARCHITECTURE.md) and the [recipes](docs/build/RECIPES.md). Open work is in [work orders](docs/WORK_ORDERS.md).
 2. For anything people see, follow [the design skill](.claude/skills/daymark-design/SKILL.md). New screens are built from existing parts, and the design check enforces it.
 3. Change records only through `commit()` in `runtime.js`, so Undo works.
 4. Add a test that fails without your change.
@@ -41,9 +41,4 @@ Contributions are accepted under [AGPL-3.0-or-later](LICENSE), the licence of th
 
 ## Release
 
-1. Set the version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. `npm test` checks that they agree.
-2. Run every check above.
-3. `scripts/release/build.sh linux` builds the `.deb`, `.rpm`, and AppImage on Ubuntu 22.04, so they also run on older systems. `scripts/release/build.sh windows` builds the Windows installer. Both need podman, and leave the result in `src-tauri/target/box/`.
-4. The Mac version can only be built on a Mac: `npm run desktop:build`.
-
-On GitHub, pushing a tag such as `v0.6.0` does steps 3 and 4 and attaches the installers to a draft release. Nothing is public until you publish the draft. This has not been run yet, because the project has no repository.
+See [releasing](docs/build/RELEASING.md).

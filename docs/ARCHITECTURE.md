@@ -14,6 +14,7 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/browser-store.js`, `data/desktop-store.js` | Saving, in a browser or through the shell |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
 | `screens.js`, `timeline.js`, `board.js`, `map.js`, `landing.js` | Screens |
+| `landing-motion.js` | Tells the product home how far it has scrolled. The movement itself is CSS |
 | `help-content.js` | Every word of help: topics, questions, the tour. The app, the landing page, and `docs/guide/` read it |
 | `help.js` | The Help screen, the tour, and the first steps on Overview |
 | `frame.js` | View state, sidebar, choice of screen |
@@ -27,6 +28,8 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `app.js` | Start-up and events |
 
 Dependencies point one way: `app` → `actions` → `dialogs` → `runtime` → screens → `records` → `ui` → `core`.
+
+The build docs at `/docs/` are the project's own Markdown. `src/docs-nav.js` lists the pages, `src/docs.js` turns them into HTML at build time, and `scripts/docs-page.js` adds search. `layouts/Docs.astro` is the frame.
 
 `src-tauri/src/main.rs` lists the commands; `workspace.rs` does the file work. `src/styles/tokens.css` holds every visual value.
 

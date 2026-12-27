@@ -1,0 +1,42 @@
+// The build docs at /docs/: what is listed, in what order. Paths are from the top of the project.
+export const docsNav = [
+  { group: 'Start', pages: [
+    { slug: 'setup', title: 'Set up', file: 'docs/build/SETUP.md', about: 'Run it, and the commands worth knowing' },
+    { slug: 'architecture', title: 'Architecture', file: 'docs/ARCHITECTURE.md', about: 'Which file owns what, and how data moves' },
+    { slug: 'recipes', title: 'Recipes', file: 'docs/build/RECIPES.md', about: 'Add an action, a field, a screen, or a component' },
+    { slug: 'contributing', title: 'Contributing', file: 'CONTRIBUTING.md', about: 'The promises every change keeps' },
+  ] },
+  { group: 'Design', pages: [
+    { slug: 'design-language', title: 'Design language', file: 'DESIGN.md', about: 'The idea, the principles, the layout' },
+    { slug: 'design-rules', title: 'Building a screen', file: '.claude/skills/daymark-design/SKILL.md', about: 'The steps, and the rules that settle most questions' },
+    { slug: 'components', title: 'Components', file: 'docs/design/COMPONENTS.md', about: 'Every part and when to use it' },
+    { slug: 'interactions', title: 'Interactions', file: 'docs/design/INTERACTIONS.md', about: 'What each click, key, and drag means' },
+    { slug: 'tokens', title: 'Tokens', file: 'docs/design/TOKENS.md', about: 'Every color, size, and duration' },
+    { slug: 'theming', title: 'Theming', file: 'docs/THEMING.md', about: 'Modes, accents, and contexts' },
+    { slug: 'assets', title: 'Assets', file: 'docs/design/ASSETS.md', about: 'Artwork, fonts, and their rights' },
+  ] },
+  { group: 'Quality and release', pages: [
+    { slug: 'testing', title: 'Testing', file: 'docs/build/TESTING.md', about: 'Four suites and what each one covers' },
+    { slug: 'releasing', title: 'Releasing', file: 'docs/build/RELEASING.md', about: 'Versions, installers, and the website' },
+    { slug: 'changelog', title: 'Changelog', file: 'CHANGELOG.md', about: 'What changed' },
+    { slug: 'dev-log', title: 'Dev log', file: 'DEVLOG.md', about: 'Why it changed, and how it was checked' },
+  ] },
+  { group: 'Product and research', pages: [
+    { slug: 'direction', title: 'Direction', file: 'docs/product/DIRECTION.md', about: 'What Daymark is for, and what it will not be' },
+    { slug: 'work-orders', title: 'Work orders', file: 'docs/WORK_ORDERS.md', about: 'What to do next' },
+    { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'The plan for a future surface' },
+    { slug: 'landing-page', title: 'Landing page', file: 'docs/research/LANDING.md', about: 'What award winners do, and what we took' },
+    { slug: 'patterns', title: 'Interface patterns', file: 'docs/research/PATTERNS.md', about: 'How leading apps handle the basics' },
+    { slug: 'prompts', title: 'Prompts behind the look', file: 'docs/brief/PROMPTS.md', about: 'How to get this look in another project' },
+  ] },
+  { group: 'For people using it', pages: [
+    { slug: 'walkthrough', title: 'Walkthrough', file: 'docs/guide/README.md', about: 'One project from start to finish' },
+    { slug: 'help', title: 'Help', file: 'docs/guide/HELP.md', about: 'Every topic in the app' },
+    { slug: 'questions', title: 'Questions', file: 'docs/guide/FAQ.md', about: 'The FAQ' },
+    { slug: 'life-of-a-record', title: 'Life of a record', file: 'docs/guide/LIFECYCLE.md', about: 'What can happen to each kind, and its test' },
+  ] },
+];
+export const docsPages = docsNav.flatMap(({ group, pages }) => pages.map(page => ({ ...page, group })));
+
+// Kept in the project, but about versions that no longer exist or the first request.
+export const leftOut = ['docs/README.md', 'docs/architecture/', 'docs/audit/', 'docs/brief/ORIGINAL_REQUEST.md', 'docs/brief/UNDERSTANDING.md', 'docs/brief/INTENT_OVERVIEW.md', 'docs/brief/COMPARISON.md'];

@@ -14,6 +14,7 @@
     "prebuild": "npm run check:design",
     "docs:tokens": "node scripts/tokens-doc.mjs",
     "docs:guide": "node scripts/guide-doc.mjs",
+    "shots": "node scripts/shots.mjs",
     "demo": "node scripts/demo.mjs",
     "desktop": "tauri dev",
     "desktop:build": "tauri build",

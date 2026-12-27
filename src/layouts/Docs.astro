@@ -1,0 +1,31 @@
+---
+// The frame of the build docs: pages on the left, the text, and what is on this page on the right.
+import '../styles/docs.css';
+import Document from './Document.astro';
+import { docsNav } from '../docs-nav.js';
+import { button, icon, iconButton } from '../scripts/ui.js';
+
+const { title, description, current = '', headings = [] } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const search = button('Search', { glyph: 'search', trailing: '', attrs: 'data-docs-search' }).replace('</button>', '<span class="keys"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>');
+---
+<Document title={`${title} · Daymark build docs`} description={description} index={false}>
+  <div class="docs" data-wide={headings.length ? undefined : ''}>
+    <header class="mobile-bar"><span id="docs-toggle" set:html={iconButton('Open the page list', 'menu', { attrs: 'data-docs-menu aria-controls="docs-sidebar" aria-expanded="false"' })} /><strong>{title}</strong><span set:html={iconButton('Search the docs', 'search', { attrs: 'data-docs-search' })} /></header>
+    <aside class="sidebar" id="docs-sidebar">
+      <div class="sidebar-brand"><a class="brand" href={base + 'docs/'} aria-label="daymark build docs"><img src={base + 'assets/mark.svg'} width="32" height="32" alt=""><span>daymark</span></a></div>
+      <div class="sidebar-actions" set:html={search} />
+      <nav class="docs-nav" aria-label="Build docs">
+        <a class="nav-link" href={base + 'docs/'} aria-current={current ? undefined : 'page'}><span>How we build</span></a>
+        {docsNav.map(({ group, pages }) => <><h2>{group}</h2>{pages.map(page => <a class="nav-link" href={`${base}docs/${page.slug}/`} aria-current={page.slug === current ? 'page' : undefined}><span>{page.title}</span></a>)}</>)}
+      </nav>
+      <div class="sidebar-end"><a class="nav-link" href={base + 'design/'}><Fragment set:html={icon('layers', 16)} /><span>Design system</span></a><a class="nav-link" href={base}><Fragment set:html={icon('home', 16)} /><span>Product home</span></a></div>
+    </aside>
+    <main id="main" tabindex="-1"><slot /></main>
+    {headings.length > 0 && <nav class="docs-toc" aria-label="On this page"><strong>On this page</strong>{headings.map(heading => <a href={'#' + heading.slug} data-depth={heading.depth}>{heading.text}</a>)}</nav>}
+  </div>
+  <dialog id="docs-search" aria-label="Search the docs"><form method="dialog"><label class="search-box"><Fragment set:html={icon('search', 16)} /><input type="search" placeholder="Search the build docs" aria-label="Search the build docs" autocomplete="off" aria-controls="docs-results"></label><div id="docs-results" class="list list-plain" data-index={base + 'docs/search.json'}></div><p class="sr-only" role="status"></p></form></dialog>
+  <script>
+    import '../scripts/docs-page.js';
+  </script>
+</Document>

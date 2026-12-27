@@ -2,7 +2,7 @@
 
 /* Daylight scene, shared by Overview and the product home. */
 /* The reserved scrollbar gutter takes the page's own colour. */
-:root:has(.landing, .shell[data-page="dashboard"], .welcome) { background: var(--sky); }
+:root:has(.shell[data-page="dashboard"], .welcome) { background: var(--sky); }
 :root:has(.landing, .shell[data-page="dashboard"], .welcome):has(dialog[open]) { background: linear-gradient(var(--scrim), var(--scrim)), var(--sky); }
 .daylight { position: relative; isolation: isolate; background: linear-gradient(180deg, var(--sky-top), var(--sky) 40%); }
 .daylight-scene { position: absolute; inset: auto 0 0; z-index: -1; height: clamp(280px, 32vw, 460px); overflow: clip; pointer-events: none; }

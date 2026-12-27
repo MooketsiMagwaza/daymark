@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { docsPages, leftOut } from '../src/docs-nav.js';
 import { sorted, types } from '../src/scripts/core.js';
 import { createSample } from '../src/scripts/data/seed.js';
 import { emptyWorkspace, tables } from '../src/scripts/data/workspace.js';
@@ -122,4 +123,10 @@ test('help is complete: every stage, empty place, and stop leads to something th
   for (const topic of allTopics) assert.ok(topic.steps.length >= 2 && topic.steps.length <= 4, topic.id);
   for (const stop of tour) assert.ok(screens.includes(stop.route) || stop.route === 'project', stop.route);
   assert.equal(tourSteps(emptyWorkspace()).length, 0);
+});
+test('every document is in the build docs, or left out by name', () => {
+  for (const page of docsPages) assert.ok(existsSync(page.file), page.file);
+  assert.equal(new Set(docsPages.map(page => page.slug)).size, docsPages.length);
+  const files = readdirSync('docs', { recursive: true }).filter(name => name.endsWith('.md')).map(name => `docs/${name.replaceAll('\\', '/')}`);
+  assert.deepEqual(files.filter(file => !docsPages.some(page => page.file === file) && !leftOut.some(path => file === path || (path.endsWith('/') && file.startsWith(path)))), []);
 });

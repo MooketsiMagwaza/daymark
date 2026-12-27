@@ -7,9 +7,11 @@ All paths are inside `public/assets/`.
 | `mark.svg` | App mark and favicon |
 | `brand/lockup-*.svg`, `wordmark-*.svg`, `mark-mono-*.svg` | Brand files. `light` is for light backgrounds, `dark` for dark ones |
 | `brand/icon-180.png`, `icon-512.png` | App icons |
-| `brand/share.png` | Link preview, 1200 × 630 |
-| `daylight-hills.webp` | Overview and product home |
-| `project-*.webp` | Project card objects |
+| `brand/share.png` | Link preview, 1200 × 630. Made by `npm run shots` |
+| `daylight-hills.webp` | Overview |
+| `hills.webp` | The same landscape without its sky, for the product home |
+| `project-*.webp` | Project card objects, also on the product home |
+| `screens/*.webp` | Photographs of the app with its sample projects. `npm run build && npm run shots` makes them again |
 | `team-portraits.webp` | The sample person in the profile |
 
 The landscape, project objects, and portraits are AI-generated, as confirmed by the owner on 2026-12-26. The people are not real. They were made with OpenAI's image generation through Codex, on 2026-12-22 and 23. The prompts are in [../brief/PROMPTS.md](../brief/PROMPTS.md).

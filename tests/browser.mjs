@@ -338,12 +338,70 @@ const checks = [
     await page.waitForFunction(() => document.body);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
   }],
+  ['the landing page tells one task’s story as it scrolls', '/', async page => {
+    const go = index => page.evaluate(at => { const box = document.querySelectorAll('.story-chapter')[at].getBoundingClientRect(); scrollTo({ top: scrollY + box.top - innerHeight * .1, behavior: 'instant' }); }, index);
+    for (const step of [0, 1, 2, 3, 4, 1]) {
+      await go(step);
+      await page.waitForFunction(at => document.querySelector('.story').dataset.step === String(at), step);
+    }
+    const early = await page.textContent('.landing-clock');
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForFunction(() => /10:00 PM/.test(document.querySelector('.landing-clock').textContent));
+    assert.notEqual(early, '10:00 PM');
+  }],
+  ['on a phone, each step’s words sit under its picture', '/', async page => {
+    for (const step of [0, 1, 2, 3, 4]) {
+      await page.evaluate(at => { const box = document.querySelectorAll('.story-chapter')[at].getBoundingClientRect(); scrollTo({ top: scrollY + box.top - innerHeight * .1, behavior: 'instant' }); }, step);
+      await page.waitForFunction(at => document.querySelector('.story').dataset.step === String(at), step);
+      const [picture, words] = await page.evaluate(at => [document.querySelector('.story-stage').getBoundingClientRect().bottom, document.querySelectorAll('.story-chapter h2')[at].getBoundingClientRect().top], step);
+      assert.ok(words >= picture - 1 && words < picture + 80, `step ${step}: picture ends at ${picture}, words start at ${words}`);
+    }
+  }, { viewport: { width: 390, height: 844 } }],
+  ['every link in the build docs leads somewhere', '/docs/', async page => {
+    const pages = await page.evaluate(() => [...new Set([...document.querySelectorAll('.docs-nav a')].map(link => link.getAttribute('href')))]);
+    assert.ok(pages.length > 20);
+    const broken = await page.evaluate(async list => {
+      const seen = new Map(), read = async path => { if (!seen.has(path)) seen.set(path, fetch(path).then(async answer => answer.ok ? new DOMParser().parseFromString(await answer.text(), 'text/html') : null)); return seen.get(path); };
+      const bad = [];
+      for (const path of list) {
+        const doc = await read(path);
+        if (!doc) { bad.push(path); continue; }
+        if (doc.querySelectorAll('h1').length !== 1) bad.push(`${path} has ${doc.querySelectorAll('h1').length} titles`);
+        for (const image of doc.querySelectorAll('main img')) if (!(await fetch(image.getAttribute('src'))).ok) bad.push(`${path} picture ${image.getAttribute('src')}`);
+        for (const link of doc.querySelectorAll('a[href]')) {
+          const url = new URL(link.getAttribute('href'), location.origin + path);
+          if (url.origin !== location.origin) continue;
+          const target = await read(url.pathname);
+          if (!target || (url.hash && /^\/docs\//.test(url.pathname) && !target.getElementById(decodeURIComponent(url.hash.slice(1))))) bad.push(`${path} → ${url.pathname}${url.hash}`);
+        }
+      }
+      return bad;
+    }, pages);
+    assert.deepEqual(broken, []);
+  }],
+  ['build docs: search by keyboard, and the page list on a phone', '/docs/', async page => {
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#docs-search[open]');
+    await page.keyboard.type('add a screen');
+    await page.waitForSelector('#docs-results a');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/\/docs\/recipes\/#add-a-screen/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click('[data-docs-menu]');
+    await page.waitForSelector('#docs-sidebar[data-open]');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement.matches('[data-docs-menu]'));
+    await page.click('[data-docs-menu]');
+    await page.click('#docs-sidebar >> text=Testing');
+    await page.waitForURL(/\/docs\/testing\//);
+  }],
   ['reduced motion removes animation', '/tasks/', async page => {
     await page.click('#row-wire .row-main');
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#dialog')).animationName), 'none');
   }, { reducedMotion: 'reduce' }],
   ['nothing shifts after load', '/dashboard/', async page => {
-    for (const path of ['/', '/dashboard/', '/timeline/', '/tasks/', '/project/?id=timer&view=board', '/map/', '/design/']) {
+    for (const path of ['/', '/dashboard/', '/timeline/', '/tasks/', '/project/?id=timer&view=board', '/map/', '/design/', '/docs/', '/docs/walkthrough/']) {
       await page.goto(origin + path);
       const shift = await page.evaluate(() => new Promise(done => { let total = 0; new PerformanceObserver(list => { for (const entry of list.getEntries()) total += entry.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => done(total), 400); }));
       assert.ok(shift < 0.02, `${path} shifted ${shift.toFixed(3)}`);
@@ -561,7 +619,7 @@ const checks = [
     await page.waitForFunction(() => !/finishedOn": "\d/.test(window.shell.disk.get('Garden shed/project.json')));
   }, { before: async page => { await shell({})(page); await page.addInitScript(() => { const { invoke } = window.__TAURI__.core; window.__TAURI__.core.invoke = async (name, args) => { if (name === 'startup' && !sessionStorage.getItem('chosen')) return null; if (/choose|pick/.test(name)) { sessionStorage.setItem('chosen', '1'); return '/home/me/Daymark'; } return invoke(name, args); }; }); } }],
   ...[390, 768, 1024].map(width => [`no sideways scroll at ${width} px`, '/', async page => {
-    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/', '/map/', '/log/', '/settings/', '/help/?id=board', '/dashboard/?tour=1', '/project/?id=portfolio', '/project/?id=portfolio&view=files', '/project/?id=portfolio&view=board', '/project/?id=portfolio&view=log', '/design/']) {
+    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/', '/map/', '/log/', '/settings/', '/help/?id=board', '/dashboard/?tour=1', '/project/?id=portfolio', '/project/?id=portfolio&view=files', '/project/?id=portfolio&view=board', '/project/?id=portfolio&view=log', '/design/', '/docs/', '/docs/recipes/', '/docs/tokens/', '/docs/landing-page/', '/docs/walkthrough/']) {
       await page.goto(origin + path);
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(extra <= 0, `${path} overflows by ${extra}`);
@@ -855,7 +913,7 @@ const checks = [
       const found = await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(item => item.effect.getTiming().iterations !== Infinity).map(item => item.finished.catch(() => {}))); return (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 2).map(node => `${node.target} ${(node.any[0] || node.all[0] || node.none[0])?.message || ''}`).join(' ; ')}`); });
       faults.push(...found.map(text => `${where} ${text}`));
     };
-    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/?id=n-build', '/map/', '/log/', '/settings/', '/help/?id=board', '/dashboard/?tour=1', '/project/?id=portfolio&view=files', '/project/?id=zine&view=board']) { await page.goto(origin + path); await audit(path); }
+    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/?id=n-build', '/map/', '/log/', '/settings/', '/help/?id=board', '/dashboard/?tour=1', '/project/?id=portfolio&view=files', '/project/?id=zine&view=board', '/docs/', '/docs/recipes/', '/docs/landing-page/']) { await page.goto(origin + path); await audit(path); }
     await page.goto(`${origin}/tasks/`);
     await page.click('#row-wire .row-main');
     await audit('task panel');
