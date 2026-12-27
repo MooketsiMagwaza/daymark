@@ -51,7 +51,7 @@ export const desktop = {
     if (!root) return;
     await readRoot(root);
     showRoute('welcome');
-    navigate(state.db.projects.length ? 'dashboard' : 'projects');
+    navigate('dashboard');
   },
   useSample() { useStore({ kind: 'sample', save() {} }); navigate('dashboard'); },
   pick: kind => call('pick', { kind }, []),

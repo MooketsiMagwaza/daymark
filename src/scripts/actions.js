@@ -1,7 +1,8 @@
 // What each data-action does. The name in the markup is the name here.
-import { artworks, friendlyDate, friendlyTime, newId, today } from './core.js';
-import { activeProjects, boardOf, cleanTags, emptyWorkspace, find, finishTask, newKey, nextDate, nextNumber, projectOf, removeProject, removeRecord, repair, tables } from './data/workspace.js';
-import { createSample } from './data/seed.js';
+import { artworks, defaults, friendlyDate, friendlyTime, newId, today } from './core.js';
+import { activeProjects, boardOf, cleanTags, closeProject, emptyWorkspace, find, finishTask, logChange, mergeWorkspace, newKey, nextDate, nextNumber, projectOf, removeProject, removeRecord, reopenProject, repair, tables } from './data/workspace.js';
+import { tourSteps } from './help.js';
+import { createSample, sampleName } from './data/seed.js';
 import { freeSpot, membersOf, resolveNode, zooms } from './board.js';
 import { readCalendar } from './data/calendar.js';
 import { canvasColor, canvasTone, groupSize } from './data/format.js';
@@ -10,7 +11,7 @@ import { calendarUrl } from './forms.js';
 import { parseDuration, parseTime, parseUrl } from './parse.js';
 import { closeDialog, isDialogOpen, toast } from './overlays.js';
 import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
-import { draftKey, freeTime, likelyProject, openCalendarForm, openCardForm, openConnectForm, openFileForm, openFoundFiles, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
+import { draftKey, freeTime, likelyProject, openCalendarForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
 import { desktop } from './desktop.js';
 import { formatted } from './markdown.js';
 
@@ -125,9 +126,11 @@ function useFound(id, entry) {
 }
 const taskFor = (id, title, source) => openTaskForm(null, source, { title: `Work on ${title}`, project: get('files', id)?.project || get('notes', id)?.project, links: [id] });
 
-const replaceWorkspace = (message, next) => {
+// The person's name and appearance are theirs, not part of the sample.
+const startEmpty = message => replaceWorkspace(message, emptyWorkspace(), db => { db.settings = { ...db.settings, guide: true, name: db.settings.name === sampleName ? defaults.name : db.settings.name }; });
+const replaceWorkspace = (message, next, also = () => {}) => {
   Object.assign(state, { noteId: '', fileId: '', project: '', projectId: '' });
-  commit(message, db => { for (const table of tables) db[table] = next[table]; });
+  commit(message, db => { for (const table of tables) db[table] = next[table]; also(db); });
 };
 
 function chooseFile(accept, use) {
@@ -181,9 +184,11 @@ export const actions = {
 
   'new-project': (control, value, id, source) => openProjectForm(null, source),
   'edit-project': (control, value, id, source) => openProjectForm(projectOf(state.db, id), source),
+  'open-view': (control, value, id) => navigate('project', { record: id, view: value }),
   'project-view': (control, value) => navigate('project', { view: value, focus: false }),
   'project-timeline'(control, value, id) { Object.assign(state, { project: id, timelineArchive: false }); navigate('timeline'); },
-  'archive-project'(control, value, id) { const archived = !projectOf(state.db, id).archived; commit(archived ? 'Project archived' : 'Project restored', db => { projectOf(db, id).archived = archived; }); },
+  'archive-project'(control, value, id) { const { archived, finishedOn } = projectOf(state.db, id); commit(finishedOn ? 'Project reopened' : archived ? 'Project restored' : 'Project archived', db => archived ? reopenProject(db, id) : closeProject(db, id), finishedOn ? { project: id, log: 'Reopened the project' } : {}); },
+  'finish-project': (control, value, id, source) => openFinishForm(projectOf(state.db, id), source),
   'delete-project'(control, value, id) {
     const { name } = projectOf(state.db, id);
     if (state.route === 'project' && state.projectId === id) navigate('projects');
@@ -205,6 +210,7 @@ export const actions = {
   'note-to-board': (control, value, id) => place('note', id, null, get('notes', id).project),
   'delete-note': (control, value, id) => commit('Note deleted', db => removeRecord(db, 'notes', id)),
 
+  'edit-entry': (control, value, id, source) => openEntryForm(get('log', id), source),
   'copy-entry': (control, value, id) => copy(get('log', id).text, 'Text copied'),
   'delete-entry': (control, value, id) => commit('Entry deleted', db => removeRecord(db, 'log', id)),
 
@@ -285,7 +291,7 @@ export const actions = {
   },
 
   'reset-demo': () => replaceWorkspace('Sample projects restored', createSample()),
-  'clear-workspace': () => replaceWorkspace('Everything cleared', emptyWorkspace()),
+  'clear-workspace': () => startEmpty('Everything cleared'),
   export() {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(state.db, null, 2)], { type: 'application/json' }));
@@ -302,6 +308,40 @@ export const actions = {
       } catch { toast('That file is not a Daymark copy. Nothing was changed.'); }
     });
   },
+  // Adds an exported copy to the folder that is open. What is already here stays as it is.
+  merge() {
+    chooseFile('application/json,.json', async file => {
+      try {
+        const raw = JSON.parse(await file.text());
+        if (!Array.isArray(raw?.projects)) throw new Error('not a workspace');
+        const copy = repair(raw);
+        const fresh = copy.projects.filter(project => !projectOf(state.db, project.id)).length;
+        if (!fresh) { toast('Those projects are already here. Nothing was changed.'); return; }
+        commit(`Added ${fresh} ${fresh === 1 ? 'project' : 'projects'}`, db => mergeWorkspace(db, copy));
+      } catch { toast('That file is not a Daymark copy. Nothing was changed.'); }
+    });
+  },
+
+  help(control, value) { leaveDialog(); navigate('help', { record: value }); },
+  'hide-guide'() { setPreference('guide', false); toast('Hidden. Settings can bring it back, and Help has the same steps.'); },
+  tour(control, value) {
+    const steps = tourSteps(state.db);
+    if (!steps.length) { toast('The tour needs a project to show. Start one first.'); return; }
+    leaveDialog();
+    state.tour = value === 'start' ? 0 : Math.max(0, Math.min(steps.length - 1, state.tour + Number(value)));
+    const { route, view } = steps[state.tour];
+    // The project with the most in it has the most to show.
+    const size = id => ['tasks', 'notes', 'files'].reduce((sum, table) => sum + state.db[table].filter(item => item.project === id).length, 0);
+    const [project] = activeProjects(state.db).sort((left, right) => size(right.id) - size(left.id));
+    Object.assign(state, { project: '', filter: 'all' });
+    navigate(route, { record: route === 'project' ? project.id : undefined, view, focus: false });
+    app.querySelector('[data-spotlight]')?.scrollIntoView({ block: 'nearest' });
+    app.querySelector('#tour-title')?.focus({ preventScroll: true });
+  },
+  'tour-end'() { setView({ tour: -1 }); app.querySelector('h1')?.focus({ preventScroll: true }); toast('Help has the tour whenever you want it again.'); },
+  'sample-tour'() { replaceWorkspace('Sample projects loaded', createSample()); actions.tour(null, 'start'); },
+  'start-own'() { state.tour = -1; startEmpty('Sample cleared. This is yours now.'); navigate('dashboard'); },
+
   'choose-root': () => desktop.chooseRoot(),
   'open-root': () => desktop.open(state.desktop.root),
   'use-sample': () => desktop.useSample(),
@@ -400,6 +440,17 @@ export const submit = {
     commit(`Created ${record.name}`, db => db.projects.push({ ...record, id, key: newKey(db, record.name), archived: false, dir: '' }), { project: id, log: 'Started the project' });
     navigate('project', { record: id });
   },
+  'finish-form'(form, values) {
+    const { id } = form.dataset;
+    const text = values.closing.trim();
+    closeDialog();
+    commit(`Finished ${projectOf(state.db, id).name}`, db => {
+      closeProject(db, id, today);
+      logChange(db, id, 'Finished the project');
+      if (text) db.log.push({ id: newId(), project: id, at: new Date().toISOString(), kind: 'note', text });
+    });
+    navigate('project', { record: id, view: 'log' });
+  },
   'file-form'(form, values) {
     const file = get('files', form.dataset.id);
     const url = values.url === undefined ? '' : parseUrl(values.url);
@@ -438,6 +489,12 @@ export const submit = {
     commit(`Added ${calendar.name || read.name || 'calendar'}`, db => db.calendars.push({ ...calendar, name: calendar.name || read.name || new URL(calendar.url).hostname, events: read.events, updated: new Date().toISOString() }));
   },
   'connect-form'(form, values) { closeDialog(); connect(form.dataset.id, values.to); },
+  'entry-form'(form, values) {
+    const text = values.text.trim();
+    if (!text) { form.elements.text.focus(); return; }
+    closeDialog();
+    commit('Entry saved', db => { find(db, 'log', form.dataset.id).text = text; });
+  },
   'log-form'(form, values) {
     const text = values.text.trim();
     if (!text) { form.elements.text.focus(); return; }

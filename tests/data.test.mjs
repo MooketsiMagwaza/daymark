@@ -6,7 +6,7 @@ import { fromFiles, markdownToNote, noteToMarkdown, planWrites, slug, toFiles } 
 import { createSample } from '../src/scripts/data/seed.js';
 import { readCalendar } from '../src/scripts/data/calendar.js';
 import { continueList, formatted, plain } from '../src/scripts/markdown.js';
-import { cleanTags, connections, newKey, nextDate, removeProject, removeRecord, repair, revert, tables, transact } from '../src/scripts/data/workspace.js';
+import { cleanTags, closeProject, connections, emptyWorkspace, mergeWorkspace, reopenProject, newKey, nextDate, removeProject, removeRecord, repair, revert, tables, transact } from '../src/scripts/data/workspace.js';
 import { today } from '../src/scripts/core.js';
 
 const memory = (entries = {}) => { const map = new Map(Object.entries(entries)); return { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), map }; };
@@ -184,4 +184,23 @@ test('a file changed this evening shows today, not tomorrow', () => {
   } finally {
     if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
   }
+});
+
+test('a finished project keeps its date on disk, and reopening clears it', () => {
+  const db = createSample();
+  closeProject(db, 'timer', '2026-03-01');
+  const back = fromFiles(entriesOf(toFiles(db))).db;
+  const project = back.projects.find(item => item.id === 'timer');
+  assert.deepEqual([project.archived, project.finishedOn], [true, '2026-03-01']);
+  reopenProject(back, 'timer');
+  assert.deepEqual([project.archived, project.finishedOn], [false, '']);
+});
+test('bringing in a copy adds its projects once and leaves the rest alone', () => {
+  const db = emptyWorkspace();
+  db.projects.push({ ...createSample().projects[0], id: 'mine', name: 'Mine' });
+  const copy = createSample();
+  assert.equal(mergeWorkspace(db, copy), 3);
+  assert.equal(mergeWorkspace(db, copy), 0);
+  assert.deepEqual([db.projects.length, db.tasks.length, db.notes.length, db.boards.length], [4, copy.tasks.length, copy.notes.length, copy.boards.length]);
+  assert.equal(new Set(db.projects.map(project => project.key)).size, 4);
 });

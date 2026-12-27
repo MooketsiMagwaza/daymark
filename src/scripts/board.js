@@ -90,7 +90,7 @@ export function renderBoard(db, project, state) {
           ${groups}<svg class="board-lines" width="${size.width}" height="${size.height}" aria-hidden="true">${lines}<path class="edge edge-draft" id="edge-draft" d=""/></svg>
           ${cards}
         </div>
-        ${nodes.length ? '' : empty('Start with one thing', 'Drag something in from the list, or add a card and write on it.', button('Add a card', { variant: 'primary', glyph: 'plus', attrs: 'data-action="add-card"' }), 'board')}
+        ${nodes.length ? '' : empty('Start with one thing', 'The board shows how the parts of this project belong together.', button('Add a card', { variant: 'primary', glyph: 'plus', attrs: 'data-action="add-card"' }), 'board', { steps: [tray.length ? 'Drag something in from “Not on the board”, or add a card.' : 'Add a card and write on it.', 'Drag its link button onto another card to connect them.', 'Drop it on a day below to plan it.'], topic: 'board' })}
       </div>
       <div class="board-tools">${button('Card', { size: 'sm', glyph: 'plus', attrs: 'data-action="add-card"' })}${button('Group', { size: 'sm', glyph: 'layers', attrs: 'data-action="add-group"' })}
         <span class="zoom">${iconButton('Zoom out', 'minus', { size: 'sm', attrs: `data-action="zoom" data-value="-1" ${zoom === zooms[0] ? 'disabled' : ''}` })}<small>${Math.round(zoom * 100)}%</small>${iconButton('Zoom in', 'plus', { size: 'sm', attrs: `data-action="zoom" data-value="1" ${zoom === zooms.at(-1) ? 'disabled' : ''}` })}</span></div>

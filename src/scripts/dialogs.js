@@ -2,8 +2,9 @@
 import { artworks, friendlyDate, friendlyTime, icon, mainNav, minutes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineStart, today, tones, toTime, types } from './core.js';
 import { activeProjects, activeTasks, boardOf, connections, eventsOn, find, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
 import { addDays } from './core.js';
-import { anyRow, eventTime, fileFacts, fileGlyph, isLate, repeatLabel, tagList, taskRows } from './records.js';
+import { anyRow, contents, eventTime, fileFacts, fileGlyph, isLate, projectStats, repeatLabel, tagList, taskRows } from './records.js';
 import { resolveNode } from './board.js';
+import { allTopics } from './help-content.js';
 import { isNow, timelineRecords } from './timeline.js';
 import { canvasTone } from './data/format.js';
 import { formatted, plain } from './markdown.js';
@@ -44,6 +45,22 @@ export function openProjectForm(project, trigger, { kicker = '' } = {}) {
       <div class="form-grid">${field('Color', select('tone', tones, values.tone), { name: 'tone' })}${field('Due date', input('target', { type: 'date', value: values.target }), { name: 'target', optional: true })}
         ${field('Artwork', select('art', artworks, values.art), { name: 'art' })}</div></form>`,
     footer: actions(project ? 'Save changes' : 'Create project', 'project-form'),
+  }, trigger);
+}
+
+// The end of a project: what it came to, and a last word for the log.
+export function openFinishForm(project, trigger) {
+  const { db } = state;
+  const { tasks, completed } = projectStats(db, project.id);
+  const spent = tasks.filter(task => task.status === 'done').reduce((sum, task) => sum + task.duration, 0);
+  const open = tasks.length - completed;
+  openDialog({
+    title: `Finish ${safe(project.name)}`, kicker: 'It leaves your lists. Everything stays, and you can reopen it.',
+    body: `<form id="finish-form" class="form" data-id="${safe(project.id)}" novalidate>
+      ${facts([['Tasks finished', `${completed} of ${tasks.length}`], ['Time planned for them', formatDuration(spent) || '0m'], ['Also here', contents(db, project.id)]])}
+      ${open ? `<p>${plural(open, 'task')} still open. ${open === 1 ? 'It stays' : 'They stay'} as ${open === 1 ? 'it is' : 'they are'}.</p>` : ''}
+      ${field('What did you make or learn?', textarea('closing', state.drafts[`finish-form:${project.id}`]?.closing || '', { rows: 3, attrs: 'maxlength="2000" autofocus' }), { name: 'closing', optional: true, help: 'This goes in the log.' })}</form>`,
+    footer: actions('Finish project', 'finish-form'),
   }, trigger);
 }
 
@@ -115,6 +132,10 @@ export function openFileForm(file, kind, trigger) {
 export function openTagForm(note, trigger) {
   openDialog({ title: 'Tags', body: `<form id="tag-form" class="form" data-id="${safe(note.id)}" novalidate>${field('Tags', input('tags', { value: note.tags.join(', '), attrs: 'autofocus autocomplete="off"' }), { name: 'tags', optional: true, help: 'Separate with commas.' })}</form>`, footer: actions('Save tags', 'tag-form') }, trigger);
 }
+export function openEntryForm(entry, trigger) {
+  const text = state.drafts[`entry-form:${entry.id}`]?.text ?? entry.text;
+  openDialog({ title: 'Edit entry', body: `<form id="entry-form" class="form" data-id="${safe(entry.id)}" novalidate>${field('Entry', textarea('text', text, { rows: 4, attrs: 'maxlength="2000" autofocus' }), { name: 'text', help: 'It keeps its date and time.' })}</form>`, footer: actions('Save entry', 'entry-form') }, trigger);
+}
 export function openCardForm(node, trigger, kind = node?.kind || 'text') {
   const isGroup = kind === 'group';
   const key = node?.id || (isGroup ? 'group' : '');
@@ -183,7 +204,7 @@ export function openMetric(key, value, trigger) {
   openDialog({ kind: 'panel', kicker: 'Where this number comes from', title, body: `${detail.startsWith('<') ? detail : `<p>${detail}</p>`}${tasks.length ? taskRows(db, tasks, 'metric') : ''}` }, trigger);
 }
 
-const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Overview', ['G', 'O']], ['Projects', ['G', 'P']], ['Timeline', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
+const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Overview', ['G', 'O']], ['Projects', ['G', 'P']], ['Timeline', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
 export function openShortcuts(trigger) {
   openDialog({ title: 'Keyboard shortcuts', body: `<div class="shortcuts">${shortcuts.map(([label, keys]) => `<div><span>${label}</span>${kbd(keys)}</div>`).join('')}</div>` }, trigger);
 }
@@ -200,13 +221,15 @@ export function searchResults(query = '') {
   const notes = term ? db.notes.filter(note => visible.has(note.project) && has(`${note.title} ${note.blocks.map(block => plain(block.text)).join(' ')} ${tags(note)}`)).slice(0, 4) : [];
   const files = term ? db.files.filter(file => visible.has(file.project) && has(`${file.name} ${file.url} ${file.note} ${tags(file)}`)).slice(0, 5) : [];
   const log = term ? db.log.filter(entry => entry.kind === 'note' && visible.has(entry.project) && has(entry.text)).slice(-3).reverse() : [];
-  const pages = [...mainNav.map(([route]) => route), 'settings'].filter(route => has(routeLabels[route]));
+  const pages = [...mainNav.map(([route]) => route), 'settings', 'help'].filter(route => has(routeLabels[route]));
+  const help = term.length > 2 ? allTopics.filter(item => has(`${item.title} ${item.text} ${item.steps.join(' ')}`)).sort((left, right) => Number(right.title.toLowerCase().includes(term)) - Number(left.title.toLowerCase().includes(term))).slice(0, 3) : [];
   const nameOf = item => safe(projectOf(db, item.project)?.name || '');
   return group('Projects', projects.map(project => row({ title: safe(project.name), caption: safe(project.summary), lead: `<span class="dot ${project.tone}"></span>`, href: projectHref(project.id), attrs: `data-route="project" data-record="${safe(project.id)}"` }))) +
     group('Tasks', tasks.map(task => row({ title: safe(task.title), caption: `${safe(taskKey(db, task))} · ${nameOf(task)}`, lead: icon(types[task.type].icon, 16), attrs: `data-task="${safe(task.id)}"` }))) +
     group('Notes', notes.map(note => row({ title: safe(note.title || 'Untitled'), caption: nameOf(note), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: `data-route="notes" data-record="${safe(note.id)}"` }))) +
     group('Files', files.map(file => row({ title: safe(file.name), caption: nameOf(file), lead: icon(fileGlyph(file), 16), attrs: `data-file="${safe(file.id)}"` }))) +
     group('Log', log.map(entry => row({ title: safe(entry.text), caption: nameOf(entry), lead: icon('log', 16), href: projectHref(entry.project, 'log'), attrs: `data-route="project" data-record="${safe(entry.project)}" data-view="log"` }))) +
+    group('Help', help.map(item => row({ title: item.title, caption: item.text, lead: icon('help', 16), attrs: `data-action="help" data-value="${item.id}"` }))) +
     group('Go to', pages.map(route => row({ title: routeLabels[route], lead: icon('right', 16), href: pathFor(route), attrs: `data-route="${route}"` }))) +
     (term && !term.startsWith('#') ? group('Create', [row({ title: `New task “${safe(query.trim())}”`, lead: icon('plus', 16), attrs: `data-action="new-named" data-value="${safe(query.trim())}"` })]) : '');
 }
@@ -227,7 +250,7 @@ const menus = {
   },
   project(id) {
     const project = projectOf(state.db, id);
-    return project && [{ label: 'Open board', glyph: 'board', attrs: `data-route="project" data-record="${safe(id)}" data-view="board"` }, item('Show in timeline', 'calendar', 'project-timeline', id), { label: 'New task here', glyph: 'plus', attrs: `data-action="new" data-project="${safe(id)}"` }, item('Edit project', 'settings', 'edit-project', id), '-', item(project.archived ? 'Restore' : 'Archive', 'archive', 'archive-project', id), item('Delete', 'trash', 'delete-project', id, { danger: true })];
+    return project && [{ label: 'Open board', glyph: 'board', attrs: `data-route="project" data-record="${safe(id)}" data-view="board"` }, item('Show in timeline', 'calendar', 'project-timeline', id), { label: 'New task here', glyph: 'plus', attrs: `data-action="new" data-project="${safe(id)}"` }, item('Edit project', 'settings', 'edit-project', id), '-', ...(project.archived ? [] : [item('Finish project', 'flag', 'finish-project', id)]), item(project.finishedOn ? 'Reopen' : project.archived ? 'Restore' : 'Archive', project.finishedOn ? 'undo' : 'archive', 'archive-project', id), item('Delete', 'trash', 'delete-project', id, { danger: true })];
   },
   note: id => [item('Edit tags', 'tag', 'edit-tags', id), item('Plan time for it', 'calendar', 'note-task', id), item('Put on board', 'board', 'note-to-board', id), '-', item('Delete note', 'trash', 'delete-note', id, { danger: true })],
   file(id) {
@@ -246,7 +269,7 @@ const menus = {
     const calendar = find(state.db, 'calendars', id);
     return calendar && [item(calendar.hidden ? 'Show events' : 'Hide events', 'calendar', 'calendar-hide', id), calendar.url ? item('Read it again now', 'refresh', 'calendar-refresh', id) : item('Replace with a newer file', 'refresh', 'calendar-file', id), '-', item('Remove from Daymark', 'trash', 'calendar-remove', id, { danger: true })];
   },
-  entry: id => [item('Copy text', 'doc', 'copy-entry', id), '-', item('Delete', 'trash', 'delete-entry', id, { danger: true })],
+  entry: id => [item('Edit', 'doc', 'edit-entry', id), item('Copy text', 'doc', 'copy-entry', id), '-', item('Delete', 'trash', 'delete-entry', id, { danger: true })],
   edge: id => [item('Remove connection', 'trash', 'disconnect', id, { danger: true })],
   'add-files': () => state.desktop ? [item('Link files', 'file', 'pick-files', ''), item('Link a folder', 'folder', 'pick-folder', ''), item('Keep a copy of files', 'archive', 'copy-files', ''), '-', item('Add a web link', 'globe', 'new-link', ''), item('New folder', 'plus', 'new-folder', '')] : [item('Add a web link', 'globe', 'new-link', ''), item('New folder', 'plus', 'new-folder', '')],
 };

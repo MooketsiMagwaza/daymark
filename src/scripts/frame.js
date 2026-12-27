@@ -3,6 +3,7 @@ import { defaults, icon, isWeekend, mainNav, routeLabels, safe, today } from './
 import { activeProjects, projectOf } from './data/workspace.js';
 import { createScreens } from './screens.js';
 import { renderLanding } from './landing.js';
+import { renderHelp, renderTour } from './help.js';
 import { avatar, button, iconButton, kbd } from './ui.js';
 
 // `db` is saved. Everything else is how the person is looking at it right now.
@@ -10,7 +11,7 @@ export const createState = (db, route = 'dashboard') => ({
   db, route, desktop: null, projectId: '', view: 'tasks', noteId: '', fileId: '', openFolders: {}, folders: {},
   period: 'today', filter: 'all', project: '', taskMode: 'list', logKind: 'all', zoom: 1, mapHidden: [],
   week: 0, day: 0, scheduleView: isWeekend(today) ? 'full' : 'workweek', timelineMode: 'cards', timelineDensity: 'regular', timelineQuery: '', timelineType: 'all', timelineArchive: false, priorityOnly: false,
-  mobileNav: false, drafts: {}, missing: new Set(), preview: null,
+  mobileNav: false, drafts: {}, missing: new Set(), preview: null, topic: '', tour: -1,
 });
 
 export function createViews(state, base) {
@@ -21,7 +22,7 @@ export function createViews(state, base) {
   const brand = () => `<a class="brand" href="${pathFor(home())}" data-route="${home()}" aria-label="Daymark home"><img src="${base}assets/mark.svg" width="32" height="32" alt=""><span>daymark</span></a>`;
   const daylightScene = () => `<div class="daylight-scene" id="daylight" aria-hidden="true">${'<span class="wind"></span>'.repeat(3)}</div>`;
   const links = { pathFor, projectHref, base };
-  const screens = createScreens(state, links);
+  const screens = { ...createScreens(state, links), help: () => renderHelp(state, links) };
 
   function sidebar() {
     const { db } = state;
@@ -35,7 +36,7 @@ export function createViews(state, base) {
       <nav aria-label="Workspace">${mainNav.map(link).join('')}
         <div class="nav-heading"><h2>Projects</h2>${iconButton('New project', 'plus', { size: 'sm', attrs: 'data-action="new-project"' })}</div>
         ${activeProjects(db).map(project => `<a href="${projectHref(project.id)}" class="nav-link" id="nav-${safe(project.id)}" data-route="project" data-record="${safe(project.id)}" data-context="project" data-id="${safe(project.id)}" ${current === project.id ? 'aria-current="page"' : ''}><span class="dot ${project.tone}"></span><span>${safe(project.name)}</span></a>`).join('')}</nav>
-      <div class="sidebar-end">${link(['settings', 'Settings', 'settings'])}
+      <div class="sidebar-end">${link(['help', 'Help', 'help'])}${link(['settings', 'Settings', 'settings'])}
         <a class="profile" href="${pathFor('settings')}" data-route="settings">${avatar(initials())}<span><span class="sr-only">Settings for</span> <strong>${safe(db.settings.name)}</strong><small id="save-state">${state.desktop ? safe(state.desktop.label) : 'Demo in this browser'}</small></span></a></div>
     </aside>`;
   }
@@ -51,7 +52,7 @@ export function createViews(state, base) {
         <header class="mobile-bar">${iconButton('Open navigation', 'menu', { className: 'mobile-toggle', attrs: `data-action="menu" aria-controls="sidebar" aria-expanded="${mobileNav}"` })}<strong>${title}</strong>${iconButton('Search', 'search', { className: 'mobile-search', attrs: 'data-action="search"' })}</header>
         ${daylight ? daylightScene() : ''}
         <main id="main" tabindex="-1" class="content">${screens[route]()}</main>
-      </div></div>`;
+      </div>${renderTour(state)}</div>`;
   }
   return { ...links, renderPage };
 }

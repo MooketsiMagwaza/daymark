@@ -8,6 +8,8 @@ import { nodeHeight, nodeWidth } from '../src/scripts/data/format.js';
 import { anyRow, projectCard, taskCard, taskRow } from '../src/scripts/records.js';
 import { createState, createViews } from '../src/scripts/frame.js';
 import { freeSpot } from '../src/scripts/board.js';
+import { allTopics, lifecycle, tour } from '../src/scripts/help-content.js';
+import { tourSteps } from '../src/scripts/help.js';
 import { arrange, graphOf, placeLabels } from '../src/scripts/map.js';
 
 const css = readFileSync('src/styles/tokens.css', 'utf8');
@@ -40,7 +42,7 @@ test('field outlines meet 3:1', () => {
   for (const [mode, roles] of Object.entries(modes)) assert.ok(contrast(roles['--control-line'], roles['--panel']) >= 3, mode);
 });
 const views = ['tasks', 'files', 'board', 'notes', 'log'];
-const screens = ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'map', 'log', 'settings', 'welcome'];
+const screens = ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'map', 'log', 'settings', 'help', 'welcome'];
 const render = (db, route, patch = {}) => createViews(Object.assign(createState(db, route), patch), '/').renderPage();
 
 test('a task keeps its tone at every density', () => {
@@ -110,4 +112,14 @@ test('the Windows window differs only in where it opens', () => {
   const { center, preventOverflow, ...rest } = windowOf('tauri.windows.conf.json');
   assert.deepEqual([center, preventOverflow], [true, true]);
   assert.deepEqual(rest, windowOf('tauri.conf.json'));
+});
+
+test('help is complete: every stage, empty place, and stop leads to something that exists', () => {
+  const ids = allTopics.map(topic => topic.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const stage of lifecycle) assert.ok(ids.includes(stage.topic), stage.topic);
+  for (const file of ['screens', 'records', 'board', 'map', 'timeline']) for (const [, id] of readFileSync(new URL(`../src/scripts/${file}.js`, import.meta.url), 'utf8').matchAll(/topic: '([a-z]+)'/g)) assert.ok(ids.includes(id), `${file}: ${id}`);
+  for (const topic of allTopics) assert.ok(topic.steps.length >= 2 && topic.steps.length <= 4, topic.id);
+  for (const stop of tour) assert.ok(screens.includes(stop.route) || stop.route === 'project', stop.route);
+  assert.equal(tourSteps(emptyWorkspace()).length, 0);
 });

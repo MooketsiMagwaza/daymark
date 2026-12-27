@@ -16,8 +16,9 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `board.css`, `landing.css`) and uses only `var(--…)` values.
 4. **Change records only through `commit()`** in `runtime.js`, so Undo works. Refer to records by id.
 5. **Follow the interaction contract** in `docs/design/INTERACTIONS.md`. Each input already has a meaning.
-6. **Cover the states:** no records, no projects, empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
-7. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
+6. **Say what to do.** An empty place uses `empty()` with up to three steps and a help topic. A new feature gets a topic in `src/scripts/help-content.js`, then `npm run docs:guide`.
+7. **Cover the states:** no records, no projects, empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
+8. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
 
 ## Rules that decide most questions
 

@@ -20,7 +20,7 @@ export const cleanTags = value => [...new Set((Array.isArray(value) ? value : St
 const sizes = ({ w, h }) => Number.isFinite(w) && Number.isFinite(h) ? { w: Math.min(4000, Math.max(112, w)), h: Math.min(4000, Math.max(48, h)) } : { w: undefined, h: undefined };
 
 const shape = {
-  projects: item => ({ ...item, name: text(item.name, 'Untitled project'), key: text(item.key, 'DM').slice(0, 4), tone: oneOf(tones, item.tone, 'lilac'), art: oneOf(artworks, item.art, ''), summary: text(item.summary), target: isDate(item.target) ? item.target : '', archived: Boolean(item.archived), dir: text(item.dir) }),
+  projects: item => ({ ...item, name: text(item.name, 'Untitled project'), key: text(item.key, 'DM').slice(0, 4), tone: oneOf(tones, item.tone, 'lilac'), art: oneOf(artworks, item.art, ''), summary: text(item.summary), target: isDate(item.target) ? item.target : '', archived: Boolean(item.archived), finishedOn: isDate(item.finishedOn) ? item.finishedOn : '', dir: text(item.dir) }),
   tasks: item => ({
     ...item, title: text(item.title, 'Untitled task'), project: text(item.project), number: number(item.number, 0), type: types[item.type] ? item.type : 'task',
     date: isDate(item.date) ? item.date : '', time: isTime(item.time) ? item.time : '09:00', duration: Math.min(600, Math.max(15, number(item.duration, 60))),
@@ -198,6 +198,20 @@ export function removeProject(db, id) {
   db.projects = db.projects.filter(project => project.id !== id);
   db.boards = db.boards.filter(board => board.id !== id);
   for (const table of ['tasks', 'notes', 'files', 'log']) db[table] = db[table].filter(item => item.project !== id);
+}
+
+// Closing a project puts it away and keeps the date. Bringing it back clears both.
+export const closeProject = (db, id, finishedOn = '') => Object.assign(projectOf(db, id), { archived: true, finishedOn });
+export const reopenProject = (db, id) => Object.assign(projectOf(db, id), { archived: false, finishedOn: '' });
+
+// Adds the projects of an exported copy to what is here. Anything already here is left as it is.
+export function mergeWorkspace(db, copy) {
+  const added = copy.projects.filter(project => !projectOf(db, project.id));
+  const ids = new Set(added.map(project => project.id));
+  for (const project of added) db.projects.push({ ...project, dir: '', key: db.projects.some(item => item.key === project.key) ? newKey(db, project.name) : project.key });
+  for (const table of ['tasks', 'notes', 'files', 'log']) { const known = new Set(db[table].map(item => item.id)); db[table].push(...copy[table].filter(item => ids.has(item.project) && !known.has(item.id))); }
+  db.boards.push(...copy.boards.filter(board => ids.has(board.id)));
+  return added.length;
 }
 
 export function logChange(db, project, message) {

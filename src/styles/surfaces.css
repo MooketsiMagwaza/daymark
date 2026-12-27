@@ -141,9 +141,21 @@
 .empty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-12) var(--space-4); text-align: center; }
 .empty h2 { font-size: var(--text-lg); }
 .empty p { max-width: 40ch; color: var(--muted); }
-.empty .button { margin-top: var(--space-2); }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); }
+.steps-list { display: grid; gap: var(--space-2); margin: var(--space-2) 0; padding-left: var(--space-5); text-align: left; }
+.steps-list li::marker { color: var(--muted); font-weight: var(--weight-strong); }
+.empty .steps-list { max-width: 44ch; }
+.guide { display: grid; margin: 0; padding: 0; list-style: none; }
+.guide li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: var(--row); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.guide li > span:nth-child(2) { flex: 1 1 180px; display: grid; }
+.guide small { color: var(--muted); }
+.guide li:not([aria-current]) .emblem { background: none; border: 1px solid var(--control-line); color: var(--muted); }
+.guide li[data-done] strong { color: var(--muted); }
 .banner { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--tone, var(--raised)); color: var(--tone-ink, var(--text)); font-size: var(--text-sm); }
 .banner > span { flex: 1; }
+.project-bar + .banner { margin-bottom: var(--space-4); }
+.row-wrap .row-text small { white-space: normal; }
+.row-wrap .row-main { padding-block: var(--space-2); }
 
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .path { overflow-wrap: anywhere; }

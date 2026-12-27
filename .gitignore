@@ -10,3 +10,4 @@ test-results/
 references/
 src-tauri/target/
 src-tauri/gen/
+demo/

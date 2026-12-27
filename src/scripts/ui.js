@@ -28,8 +28,9 @@ export function filterChip(label, { tone = '', pressed, attrs = '' }) {
   return `<button type="button" class="chip ${tone}" aria-pressed="${pressed}" ${attrs}>${safe(label)}</button>`;
 }
 
-export function emblem(glyph, { tone = '', size = 'md' } = {}) {
-  return `<span class="emblem ${tone}" data-size="${size}" aria-hidden="true">${icon(glyph, size === 'sm' ? 16 : 20)}</span>`;
+// `text` puts a step number where the icon goes.
+export function emblem(glyph, { tone = '', size = 'md', text = '' } = {}) {
+  return `<span class="emblem ${tone}" data-size="${size}" aria-hidden="true">${text || icon(glyph, size === 'sm' ? 16 : 20)}</span>`;
 }
 
 export function avatar(initials, { size = 'md' } = {}) {
@@ -127,8 +128,19 @@ export function textLink(label, href, attrs = '', glyph = 'right') {
   return `<a class="text-link" href="${href}" ${attrs}>${safe(label)} ${icon(glyph, 14)}</a>`;
 }
 
-export function empty(title, copy, action = '', glyph = 'task') {
-  return `<div class="empty">${emblem(glyph)}<h2>${safe(title)}</h2><p>${safe(copy)}</p>${action}</div>`;
+// An empty place says what belongs there, how to begin, and where to read more.
+// `steps` are at most three. `topic` is a help topic.
+export function empty(title, copy, action = '', glyph = 'task', { steps = [], topic = '' } = {}) {
+  return `<div class="empty">${emblem(glyph)}<h2>${safe(title)}</h2><p>${safe(copy)}</p>${steps.length ? `<ol class="steps-list">${steps.map(step => `<li>${safe(step)}</li>`).join('')}</ol>` : ''}${action || topic ? `<div class="empty-actions">${action}${topic ? button('How it works', { variant: 'ghost', attrs: `data-action="help" data-value="${topic}"` }) : ''}</div>` : ''}</div>`;
+}
+
+export function disclosure(title, body, { id = '', open = false } = {}) {
+  return `<details ${id ? `id="${id}"` : ''} ${open ? 'open' : ''}><summary class="disclosure">${safe(title)}</summary>${body}</details>`;
+}
+
+// Something to know about the whole screen, with what to do about it.
+export function banner(text, actions = '', { glyph = 'alert', tone = '' } = {}) {
+  return `<div class="banner ${tone}">${icon(glyph, 16)}<span>${text}</span>${actions}</div>`;
 }
 
 /* A field always has a visible label, optional help, and a reserved line for its message, so errors never move the form. */

@@ -14,6 +14,8 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/browser-store.js`, `data/desktop-store.js` | Saving, in a browser or through the shell |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
 | `screens.js`, `timeline.js`, `board.js`, `map.js`, `landing.js` | Screens |
+| `help-content.js` | Every word of help: topics, questions, the tour. The app, the landing page, and `docs/guide/` read it |
+| `help.js` | The Help screen, the tour, and the first steps on Overview |
 | `frame.js` | View state, sidebar, choice of screen |
 | `runtime.js` | The running state, drawing, undo, navigation |
 | `dialogs.js` | Panels, forms, menus, search |
@@ -47,6 +49,10 @@ View state (filters, zoom, open folders) lives beside the data in `state` and is
 | When | At once | 400 ms after the last change, and on closing |
 | Changed elsewhere | Other tabs follow | The folder is watched. The change waits while someone is typing, dragging, or in a dialog |
 
+- `finishedOn` is the day a project was finished. A finished project is also `archived`; reopening clears both.
+- The first steps are worked out from the records, so nothing about them is saved except hiding them.
+- Bringing in an exported copy adds projects that are not here yet and changes no others.
+
 Version 0.3 data (`daymark.demo.v1`) is left in place. Tasks, notes, and messages the person wrote are copied once into a project called "From the earlier version".
 
 - A repeating task is one record. Finishing it makes the next one, with a fresh date.
@@ -70,7 +76,7 @@ Every total is counted from tasks. Finished means the day a task was marked done
 
 | Command | Covers |
 | --- | --- |
-| `npm run check:design` | Raw values, stray component markup, out-of-date token reference |
+| `npm run check:design` | Raw values, stray component markup, out-of-date token reference and help pages |
 | `npm test` | Data, file format, storage, parsers, contrast, escaping, empty data |
 | `npm run test:browser` | The built site, and an accessibility audit. `ENGINE` is `chromium`, `firefox`, or `webkit`; `CHROMIUM` is its path if it is not `/usr/bin/chromium`; `FULL=1` prints long failures; `WORKERS` is how many run at once |
 | `npm run test:desktop` | Reading, writing, refusing, and keeping files |

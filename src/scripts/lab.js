@@ -20,7 +20,7 @@ const parts = {
   row: ['Task row', 620, ['type', 'state', 'high'], s => `<div class="list">${taskRow(s.db, s.task, { check: true, scope: 'lab' })}</div>`, () => 'taskRow(db, task, { check: true })'],
   charts: ['Charts', 460, ['percent'], s => panel('Progress', `<div class="card-grid">${gauge(s.percent)}${bubbles(tones.slice(0, 4).map(([tone], index) => ({ tone, count: [s.percent, 40, 24, 12][index] })))}</div>${progress(s.percent)}`), s => `gauge(${s.percent})\nbubbles([{ tone, count }, …])\nprogress(${s.percent})`],
   button: ['Button', 220, ['variant'], s => button(s.title, { variant: s.variant, trailing: 'right' }), s => `button('${s.title}', { variant: '${s.variant}', trailing: 'right' })`],
-  empty: ['Empty state', 460, [], s => empty(s.title, 'Say what belongs here, and offer the first step.', button('New task', { variant: 'primary', glyph: 'plus' })), s => `empty('${s.title}', copy, action)`],
+  empty: ['Empty state', 460, [], s => empty(s.title, 'Say what belongs here, and offer the first step.', button('New task', { variant: 'primary', glyph: 'plus' }), 'task', { steps: ['Begin with this.', 'Then do this.'], topic: 'tasks' }), s => `empty('${s.title}', copy, action, 'task', { steps, topic })`],
 };
 const titles = { project: 'Portfolio site', outside: 'Dentist', button: 'New task', empty: 'Nothing here yet' };
 const start = { part: 'queue', title: '', type: 'design', tone: 'yellow', state: 'progress', steps: 2, link: false, high: true, height: 200, percent: 67, variant: 'primary', width: 320 };

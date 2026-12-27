@@ -168,3 +168,14 @@
 - The first pass had taken the "Needs a decision" heading off its card, which put it back over the hills at tablet width. It is on the card again, and a test covers it.
 - An empty screen repeated the yellow header button. The header keeps it, because that place never moves; the empty state now has a quiet copy.
 - On coloured cards the card's own label rule hid the difference between To do and In progress. Both rules now agree.
+
+## 2026-12-27 · Guidance, and a whole life for every record
+
+- An empty workspace told people what was missing but not what to do. The help text now has one source, so the app, landing page, and docs cannot disagree; the check fails if the docs fall behind.
+- The first steps are counted from the records instead of being stored. They stay right after an undo, an import, or an edit made by another app.
+- The tour is a panel beside the work, not a layer over it, so each stop can be tried. It moves to the top on the board, where it covered the days.
+- Listing what can happen to each record showed three gaps: a project could be archived but never finished, a log entry could not be corrected, and demo work could not reach the desktop app. All three are closed.
+- `tests/journey.mjs` follows one project from the landing page to a restored backup. The test runs it at full speed and `scripts/demo.mjs` films the same steps, so a film that can be made is also a flow that works.
+- The log test failed only because it ran at 2 AM: the sample had an entry stamped 8:21 AM that day. Sample times are now never later than the present.
+- Checks: 42 unit, 10 Rust, 70 Chromium, 66 Firefox, and 66 WebKit tests. Three Firefox tests timed out when it shared the machine with WebKit and the film; run alone, all passed.
+- Not checked: the new screens in the installed desktop app, and the tour with a real screen reader.

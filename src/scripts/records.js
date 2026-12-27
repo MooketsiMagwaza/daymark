@@ -1,7 +1,7 @@
 // How a record looks. Each has one definition here, so it reads the same on every screen.
 import { dateFormat, friendlyDate, friendlyTime, localDate, plural, safe, scheduleLabel, sorted, today, types } from './core.js';
 import { boardOf, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
-import { button, card, checkControl, chip, emblem, icon, iconButton, row, steps } from './ui.js';
+import { button, card, checkControl, chip, emblem, empty, icon, iconButton, row, steps } from './ui.js';
 import { formatDuration, formatSize } from './parse.js';
 
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
@@ -74,6 +74,9 @@ export function projectStats(db, id) {
   return { tasks, completed, percent: tasks.length ? Math.round(completed * 100 / tasks.length) : 0 };
 }
 export const contents = (db, id) => [[db.files, 'file'], [db.notes, 'note']].map(([list, word]) => plural(list.filter(item => item.project === id).length, word)).concat(plural(boardOf(db, id).nodes.filter(node => node.kind !== 'group').length, 'board card')).join(' · ');
+
+// Shown wherever something needs a project and there is none.
+export const startFirst = (what, glyph) => empty('Start with a project', `${what} belong to a project: one thing you are making.`, button('New project', { glyph: 'plus', attrs: 'data-action="new-project"' }), glyph, { steps: ['Name the thing you want to make.', 'Add its files, notes, and tasks.', 'Give a task a day, and it shows up on Overview.'], topic: 'project' });
 
 export function projectCard(db, project, { base, href }) {
   const { tasks, completed, percent } = projectStats(db, project.id);

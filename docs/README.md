@@ -2,6 +2,7 @@
 
 | Folder or file | Contents |
 | --- | --- |
+| [guide/](guide/) | For people using Daymark: [walkthrough](guide/README.md), [help](guide/HELP.md), [questions](guide/FAQ.md), [life of each record](guide/LIFECYCLE.md) |
 | [WORK_ORDERS.md](WORK_ORDERS.md) | What to do next, by priority and dependency |
 | [product/DIRECTION.md](product/DIRECTION.md) | What Daymark is for and why. Accepted 2026-12-26 |
 | [product/MINDMAP.md](product/MINDMAP.md) | Plan for mind maps, a future surface |

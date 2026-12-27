@@ -11,6 +11,7 @@ export function getStaticPaths() {
     { params: { page: 'project' }, props: { title: 'Project' } },
     { params: { page: 'map' }, props: { title: 'Map' } },
     { params: { page: 'log' }, props: { title: 'Log' } },
+    { params: { page: 'help' }, props: { title: 'Help' } },
     { params: { page: 'welcome' }, props: { title: 'Welcome' } },
     { params: { page: 'projects' }, props: { title: 'Projects' } },
     { params: { page: 'tasks' }, props: { title: 'Tasks' } },
@@ -29,7 +30,7 @@ const { renderPage } = createViews(createState(createSample(), Astro.params.page
   <dialog id="dialog"></dialog>
   <div id="popover" hidden></div>
   <div id="announcement" class="sr-only" role="status"></div>
-  <div id="toast" hidden></div>
+  <section id="toast" aria-label="Message" hidden></section>
   <noscript>Enable JavaScript to use the interactive controls.</noscript>
   <script>
     import '../scripts/app.js';

@@ -17,8 +17,9 @@
 .landing-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); align-items: center; }
 .landing-pair p { color: var(--muted); font-size: var(--text-lg); }
 .landing-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); padding: var(--space-6) var(--gutter); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-sm); }
-.faq details { padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
-.faq summary { color: var(--text); font-size: var(--text-lg); }
+.landing .faq summary { font-size: var(--text-lg); }
+.landing-close .landing-actions { justify-content: center; }
+.landing-footer nav { display: flex; gap: var(--space-4); }
 .landing-close { text-align: center; }
 .landing-close .landing-title { max-width: none; }
 @media (max-width: 860px) {

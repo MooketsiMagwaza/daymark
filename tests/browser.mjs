@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import playwright from 'playwright-core';
+import { journey } from './journey.mjs';
 
 const engine = process.env.ENGINE || 'chromium';
 const axe = await readFile('node_modules/axe-core/axe.min.js', 'utf8');
@@ -73,7 +74,14 @@ const shed = (more = {}) => ({ 'Shed/project.json': JSON.stringify({ daymark: 2,
 const ics = body => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Family\r\n${body}\r\nEND:VCALENDAR\r\n`;
 const stamp = offset => day(offset).replaceAll('-', '');
 
+// Opens the item menu of whatever holds `selector` and picks from it.
+// Scrolling closes a menu, so anything out of view is brought in first.
+const choose = async (page, selector, label) => { await page.locator(selector).first().scrollIntoViewIfNeeded(); await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); await page.click(selector, { button: 'right' }); await page.click(`.menu >> text=${label}`); };
+const undo = async page => page.click('#toast >> text=Undo');
+const kept = async (page, table, id) => { await page.reload(); return (await stored(page))[table].find(item => item.id === id); };
+
 const checks = [
+  ['one project, from the landing page to finished, backed up, and restored', '/', page => journey(page, origin)],
   ['every tab is ready in the click’s own frame', '/dashboard/', async page => {
     for (const route of ['projects', 'timeline', 'tasks', 'notes', 'map', 'log', 'settings', 'dashboard']) {
       const took = await page.evaluate(name => { const start = performance.now(); document.querySelector(`.sidebar [data-route="${name}"]:not(.brand)`).click(); const ready = document.querySelector(`.shell[data-page="${name}"] #main`)?.children.length; document.body.offsetHeight; return ready ? performance.now() - start : Infinity; }, route);
@@ -343,7 +351,7 @@ const checks = [
   }],
   ['every screen starts at the same place, with one main action', '/tasks/', async page => {
     const seen = {};
-    for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/', '/settings/', ...['tasks', 'files', 'board', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
+    for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
       await page.goto(origin + path);
       await settled(page);
       seen[path] = await page.evaluate(() => {
@@ -378,8 +386,182 @@ const checks = [
     const loose = await page.locator('.overview > section:last-child h2').evaluateAll(list => list.filter(item => !item.closest('.card')).map(item => item.textContent));
     assert.deepEqual(loose, []);
   }, { viewport: { width: 820, height: 900 } }],
+  ['every empty screen says what to do and leads there', '/settings/', async page => {
+    await page.click('[data-action="clear-workspace"]');
+    for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/']) {
+      await page.goto(origin + path);
+      assert.ok(await page.locator('#main .empty .steps-list li').count() >= 2, `${path} has no steps`);
+      assert.ok(await page.locator('#main .empty [data-action="help"]').count(), `${path} has no way to read more`);
+      await page.click('#main .empty [data-action="new-project"]');
+      assert.equal(await page.textContent('#dialog-title'), 'New project', path);
+      await page.keyboard.press('Escape');
+    }
+    await page.goto(`${origin}/notes/`);
+    await page.click('#main .empty [data-action="help"]');
+    assert.ok(await page.locator('#help-project[open]').isVisible());
+    await page.goto(`${origin}/dashboard/`);
+    await page.click('[data-action="sample-tour"]');
+    assert.match(await page.textContent('#tour .tour-count'), /1 of 8/);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#tour, [data-spotlight]').count(), 0);
+  }],
+  ['the first steps can be hidden and brought back', '/settings/', async page => {
+    await page.click('[data-action="clear-workspace"]');
+    await page.goto(`${origin}/projects/`);
+    await page.click('.page-header [data-action="new-project"]');
+    await page.fill('#dialog [name="name"]', 'Shed');
+    await page.click('#dialog [type="submit"]');
+    await page.goto(`${origin}/dashboard/`);
+    await page.click('[data-action="hide-guide"]');
+    assert.equal(await page.locator('.guide').count(), 0);
+    assert.match(await page.textContent('#main'), /Nothing planned/);
+    await page.goto(`${origin}/settings/`);
+    await page.click('[name="guide"]');
+    await page.goto(`${origin}/dashboard/`);
+    assert.equal(await page.locator('.guide li').count(), 6);
+  }],
+  ['desktop: an empty folder starts with the first steps, and a demo copy can be brought in', '/', async page => {
+    await page.waitForSelector('.guide');
+    await page.goto(`${origin}/settings/`);
+    const give = async projects => {
+      const chooser = page.waitForEvent('filechooser');
+      await page.click('[data-action="merge"]');
+      await (await chooser).setFiles({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(projects)) });
+    };
+    await give(createSample());
+    await page.waitForFunction(() => window.shell.disk.has('Portfolio site/project.json') && window.shell.disk.has('Darkroom timer/project.json'));
+    assert.equal(await page.locator('.sidebar .dot').count(), 3);
+    await give(createSample());
+    await page.waitForSelector('#toast >> text=already here');
+    assert.equal(await page.locator('.sidebar .dot').count(), 3);
+  }, { before: shell({}) }],
+  ['a task: made, changed, archived, restored, deleted, and brought back', '/tasks/', async page => {
+    await page.keyboard.press('c');
+    await page.fill('#dialog [name="title"]', 'Varnish the door');
+    await page.click('#dialog [type="submit"]');
+    const { id } = (await stored(page)).tasks.at(-1);
+    const line = `#row-${id} .row-main`;
+    await choose(page, line, 'Edit or reschedule');
+    await page.fill('#dialog [name="title"]', 'Oil the door');
+    await page.click('#dialog [type="submit"]');
+    assert.equal((await kept(page, 'tasks', id)).title, 'Oil the door');
+    await choose(page, line, 'Mark done');
+    assert.equal((await kept(page, 'tasks', id)).status, 'done');
+    await choose(page, line, 'Reopen');
+    assert.equal((await stored(page)).tasks.find(task => task.id === id).status, 'open');
+    await choose(page, line, 'Archive');
+    assert.equal(await page.locator(line).count(), 0);
+    await page.goto(`${origin}/timeline/`);
+    await page.click('[data-popover="timeline-settings"]');
+    await page.click('#popover >> text=Show archive');
+    await page.click(`.table [data-action="archive-task"][data-id="${id}"]`);
+    assert.equal((await kept(page, 'tasks', id)).archived, false);
+    await page.goto(`${origin}/tasks/`);
+    await choose(page, line, 'Delete');
+    assert.equal((await stored(page)).tasks.some(task => task.id === id), false);
+    await undo(page);
+    assert.equal((await kept(page, 'tasks', id)).title, 'Oil the door');
+  }],
+  ['a note and a log entry: made, changed, deleted, and brought back', '/log/', async page => {
+    await page.fill('#log-form textarea', 'It leeks');
+    await page.click('#log-form [type="submit"]');
+    const entry = (await stored(page)).log.at(-1).id;
+    await choose(page, `#entry-${entry}`, 'Edit');
+    await page.fill('#dialog [name="text"]', 'It leaks');
+    await page.click('#dialog [type="submit"]');
+    assert.equal((await kept(page, 'log', entry)).text, 'It leaks');
+    await choose(page, `#entry-${entry}`, 'Delete');
+    assert.equal(await page.locator(`#entry-${entry}`).count(), 0);
+    await undo(page);
+    assert.equal((await kept(page, 'log', entry)).text, 'It leaks');
+    await page.goto(`${origin}/notes/`);
+    await page.click('.page-header [data-action="new-note"]');
+    await page.fill('.note-title', 'Hinges');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('daymark.workspace')).notes.some(note => note.title === 'Hinges'));
+    const note = (await stored(page)).notes.find(item => item.title === 'Hinges').id;
+    await page.goto(`${origin}/notes/?id=${note}`);
+    await page.click('#main [data-popover="note"]');
+    await page.click('.menu >> text=Delete note');
+    assert.equal((await stored(page)).notes.some(item => item.id === note), false);
+    await undo(page);
+    assert.equal((await kept(page, 'notes', note)).title, 'Hinges');
+  }],
+  ['a link and a board card: made, changed, removed, and brought back', '/project/?id=timer&view=files', async page => {
+    await page.click('.project-header [data-popover="add-files"]');
+    await page.click('.menu >> text=Add a web link');
+    await page.fill('#dialog [name="url"]', 'example.com/a');
+    await page.fill('#dialog [name="name"]', 'Datasheet');
+    await page.click('#dialog [type="submit"]');
+    const file = (await stored(page)).files.at(-1).id;
+    const pick = async label => { await page.click('.file-head [data-popover="file"], #main .split-main [data-popover="file"]'); await page.click(`.menu >> text=${label}`); };
+    await pick('Edit details');
+    await page.fill('#dialog [name="name"]', 'Display datasheet');
+    await page.click('#dialog [type="submit"]');
+    assert.equal((await stored(page)).files.at(-1).name, 'Display datasheet');
+    await pick('Remove from Daymark');
+    assert.equal((await stored(page)).files.some(item => item.id === file), false);
+    await undo(page);
+    assert.equal((await kept(page, 'files', file)).name, 'Display datasheet');
+    await page.goto(`${origin}/project/?id=timer&view=board`);
+    const nodes = async () => (await stored(page)).boards.find(board => board.id === 'timer').nodes;
+    await page.click('[data-action="add-card"]');
+    await page.fill('#dialog [name="text"]', 'Ask about the relay');
+    await page.click('#dialog [type="submit"]');
+    const { id } = (await nodes()).at(-1);
+    await settled(page);
+    await choose(page, `#node-${id}`, 'Edit card');
+    await page.fill('#dialog [name="text"]', 'Bought the relay');
+    await page.click('#dialog [type="submit"]');
+    assert.equal((await nodes()).at(-1).text, 'Bought the relay');
+    await choose(page, `#node-${id}`, 'Delete card');
+    assert.equal((await nodes()).some(node => node.id === id), false);
+    await undo(page);
+    await page.reload();
+    assert.equal((await nodes()).find(node => node.id === id).text, 'Bought the relay');
+  }],
+  ['a calendar: added, hidden, shown, removed, and brought back', '/settings/', async page => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.click('[data-action="calendar-file"]');
+    await (await chooser).setFiles({ name: 'family.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics(`BEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Dentist\r\nDTSTART:${stamp(0)}T110000\r\nDTEND:${stamp(0)}T120000\r\nEND:VEVENT`)) });
+    await page.waitForSelector('.settings >> text=Family');
+    const pick = async label => { await page.click('.settings [data-popover="calendar"]'); await page.click(`.menu >> text=${label}`); };
+    const calendars = async () => (await stored(page)).calendars;
+    await pick('Hide events');
+    assert.equal((await calendars())[0].hidden, true);
+    await pick('Show events');
+    assert.equal((await calendars())[0].hidden, false);
+    await pick('Remove from Daymark');
+    assert.equal((await calendars()).length, 0);
+    await undo(page);
+    await page.reload();
+    assert.equal((await calendars())[0].name, 'Family');
+  }],
+  ['desktop: from the first start to a finished project on disk', '/welcome/', async page => {
+    await page.click('text=Choose a folder');
+    await page.waitForSelector('.guide');
+    await page.click('.guide >> text=New project');
+    await page.fill('#dialog [name="name"]', 'Garden shed');
+    await page.click('#dialog [type="submit"]');
+    const file = () => page.evaluate(() => JSON.parse(window.shell.disk.get('Garden shed/project.json') || 'null'));
+    await page.waitForFunction(() => window.shell.disk.has('Garden shed/project.json'));
+    await page.click('.empty >> text=New task');
+    await page.fill('#dialog [name="title"]', 'Draw the plan');
+    await page.click('#dialog [type="submit"]');
+    await page.click('#main .check');
+    await page.click('.banner >> text=Finish project');
+    await page.fill('#dialog [name="closing"]', 'It stands.');
+    await page.click('#dialog [type="submit"]');
+    await page.waitForFunction(() => /finishedOn": "\d/.test(window.shell.disk.get('Garden shed/project.json')));
+    assert.deepEqual([(await file()).finishedOn, (await file()).tasks[0].status], [day(0), 'done']);
+    assert.match(await page.evaluate(() => window.shell.disk.get('Garden shed/log.json')), /It stands\./);
+    await page.goto(`${origin}/projects/`);
+    await page.waitForSelector('text=Finished >> nth=0');
+    await page.click('[id^="archived-"] .row-main');
+    await page.click('.page-header >> text=Reopen');
+    await page.waitForFunction(() => !/finishedOn": "\d/.test(window.shell.disk.get('Garden shed/project.json')));
+  }, { before: async page => { await shell({})(page); await page.addInitScript(() => { const { invoke } = window.__TAURI__.core; window.__TAURI__.core.invoke = async (name, args) => { if (name === 'startup' && !sessionStorage.getItem('chosen')) return null; if (/choose|pick/.test(name)) { sessionStorage.setItem('chosen', '1'); return '/home/me/Daymark'; } return invoke(name, args); }; }); } }],
   ...[390, 768, 1024].map(width => [`no sideways scroll at ${width} px`, '/', async page => {
-    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/', '/map/', '/log/', '/settings/', '/project/?id=portfolio', '/project/?id=portfolio&view=files', '/project/?id=portfolio&view=board', '/project/?id=portfolio&view=log', '/design/']) {
+    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/', '/map/', '/log/', '/settings/', '/help/?id=board', '/dashboard/?tour=1', '/project/?id=portfolio', '/project/?id=portfolio&view=files', '/project/?id=portfolio&view=board', '/project/?id=portfolio&view=log', '/design/']) {
       await page.goto(origin + path);
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(extra <= 0, `${path} overflows by ${extra}`);
@@ -673,12 +855,21 @@ const checks = [
       const found = await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(item => item.effect.getTiming().iterations !== Infinity).map(item => item.finished.catch(() => {}))); return (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 2).map(node => `${node.target} ${(node.any[0] || node.all[0] || node.none[0])?.message || ''}`).join(' ; ')}`); });
       faults.push(...found.map(text => `${where} ${text}`));
     };
-    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/?id=n-build', '/map/', '/log/', '/settings/', '/project/?id=portfolio&view=files', '/project/?id=zine&view=board']) { await page.goto(origin + path); await audit(path); }
+    for (const path of ['/', '/dashboard/', '/projects/', '/tasks/', '/timeline/', '/notes/?id=n-build', '/map/', '/log/', '/settings/', '/help/?id=board', '/dashboard/?tour=1', '/project/?id=portfolio&view=files', '/project/?id=zine&view=board']) { await page.goto(origin + path); await audit(path); }
     await page.goto(`${origin}/tasks/`);
     await page.click('#row-wire .row-main');
     await audit('task panel');
     await page.click('#dialog >> text=Edit');
     await audit('task form');
+    await page.goto(`${origin}/project/?id=timer`);
+    await page.click('.project-header [data-popover="project"]');
+    await page.click('#popover >> text=Finish project');
+    await audit('finish form');
+    await page.click('#dialog [type="submit"]');
+    await audit('finished project');
+    await page.goto(`${origin}/settings/`);
+    await page.click('[data-action="clear-workspace"]');
+    for (const path of ['/dashboard/', '/tasks/', '/timeline/', '/map/']) { await page.goto(origin + path); await audit(`empty ${path}`); }
     assert.deepEqual(faults, []);
   }, { viewport: { width, height: 900 }, reducedMotion: 'reduce', only: ['chromium'] }]),
   ['pages from earlier versions lead somewhere useful', '/chat/', async page => {

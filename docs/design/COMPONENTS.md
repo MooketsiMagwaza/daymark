@@ -30,7 +30,10 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `field` with `input`, `select`, `textarea` | optional, help, invalid | Forms | |
 | `toggle`, `checkControl` | on, off | A setting; done or not | |
 | `menu` | items, separators, danger | ⋯ and right-click | |
-| `empty` | icon, action | Nothing here yet, no match, error, 404 | |
+| `empty` | icon, action, up to three steps, help topic | Nothing here yet, no match, error, 404. A place with nothing in it gets steps and a topic; no match only gets a way back | |
+| `banner` | icon, tone, actions | Something true of the whole screen, with what to do about it | |
+| `disclosure` | open | A question or help topic that opens in place | |
+| `renderTour`, `renderFirstSteps` (`help.js`) | | The tour, and the first steps on Overview. One of each exists | Any other onboarding |
 | `skeleton`, `skeletonList` | text, block, row count | Real waits only | A full-screen fake loader |
 | `kbd`, `textLink`, `icon` | | Shortcut, inline navigation, symbol | |
 

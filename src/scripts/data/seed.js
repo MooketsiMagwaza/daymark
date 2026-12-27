@@ -2,13 +2,15 @@
 import { addDays, today } from '../core.js';
 import { repair } from './workspace.js';
 
-const at = (days, time) => new Date(`${addDays(today, days)}T${time}:00`).toISOString();
+// Never later than now: early in the morning, today's entries would otherwise sit above what a person writes.
+const at = (days, time) => new Date(Math.min(Date.now(), new Date(`${addDays(today, days)}T${time}:00`))).toISOString();
 const task = (id, project, title, type, day, time, duration, extra = {}) => ({ id, project, title, type, date: day === null ? '' : addDays(today, day), time, duration, status: 'open', ...extra, ...(extra.status === 'done' ? { doneOn: addDays(today, extra.finished ?? day) } : {}) });
 const step = (label, done = false) => ({ label, done });
 const file = (id, project, parent, name, kind, extra = {}) => ({ id, project, parent, name, kind, ...extra });
 
+export const sampleName = 'Alex Morgan';
 export const createSample = () => repair({
-  settings: { name: 'Alex Morgan' },
+  settings: { name: sampleName },
   projects: [
     { id: 'portfolio', name: 'Portfolio site', key: 'PS', tone: 'yellow', art: 'launch', target: addDays(today, 18), summary: 'A small site for recent work, with three case studies written properly.' },
     { id: 'zine', name: 'Sketchbook zine', key: 'SZ', tone: 'peach', art: 'design', target: addDays(today, 32), summary: 'Twenty-four printed pages from this year’s sketchbooks.' },

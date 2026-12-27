@@ -5,6 +5,7 @@ import { createState, createViews } from './frame.js';
 import { createBrowserStore } from './data/browser-store.js';
 import { createSample } from './data/seed.js';
 import { find, logChange, projectOf, revert, transact } from './data/workspace.js';
+import { tourSteps } from './help.js';
 import { announce, closeDialog, closePopover, hideToast, isDialogOpen, toast } from './overlays.js';
 
 export const base = document.body.dataset.base;
@@ -48,6 +49,8 @@ export function render() {
   Idiomorph.morph(app, renderPage(), { morphStyle: 'innerHTML', ignoreActiveValue: Boolean(focused?.matches('input, textarea, select')) });
   // WebKit lets go of focus when an element changes place, which would stop a second arrow key from working.
   if (focused !== document.activeElement && focused?.isConnected && app.contains(focused)) focused.focus({ preventScroll: true });
+  const { target } = tourSteps(state.db)[state.tour] || {};
+  if (target) app.querySelector(target)?.setAttribute('data-spotlight', '');
 }
 export const setView = patch => { Object.assign(state, patch); render(); };
 
@@ -88,6 +91,7 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
   if (isDialogOpen()) closeDialog({ returnFocus: false, dismissed: true });
   Object.assign(state, { route, mobileNav: false });
   if (route === 'notes' && record) state.noteId = record;
+  if (route === 'help') state.topic = record || '';
   if (route === 'project') { if (record !== state.projectId) state.fileId = ''; Object.assign(state, { projectId: record || state.projectId, view: views.includes(view) ? view : 'tasks' }); }
   render();
   const main = app.querySelector('#main');
@@ -100,6 +104,7 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
   }
   // The heading, so a screen reader says where it is. Keyboard order carries on from there.
   if (focus) { (main.querySelector('h1') || main).focus({ preventScroll: true }); announce(document.title.split(' · ')[0]); }
+  if (route === 'help' && record) app.querySelector(`#help-${CSS.escape(record)}`)?.scrollIntoView({ block: 'start' });
   onShow({ route, record });
 }
 export function navigate(route, { record, view, focus } = {}) {

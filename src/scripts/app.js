@@ -15,6 +15,7 @@ import { app, base, navigate, openAddress, openFile, persist, render, selectFile
 import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
 import { actions, addBlock, addFiles, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, previewBlock, saveNote, schedule, submit, toggleMark, typeText } from './actions.js';
 import { desktop } from './desktop.js';
+import { tourSteps } from './help.js';
 
 const task = id => find(state.db, 'tasks', id);
 
@@ -119,7 +120,7 @@ document.addEventListener('submit', event => {
 
 /* ---------- Keyboard ---------- */
 
-const goTo = { o: 'dashboard', p: 'projects', t: 'timeline', a: 'tasks', n: 'notes', m: 'map', l: 'log', s: 'settings' };
+const goTo = { o: 'dashboard', p: 'projects', t: 'timeline', a: 'tasks', n: 'notes', m: 'map', l: 'log', s: 'settings', h: 'help' };
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 let goUntil = 0;
 document.addEventListener('keydown', event => {
@@ -136,6 +137,7 @@ document.addEventListener('keydown', event => {
     // WebKit gives Escape to a search box first, so the dialog would never hear about it.
     else if (isDialogOpen()) { event.preventDefault(); actions.dismiss(); }
     else if (state.mobileNav) actions.menu();
+    else if (state.tour >= 0) actions['tour-end']();
     return;
   }
   if (target.id === 'search-input' && ['ArrowDown', 'Enter'].includes(key)) {
@@ -242,6 +244,8 @@ if (desktop.available) {
   state.db = store.load();
   openAddress({ focus: false });
   if (state.route === 'welcome') navigate('dashboard');
+  // The landing page links straight into the tour.
+  if (new URLSearchParams(location.search).has('tour')) { history.replaceState({}, '', location.pathname); actions[tourSteps(state.db).length ? 'tour' : 'sample-tour'](null, 'start'); }
   ready();
   // Another tab saved: take its version unless this one is mid-edit.
   store.watch(db => { if (isDialogOpen() || document.activeElement?.closest('textarea, input')) return; state.db = db; render(); });

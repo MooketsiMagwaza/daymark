@@ -1,0 +1,95 @@
+# Questions
+
+Generated from `src/scripts/help-content.js` by `npm run docs:guide`. Do not edit by hand.
+
+## About Daymark
+
+**Who is it for?**
+
+One person with projects of their own: a site, a zine, a shed, a synth. It suits work that has files, decisions, and no deadline but yours.
+
+**Can my team use it?**
+
+No. Daymark is for one person. You can link to the tools your team already uses.
+
+**What does it cost?**
+
+Nothing. It is open source under the AGPL.
+
+**Does it use AI?**
+
+No. Nothing you write is sent anywhere. The artwork was made with an AI image tool.
+
+**Why not use a notes app or a task app?**
+
+You can. Daymark is for when the files, the plan, and the notes for one thing are in three places and you want to see them together.
+
+## The demo and the desktop app
+
+**What can the demo do?**
+
+Everything except linking files and folders on your computer. Browsers do not allow that reliably, so it needs the desktop app.
+
+**Where does the demo save?**
+
+In this browser, on this device. Other browsers and devices do not see it, and clearing site data deletes it.
+
+**Can I start my own work in the demo?**
+
+Yes. Select “Clear everything” in Settings to start empty. Export a copy now and then.
+
+**Can I move from the demo to the desktop app?**
+
+Yes. Select “Export” in the demo’s Settings, then “Bring in work from the demo” in the desktop app’s Settings. It adds your projects and changes nothing that is already there.
+
+**Which systems does the desktop app run on?**
+
+It has been tried on Windows 11, Ubuntu, Fedora, and Arch Linux. It has not been built for macOS yet.
+
+**Why does Windows warn me about the installer?**
+
+The installer is not signed yet, so Windows does not recognize the publisher.
+
+**Is there a phone app?**
+
+No. The demo fits a phone screen, but it saves separately in that phone’s browser.
+
+## Privacy and files
+
+**Is anything sent anywhere?**
+
+No. There is no account, server, or tracking. The desktop app uses the network only to read a calendar address you add.
+
+**Will it touch my files?**
+
+No. Linked files are never moved, renamed, or deleted. “Keep a copy of files” makes a copy in the project’s folder and leaves the original.
+
+**How do I back it up?**
+
+Desktop: copy the Daymark folder, or keep it in a folder that already syncs. Browser: export a copy from Settings.
+
+**Can I use it on two computers?**
+
+Yes, with a synced folder. Use one at a time: if both save at the same moment, the last one wins and the other version goes to .daymark/trash/.
+
+**What happens to my work if I stop using Daymark?**
+
+It stays in your folder as Markdown, JSON, and canvas files. Uninstalling does not remove it.
+
+## Everyday use
+
+**What is the difference between Finish and Archive?**
+
+Finish means the project is over: you write a closing line and it is listed with its date. Archive means you are putting it away for now. Both keep everything and both can be reversed.
+
+**How is progress counted?**
+
+Finished tasks divided by all tasks in the project. Archived tasks do not count.
+
+**What is the difference between the board and the map?**
+
+You arrange the board yourself, one for each project. The map draws itself and covers every project.
+
+**Can it remind me?**
+
+No. Daymark has no notifications. Late tasks are listed on Overview.

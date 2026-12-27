@@ -46,6 +46,7 @@ const drawings = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   tag: '<path d="M4 4h8l8 8-8 8-8-8Z"/><path d="M8.500 8.500h.01" stroke-width="3"/>',
   log: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.700 2.400c-.8.4-1.200.9-1.200 1.600m0 3v.01"/>',
   minus: '<path d="M5 12h14"/>',
   spark: '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>',
 };
@@ -61,9 +62,9 @@ const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'T
 
 const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
-const defaults = { name: 'You', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true };
+const defaults = { name: 'You', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true };
 const mainNav = [['dashboard', 'Overview', 'grid'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
-const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', welcome: 'Welcome', home: 'Product home' };
+const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', home: 'Product home' };
 
 // The person's own date. Everything in the product is relative to it.
 const localDate = (value = new Date()) => [value.getFullYear(), value.getMonth() + 1, value.getDate()].map(part => String(part).padStart(2, '0')).join('-');

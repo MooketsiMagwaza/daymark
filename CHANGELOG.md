@@ -4,6 +4,13 @@
 
 ### Added
 
+- Help: 20 topics and 21 questions in the app, also found by search. The landing page and `docs/guide/` use the same text.
+- A tour of eight stops on the real screens. It starts from the landing page, Help, or an empty Overview, and ends with "Start my own".
+- First steps on Overview for a new workspace. Each ticks itself off. Settings can hide or show them.
+- Finish a project: a summary, a closing line for the log, and a place under Finished on Projects. Reopen brings it back.
+- Edit a log entry.
+- The desktop app can bring in projects from a copy exported by the demo.
+- A walkthrough with pictures, and a film of it: `npm run demo`.
 - A component lab at the top of `/design/`: change any component's text, state, colour, and size, and copy the call that draws it.
 - Start and Finish on task cards. Steps, linked files, and the next open step show on the card.
 - A line on the timeline for the time now, and "Coming up" under Projects.
@@ -14,6 +21,8 @@
 
 ### Changed
 
+- Empty screens say what belongs there, how to begin in two or three steps, and where to read more. Without a project, they lead to making one.
+- Choosing an empty folder on the desktop opens Overview with the first steps, not an empty Projects screen.
 - Cards follow the original references: stronger colours, rounder corners, a round open button, dark pills, striped progress, and a dark corner with the due date on projects.
 - The timeline shows progress as a gauge, the mix of work as circles, and finished time as stripes. An hour is taller, so cards show their steps.
 - The sample has 26 tasks across two weeks.
@@ -26,6 +35,10 @@
 
 ### Fixed
 
+- Early in the day, the sample's log had an entry from later that morning, above anything you wrote.
+- Starting empty no longer keeps the sample person's name.
+- Settings on the desktop explains when you are looking at the sample, and offers to choose a folder.
+- Messages are in a named region, so screen readers can find them.
 - Names on the map no longer cover each other. One without room shows when you point at its dot.
 - Empty screens show one main button, and say "No tasks yet" where they said "0 of 0 tasks". Empty Notes no longer shows a blank column.
 - High priority has one name everywhere. It was also called Important and priority.

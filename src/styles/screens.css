@@ -17,6 +17,8 @@
 h1.greeting { font: var(--weight-body) var(--text-display)/1 var(--font-display); letter-spacing: var(--track-display); margin-top: var(--space-2); }
 .overview-header { align-items: flex-end; padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
 .overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; padding-bottom: var(--scene-clear); }
+.overview-start { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; padding-bottom: var(--scene-clear); }
+.overview-start > section { display: grid; gap: var(--space-4); min-width: 0; }
 .overview > section { display: grid; gap: var(--space-4); min-width: 0; }
 .overview .section-header { margin-bottom: calc(-1 * var(--space-1)); }
 .figure { display: grid; justify-items: start; gap: var(--space-1); }
@@ -132,7 +134,7 @@ h1.greeting { font: var(--weight-body) var(--text-display)/1 var(--font-display)
 }
 @container workspace (max-width: 560px) {
   .overview-header > div:first-child { width: 100%; }
-  .overview, .project-deck { grid-template-columns: minmax(0, 1fr); }
+  .overview, .overview-start, .project-deck { grid-template-columns: minmax(0, 1fr); }
   .overview-header { align-items: flex-start; }
   .project-header > div:nth-child(2) { flex-basis: calc(100% - var(--space-16)); }
   .composer { flex-wrap: wrap; }

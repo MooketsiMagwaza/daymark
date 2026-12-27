@@ -13,6 +13,8 @@ npm ci
 npm run dev -- --port 4327
 ```
 
+Open `http://127.0.0.1:4327/dashboard/?tour=1` to start with a tour. `npm run build && npm run demo` films the [whole walkthrough](docs/guide/README.md).
+
 **On the desktop.** Same interface, saved as ordinary files in a folder you choose. Needs [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
@@ -20,7 +22,7 @@ npm run desktop          # run it
 npm run desktop:build    # make installers for the system you are on
 ```
 
-Node 22.23.4 or newer. Only Linux has been tried. The desktop app also previews pictures and text files, takes files dragged from a file manager, notices edits made in other apps, and looks for linked files that have moved.
+Node 22.23.4 or newer. The desktop app has been tried on Windows 11, Ubuntu, Fedora, and Arch Linux, not on macOS. The desktop app also previews pictures and text files, takes files dragged from a file manager, notices edits made in other apps, and looks for linked files that have moved.
 
 ## Your files
 
@@ -56,6 +58,7 @@ Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop a
 | `/tasks/`, `/notes/`, `/log/` | The same records from every project |
 | `/map/` | Everything and how it is connected |
 | `/settings/` | Name, appearance, calendars, export and import |
+| `/help/` | How everything works, questions, and the tour |
 | `/design/` | The design system |
 
 Press **?** for shortcuts and **Ctrl/Cmd+K** to search.
@@ -72,6 +75,7 @@ git config core.hooksPath .githooks     # run the first check before each commit
 
 ## Documentation
 
+- [Walkthrough](docs/guide/README.md), [help](docs/guide/HELP.md), [questions](docs/guide/FAQ.md), [what can happen to each record](docs/guide/LIFECYCLE.md)
 - [Work orders](docs/WORK_ORDERS.md): what is done and what comes next
 - [Architecture](docs/ARCHITECTURE.md), [design language](DESIGN.md), [theming](docs/THEMING.md)
 - [The design skill](.claude/skills/daymark-design/SKILL.md): how to build a new screen
