@@ -97,7 +97,6 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--grass` | `#5f9a2f` |
 | `--dusk-top` | `#ffd9a0` |
 | `--dusk` | `#ff9f86` |
-| `--dusk-low` | `#b06a9d` |
 | `--dusk-text` | `#2a1020` |
 | `--evening` | `#3a2759` |
 | `--night` | `#15122a` |

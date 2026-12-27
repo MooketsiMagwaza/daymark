@@ -10,10 +10,11 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/workspace.js` | What a record contains, repair, lookups, changes and undo |
 | `data/seed.js` | Sample projects, dated from today |
 | `data/format.js` | How a workspace looks as files |
+| `data/mindmap.js` | A mind map's branches, layout, and Markdown |
 | `data/calendar.js` | Reads a calendar file into plain events. Loaded only when one is read |
 | `data/browser-store.js`, `data/desktop-store.js` | Saving, in a browser or through the shell |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
-| `screens.js`, `timeline.js`, `board.js`, `map.js`, `landing.js` | Screens |
+| `screens.js`, `timeline.js`, `board.js`, `mindmap.js`, `map.js`, `landing.js` | Screens |
 | `landing-motion.js` | Tells the product home how far it has scrolled. The movement itself is CSS |
 | `help-content.js` | Every word of help: topics, questions, the tour. The app, the landing page, and `docs/guide/` read it |
 | `help.js` | The Help screen, the tour, and the first steps on Overview |
@@ -22,6 +23,7 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `dialogs.js` | Panels, forms, menus, search |
 | `actions.js` | What each `data-action` and form does |
 | `desktop.js` | Bridge to the shell |
+| `mind-edit.js` | Keys, writing, and dragging in a mind map |
 | `drag.js`, `board-drag.js`, `drop.js` | Pointer work on the calendar and the board; files dropped from outside |
 | `markdown.js` | Bold, links, and lists inside a note |
 | `parse.js`, `forms.js`, `overlays.js` | Loose input, validation, dialog mechanics |
@@ -44,7 +46,7 @@ View state (filters, zoom, open folders) lives beside the data in `state` and is
 
 ## Data
 
-`projects`, `tasks`, `notes`, `files`, `boards`, `log`, `calendars`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
+`projects`, `tasks`, `notes`, `files`, `boards`, `mindmaps`, `log`, `calendars`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
 
 | Where | Browser | Desktop |
 | --- | --- | --- |

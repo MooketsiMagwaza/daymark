@@ -68,6 +68,7 @@ Daymark/
   Garden shed/
     project.json        name, tone, dates, tasks, links
     notes/plan.md       readable anywhere
+    mindmaps/*.md       mind maps, as nested lists
     board.canvas        positions and connections
     files/              copies you asked to keep
   .daymark/index.db     search index; can be deleted and rebuilt

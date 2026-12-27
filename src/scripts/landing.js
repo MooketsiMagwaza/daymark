@@ -30,11 +30,11 @@ const lines = {
 const screens = [
   ['timeline', 900, 'Your week, with room to breathe', 'Drag a task to move it. Late work, progress, and planned hours are counted for you, and every number opens what is behind it.'],
   ['board', 900, 'A board for each project', 'You arrange it. Tasks, notes, files, and loose thoughts, with lines between them.'],
-  ['map', 860, 'A map that draws itself', 'Every project at once, from the links and tags you already made.'],
+  ['mindmap', 900, 'Ideas that arrange themselves', 'Type what comes to mind. Turn the branches worth keeping into tasks.'],
 ];
 
 const files = [
-  ['Your folder/', '', 0], ['Garden shed/', 'one folder for each project', 1], ['project.json', 'details, tasks, links', 2], ['notes/Plan.md', 'plain Markdown', 2],
+  ['Your folder/', '', 0], ['Garden shed/', 'one folder for each project', 1], ['project.json', 'details, tasks, links', 2], ['notes/Plan.md', 'plain Markdown', 2], ['mindmaps/Ideas.md', 'ideas, as a list', 2],
   ['board.canvas', 'opens in other canvas apps', 2], ['log.json', 'what happened, and when', 2], ['.daymark/trash/', 'earlier versions, kept', 1],
 ];
 
@@ -55,7 +55,7 @@ export function renderLanding(state, { brand, pathFor, projectHref, base }) {
   const piece = (name, label, options) => `<div class="piece" data-piece="${name}"><span class="piece-from">${label}</span>${card({ size: 'sm', surface: 'paper', ...options })}</div>`;
 
   return `<div class="landing on-daylight" data-landing>
-    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#screens">Screens</a><a class="nav-link" href="#files">Your files</a><a class="nav-link" href="#questions">Questions</a></nav><time class="landing-clock" aria-hidden="true">6:40 AM</time>${enter('md')}</header>
+    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#film">Film</a><a class="nav-link" href="#screens">Screens</a><a class="nav-link" href="#files">Your files</a><a class="nav-link" href="#questions">Questions</a></nav><time class="landing-clock" aria-hidden="true">6:40 AM</time>${enter('md')}</header>
     <main id="main" tabindex="-1">
       <section class="landing-hero" data-progress>
         <h1 tabindex="-1"><span>Give work a</span> <em>place to land.</em></h1>
@@ -82,8 +82,12 @@ export function renderLanding(state, { brand, pathFor, projectHref, base }) {
         ${sample.projects.map(project => { const { completed, tasks } = projectStats(sample, project.id); return `<article class="band ${project.tone}"><div class="band-text"><h2>${safe(project.name)}</h2><p>${lines[project.id]}</p><div class="band-foot">${chip(`${completed} of ${tasks.length} tasks done`)}${textLink('Look inside', projectHref(project.id), `data-route="project" data-record="${project.id}"`)}</div></div>${picture(...objects[project.id])}</article>`; }).join('')}
       </section>
 
+      <section class="landing-film" id="film" aria-labelledby="film-title"><h2 class="landing-title" id="film-title">One shed,<br><em>start to finish.</em></h2>
+        <video controls preload="none" playsinline width="1280" height="800" poster="${base}assets/film/walkthrough.webp" aria-label="Narrated walkthrough of Daymark"><source src="${base}assets/film/walkthrough.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="${base}assets/film/walkthrough.vtt"></video>
+        <p>The real app, from the first idea to the last entry. The voice is synthetic. ${textLink('Read it instead', `${base}docs/walkthrough/`, '')}</p></section>
+
       <section class="landing-screens" id="screens"><h2 class="landing-title">Then sit down<br><em>and do the work.</em></h2>
-        ${screens.map(([name, height, title, text]) => `<figure data-screen="${name}">${picture(`screens/${name}`, name === 'map' ? 1200 : 1440, height, `loading="lazy" data-alt`).replace('alt="" ', `alt="${title}, in the Daymark app" `)}<figcaption><h3>${title}</h3><p>${text}</p></figcaption></figure>`).join('')}</section>
+        ${screens.map(([name, height, title, text]) => `<figure data-screen="${name}"><img src="${base}assets/screens/${name}.webp" width="1440" height="${height}" alt="${title}, in the Daymark app" loading="lazy"><figcaption><h3>${title}</h3><p>${text}</p></figcaption></figure>`).join('')}</section>
 
       <section class="landing-files on-paper" id="files"><div><h2 class="landing-title">Your files<br><em>stay yours.</em></h2><p>The desktop app writes ordinary files in a folder you choose. Read them without Daymark. Copy the folder and you have a backup. What you link is never moved, renamed, or deleted.</p></div>
         <ul class="file-tree" aria-label="What Daymark keeps in your folder">${files.map(([name, note, level]) => `<li style="--level:${level}">${icon(name.endsWith('/') ? 'folder' : 'file', 20)}<code>${name}</code>${note ? `<span>${note}</span>` : ''}</li>`).join('')}</ul></section>

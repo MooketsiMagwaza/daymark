@@ -1,6 +1,6 @@
 # Mind maps
 
-Planned, not built. Asked for by the owner on 2026-12-26. Work order **DM-21**.
+Built on 2026-12-27, under **Mind map** in each project. Asked for by the owner on 2026-12-26. Work order **DM-21**.
 
 A place to think before there is a plan: start from one idea, branch out as fast as you can type, then turn the branches worth keeping into tasks and notes.
 
@@ -15,6 +15,8 @@ A place to think before there is a plan: start from one idea, branch out as fast
 If it ends up needing free placement, it should become part of the board.
 
 ## First version
+
+All of this is built, except what is under [Left for later](#left-for-later).
 
 - Each project gets a **Mind map** tab beside Board, with as many maps as you like.
 - One idea in the middle. Branches go left and right and arrange themselves.
@@ -53,29 +55,23 @@ It stays readable without Daymark, works as an outline in any editor, and is wha
 
 ## Built from
 
-| Need | Already here |
+| Part | File |
 | --- | --- |
-| Branch | `card()` size xs, with a tone |
-| Lines | `edgePath()` from `board.js` |
-| Zoom, scroll, phone layout | The board's surface |
-| Changes and Undo | `commit()` |
-| Reading and writing the file | `data/format.js`, beside notes |
+| Records, moving, layout, and the Markdown file | `src/scripts/data/mindmap.js` |
+| Drawing | `src/scripts/mindmap.js`, with `branch()` from `records.js` |
+| Keys, writing, dragging | `src/scripts/mind-edit.js` |
+| Tests | `tests/mindmap.test.mjs`, and three in `tests/browser.mjs` |
 
-New: a tidy tree layout (about 100 lines, no library), a `mindmaps` table, and one screen module.
+## Choices
 
-## Done when
+- **A side is saved, so nothing jumps.** A new main branch goes to the side with fewer. The file separates the two sides with a line, `---`.
+- **Colors are saved** in the file's first lines as `tones`. Otherwise adding a branch in the middle would recolor the rest.
+- **Enter means two things.** After a new idea it starts the next one, so a list can be typed at full speed. After editing an old one it only saves.
+- **Tab is taken inside the map**, so Shift+Tab leaves it. The help topic says so.
+- **Sizes are worked out from the text**, not measured, so the map can be drawn before the page is shown and laid out in a test.
 
-- Twenty ideas can be entered without touching the mouse.
-- A map of 300 branches redraws within 50 ms.
-- A screen reader hears it as a tree, with level and position.
-- Editing the file in another app updates the open map.
-- The branch, in every state, is in the component lab.
+## Left for later
 
-## Order
-
-1. File format, table, layout, and tests.
-2. Keyboard editing.
-3. Dragging and folding.
-4. Tasks, notes, and board.
-
-Build it after two weeks of real use (DM-01), which will show whether thinking happens in Daymark or on paper.
+- Turning a branch into a whole project.
+- Dropping a file from the desktop onto a branch. Use **Link to…** in its menu.
+- Remembering which branches were folded after closing.

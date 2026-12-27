@@ -16,7 +16,7 @@ Generated from `src/scripts/help-content.js` by `npm run docs:guide`. Do not edi
 
 ### Start a project
 
-A project is one thing you are making. It holds its own tasks, files, board, notes, and log.
+A project is one thing you are making. It holds its own tasks, files, board, mind maps, notes, and log.
 
 1. Select “New project” and name it.
 2. Say what it is for. Add a due date if there is one.
@@ -75,6 +75,17 @@ The board is a surface for arranging a project: tasks, notes, files, and loose c
 3. Drop a card on a day at the bottom to plan it.
 
 A group carries the cards inside it. With the keyboard, arrow keys move a card and Shift with arrow keys resizes it.
+
+### Think in a mind map
+
+A mind map is for getting ideas out before they have a place. It arranges itself while you type.
+
+1. Open a project, choose “Mind map”, and name the idea in the middle.
+2. Press Tab for a branch under the chosen one, and Enter for one beside it.
+3. Press Space to fold a branch. Drag it, or use Alt and the arrow keys, to move it.
+4. From a branch’s ⋯ menu, make it a task or a note. The branches under a task become its steps.
+
+Press Escape to stop writing, and Shift+Tab to leave the map with the keyboard. The desktop app keeps each map as a Markdown list, so any editor can open it.
 
 ### Write notes
 
@@ -171,7 +182,7 @@ Clearing the browser’s site data deletes the demo. Export first if you want to
 One ordinary folder for each project, readable without Daymark.
 
 1. project.json has the details, tasks, and links to files.
-2. notes/ has one Markdown file for each note.
+2. notes/ and mindmaps/ have one Markdown file for each note and map.
 3. board.canvas opens in other JSON Canvas apps. log.json has the log.
 4. .daymark/trash/ keeps earlier versions of anything replaced or removed.
 

@@ -9,7 +9,10 @@ const day = offset => { const date = new Date(); date.setDate(date.getDate() + o
 export const quickHands = page => ({
   say: async () => {},
   click: selector => page.click(selector),
+  look: async () => {},
   type: (selector, text) => page.fill(selector, text),
+  // Keys and words, one after the other.
+  async keys(...parts) { for (const part of parts) await (/^(Tab|Enter|Escape|F2|Arrow\w+)$/.test(part) ? page.keyboard.press(part) : page.keyboard.type(part)); },
   async drag(from, to) {
     await page.mouse.move(...from);
     await page.mouse.down();
@@ -19,7 +22,7 @@ export const quickHands = page => ({
   },
 });
 
-export async function journey(page, origin, { say, click, type, drag } = quickHands(page)) {
+export async function journey(page, origin, { say, look, click, type, keys, drag } = quickHands(page)) {
   const db = () => page.evaluate(() => JSON.parse(localStorage.getItem('daymark.workspace')));
   const calm = () => page.evaluate(() => Promise.allSettled(document.getAnimations().filter(item => item.effect.getComputedTiming().endTime < 5000).map(item => item.finished)).then(() => {}));
   const middle = async selector => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
@@ -32,6 +35,7 @@ export async function journey(page, origin, { say, click, type, drag } = quickHa
   await page.goto(`${origin}/`);
   assert.equal(await page.locator('.story-chapter').count(), 5);
   assert.ok(await page.locator('#questions details').count() >= 6);
+  await look();
 
   await say('Take the tour', 'Eight short stops, on real screens');
   await click('.landing-hero >> text=Take the tour');
@@ -69,10 +73,17 @@ export async function journey(page, origin, { say, click, type, drag } = quickHa
   await click('#dialog summary');
   await type('#dialog [name="steps"]', 'Measure the corner\nMark the door');
   await click('#dialog [type="submit"]');
-  await click('.page-header >> text=New task');
-  await type('#dialog [name="title"]', 'Order the timber');
-  await page.fill('#dialog [name="date"]', '');
-  await click('#dialog [type="submit"]');
+
+  await say('Think it through', 'Type ideas, and they arrange themselves');
+  await open('mindmap');
+  await click('.empty >> text=New mind map');
+  await keys('Garden shed', 'Enter', 'Tab', 'Walls', 'Tab', 'Order the timber', 'Enter', 'Paint them green', 'Escape');
+  await page.focus('#branch-root');
+  await keys('Tab', 'Inside', 'Tab', 'A long bench', 'Enter', 'Hooks for tools', 'Escape');
+  const idea = (await db()).mindmaps[0].items.find(item => item.text === 'Order the timber').id;
+  await click(`#branch-${idea} .branch-text`);
+  await click('.board-tools [data-popover="branch"]');
+  await click('#popover >> text=Make a task');
   assert.deepEqual((await db()).tasks.map(task => task.date), [day(0), '']);
 
   await say('2. Gather', 'Link what you already have');
@@ -182,7 +193,7 @@ export async function journey(page, origin, { say, click, type, drag } = quickHa
   await (await chooser).setFiles({ name: 'daymark.json', mimeType: 'application/json', buffer: copy });
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('daymark.workspace')).projects.length === 1);
   const after = await db();
-  for (const table of ['projects', 'tasks', 'notes', 'files', 'boards', 'log']) assert.deepEqual(after[table], before[table], table);
+  for (const table of ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log']) assert.deepEqual(after[table], before[table], table);
 
   await say('Whenever you are stuck', 'Help has every step, and search finds it');
   await go('help');

@@ -19,15 +19,11 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 | **DM-23** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
 | **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
 
-## Future surfaces
-
-| Work | Priority |
-| --- | --- |
-| **DM-21** Mind maps: type ideas into a tree that arranges itself, then turn branches into tasks and notes. [Plan](product/MINDMAP.md) | P2, after DM-01 |
-
 Not planned: accounts, teams, a server, mail, calls.
 
 ## Done since 0.5.0
+
+DM-21: [mind maps](product/MINDMAP.md), in each project beside the board.
 
 DM-18 and DM-20: the `.deb`, `.rpm`, and AppImage are built on Ubuntu 22.04. The `.deb` installs and opens on Ubuntu 22.04, the `.rpm` on Fedora, and the AppImage opens on Arch.
 

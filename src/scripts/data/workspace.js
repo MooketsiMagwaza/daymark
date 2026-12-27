@@ -1,8 +1,9 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
 import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, today, tones, types } from '../core.js';
+import { tidy } from './mindmap.js';
 
 export const SCHEMA = 2;
-export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'log', 'calendars'];
+export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log', 'calendars'];
 export const repeats = [['', 'Never'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['fortnightly', 'Every two weeks'], ['monthly', 'Every month']];
 export const emptyWorkspace = () => ({ schema: SCHEMA, ...Object.fromEntries(tables.map(name => [name, []])), settings: { ...defaults } });
 
@@ -36,6 +37,10 @@ const shape = {
     const ids = new Set(nodes.map(node => node.id));
     return { ...item, nodes, edges: list(item.edges).filter(edge => edge?.id && ids.has(edge.from) && ids.has(edge.to)) };
   },
+  mindmaps: item => {
+    const seen = new Set();
+    return { ...item, project: text(item.project), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(entry.tone ? { tone: entry.tone } : {}) }))) };
+  },
   log: item => ({ ...item, project: text(item.project), at: Number.isNaN(Date.parse(item.at)) ? new Date(0).toISOString() : item.at, kind: item.kind === 'change' ? 'change' : 'note', text: text(item.text) }),
   calendars: item => ({
     ...item, name: text(item.name, 'Calendar'), url: text(item.url), updated: text(item.updated), hidden: Boolean(item.hidden),
@@ -52,12 +57,13 @@ export function repair(raw) {
     db[name] = list(raw[name]).filter(item => item && typeof item.id === 'string' && item.id && !seen.has(item.id) && seen.add(item.id)).map(shape[name]);
   }
   const ids = new Set(db.projects.map(project => project.id));
-  const orphans = ['tasks', 'notes', 'files', 'log'].flatMap(name => db[name].filter(item => !ids.has(item.project)));
+  const orphans = ['tasks', 'notes', 'files', 'mindmaps', 'log'].flatMap(name => db[name].filter(item => !ids.has(item.project)));
   if (orphans.length) {
     if (!ids.has('recovered')) db.projects.push(shape.projects({ id: 'recovered', name: 'Recovered', key: 'RE', summary: 'Items whose project could not be found.' }));
     for (const item of orphans) item.project = 'recovered';
   }
   db.boards = db.boards.filter(board => ids.has(board.id));
+  clearRefs(db);
   for (const project of db.projects) {
     let next = Math.max(0, ...db.tasks.filter(task => task.project === project.id).map(task => task.number));
     for (const task of db.tasks) if (task.project === project.id && !task.number) task.number = next += 1;
@@ -181,11 +187,18 @@ export function revert(db, changes) {
   }
 }
 
+// A branch whose task, note, or file is gone keeps its words.
+function clearRefs(db) {
+  const known = new Set([['task', db.tasks], ['note', db.notes], ['file', db.files]].flatMap(([kind, items]) => items.map(item => `${kind}:${item.id}`)));
+  for (const map of db.mindmaps) for (const item of map.items) if (item.ref && !known.has(item.ref)) item.ref = '';
+}
+
 export function removeRecord(db, table, id) {
   const ids = new Set([id]);
   if (table === 'files') for (let size = 0; size !== ids.size;) { size = ids.size; db.files.forEach(file => ids.has(file.parent) && ids.add(file.id)); }
   db[table] = db[table].filter(item => !ids.has(item.id));
   for (const task of db.tasks) if (task.links.some(link => ids.has(link))) task.links = task.links.filter(link => !ids.has(link));
+  clearRefs(db);
   for (const board of db.boards) {
     const gone = new Set(board.nodes.filter(node => ids.has(node.ref)).map(node => node.id));
     if (!gone.size) continue;
@@ -197,7 +210,7 @@ export function removeRecord(db, table, id) {
 export function removeProject(db, id) {
   db.projects = db.projects.filter(project => project.id !== id);
   db.boards = db.boards.filter(board => board.id !== id);
-  for (const table of ['tasks', 'notes', 'files', 'log']) db[table] = db[table].filter(item => item.project !== id);
+  for (const table of ['tasks', 'notes', 'files', 'mindmaps', 'log']) db[table] = db[table].filter(item => item.project !== id);
 }
 
 // Closing a project puts it away and keeps the date. Bringing it back clears both.
@@ -209,7 +222,7 @@ export function mergeWorkspace(db, copy) {
   const added = copy.projects.filter(project => !projectOf(db, project.id));
   const ids = new Set(added.map(project => project.id));
   for (const project of added) db.projects.push({ ...project, dir: '', key: db.projects.some(item => item.key === project.key) ? newKey(db, project.name) : project.key });
-  for (const table of ['tasks', 'notes', 'files', 'log']) { const known = new Set(db[table].map(item => item.id)); db[table].push(...copy[table].filter(item => ids.has(item.project) && !known.has(item.id))); }
+  for (const table of ['tasks', 'notes', 'files', 'mindmaps', 'log']) { const known = new Set(db[table].map(item => item.id)); db[table].push(...copy[table].filter(item => ids.has(item.project) && !known.has(item.id))); }
   db.boards.push(...copy.boards.filter(board => ids.has(board.id)));
   return added.length;
 }

@@ -1,10 +1,12 @@
 // How a workspace looks on disk. One ordinary folder per project, readable without Daymark:
 //   <project>/project.json   details, tasks, and links to files
 //   <project>/notes/*.md     notes
+//   <project>/mindmaps/*.md  mind maps, as nested lists
 //   <project>/board.canvas   JSON Canvas 1.0, opens in other apps
 //   <project>/log.json       the log
 //   .daymark/settings.json   preferences
 //   .daymark/calendars.json  events from calendars the person added
+import { markdownToMindmap, mindmapToMarkdown } from './mindmap.js';
 import { SCHEMA, boardOf, find, repair } from './workspace.js';
 
 export const nodeWidth = 208;
@@ -95,6 +97,8 @@ export function toFiles(db, reserved = []) {
       notePaths.set(note.id, path.slice(dir.length + 1));
       files.set(path, { id: `note:${note.id}`, text: noteToMarkdown(note) });
     }
+    const maps = new Set();
+    for (const map of db.mindmaps.filter(item => item.project === project.id)) files.set(`${dir}/mindmaps/${unique(slug(map.title), maps)}.md`, { id: `mindmap:${map.id}`, text: mindmapToMarkdown(map) });
     const own = table => db[table].filter(item => item.project === project.id).map(({ project: owner, ...item }) => item);
     const { dir: folder, ...details } = project;
     files.set(`${dir}/project.json`, { id: `project:${project.id}`, text: `${JSON.stringify({ daymark: SCHEMA, ...details, tasks: own('tasks'), files: own('files') }, null, 2)}\n` });
@@ -133,7 +137,7 @@ function fromCanvas(canvas, notes) {
 
 // `entries` is [{ path, text }]. Files that cannot be read are reported, never overwritten.
 export function fromFiles(entries) {
-  const raw = { projects: [], tasks: [], notes: [], files: [], boards: [], log: [] };
+  const raw = { projects: [], tasks: [], notes: [], files: [], boards: [], mindmaps: [], log: [] };
   const unreadable = [];
   const byPath = new Map(entries.map(entry => [entry.path, entry.text]));
   const json = path => { try { return JSON.parse(byPath.get(path)); } catch { unreadable.push(path); return null; } };
@@ -149,6 +153,7 @@ export function fromFiles(entries) {
     raw.files.push(...own(files));
     if (byPath.has(`${dir}/log.json`)) raw.log.push(...own(json(`${dir}/log.json`)));
     const notes = new Map();
+    for (const entry of entries) if (entry.path.startsWith(`${dir}/mindmaps/`) && /\.md$/i.test(entry.path)) raw.mindmaps.push({ ...markdownToMindmap(entry.text, entry.path), project: project.id });
     for (const entry of entries) {
       if (!entry.path.startsWith(`${dir}/notes/`) || !/\.md$/i.test(entry.path)) continue;
       const note = { ...markdownToNote(entry.text, entry.path), project: project.id };

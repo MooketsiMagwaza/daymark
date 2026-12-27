@@ -1,0 +1,24 @@
+/* The mind map. Places come from data/mindmap.js; this file only says how a branch looks. */
+.mind-frame { position: relative; flex: 1; display: grid; min-height: 480px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.mind-scroll { grid-area: 1 / 1; display: grid; place-content: safe center; min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: var(--space-12); }
+.mind-surface { position: relative; width: var(--w); height: var(--h); zoom: var(--zoom); }
+.mind-lines { position: absolute; inset: 0; pointer-events: none; }
+.mind-lines path { fill: none; stroke: var(--tone-line); stroke-width: 2; stroke-linecap: round; }
+.branch { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: var(--space-2); width: var(--w); min-height: var(--h); padding: 0 var(--space-3); border: 1px solid var(--tone-line); border-radius: var(--radius-sm); background: var(--panel); font-size: var(--text-md); line-height: 20px; cursor: default; user-select: none; transition: left var(--dur-enter) var(--ease), top var(--dur-enter) var(--ease); }
+.branch[data-level="1"] { border-color: transparent; background: var(--tone); color: var(--tone-ink); font-weight: var(--weight-strong); }
+.branch[data-level="0"] { justify-content: center; border: 0; border-radius: var(--radius-lg); background: var(--inverse); color: var(--inverse-text); font-size: var(--text-xl); font-weight: var(--weight-strong); line-height: 28px; text-align: center; }
+.branch-text { flex: 1; display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); }
+.branch[data-done] .branch-text { text-decoration: line-through; }
+.branch:hover { box-shadow: var(--shadow-1); }
+.branch:is(:focus-visible, .is-target) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.branch[aria-selected="true"]:not(:focus-visible) { outline: 1px solid var(--control-line); outline-offset: 2px; }
+.branch.drag-source { z-index: calc(var(--z-raised) + 1); box-shadow: var(--shadow-3); transition: none; pointer-events: none; }
+.branch input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; user-select: text; }
+.branch:has(input) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.branch-fold { position: absolute; z-index: var(--z-raised); top: 50%; left: calc(100% + var(--space-1)); display: grid; place-items: center; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-1); border: 1px solid var(--control-line); border-radius: var(--radius-full); background: var(--panel); color: var(--text); font-size: var(--text-2xs); font-weight: var(--weight-strong); line-height: 1; translate: 0 -50%; opacity: 0; }
+.branch[data-side="left"] .branch-fold { left: auto; right: calc(100% + var(--space-1)); }
+.branch:is(:hover, :focus-within, [aria-selected="true"], [aria-expanded="false"]) > .branch-fold { opacity: 1; }
+.mind-frame > .mind-hint { grid-area: 1 / 1; align-self: end; justify-self: start; margin: var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--panel); color: var(--muted); font-size: var(--text-xs); pointer-events: none; }
+.shell[data-view="mindmap"] .content { min-height: 100dvh; }
+@media (pointer: coarse) { .branch-fold { opacity: 1; min-width: var(--space-6); height: var(--space-6); } .mind-hint { display: none; } }
+@media (max-width: 860px) { .mind-hint { display: none; } .mind-frame { min-height: 56dvh; } }

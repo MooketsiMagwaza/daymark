@@ -42,7 +42,7 @@ test('selected items, tones, and accents meet 4.5:1', () => {
 test('field outlines meet 3:1', () => {
   for (const [mode, roles] of Object.entries(modes)) assert.ok(contrast(roles['--control-line'], roles['--panel']) >= 3, mode);
 });
-const views = ['tasks', 'files', 'board', 'notes', 'log'];
+const views = ['tasks', 'files', 'board', 'mindmap', 'notes', 'log'];
 const screens = ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'map', 'log', 'settings', 'help', 'welcome'];
 const render = (db, route, patch = {}) => createViews(Object.assign(createState(db, route), patch), '/').renderPage();
 
@@ -129,4 +129,16 @@ test('every document is in the build docs, or left out by name', () => {
   assert.equal(new Set(docsPages.map(page => page.slug)).size, docsPages.length);
   const files = readdirSync('docs', { recursive: true }).filter(name => name.endsWith('.md')).map(name => `docs/${name.replaceAll('\\', '/')}`);
   assert.deepEqual(files.filter(file => !docsPages.some(page => page.file === file) && !leftOut.some(path => file === path || (path.endsWith('/') && file.startsWith(path)))), []);
+});
+test('every step of the film has words, and no words are left over', async () => {
+  const { narration } = await import('../scripts/narration.mjs');
+  const steps = [...readFileSync('tests/journey.mjs', 'utf8').matchAll(/await say\('([^']+)'/g)].map(match => match[1]);
+  assert.deepEqual(Object.keys(narration), steps);
+});
+test('every line on a sample board joins two cards that are there', () => {
+  for (const board of createSample().boards) {
+    const ids = new Set(board.nodes.map(node => node.id));
+    assert.ok(board.edges.length, board.id);
+    for (const edge of board.edges) assert.ok(ids.has(edge.from) && ids.has(edge.to), `${board.id}: ${edge.id}`);
+  }
 });

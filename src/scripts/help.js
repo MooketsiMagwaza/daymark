@@ -55,7 +55,7 @@ export function renderHelp(state, { pathFor, projectHref }) {
     if (!where) return '';
     const [route, view] = where;
     if (route !== 'project') return textLink(`Open ${routeLabels[route]}`, pathFor(route), `data-route="${route}"`);
-    return project ? textLink(`Open ${title.includes('board') ? 'a board' : 'a project’s files'}`, projectHref(project.id, view), `data-route="project" data-record="${safe(project.id)}" data-view="${view}"`) : '';
+    return project ? textLink(`Open ${({ board: 'a board', mindmap: 'a mind map', files: 'a project’s files' })[view]}`, projectHref(project.id, view), `data-route="project" data-record="${safe(project.id)}" data-view="${view}"`) : '';
   };
   const topic = item => disclosure(item.title, `<p>${item.text}</p><ol class="steps-list">${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>${item.more ? `<p>${item.more}</p>` : ''}${link(item)}`, { id: `help-${item.id}`, open: state.topic === item.id });
   const stage = (item, index) => row({ title: `${index + 1}. ${item.title}`, caption: item.text, className: 'row-wrap', lead: emblem(item.glyph, { size: 'sm' }), attrs: `data-action="help" data-value="${item.topic}"` });

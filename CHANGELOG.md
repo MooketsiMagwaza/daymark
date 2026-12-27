@@ -4,6 +4,8 @@
 
 ### Added
 
+- A narrated film of one project from start to finish, on the product home, with captions.
+- Mind maps in every project. Type ideas with Tab and Enter, and they arrange themselves. Turn a branch into a task with steps, a note, or cards on the board. Saved as Markdown lists.
 - Build docs at `/docs/`: how Daymark is designed, built, tested, and released, with search. They show the project's own Markdown.
 - Guides for setting up, common changes, testing, and releasing.
 - Help: 20 topics and 21 questions in the app, also found by search. The landing page and `docs/guide/` use the same text.
@@ -17,7 +19,6 @@
 - Start and Finish on task cards. Steps, linked files, and the next open step show on the card.
 - A line on the timeline for the time now, and "Coming up" under Projects.
 - A setting that turns off single-letter shortcuts, for screen readers and dictation.
-- A plan for mind maps, a future surface: `docs/product/MINDMAP.md`.
 - A Windows installer, tried on Windows 11.
 - Containers that build the Windows and Linux installers: `scripts/release/build.sh`. The Linux packages now also run on Ubuntu 22.04.
 

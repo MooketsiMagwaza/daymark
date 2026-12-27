@@ -19,6 +19,7 @@ ENGINE=firefox WORKERS=3 npm run test:browser
 FULL=1 npm run test:browser      # full messages for failures
 ```
 
+- Run Firefox with `WORKERS=2` at most. With three pages at once, Playwright's Firefox sometimes closes itself partway through.
 - Run Firefox alone. Its tests have timed out when other work shared the machine, then passed by themselves.
 - The desktop tests here use a stand-in for the Rust side. The real file handling is tested in Rust.
 - `settled(page)` waits for entrances to finish. Use it before measuring where something is.

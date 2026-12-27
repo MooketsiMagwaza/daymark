@@ -176,12 +176,14 @@ pub fn read(root: &Path) -> io::Result<Vec<TextFile>> {
         for file in ["project.json", "log.json", "board.canvas"] {
             take(folder.join(file), format!("{name}/{file}"))?;
         }
-        let mut notes: Vec<_> = fs::read_dir(folder.join("notes")).into_iter().flatten().filter_map(Result::ok).collect();
-        notes.sort_by_key(|entry| entry.file_name());
-        for note in notes {
-            let Ok(file) = note.file_name().into_string() else { continue };
-            if !file.starts_with('.') && file.to_lowercase().ends_with(".md") {
-                take(note.path(), format!("{name}/notes/{file}"))?;
+        for kind in ["notes", "mindmaps"] {
+            let mut pages: Vec<_> = fs::read_dir(folder.join(kind)).into_iter().flatten().filter_map(Result::ok).collect();
+            pages.sort_by_key(|entry| entry.file_name());
+            for page in pages {
+                let Ok(file) = page.file_name().into_string() else { continue };
+                if !file.starts_with('.') && file.to_lowercase().ends_with(".md") {
+                    take(page.path(), format!("{name}/{kind}/{file}"))?;
+                }
             }
         }
     }
@@ -351,12 +353,12 @@ mod tests {
     #[test]
     fn writes_and_reads_back() {
         let root = tempfile::tempdir().unwrap();
-        apply(root.path(), &[write("Shed/project.json", "{}", None), write("Shed/notes/Plan.md", "# Plan", None), write(".daymark/settings.json", "{}", None)]).unwrap();
+        apply(root.path(), &[write("Shed/project.json", "{}", None), write("Shed/notes/Plan.md", "# Plan", None), write("Shed/mindmaps/Ideas.md", "# Ideas", None), write(".daymark/settings.json", "{}", None)]).unwrap();
         fs::create_dir(root.path().join("Not a project")).unwrap();
         fs::write(root.path().join("Not a project/notes.md"), "mine").unwrap();
         let paths: Vec<_> = read(root.path()).unwrap().into_iter().map(|file| file.path).collect();
-        assert_eq!(paths, [".daymark/settings.json", "Shed/project.json", "Shed/notes/Plan.md"]);
-        assert_eq!(fs::read_dir(root.path().join("Shed")).unwrap().count(), 2, "no temporary files are left");
+        assert_eq!(paths, [".daymark/settings.json", "Shed/project.json", "Shed/notes/Plan.md", "Shed/mindmaps/Ideas.md"]);
+        assert_eq!(fs::read_dir(root.path().join("Shed")).unwrap().count(), 3, "no temporary files are left");
     }
 
     #[test]

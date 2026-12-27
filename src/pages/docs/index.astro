@@ -33,7 +33,7 @@ const starts = [
 ---
 <Docs title="How we build" description="How Daymark is designed, built, tested, and released.">
   <div class="docs-home">
-    <header><h1>How we build <em>Daymark.</em></h1><p>Plain JavaScript, plain CSS, and files you can read. This is how the parts fit, and how to change them without breaking a promise.</p><div class="actions" set:html={button('Set up', { variant: 'primary', trailing: 'right', href: url('setup') }) + button('See the design system', { href: `${base}design/` })} /></header>
+    <header><img class="docs-toolbox" src={`${base}assets/toolbox.webp`} width="760" height="764" alt=""><h1>How we build <em>Daymark.</em></h1><p>Plain JavaScript, plain CSS, and files you can read. This is how the parts fit, and how to change them without breaking a promise.</p><div class="actions" set:html={button('Set up', { variant: 'primary', trailing: 'right', href: url('setup') }) + button('See the design system', { href: `${base}design/` })} /></header>
 
     <section aria-labelledby="start"><h2 id="start">Start here</h2><div class="card-grid" set:html={starts.map(([slug, title, note, glyph]) => card({ title, note, glyph, href: url(slug), open: ' ', heading: 'h3', size: 'md' })).join('')} /></section>
 

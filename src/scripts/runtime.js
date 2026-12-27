@@ -82,7 +82,7 @@ export function currentRoute() {
   return Object.hasOwn(routeLabels, requested) ? requested : state.desktop ? 'dashboard' : 'home';
 }
 const query = () => { const params = new URLSearchParams(location.search); return { record: params.get('id') || undefined, view: params.get('view') || undefined }; };
-const views = ['tasks', 'files', 'board', 'notes', 'log'];
+const views = ['tasks', 'files', 'board', 'mindmap', 'notes', 'log'];
 let onShow = () => {};
 export const whenShown = callback => { onShow = callback; };
 
@@ -92,7 +92,7 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
   Object.assign(state, { route, mobileNav: false });
   if (route === 'notes' && record) state.noteId = record;
   if (route === 'help') state.topic = record || '';
-  if (route === 'project') { if (record !== state.projectId) state.fileId = ''; Object.assign(state, { projectId: record || state.projectId, view: views.includes(view) ? view : 'tasks' }); }
+  if (route === 'project') { if (record !== state.projectId) Object.assign(state, { fileId: '', branch: '', mindId: '' }); state.mindEdit = null; Object.assign(state, { projectId: record || state.projectId, view: views.includes(view) ? view : 'tasks' }); }
   render();
   const main = app.querySelector('#main');
   if (before !== `${state.route}|${state.projectId}|${state.view}`) {

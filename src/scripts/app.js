@@ -10,11 +10,12 @@ import { finishDrag, isDragging, keyboardSlot, setupDrag } from './drag.js';
 import { finishBoardDrag, isBoardDragging, setupBoardDrag } from './board-drag.js';
 import { grid } from './board.js';
 import { sizeOf } from './data/format.js';
-import { announce, closePopover, dialogOpener, isDialogOpen, popoverAnchor } from './overlays.js';
+import { announce, closeDialog, closePopover, dialogOpener, isDialogOpen, popoverAnchor } from './overlays.js';
 import { app, base, navigate, openAddress, openFile, persist, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
 import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
 import { actions, addBlock, addFiles, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, previewBlock, saveNote, schedule, submit, toggleMark, typeText } from './actions.js';
 import { desktop } from './desktop.js';
+import { centerMap, mindKey, setupMindmap } from './mind-edit.js';
 import { tourSteps } from './help.js';
 import { moveLanding } from './landing-motion.js';
 
@@ -51,6 +52,7 @@ document.addEventListener('click', event => {
   const source = inPopover ? popoverAnchor() || control : control.closest('#dialog') ? dialogOpener() || control : control;
   if (control.dataset.popover) { openFor(control.dataset.popover, control, id); return; }
   if (inPopover) closePopover(false);
+  if (control.dataset.mindmap) { event.preventDefault(); closeDialog({ returnFocus: false }); navigate('project', { record, view: 'mindmap' }); setView({ mindId: control.dataset.mindmap, branch: '' }); centerMap(); return; }
   if (metric) openMetric(metric, value, source);
   else if (map) { if (openMapItem(map, control) === 'file') openFile(map); }
   else if (tree) selectFile(tree);
@@ -103,6 +105,7 @@ document.addEventListener('change', event => {
   if (target.form?.id === 'note-form') { saveNote(target.form); render(); }
   if (target.form?.id === 'task-form' && target.name === 'date') checkField(target.form.elements.time);
   if (target.dataset.change === 'project') setView({ project: target.value });
+  if (target.dataset.change === 'mindmap') { setView({ mindId: target.value, branch: '', folded: {} }); centerMap(); }
   if (target.dataset.change === 'setting') preference(target.name, target.checked);
   if (target.dataset.change === 'checklist') {
     const checklist = structuredClone(task(target.dataset.id).checklist);
@@ -131,6 +134,7 @@ document.addEventListener('keydown', event => {
   if (command && key.toLowerCase() === 'k') { event.preventDefault(); openSearch(document.activeElement); return; }
   if (command && key === 'Enter' && target.form) { event.preventDefault(); target.form.requestSubmit(); return; }
   if (command && key.toLowerCase() === 'z' && !event.shiftKey && !typing) { event.preventDefault(); undoLast(); return; }
+  if (mindKey(event)) return;
   if (key === 'Escape') {
     if (isDragging()) finishDrag(false);
     else if (isBoardDragging()) finishBoardDrag(false);
@@ -217,9 +221,11 @@ document.addEventListener('keydown', event => {
 /* ---------- Start ---------- */
 
 setupDrag({ findTask: task, onMove: moveTask });
+setupMindmap();
 setupBoardDrag(currentBoard, { move: moveNode, connect, schedule, place, cancel: render });
 whenShown(({ route, record }) => {
   if (route === 'home') moveLanding();
+  if (state.view === 'mindmap') centerMap();
   if (route === 'tasks' && record && task(record)) openTask(task(record)); });
 matchMedia('(max-width: 860px)').addEventListener('change', () => { if (state.mobileNav) setView({ mobileNav: false }); });
 document.addEventListener('visibilitychange', () => {

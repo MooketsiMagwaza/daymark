@@ -47,9 +47,11 @@
 
 .docs-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); max-width: 1080px; margin: 0 auto; }
 .docs-home > header { display: grid; justify-items: start; gap: var(--space-6); }
+.docs-home > header { position: relative; }
+.docs-toolbox { position: absolute; right: 0; top: 50%; width: 36%; height: auto; translate: 0 -50%; }
 .docs-home h1 { max-width: 12ch; font-size: var(--text-giant); line-height: .95; letter-spacing: var(--track-giant); overflow-wrap: normal; }
 .docs-home h1 em { font-family: var(--font-display); font-weight: var(--weight-body); letter-spacing: var(--track-display); }
-.docs-home > header p { max-width: 52ch; color: var(--muted); font-size: var(--text-xl); }
+.docs-home > header p { max-width: 44ch; color: var(--muted); font-size: var(--text-xl); }
 .docs-home h2 { margin-bottom: var(--space-2); font-size: var(--text-2xl); }
 .docs-home h2 + p { margin-bottom: var(--space-6); color: var(--muted); font-size: var(--text-lg); }
 .docs-home h2 + :is(div, dl, ul) { margin-top: var(--space-5); }
@@ -96,6 +98,7 @@
   .docs > .mobile-bar { display: grid; }
   .docs > main { padding-top: var(--space-6); }
   .docs-home { gap: var(--space-16); }
+  .docs-toolbox { position: static; width: min(240px, 60%); translate: none; }
   .docs-homes { grid-template-columns: 1fr; }
   .docs-homes > .docs-shared { margin: calc(-1 * var(--space-3)) var(--space-4); }
   .docs-homes > div:last-child { padding-left: var(--space-6); }

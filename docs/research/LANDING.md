@@ -38,7 +38,7 @@ Its largest type was 86 px and most of it was under 16 px. Every section was the
 | Type as the picture | Up to 208 px. The sans states, the serif italic answers |
 | Color between chapters | Sky, night, paper, green when the task is done, then one color for each project |
 | Few words | One sentence for each step |
-| The real thing | Photographs of the app, made by `npm run shots` |
+| The real thing | A film of one whole project, and photographs of the app. Both are made from the real screens |
 
 ## What we left out
 

@@ -33,6 +33,7 @@ Your folder/
   Garden shed/
     project.json     details, tasks, links to files
     notes/Plan.md    notes, as Markdown
+    mindmaps/*.md    mind maps, as nested lists
     board.canvas     the board, as JSON Canvas
     log.json         the log
     files/           copies you asked to keep
@@ -54,7 +55,7 @@ Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop a
 | `/` | Product home |
 | `/docs/` | How Daymark is built |
 | `/dashboard/` | Overview: today, across projects |
-| `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, notes, and log |
+| `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, mind maps, notes, and log |
 | `/timeline/` | A week or a day, 7 AM to 11 PM. Drag to reschedule |
 | `/tasks/`, `/notes/`, `/log/` | The same records from every project |
 | `/map/` | Everything and how it is connected |

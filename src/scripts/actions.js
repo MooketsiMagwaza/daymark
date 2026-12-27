@@ -1,18 +1,20 @@
 // What each data-action does. The name in the markup is the name here.
-import { artworks, defaults, friendlyDate, friendlyTime, newId, today } from './core.js';
+import { artworks, defaults, friendlyDate, friendlyTime, newId, plural, today } from './core.js';
 import { activeProjects, boardOf, cleanTags, closeProject, emptyWorkspace, find, finishTask, logChange, mergeWorkspace, newKey, nextDate, nextNumber, projectOf, removeProject, removeRecord, reopenProject, repair, tables } from './data/workspace.js';
 import { tourSteps } from './help.js';
 import { createSample, sampleName } from './data/seed.js';
 import { freeSpot, membersOf, resolveNode, zooms } from './board.js';
 import { readCalendar } from './data/calendar.js';
-import { canvasColor, canvasTone, groupSize } from './data/format.js';
+import { canvasColor, canvasTone, groupSize, sizeOf } from './data/format.js';
 import { changeSpan } from './timeline.js';
 import { calendarUrl } from './forms.js';
 import { parseDuration, parseTime, parseUrl } from './parse.js';
 import { closeDialog, isDialogOpen, toast } from './overlays.js';
 import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
-import { draftKey, freeTime, likelyProject, openCalendarForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
+import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
 import { desktop } from './desktop.js';
+import { under } from './data/mindmap.js';
+import { addBranch, centerMap, change as changeMap, current as currentMap, editBranch, focusBranch, foldBranch, removeBranch, shiftBranch } from './mind-edit.js';
 import { formatted } from './markdown.js';
 
 const get = (table, id) => find(state.db, table, id);
@@ -31,6 +33,7 @@ export function moveTask(task, date, time) {
   patchTask(task.id, { date, time }, `Moved to ${friendlyDate(date)} at ${friendlyTime(time)}`);
   document.getElementById(`event-${task.id}`)?.classList.add('placed');
 }
+const branchOf = id => currentMap().items.find(item => item.id === id);
 const setPreference = (key, value) => { state.db.settings[key] = value; persist(); render(); };
 export const preference = setPreference;
 
@@ -205,6 +208,62 @@ export const actions = {
     app.querySelector('.note-title')?.focus();
   },
   'note-block': (control, value) => addBlock(control.form, value),
+  'new-mindmap'() {
+    const map = { id: newId(), project: state.projectId, title: 'New mind map', items: [] };
+    commit(null, db => db.mindmaps.push(map));
+    setView({ mindId: map.id, branch: '', folded: {} });
+    centerMap();
+    editBranch('');
+  },
+  'delete-mindmap'(control, value, id) { commit('Mind map deleted', db => removeRecord(db, 'mindmaps', id)); setView({ mindId: '', branch: '' }); },
+  'rename-mindmap': () => { focusBranch(''); editBranch(''); },
+  'branch-add': (control, value) => addBranch(value === 'beside'),
+  'branch-fold': (control, value, id) => foldBranch(id || state.branch),
+  'branch-edit': (control, value, id) => { focusBranch(id); editBranch(id); },
+  'branch-shift': (control, value, id) => shiftBranch(value, id),
+  'branch-remove': (control, value, id) => removeBranch(id),
+  // The branches under it become its steps. The branch stays and follows the task.
+  'branch-task'(control, value, id) {
+    const map = currentMap();
+    const steps = under(map, id).filter(item => item.text).map(item => ({ label: item.text, done: false }));
+    const task = { ...blankTask(), id: newId(), project: map.project, number: nextNumber(state.db, map.project), title: branchOf(id).text.slice(0, 90), checklist: steps };
+    commit(steps.length ? `Task made, with ${plural(steps.length, 'step')}` : 'Task made', db => { db.tasks.push(task); find(db, 'mindmaps', map.id).items.find(item => item.id === id).ref = `task:${task.id}`; });
+    focusBranch(id);
+  },
+  'branch-note'(control, value, id) {
+    const map = currentMap();
+    const { depth, text } = branchOf(id);
+    const list = under(map, id).map(item => `${'  '.repeat(item.depth - depth - 1)}- ${item.text}`).join('\n');
+    const note = { id: newId(), project: map.project, title: text, tags: [], blocks: [{ type: 'text', text: list }] };
+    commit('Note made', db => { db.notes.unshift(note); find(db, 'mindmaps', map.id).items.find(item => item.id === id).ref = `note:${note.id}`; });
+    focusBranch(id);
+  },
+  'branch-open'(control, value, id, source) {
+    const [kind, ref] = branchOf(id).ref.split(/:(.*)/s);
+    if (kind === 'task') openTask(get('tasks', ref), source); else if (kind === 'note') navigate('notes', { record: ref }); else openFile(ref);
+  },
+  'branch-link': (control, value, id, source) => openBranchForm(currentMap(), id, source),
+  'branch-unlink': (control, value, id) => { changeMap('Link removed. The record is still there', map => { map.items.find(item => item.id === id).ref = ''; }); focusBranch(id); },
+  // A branch and everything on it, laid out from left to right below what is on the board.
+  'branch-board'(control, value, id) {
+    const map = currentMap();
+    const picked = id ? [branchOf(id), ...under(map, id)] : [{ id: '', depth: 0, text: map.title, ref: '' }, ...map.items];
+    commit('Put on the board', db => {
+      const board = ensureBoard(db, map.project);
+      const top = Math.max(0, ...board.nodes.map(node => node.y + sizeOf(node).h)) + 48;
+      const path = [];
+      let line = 0;
+      picked.forEach((item, index) => {
+        const level = item.depth - picked[0].depth;
+        const [kind, ref] = item.ref.split(/:(.*)/s);
+        let node = item.ref && board.nodes.find(entry => entry.ref === ref);
+        if (index && level <= picked[index - 1].depth - picked[0].depth) line += 1;
+        if (!node) { node = { id: newId(), kind: item.ref ? kind : 'text', ref: ref || '', text: item.ref ? '' : item.text, x: 48 + level * 288, y: top + line * 128 }; board.nodes.push(node); }
+        path[level] = node;
+        if (level && !board.edges.some(edge => edge.from === path[level - 1].id && edge.to === node.id)) board.edges.push({ id: newId(), from: path[level - 1].id, to: node.id });
+      });
+    });
+  },
   'edit-tags': (control, value, id, source) => openTagForm(get('notes', id), source),
   'note-task': (control, value, id, source) => taskFor(id, get('notes', id).title || 'this note', source),
   'note-to-board': (control, value, id) => place('note', id, null, get('notes', id).project),
@@ -488,6 +547,7 @@ export const submit = {
     if (!read) return;
     commit(`Added ${calendar.name || read.name || 'calendar'}`, db => db.calendars.push({ ...calendar, name: calendar.name || read.name || new URL(calendar.url).hostname, events: read.events, updated: new Date().toISOString() }));
   },
+  'branch-form'(form, values) { closeDialog(); changeMap('Linked', map => { map.items.find(item => item.id === form.dataset.id).ref = values.to; }); focusBranch(form.dataset.id); },
   'connect-form'(form, values) { closeDialog(); connect(form.dataset.id, values.to); },
   'entry-form'(form, values) {
     const text = values.text.trim();

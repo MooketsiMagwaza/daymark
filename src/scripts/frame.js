@@ -9,7 +9,7 @@ import { avatar, button, iconButton, kbd } from './ui.js';
 // `db` is saved. Everything else is how the person is looking at it right now.
 export const createState = (db, route = 'dashboard') => ({
   db, route, desktop: null, projectId: '', view: 'tasks', noteId: '', fileId: '', openFolders: {}, folders: {},
-  period: 'today', filter: 'all', project: '', taskMode: 'list', logKind: 'all', zoom: 1, mapHidden: [],
+  period: 'today', filter: 'all', project: '', taskMode: 'list', logKind: 'all', zoom: 1, mapHidden: [], mindId: '', branch: '', folded: {}, mindEdit: null,
   week: 0, day: 0, scheduleView: isWeekend(today) ? 'full' : 'workweek', timelineMode: 'cards', timelineDensity: 'regular', timelineQuery: '', timelineType: 'all', timelineArchive: false, priorityOnly: false,
   mobileNav: false, drafts: {}, missing: new Set(), preview: null, topic: '', tour: -1,
 });

@@ -6,6 +6,16 @@ import { formatDuration, formatSize } from './parse.js';
 
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
 export const more = (kind, id, name, { size = 'sm' } = {}) => iconButton(`Actions for ${name}`, 'more', { size, attrs: `data-popover="${kind}" data-id="${safe(id)}" aria-haspopup="menu" aria-expanded="false"` });
+// One idea on a mind map. `place` is where the layout put it; `record` is the task, note, or file it became.
+export function branch({ id, text, level, tone = '', record, kind, place, at = 1, of = 1, folded = false, below = 0, left = false, selected = false, editing = null }) {
+  const done = kind === 'task' && record?.status === 'done';
+  const mark = record ? icon(done ? 'check' : { task: 'task', note: 'doc', file: record.kind === 'link' ? 'globe' : 'file' }[kind], 14) : '';
+  const says = record ? `<span class="sr-only">, ${done ? 'finished task' : { task: 'task', note: 'note', file: 'file' }[kind]}</span>` : '';
+  return `<div class="branch ${tone}" role="treeitem" id="branch-${safe(id || 'root')}" data-branch="${safe(id)}" data-level="${level}" data-side="${level ? left ? 'left' : 'right' : 'middle'}" data-parent="${safe(place.parent?.id || '')}" data-context="${id ? 'branch' : 'mindmap'}" data-id="${safe(id || place.map || '')}" ${done ? 'data-done' : ''}
+    tabindex="${selected && !editing ? 0 : -1}" aria-level="${level + 1}" aria-posinset="${at}" aria-setsize="${of}" aria-selected="${selected}" ${below ? `aria-expanded="${!folded}"` : ''} style="--x:${place.x}px;--y:${place.y}px;--w:${place.w}px;--h:${place.h}px;--lines:${place.lines}">
+    ${editing ? `<input id="branch-input-${editing.key}" value="${safe(editing.text)}" aria-label="${id ? 'Idea' : 'Idea in the middle'}" placeholder="New idea" maxlength="200" autocomplete="off">` : `${mark}<span class="branch-text">${safe(text || 'Untitled')}</span>${says}`}
+    ${below ? `<button type="button" class="branch-fold" tabindex="-1" data-action="branch-fold" data-id="${safe(id)}" aria-label="${folded ? `Open ${below} below` : 'Fold'}" title="${folded ? 'Open' : 'Fold'}">${folded ? below : icon('minus', 14)}</button>` : ''}</div>`;
+}
 const highPriority = `${icon('flag', 14)}<span class="sr-only">High priority</span>`;
 const time = task => `<time ${task.date ? `datetime="${safe(task.date)}T${safe(task.time)}"` : ''}>${scheduleLabel(task)}</time>`;
 export const repeatLabel = task => repeats.find(([key]) => key === task.repeat)?.[1] || '';

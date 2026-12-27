@@ -98,7 +98,11 @@
 .band .text-link { color: inherit; font-size: var(--text-lg); }
 .band > img { width: 118%; max-width: none; height: auto; }
 
-/* The app itself, in the dark it is used in. */
+/* The film, then the app itself, in the dark it is used in. */
+.landing-film { position: relative; display: grid; gap: var(--space-10); padding: var(--space-section) var(--edge) 0; background: var(--night); color: var(--night-text); }
+.landing-film video { display: block; width: 100%; height: auto; border-radius: var(--radius-xl); background: var(--evening); }
+.landing-film p { max-width: 60ch; color: var(--night-muted); font-size: var(--text-lg); }
+.landing-film .text-link { color: var(--night-text); }
 .landing-screens { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24) var(--space-8); padding: var(--space-section) var(--edge); background: var(--night); color: var(--night-text); }
 .landing-screens > .landing-title, .landing-screens > figure:first-of-type { grid-column: 1 / -1; }
 .landing-screens figure { display: grid; align-content: start; gap: var(--space-6); margin: 0; }
@@ -107,7 +111,6 @@
 .landing-screens figure:first-of-type figcaption { grid-template-columns: 1fr 1fr; }
 .landing-screens h3 { font-size: var(--text-2xl); letter-spacing: var(--track-heading); }
 .landing-screens figcaption p { max-width: 52ch; color: var(--night-muted); font-size: var(--text-lg); }
-.landing-screens [data-screen="map"] img { aspect-ratio: 1440 / 900; object-fit: cover; object-position: right center; }
 
 /* Late afternoon: files, then what is left out. */
 .landing-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-16); padding: var(--space-section) var(--edge); }
@@ -116,14 +119,15 @@
 .file-tree li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0 var(--space-3) calc(var(--level) * var(--space-10)); border-bottom: 1px solid var(--line); font-size: var(--text-lg); }
 .file-tree code { font-family: var(--font-code); font-weight: var(--weight-strong); }
 .file-tree span { margin-left: auto; color: var(--muted); font-size: var(--text-sm); }
-.landing-without { padding: var(--space-section) var(--edge); background: linear-gradient(var(--dusk-top), var(--dusk) 70%, var(--dusk-low)) var(--dusk); color: var(--dusk-text); }
+.landing-without { position: relative; isolation: isolate; padding: var(--space-section) var(--edge) var(--space-field); background: linear-gradient(var(--dusk-top), var(--dusk) 60%) var(--dusk); color: var(--dusk-text); }
+.landing-without::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: clamp(320px, 40vw, 720px); background: url('/assets/hills-dusk.webp') center bottom / cover no-repeat; mask-image: linear-gradient(transparent, black 45%); }
 .landing-without ul { margin: 0; padding: 0; list-style: none; }
 .landing-without li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-8); padding: var(--space-4) 0; border-bottom: 2px solid currentColor; }
 .landing-without strong { font-size: var(--text-hero); line-height: .95; letter-spacing: var(--track-giant); }
 .landing-without span { font-size: var(--text-xl); }
 
 /* Night. The same hills, and everything where it was left. */
-.landing-evening { color-scheme: dark; --text: var(--night-text); --muted: var(--night-muted); --line: var(--night-line); --link: var(--accent); --focus: var(--accent); --panel: var(--evening); --hover: var(--night); --control-line: var(--night-muted); background: linear-gradient(var(--dusk-low), var(--evening) 45vh, var(--night)) var(--evening); color: var(--text); }
+.landing-evening { color-scheme: dark; --text: var(--night-text); --muted: var(--night-muted); --line: var(--night-line); --link: var(--accent); --focus: var(--accent); --panel: var(--evening); --hover: var(--night); --control-line: var(--night-muted); background: linear-gradient(var(--evening), var(--night)) var(--evening); color: var(--text); }
 .landing-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-16); padding: calc(var(--space-section) * 1.4) var(--edge) var(--space-section); }
 .landing-questions .landing-title { margin-bottom: var(--space-6); }
 .landing-questions .faq summary { padding-block: var(--space-3); font-size: var(--text-xl); }
@@ -131,9 +135,10 @@
 .landing-close { justify-content: center; gap: var(--space-8); padding: var(--space-16) var(--gutter) var(--space-field); }
 .landing-close h2 { font-size: var(--text-giant); line-height: 1; letter-spacing: var(--track-giant); }
 .landing-close .landing-actions { justify-content: center; }
-.landing-close .landing-object, .landing-close .landing-field::after { filter: brightness(.42) saturate(.7); }
+.landing-close .landing-object { filter: brightness(.5) saturate(.75); }
+.landing-close .landing-field::after { height: calc(var(--hills) * 3.2); background: url('/assets/hills-night.webp') center bottom / cover no-repeat; mask-image: linear-gradient(transparent, black 45%); }
 .landing-close .landing-object { translate: -50%; }
-.landing-moon { left: 80%; top: 6%; width: clamp(56px, 7vw, 110px); background: var(--moon); }
+.landing-moon { z-index: var(--z-raised); left: 80%; top: 6%; width: clamp(56px, 7vw, 110px); background: var(--moon); }
 .landing-footer { display: grid; grid-template-columns: 1fr auto auto; gap: var(--space-10) var(--space-16); padding: var(--space-10) var(--edge) var(--space-12); color: var(--muted); }
 .landing-footer p { max-width: 32ch; }
 .landing-footer nav { display: grid; align-content: start; gap: var(--space-2); }
@@ -182,3 +187,4 @@
 @media (prefers-reduced-motion: reduce) { .landing-statement { min-height: 0; } .landing-statement span { opacity: 1; } .landing-object, .landing-sun { translate: -50%; } }
 :root[data-motion="off"] .landing-statement span { opacity: 1; }
 :root[data-artwork="off"] .landing :is(.landing-field, .band > img) { display: none; }
+:root[data-artwork="off"] .landing-without::after { content: none; }

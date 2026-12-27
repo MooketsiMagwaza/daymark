@@ -50,6 +50,11 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 | Arrows on a calendar grip | Move by a day or half hour ✓ |
 | Arrows on a board card | Move it by 16 px ✓ |
 | Shift+arrows on a board card | Resize it by 16 px ✓ |
+| Tab, Enter on a branch | New branch under it, or beside it ✓ |
+| Arrows on a branch | Move between branches ✓ |
+| Alt+arrows on a branch | Move the branch itself ✓ |
+| Space, F2, Delete on a branch | Fold, edit, remove ✓ |
+| Shift+Tab on a branch | Leave the mind map ✓ |
 | Ctrl/Cmd+B, Ctrl/Cmd+I in a note | Bold, italic ✓ |
 | Enter on a card's link button | Choose what to connect it to ✓ |
 | Arrows in the file tree | Move between rows; open and close folders |

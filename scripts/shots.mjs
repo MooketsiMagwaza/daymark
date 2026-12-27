@@ -8,13 +8,13 @@ const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: '
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://local').pathname);
   const file = path.endsWith('/') ? `${path}index.html` : path;
-  try { response.writeHead(200, { 'content-type': mime[file.split('.').at(-1)] || 'application/octet-stream' }).end(await readFile(`dist${file}`)); } catch { response.writeHead(404).end(); }
+  try { const body = await readFile(`dist${file}`); response.writeHead(200, { 'content-type': mime[file.split('.').at(-1)] || 'application/octet-stream' }).end(body); } catch { response.writeHead(404).end(); }
 });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 
 const shots = [
   ['timeline', '/timeline/', 1440, 900],
-  ['map', '/map/', 1200, 860],
+  ['mindmap', '/project/?id=zine&view=mindmap', 1440, 900],
   ['board', '/project/?id=portfolio&view=board', 1440, 900],
 ];
 const folder = 'public/assets/screens';

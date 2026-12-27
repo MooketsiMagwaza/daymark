@@ -188,3 +188,16 @@
 - `align-content: center` also acts on ordinary blocks, which pushed the phone's text 359 px below its picture. A test now measures that distance.
 - Fumadocs needs React. Astro already includes a Markdown reader and code highlighter, so the build docs add no package. A test follows every link in them, and another fails when a document is not listed.
 - Checks: 43 unit, 10 Rust, 74 Chromium, 70 Firefox, and 70 WebKit tests. Looked at 390, 820, and 1440 px, and the docs in both color modes. Not checked: a real phone, and the pages inside an installed desktop app.
+
+## 2026-12-27 · Mind maps, a narrated film, and an evening
+
+- The owner asked for a full product, full documentation, and a full build. Mind maps were the one planned screen still missing, so they were built now instead of after two weeks of use (DM-01).
+- A mind map is saved as a nested Markdown list. That format has no place for sides, colors, or ids: a line across the page separates the sides, colors go in the first lines, and ids are made again on reading.
+- Lines in the file that are not list items become branches, so an edit in another app never disappears.
+- The voice runs on this computer instead of a web service, so making the film sends nothing anywhere. The film waits for each sentence, and its captions come from the same text.
+- The walkthrough page needed a picture that only the film makes, so the first build after adding a step failed. When adding a step with a picture, put any picture in its place first.
+- The sunset, night, and toolbox pictures were made with Codex from the existing artwork, so the hills are the same hills all day.
+- The film is left out of the installers. The desktop app never shows the product home.
+- Firefox closed itself partway through the suite with three tests at once. The commit before this work did the same, once in two runs, so the cause is not here. With one or two at once every test passes.
+- In WebKit, Shift+Tab stayed on a branch after dragging it, because Tab stops are counted from where the mouse went down. The branch now loses and regains focus after a drop.
+- Checks: 52 unit, 10 Rust, 78 Chromium, 74 WebKit, 74 Firefox.

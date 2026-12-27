@@ -4,6 +4,7 @@ import { activeProjects, activeTasks, connections, eventsOn, projectOf } from '.
 import { anyRow, contents, eventRow, fileFacts, fileGlyph, isLate, more, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
 import { renderBoard } from './board.js';
+import { renderMindmaps } from './mindmap.js';
 import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
 import { formatDuration } from './parse.js';
@@ -185,7 +186,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const item = projectOf(db, state.projectId);
     if (!item) return empty('This project isn’t here', 'It may have been deleted, or the link is from another workspace.', button('All projects', { variant: 'primary', href: pathFor('projects'), attrs: 'data-route="projects"' }), 'folder');
     const { percent, completed, tasks } = projectStats(db, item.id);
-    const actions = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in timeline', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), notes: primary('New note', 'new-note'), log: '' };
+    const actions = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in timeline', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), mindmap: primary('New mind map', 'new-mindmap'), notes: primary('New note', 'new-note'), log: '' };
     const notes = db.notes.filter(note => note.project === item.id);
     const files = db.files.filter(file => file.project === item.id);
     const status = item.finishedOn ? banner(`Finished ${friendlyDate(item.finishedOn, dateFormat)}. Everything is still here.`, '', { glyph: 'flag', tone: item.tone })
@@ -196,11 +197,12 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       files: () => files.length ? split('Files', `<div class="list list-plain tree" id="tree">${tree(item)}</div>`, fileDetail(item), { mainId: `file-${safe(state.fileId || 'none')}`, bare: true })
         : empty('No files yet', state.desktop ? 'Link a folder you already use. Nothing is moved or copied.' : 'Add a web link or a folder. The desktop app can link real folders on your computer.', button('Add files', { glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), 'folder', { steps: state.desktop ? ['Link a folder, or drag files in from your file manager.', 'Select a file to preview it.', 'Plan time for it, or put it on the board.'] : ['Add a page you keep going back to.', 'Add a folder to group what belongs together.', 'Plan time for it, or put it on the board.'], topic: 'files' }),
       board: () => renderBoard(db, item, state),
+      mindmap: () => renderMindmaps(db, item, state),
       notes: () => notes.length ? `<div class="list">${notes.map(note => noteRow(note, false)).join('')}</div>` : noNotes(),
       log: () => logView(db.log.filter(entry => entry.project === item.id), { project: false }, item.id),
     };
     return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button(item.finishedOn ? 'Reopen' : 'Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : actions[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
-      <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}
+      <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['mindmap', 'Mind map'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}
         <p>${tasks.length ? `${completed} of ${plural(tasks.length, 'task')} done · ${percent}%` : 'No tasks yet'}${item.target ? ` · Due ${friendlyDate(item.target, dateFormat)}` : ''}</p></div>
       ${status}${views[view]()}`;
   }

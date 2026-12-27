@@ -4,7 +4,7 @@
   "version": "0.5.0",
   "identifier": "app.daymark.desktop",
   "build": {
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run build && node scripts/release/slim.mjs",
     "frontendDist": "../dist",
     "beforeDevCommand": "npm run build"
   },

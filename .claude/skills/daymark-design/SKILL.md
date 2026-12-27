@@ -13,7 +13,7 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 
 1. **Pick a template.** `src/scripts/templates.js` has 14. Choose the closest: list, cards, list and record, record page, record with its own work, summary, form, settings, first run, empty, loading, long task, error, not found.
 2. **Call components.** Use `ui.js` for generic parts and `records.js` for tasks, projects, and files. Do not write `class="card"`, `class="row"`, or `class="button"` markup yourself.
-3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `board.css`, `landing.css`) and uses only `var(--…)` values.
+3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `board.css`, `mindmap.css`, `landing.css`, `docs.css`) and uses only `var(--…)` values.
 4. **Change records only through `commit()`** in `runtime.js`, so Undo works. Refer to records by id.
 5. **Follow the interaction contract** in `docs/design/INTERACTIONS.md`. Each input already has a meaning.
 6. **Say what to do.** An empty place uses `empty()` with up to three steps and a help topic. A new feature gets a topic in `src/scripts/help-content.js`, then `npm run docs:guide`.
@@ -38,6 +38,7 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 | How does it move? | Fade in over a short distance with `--ease`. 100 ms feedback, 160 ms entering, 240 ms panels. Leaving is immediate. |
 | Loading state? | None for local data. For real waits: nothing until 150 ms, then a skeleton the size of the content; past 1 s name the step; past 10 s show progress and a way out. Never fake a wait. |
 | Form field? | `field()` with `input()`. Fill in the likely answer. Accept loose input, tidy on blur, put the message in the reserved line. |
+| Board or mind map? | Someone places things on the board. The mind map arranges itself. Never mix the two. |
 | Too many options? | Show the first four or five. Put the rest under "More options". |
 | Something new and clever? | No. Use the pattern people know from Linear, Notion, Google Calendar, or Slack. See `docs/research/PATTERNS.md`. |
 

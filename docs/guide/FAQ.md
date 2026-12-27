@@ -86,6 +86,10 @@ Finish means the project is over: you write a closing line and it is listed with
 
 Finished tasks divided by all tasks in the project. Archived tasks do not count.
 
+**Board or mind map?**
+
+A mind map is for thinking: you type and it arranges itself. The board is for planning: you place each card and give it a day. “Put on board” takes a branch from one to the other.
+
 **What is the difference between the board and the map?**
 
 You arrange the board yourself, one for each project. The map draws itself and covers every project.

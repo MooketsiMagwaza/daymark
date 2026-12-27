@@ -4,6 +4,7 @@ import { activeProjects, activeTasks, boardOf, connections, eventsOn, find, proj
 import { addDays } from './core.js';
 import { anyRow, contents, eventTime, fileFacts, fileGlyph, isLate, projectStats, repeatLabel, tagList, taskRows } from './records.js';
 import { resolveNode } from './board.js';
+import { openMap, refOf } from './mindmap.js';
 import { allTopics } from './help-content.js';
 import { isNow, timelineRecords } from './timeline.js';
 import { canvasTone } from './data/format.js';
@@ -175,6 +176,13 @@ export function openConnectForm(node, trigger) {
   openDialog({ title: 'Connect card', kicker: 'Or drag the link button onto another card.', body: `<form id="connect-form" class="form" data-id="${safe(node.id)}" novalidate>${field('Connect to', select('to', options, options[0][0], { attrs: 'autofocus' }), { name: 'to' })}</form>`, footer: actions('Connect', 'connect-form') }, trigger);
 }
 
+export function openBranchForm(map, id, trigger) {
+  const own = (table, kind, word) => state.db[table].filter(item => item.project === map.project && !(table === 'tasks' && item.archived)).map(item => [`${kind}:${item.id}`, `${item.title || item.name || 'Untitled'} (${word})`]);
+  const options = [...own('files', 'file', 'file'), ...own('notes', 'note', 'note'), ...own('tasks', 'task', 'task')];
+  if (!options.length) { toast('Add a file, note, or task to this project first'); return; }
+  openDialog({ title: 'Link branch', body: `<form id="branch-form" class="form" data-id="${safe(id)}" novalidate>${field('Link to', select('to', options, options[0][0], { attrs: 'autofocus' }), { name: 'to' })}</form>`, footer: actions('Link', 'branch-form') }, trigger);
+}
+
 export function openMetric(key, value, trigger) {
   const { db } = state;
   const all = activeTasks(db);
@@ -220,6 +228,7 @@ export function searchResults(query = '') {
   const tasks = activeTasks(db).filter(task => has(`${taskKey(db, task)} ${task.title} ${task.description} ${tags(task)}`)).slice(0, term ? 6 : 3);
   const notes = term ? db.notes.filter(note => visible.has(note.project) && has(`${note.title} ${note.blocks.map(block => plain(block.text)).join(' ')} ${tags(note)}`)).slice(0, 4) : [];
   const files = term ? db.files.filter(file => visible.has(file.project) && has(`${file.name} ${file.url} ${file.note} ${tags(file)}`)).slice(0, 5) : [];
+  const maps = term ? db.mindmaps.filter(map => visible.has(map.project) && has(`${map.title} ${map.items.map(entry => entry.text).join(' ')}`)).slice(0, 4) : [];
   const log = term ? db.log.filter(entry => entry.kind === 'note' && visible.has(entry.project) && has(entry.text)).slice(-3).reverse() : [];
   const pages = [...mainNav.map(([route]) => route), 'settings', 'help'].filter(route => has(routeLabels[route]));
   const help = term.length > 2 ? allTopics.filter(item => has(`${item.title} ${item.text} ${item.steps.join(' ')}`)).sort((left, right) => Number(right.title.toLowerCase().includes(term)) - Number(left.title.toLowerCase().includes(term))).slice(0, 3) : [];
@@ -227,6 +236,7 @@ export function searchResults(query = '') {
   return group('Projects', projects.map(project => row({ title: safe(project.name), caption: safe(project.summary), lead: `<span class="dot ${project.tone}"></span>`, href: projectHref(project.id), attrs: `data-route="project" data-record="${safe(project.id)}"` }))) +
     group('Tasks', tasks.map(task => row({ title: safe(task.title), caption: `${safe(taskKey(db, task))} · ${nameOf(task)}`, lead: icon(types[task.type].icon, 16), attrs: `data-task="${safe(task.id)}"` }))) +
     group('Notes', notes.map(note => row({ title: safe(note.title || 'Untitled'), caption: nameOf(note), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: `data-route="notes" data-record="${safe(note.id)}"` }))) +
+    group('Mind maps', maps.map(map => row({ title: safe(map.title || 'Untitled'), caption: nameOf(map), lead: icon('mindmap', 16), href: projectHref(map.project, 'mindmap'), attrs: `data-mindmap="${safe(map.id)}" data-record="${safe(map.project)}"` }))) +
     group('Files', files.map(file => row({ title: safe(file.name), caption: nameOf(file), lead: icon(fileGlyph(file), 16), attrs: `data-file="${safe(file.id)}"` }))) +
     group('Log', log.map(entry => row({ title: safe(entry.text), caption: nameOf(entry), lead: icon('log', 16), href: projectHref(entry.project, 'log'), attrs: `data-route="project" data-record="${safe(entry.project)}" data-view="log"` }))) +
     group('Help', help.map(item => row({ title: item.title, caption: item.text, lead: icon('help', 16), attrs: `data-action="help" data-value="${item.id}"` }))) +
@@ -264,6 +274,16 @@ const menus = {
     if (!node) return null;
     const edges = board.edges.filter(edge => edge.from === id || edge.to === id);
     return [item('Connect to…', 'link', 'connect-form', id), ...edges.slice(0, 5).map(edge => { const other = board.nodes.find(entry => entry.id === (edge.from === id ? edge.to : edge.from)); return item(`Disconnect ${(resolveNode(state.db, other)?.title || 'card').slice(0, 24)}`, 'minus', 'disconnect', edge.id); }), ...(node.kind === 'group' ? [item('Edit group', 'layers', 'edit-card', id), '-', item('Remove group, keep cards', 'trash', 'remove-node', id, { danger: true })] : [item(node.kind === 'task' ? 'Give it a day' : 'Plan time for it', 'calendar', 'node-task', id), ...(node.kind === 'text' ? [item('Edit card', 'doc', 'edit-card', id)] : []), ...(node.w ? [item('Usual size', 'minus', 'usual-size', id)] : []), '-', item(node.kind === 'text' ? 'Delete card' : 'Take off the board', 'trash', 'remove-node', id, { danger: true })])];
+  },
+  mindmap: id => [item('Rename', 'doc', 'rename-mindmap', id), item('Put on board', 'board', 'branch-board', ''), '-', item('Delete mind map', 'trash', 'delete-mindmap', id, { danger: true })],
+  branch(id) {
+    const map = openMap(state);
+    const branch = map?.items.find(entry => entry.id === id);
+    if (!branch) return null;
+    const record = branch.ref && refOf(state.db, branch.ref);
+    const move = (label, glyph, value) => ({ label, glyph, attrs: `data-action="branch-shift" data-value="${value}" data-id="${safe(id)}"` });
+    return [...(record ? [item(`Open ${branch.ref.split(':')[0]}`, 'upRight', 'branch-open', id), item('Remove link', 'minus', 'branch-unlink', id)] : [item('Make a task', 'task', 'branch-task', id), item('Make a note', 'doc', 'branch-note', id), item('Link to…', 'link', 'branch-link', id)]),
+      item('Put on board', 'board', 'branch-board', id), '-', item('Edit text', 'doc', 'branch-edit', id), move('Move up', 'up', 'up'), move('Move down', 'down', 'down'), move('Move under the one above', 'right', 'in'), move('Move out one level', 'left', 'out'), '-', item('Delete branch', 'trash', 'branch-remove', id, { danger: true })];
   },
   calendar(id) {
     const calendar = find(state.db, 'calendars', id);

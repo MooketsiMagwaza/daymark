@@ -17,9 +17,17 @@ Overview then shows six first steps. Each ticks itself off when it is done, and 
 
 Select **New project**. Name it "Garden shed", say what it is for, and give it a due date if it has one.
 
-The project opens on an empty task list. Select **New task** and add "Draw the floor plan". Under **More options**, add two steps: "Measure the corner" and "Mark the door". Then add "Order the timber" with no date. A task does not need one.
+The project opens on an empty task list. Select **New task** and add "Draw the floor plan". Under **More options**, add two steps: "Measure the corner" and "Mark the door". A task does not need a date.
 
 ![The new project, before its first task](images/start.webp)
+
+## Think it through
+
+Open **Mind map** and select **New mind map**. Type "Garden shed" and press Enter. Tab starts a branch under it, and Enter starts another beside that one. Type what comes to mind. Escape stops writing.
+
+When a branch is worth doing, open its ⋯ menu and choose **Make a task**. Any branches under it become the task's steps.
+
+![A mind map of the shed](images/think-it-through.webp)
 
 ## 2. Gather
 

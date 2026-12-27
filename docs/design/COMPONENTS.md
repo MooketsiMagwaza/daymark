@@ -13,6 +13,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `anyRow` | task, note, file | Something connected to this record | |
 | Board card (`board.js`) | panel for text, notes, files; tone for tasks | A `card` with a place on the board | |
 | Board group (`board.js`) | none or any tone | A titled area that carries the cards inside it | |
+| `branch` | middle, main (filled with its tone), other (outlined) · done, folded, being written | One idea on a mind map. A tree item, not a card, so arrows move between them | |
 | `eventCard`, `eventRow` | with or without a time | Something from an added calendar. Read-only, so it has an outline and no grip | |
 | Note text (`markdown.js`) | bold, italic, code, link, list | A paragraph while it is not being edited | |
 | `tagList` | | Tags on a note, task, or file | |

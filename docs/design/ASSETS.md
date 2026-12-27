@@ -10,11 +10,14 @@ All paths are inside `public/assets/`.
 | `brand/share.png` | Link preview, 1200 × 630. Made by `npm run shots` |
 | `daylight-hills.webp` | Overview |
 | `hills.webp` | The same landscape without its sky, for the product home |
+| `hills-dusk.webp`, `hills-night.webp` | The same hills at sunset and at night, for the end of the product home |
+| `film/` | The narrated walkthrough, its first picture, and captions. Made by `npm run demo`, see [the film](../build/FILM.md) |
+| `toolbox.webp` | The build docs home |
 | `project-*.webp` | Project card objects, also on the product home |
 | `screens/*.webp` | Photographs of the app with its sample projects. `npm run build && npm run shots` makes them again |
 | `team-portraits.webp` | The sample person in the profile |
 
-The landscape, project objects, and portraits are AI-generated, as confirmed by the owner on 2026-12-26. The people are not real. They were made with OpenAI's image generation through Codex, on 2026-12-22 and 23. The prompts are in [../brief/PROMPTS.md](../brief/PROMPTS.md).
+The landscape, project objects, and portraits are AI-generated, as confirmed by the owner on 2026-12-26. The people are not real. They were made with OpenAI's image generation through Codex, on 2026-12-22 and 23. The prompts are in [../brief/PROMPTS.md](../brief/PROMPTS.md). The sunset, the night, and the toolbox were made the same way on 2026-12-27, from the landscape and the project objects.
 
 What that means, as far as could be checked; this is not legal advice:
 
@@ -24,5 +27,7 @@ What that means, as far as could be checked; this is not legal advice:
 - Images made wholly by AI may have no copyright protection in the US, so others may be free to reuse them. The AGPL in `LICENSE` covers the code.
 
 Calendar files are read with [ical.js](https://github.com/kewisch/ical.js), under the Mozilla Public License 2.0. It is used unchanged.
+
+The voice in the film is Kokoro, a synthetic voice under the Apache License 2.0.
 
 Fonts in `public/fonts/` are Inter and Newsreader, under the SIL Open Font License included there.

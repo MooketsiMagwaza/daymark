@@ -66,6 +66,14 @@ export const createSample = () => repair({
     file('f-case', 'timer', 'd-hardware', 'case-measurements.txt', 'file', { path: '~/Projects/timer/hardware/case-measurements.txt', size: 900, modified: at(-7, '19:00') }),
     file('f-firmware', 'timer', '', 'firmware', 'folder', { path: '~/Projects/timer/firmware', tags: ['electronics'] }),
   ],
+  mindmaps: [
+    { id: 'm-zine', project: 'zine', title: 'Spring issue', items: [
+      { id: 'b0', depth: 1, text: 'Pages', tone: 'peach', ref: '' }, { id: 'b1', depth: 2, text: 'Cover, in one color', ref: 'task:cover' }, { id: 'b2', depth: 2, text: 'Rain on the allotment', ref: '' }, { id: 'b3', depth: 2, text: 'Hands holding tools', ref: '' }, { id: 'b4', depth: 3, text: 'Ask the neighbors to pose', ref: '' },
+      { id: 'b5', depth: 1, text: 'Printing', tone: 'mint', ref: '' }, { id: 'b6', depth: 2, text: 'Questions for the printer', ref: 'note:n-print' }, { id: 'b7', depth: 2, text: 'Uncoated paper', ref: '' },
+      { id: 'b8', depth: 1, text: 'Who gets one', tone: 'sky', left: true, ref: '' }, { id: 'b9', depth: 2, text: 'The library', ref: '' }, { id: 'b10', depth: 2, text: 'Two bookshops', ref: '' },
+      { id: 'b11', depth: 1, text: 'Next issue', tone: 'yellow', left: true, ref: '' }, { id: 'b12', depth: 2, text: 'Night buses', ref: '' }, { id: 'b13', depth: 2, text: 'Interviews instead of drawings?', ref: '' },
+    ] },
+  ],
   boards: [
     { id: 'portfolio', nodes: [
       { id: 'b1', kind: 'text', text: 'Ten seconds: what I make, how to ask for it', x: 48, y: 48 }, { id: 'b2', kind: 'note', ref: 'n-brief', x: 48, y: 208 },

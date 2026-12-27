@@ -6,6 +6,7 @@ import { icons } from '../scripts/core.js';
 import { createSample } from '../scripts/data/seed.js';
 import { createState } from '../scripts/frame.js';
 import { renderBoard } from '../scripts/board.js';
+import { drawMap } from '../scripts/mindmap.js';
 import { eventRow, projectCard, taskCard, taskRow } from '../scripts/records.js';
 import { formatted } from '../scripts/markdown.js';
 import { templates } from '../scripts/templates.js';
@@ -101,6 +102,8 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
       <section id="notes"><h2>Note text</h2><p class="lead">A paragraph shows its formatting until it is selected, then the Markdown it is made of.</p><div class="note-view" set:html={formatted('Glue the **long edges** first, then *wait*. See [the guide](https://example.com).\n- Two clamps\n- One damp cloth')} /></section>
 
       <section id="boards"><h2>Board</h2><p class="lead">Ordinary small cards on a 16 px grid. Panel for things you keep, tone for tasks. Every drag also has a menu item and a key. A group carries the cards inside it. Cards resize from the corner.</p><div class="template-frame" inert set:html={renderBoard(db, db.projects[1], state)} /></section>
+
+      <section id="mindmaps"><h2>Mind map</h2><p class="lead">One idea in the middle. A main branch is filled with its tone, and what grows from it is outlined in the same one. Branches arrange themselves.</p><div class="template-frame on-paper mind-scroll" inert set:html={drawMap(db, db.mindmaps[0])} /></section>
 
       <section id="overlays"><h2>Overlays</h2><table class="table"><thead><tr><th>Surface</th><th>Use it for</th><th>Not for</th></tr></thead><tbody><tr><td>Side panel</td><td>Reading a record without losing the list</td><td>Creating</td></tr><tr><td>Dialog</td><td>One short form</td><td>Messages, long content</td></tr><tr><td>Menu</td><td>Actions on one item</td><td>Navigation</td></tr><tr><td>Popover</td><td>View options, a day’s totals</td><td>Forms</td></tr><tr><td>Toast</td><td>What just changed, with Undo</td><td>Errors that need an answer</td></tr></tbody></table>
         <h3>Menu</h3><Fragment set:html={box(`<div class="popover" data-kind="menu" style="position:static">${ui.menu('Example', [{ label: 'Open', glyph: 'upRight', attrs: '' }, { label: 'Mark complete', glyph: 'check', attrs: '' }, '-', { label: 'Delete', glyph: 'trash', attrs: '', danger: true }])}</div>`)} /></section>

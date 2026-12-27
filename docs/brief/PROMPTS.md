@@ -172,3 +172,21 @@ The design-system request is kept whole in [ORIGINAL_REQUEST.md](ORIGINAL_REQUES
 3. **Decide who it is for before adding features.** Chat, mail, and meetings were built, then removed.
 4. **Ask for a side-by-side check.** "Compare it with the reference and list what is missing" was the most useful correction you gave.
 5. **To start from this look directly,** copy `src/styles/tokens.css`, the component styles, `src/scripts/ui.js`, `src/pages/design.astro`, `scripts/check-design.mjs`, and `.claude/skills/daymark-design/`. Then change the tokens. Daymark's licence applies to that code; as its owner you can reuse it freely.
+
+## Added on 2026-12-27, for the product home and build docs
+
+Each was one request to Codex with a picture attached.
+
+**Night** (attached: the landscape)
+
+> Edit the attached image. Keep the exact same hills, camera, horizon and composition. Change only the time to a clear late night: deep violet-navy sky with a few small sharp stars and no moon, cool moonlight from the upper right grazing the grass tips, dark blue-green grass with visible blades and soft shadows in the dips. Photographic, calm, no people, no buildings, no text.
+
+**Sunset** (attached: the landscape)
+
+> Edit the attached image. Keep the exact same hills, camera, horizon and composition. Change only the time to the last minutes of sunset: smooth peach-to-coral sky, soft mauve at the top, no clouds with hard edges, no visible sun, warm low light raking across the grass, long soft shadows. Photographic, calm, no people, no buildings, no text.
+
+**Toolbox** (attached: the three project objects, for style only)
+
+> Matte, saturated, soft studio light, clean 3D product render. Make one new object in exactly that style: an open wooden-and-bright-yellow toolbox seen from a three-quarter view, holding a folding ruler, a coral screwdriver, a mint tape measure, a cobalt pencil and a rolled paper plan. Neat, believable, a little playful. Truly transparent background, no floor, no text, no logos.
+
+What worked: ask for one change, name what must stay the same, and attach the picture it should match.

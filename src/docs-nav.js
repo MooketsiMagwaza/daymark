@@ -17,6 +17,7 @@ export const docsNav = [
   ] },
   { group: 'Quality and release', pages: [
     { slug: 'testing', title: 'Testing', file: 'docs/build/TESTING.md', about: 'Four suites and what each one covers' },
+    { slug: 'film', title: 'The film', file: 'docs/build/FILM.md', about: 'How the narrated walkthrough is made, and made again' },
     { slug: 'releasing', title: 'Releasing', file: 'docs/build/RELEASING.md', about: 'Versions, installers, and the website' },
     { slug: 'changelog', title: 'Changelog', file: 'CHANGELOG.md', about: 'What changed' },
     { slug: 'dev-log', title: 'Dev log', file: 'DEVLOG.md', about: 'Why it changed, and how it was checked' },
@@ -24,7 +25,7 @@ export const docsNav = [
   { group: 'Product and research', pages: [
     { slug: 'direction', title: 'Direction', file: 'docs/product/DIRECTION.md', about: 'What Daymark is for, and what it will not be' },
     { slug: 'work-orders', title: 'Work orders', file: 'docs/WORK_ORDERS.md', about: 'What to do next' },
-    { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'The plan for a future surface' },
+    { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'How the mind map works, and the choices behind it' },
     { slug: 'landing-page', title: 'Landing page', file: 'docs/research/LANDING.md', about: 'What award winners do, and what we took' },
     { slug: 'patterns', title: 'Interface patterns', file: 'docs/research/PATTERNS.md', about: 'How leading apps handle the basics' },
     { slug: 'prompts', title: 'Prompts behind the look', file: 'docs/brief/PROMPTS.md', about: 'How to get this look in another project' },
