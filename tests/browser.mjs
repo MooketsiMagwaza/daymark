@@ -680,6 +680,17 @@ const checks = [
     await page.click('#search-results [data-mindmap]');
     await page.waitForSelector('#mind');
   }],
+  ['words on a mind map are never cut, whatever their letters', '/project/?id=zine&view=mindmap', async page => {
+    const words = ['Two bookshops', 'Warm gummy mammoth', 'WWW MMM', 'illicit little list', 'How we make swimwear at home', 'Größe prüfen, Maß nehmen', '春の号の表紙', 'Ask @Wilma & Emma: 100% wool?', 'MMMMMMMMMMMMMMMMMMMMMMMM', 'What to show the woman who owns the framing workshop'];
+    const db = createSample();
+    db.mindmaps[0].title = 'Warm mammoth swimwear';
+    db.mindmaps[0].items = words.flatMap((text, index) => [{ id: `w${index}`, depth: 1, text, ref: '' }, { id: `v${index}`, depth: 2, text, ref: index % 2 ? 'task:cover' : '' }]);
+    await page.evaluate(text => localStorage.setItem('daymark.workspace', text), JSON.stringify(db));
+    await page.reload();
+    await page.waitForFunction(count => document.querySelectorAll('.branch').length === count, words.length * 2 + 1);
+    await page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.branch-text')].filter(item => item.scrollHeight > item.clientHeight + 1 || item.scrollWidth > item.clientWidth + 1).map(item => item.textContent)), []);
+  }],
   ['a branch is dragged onto another, and Shift+Tab leaves the map', '/project/?id=zine&view=mindmap', async page => {
     const items = async () => (await stored(page)).mindmaps[0].items.map(item => `${item.depth}${item.text}`);
     const middle = async id => { const box = await page.locator(`#branch-${id}`).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };

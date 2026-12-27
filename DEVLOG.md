@@ -200,4 +200,7 @@
 - The film is left out of the installers. The desktop app never shows the product home.
 - Firefox closed itself partway through the suite with three tests at once. The commit before this work did the same, once in two runs, so the cause is not here. With one or two at once every test passes.
 - In WebKit, Shift+Tab stayed on a branch after dragging it, because Tab stops are counted from where the mouse went down. The branch now loses and regains focus after a drop.
-- Checks: 52 unit, 10 Rust, 78 Chromium, 74 WebKit, 74 Firefox.
+- Checks: 52 unit, 10 Rust, 79 Chromium, 75 WebKit, 75 Firefox.
+- Opened in a container, the packaged app cut "Two bookshops" to "Two…". Branch sizes came from one average letter width. They now use the font's own letter widths plus a little, and a test with wide, narrow, accented, and Japanese words runs in all three engines.
+- One Linux build stopped with exit code 126 because its log filled the space allowed in `/tmp`. Send long build logs to disk.
+- "Every tab is ready in the click's own frame" failed while another project was compiling. Compared with the commit before, over 30 rounds each, the times are the same. The test now takes the best of up to three loads, with the same 100 ms limit.

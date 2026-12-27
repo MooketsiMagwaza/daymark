@@ -69,18 +69,24 @@ export function shift(map, id, way) {
 /* ---------- Where everything goes ---------- */
 
 const gap = { x: 56, y: 12, main: 28 };
-// Sizes are worked out from the text, so the page never has to be measured.
+// Sizes are worked out from the text, so the page never has to be measured. Letter widths are Inter's at its bolder weight,
+// in parts of the font size, with a little added because each system draws letters slightly differently.
+const letters = { .3: " ijlI!,.:;", .37: "'()[]`t|", .42: '/1\\fr', .48: '-_{}"^', .56: '*?Laksxz', .62: '257EFJbcdehnopquvy', .68: '#$&+034689<=>BPRSTZg~', .76: 'ACDGHKNOQUVXY', .86: 'w', .93: 'Mm', 1.02: '%@W' };
+const widths = new Map(Object.entries(letters).flatMap(([width, all]) => [...all].map(letter => [letter, Number(width)])));
+const widthOf = (text, size) => [...text].reduce((sum, letter) => sum + (widths.get(letter) ?? (letter > '\u2e80' ? 1.05 : .7)), 0) * size * 1.04;
 export function sizeOfBranch(text, root = false) {
-  const [character, widest, padding] = root ? [11, 280, 48] : [8, 224, 28];
-  const room = Math.floor((widest - padding) / character);
+  const [size, widest, padding] = root ? [20, 280, 48] : [14, 224, 28];
+  const room = widest - padding;
+  const space = widthOf(' ', size);
   let [lines, used, longest] = [1, 0, 0];
   for (const word of (text || 'New idea').split(/\s+/)) {
-    if (used && used + 1 + word.length > room) { lines += 1; used = 0; }
-    used += (used ? 1 : 0) + word.length;
-    while (used > room) { lines += 1; used -= room; longest = room; }
+    let width = widthOf(word, size);
+    if (used && used + space + width > room) { lines += 1; used = 0; }
+    while (width > room) { lines += 1; width -= room; longest = room; }
+    used += (used ? space : 0) + width;
     longest = Math.max(longest, used);
   }
-  return { w: Math.max(root ? 128 : 72, Math.min(widest, longest * character + padding)), h: (root ? 28 : 20) * Math.min(lines, 4) + (root ? 24 : 16), lines: Math.min(lines, 4) };
+  return { w: Math.max(root ? 128 : 72, Math.min(widest, Math.ceil(longest) + padding)), h: (root ? 28 : 20) * Math.min(lines, 4) + (root ? 24 : 16), lines: Math.min(lines, 4) };
 }
 export function layout(map, folded = {}) {
   const root = { id: '', depth: 0, item: null, ...sizeOfBranch(map.title, true), children: [] };
