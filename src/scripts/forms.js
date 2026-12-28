@@ -32,6 +32,13 @@ const rules = {
   },
   'card-form': { text: required('Write something first.') },
   'person-form': { name: required('Enter a name.') },
+  'invite-form': {},
+  'password-form': { current: required('Enter your current password.'), password: value => value.length < 10 ? 'Use at least 10 characters.' : '' },
+  'door-form': {
+    code: required('Enter the setup code.'), team: required('Enter a team name.'), name: required('Enter your name.'),
+    email: value => /^[^\s@]+@[^\s@]+$/.test(value.trim()) ? '' : 'Enter an email, such as name@example.com.',
+    password: (value, form) => !value ? 'Enter a password.' : value.length < 10 && form.elements.password.autocomplete === 'new-password' ? 'Use at least 10 characters.' : '',
+  },
   'profile-form': { name: required('Enter a name.') },
 };
 

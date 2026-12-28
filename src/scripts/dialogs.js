@@ -18,7 +18,8 @@ export const draftKey = form => `${form.id}:${form.dataset.id || ''}`;
 export const formValues = form => Object.fromEntries(new FormData(form));
 const isDirty = form => [...form.elements].some(control => control.name && (control.tagName === 'SELECT' ? [...control.options].some(option => option.selected !== option.defaultSelected) && control.selectedIndex !== 0 : control.type === 'checkbox' ? control.checked !== control.defaultChecked : control.value !== control.defaultValue));
 keepDraftsWith(form => {
-  if (!isDirty(form)) return;
+  // A password is never kept.
+  if (!isDirty(form) || form.querySelector('[type="password"]')) return;
   state.drafts[draftKey(form)] = formValues(form);
   toast('Draft kept. Open the form again to continue.');
 });
@@ -68,6 +69,7 @@ export function openFinishForm(project, trigger) {
 const whoField = on => `<fieldset class="who"><legend>Who is on it?</legend>${state.db.people.map(person => pick(`person-${person.id}`, person.name, on.includes(person.id), avatar(initialsOf(person.name), { size: 'sm', tone: person.tone }))).join('')}</fieldset>`;
 export function openTaskForm(task, trigger, preset = {}) {
   if (!task && !activeProjects(state.db).length) { openProjectForm(null, trigger, { kicker: 'A task belongs to a project, so start with one.' }); return; }
+  state.opened = task ? structuredClone(task) : null;
   const draft = state.drafts[`task-form:${task?.id || ''}`];
   const day = preset.date ?? (state.route === 'timeline' && !isNow(state) ? timelineRecords(state).dates[0] : today);
   const values = { title: '', project: likelyProject(), type: 'task', duration: 60, priority: 'normal', repeat: '', description: '', url: '', tags: [], checklist: [], date: day, time: day ? freeTime(day) : '09:00', stage: 'todo', ...preset, ...task, ...(task?.status === 'done' ? { stage: 'done' } : {}) };
@@ -134,6 +136,16 @@ export function openFileForm(file, kind, trigger) {
 }
 export function openPersonForm(trigger) {
   openDialog({ title: 'Add someone', kicker: 'So you can put them on a task. They are not told.', body: `<form id="person-form" class="form" novalidate>${field('Name', input('name', { value: state.drafts['person-form:']?.name, attrs: 'maxlength="42" autofocus autocomplete="off"' }), { name: 'name' })}</form>`, footer: actions('Add person', 'person-form') }, trigger);
+}
+export function openInviteForm(trigger) {
+  openDialog({ title: 'Invite someone', kicker: 'One link for one person.', body: `<form id="invite-form" class="form" novalidate>${field('What they can do', select('role', [['member', 'Member: add and change everything'], ['viewer', 'Viewer: look, but not change'], ['owner', 'Owner: also invite and remove people']], 'member', { attrs: 'autofocus' }), { name: 'role' })}</form>`, footer: actions('Make link', 'invite-form') }, trigger);
+}
+// Shown once: the server keeps no copy of the link.
+export function openLink({ title, note, link }, trigger) {
+  openDialog({ title, kicker: note, body: `<div class="form">${field('Link', input('link', { value: link, attrs: 'readonly autofocus' }), { name: 'link', help: 'You will not see this link again.' })}</div>`, footer: `${button('Done', { attrs: 'data-action="dismiss"' })}${button('Copy link', { variant: 'primary', glyph: 'link', attrs: `data-action="copy-link" data-value="${safe(link)}"` })}` }, trigger);
+}
+export function openPasswordForm(trigger) {
+  openDialog({ title: 'Change password', body: `<form id="password-form" class="form" novalidate>${field('Current password', input('current', { type: 'password', attrs: 'autofocus autocomplete="current-password" maxlength="200"' }), { name: 'current' })}${field('New password', input('password', { type: 'password', attrs: 'autocomplete="new-password" maxlength="200"' }), { name: 'password', help: 'At least 10 characters.' })}</form>`, footer: actions('Change password', 'password-form') }, trigger);
 }
 export function openTagForm(note, trigger) {
   openDialog({ title: 'Tags', body: `<form id="tag-form" class="form" data-id="${safe(note.id)}" novalidate>${field('Tags', input('tags', { value: note.tags.join(', '), attrs: 'autofocus autocomplete="off"' }), { name: 'tags', optional: true, help: 'Separate with commas.' })}</form>`, footer: actions('Save tags', 'tag-form') }, trigger);
@@ -290,6 +302,7 @@ const menus = {
     return [...(record ? [item(`Open ${branch.ref.split(':')[0]}`, 'upRight', 'branch-open', id), item('Remove link', 'minus', 'branch-unlink', id)] : [item('Make a task', 'task', 'branch-task', id), item('Make a note', 'doc', 'branch-note', id), item('Link to…', 'link', 'branch-link', id)]),
       item('Put on board', 'board', 'branch-board', id), '-', item('Edit text', 'doc', 'branch-edit', id), move('Move up', 'up', 'up'), move('Move down', 'down', 'down'), move('Move under the one above', 'right', 'in'), move('Move out one level', 'left', 'out'), '-', item('Delete branch', 'trash', 'branch-remove', id, { danger: true })];
   },
+  member: id => [item('Make a new password link', 'refresh', 'member-reset', id), '-', item('Remove from the team', 'close', 'member-remove', id, { danger: true })],
   calendar(id) {
     const calendar = find(state.db, 'calendars', id);
     return calendar && [item(calendar.hidden ? 'Show events' : 'Hide events', 'calendar', 'calendar-hide', id), calendar.url ? item('Read it again now', 'refresh', 'calendar-refresh', id) : item('Replace with a newer file', 'refresh', 'calendar-file', id), '-', item('Remove from Daymark', 'trash', 'calendar-remove', id, { danger: true })];

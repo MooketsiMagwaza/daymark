@@ -29,6 +29,8 @@ export function persist() {
   catch { saveProblem(); }
 }
 
+export const isViewer = () => state.team?.user.role === 'viewer';
+
 export function applyPreferences() {
   const { theme, palette, motion, artwork, compact } = state.db.settings;
   Object.assign(document.documentElement.dataset, {
@@ -51,6 +53,7 @@ export function render() {
   if (focused !== document.activeElement && focused?.isConnected && app.contains(focused)) focused.focus({ preventScroll: true });
   const { target } = tourSteps(state.db)[state.tour] || {};
   if (target) app.querySelector(target)?.setAttribute('data-spotlight', '');
+  if (isViewer()) for (const control of app.querySelectorAll('#note-form textarea, #log-form textarea')) control.readOnly = true;
 }
 export const setView = patch => { Object.assign(state, patch); render(); };
 
@@ -58,6 +61,8 @@ export const setView = patch => { Object.assign(state, patch); render(); };
 export function commit(message, change, { log, project } = {}) {
   const changes = transact(state.db, db => { change(db); if (log) logChange(db, project, log); });
   if (!changes.length) return;
+  // Someone who may only look can still change their own settings and calendars.
+  if (isViewer() && changes.some(({ table }) => !['settings', 'calendars'].includes(table))) { revert(state.db, changes); render(); toast('You can look at everything here, but not change it. An owner can give you more.'); return; }
   undoStack.push(changes);
   if (undoStack.length > 50) undoStack.shift();
   persist();

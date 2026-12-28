@@ -1,6 +1,6 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
 import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, skies, sorted, today, types } from './core.js';
-import { activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
+import { find, activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
 import { anyRow, contents, eventRow, face, fileFacts, fileGlyph, more, nextUp, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
 import { renderBoard } from './board.js';
@@ -33,7 +33,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   const mainAction = (label, action) => activeProjects(state.db).length ? primary(label, action) : primary('New project', 'new-project');
   const routeAttrs = (route, id) => `data-route="${route}"${id ? ` data-record="${safe(id)}"` : ''}`;
   const split = (label, rows, main, { mainClass = '', mainId = '', bare = false } = {}) => `<div class="split"><aside class="split-list" aria-label="${label}">${bare ? rows : `<div class="list list-plain">${rows}</div>`}</aside><section class="split-main ${mainClass}" ${mainId ? `id="${mainId}"` : ''}>${main}</section></div>`;
-  const savedText = () => state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
+  const savedText = () => state.team ? 'Saved for everyone' : state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
 
   function dashboard() {
     const { db } = state;
@@ -179,7 +179,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     for (const entry of [...entries].sort((left, right) => right.at.localeCompare(left.at))) { const day = localDay(entry.at); days.set(day, [...(days.get(day) || []), entry]); }
     return [...days].map(([day, list]) => `<section class="log-day" id="log-${day}"><h2>${day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : friendlyDate(day, longDay)}</h2>
       ${list.map(entry => `<article class="log-entry" id="entry-${safe(entry.id)}" data-kind="${entry.kind}" ${entry.kind === 'note' ? `data-context="entry" data-id="${safe(entry.id)}"` : ''}>${entry.kind === 'note' ? emblem('log', { size: 'sm' }) : `<span class="log-mark">${icon('check', 14)}</span>`}
-        <div><p>${safe(entry.text)}</p><small>${clock.format(new Date(entry.at))}${project ? ` · ${safe(projectOf(state.db, entry.project)?.name || '')}` : ''}</small></div>${entry.kind === 'note' ? more('entry', entry.id, 'log entry') : ''}</article>`).join('')}</section>`).join('');
+        <div><p>${safe(entry.text)}</p><small>${clock.format(new Date(entry.at))}${project ? ` · ${safe(projectOf(state.db, entry.project)?.name || '')}` : ''}${find(state.db, 'people', entry.by) ? ` · ${safe(find(state.db, 'people', entry.by).name)}` : ''}</small></div>${entry.kind === 'note' ? more('entry', entry.id, 'log entry') : ''}</article>`).join('')}</section>`).join('');
   }
   function logView(entries, options, target) {
     const { db } = state;
@@ -256,13 +256,34 @@ export function createScreens(state, { pathFor, projectHref, base }) {
 
   const log = () => `${pageHeader('Log', { caption: 'What you wrote, and what you finished.', ...(activeProjects(state.db).length ? {} : { actions: primary('New project', 'new-project') }) })}${activeProjects(state.db).length ? logView(state.db.log, {}, '') : startFirst('Log entries', 'log')}`;
 
+  // Without a team server these are only faces. With one, each account has a role.
+  function people() {
+    const { db, team } = state;
+    const open = person => plural(activeTasks(db).filter(task => task.status === 'open' && task.people.includes(person.id)).length, 'open task');
+    const roles = [['owner', 'Owner'], ['member', 'Member'], ['viewer', 'Viewer']];
+    const owner = team?.user.role === 'owner';
+    const here = new Set((team?.here || []).map(({ id }) => id));
+    const line = person => {
+      const member = team?.members.find(({ id }) => id === person.id);
+      const label = member && roles.find(([key]) => key === member.role)[1];
+      const caption = [member?.id === team?.user.id && member ? 'You' : '', here.has(person.id) && member?.id !== team.user.id ? 'Here now' : '', owner && team.emails[person.id] ? safe(team.emails[person.id]) : '', open(person), team && !member ? 'No account' : ''].filter(Boolean).join(' · ');
+      const after = member ? owner ? `${select('role', roles, member.role, { id: `role-${safe(person.id)}`, attrs: `data-change="role" data-id="${safe(person.id)}" aria-label="Role of ${safe(person.name)}"` })}${more('member', person.id, person.name)}` : chip(label) : iconButton(`Remove ${person.name}`, 'close', { size: 'sm', attrs: `data-action="person-remove" data-id="${safe(person.id)}"` });
+      return row({ title: safe(person.name), caption, lead: avatar(initialsOf(person.name), { tone: person.tone }), context: `id="person-${safe(person.id)}"`, after });
+    };
+    const list = db.people.length ? `<div class="list list-plain">${db.people.map(line).join('')}</div>` : '';
+    if (!team) return panel('People', `${list}${setting('Add someone', 'So their face is on the tasks they do.', button('Add person', { attrs: 'data-action="person-add"' }))}`);
+    const invites = team.invites.map(invite => setting(`${roles.find(([key]) => key === invite.role)[1]} link`, `Not used yet. Works until ${friendlyDate(localDate(new Date(invite.expires)), dateFormat)}.`, button('Cancel link', { attrs: `data-action="invite-cancel" data-id="${safe(invite.id)}"` }))).join('');
+    return panel(safe(team.name), `${list}${owner ? `${setting('Invite someone', 'Makes a link that works once, for a week. Send it yourself: Daymark sends no email.', button('Invite', { variant: 'primary', glyph: 'plus', attrs: 'data-action="invite"' }))}${invites}` : ''}`);
+  }
+  const setting = (label, caption, control) => `<div class="setting"><span><strong>${label}</strong><small>${caption}</small></span>${control}</div>`;
+
   function settings() {
     const { settings: preferences } = state.db;
-    const setting = (label, caption, control) => `<div class="setting"><span><strong>${label}</strong><small>${caption}</small></span>${control}</div>`;
     const { calendars } = state.db;
     const calendarRows = calendars.map(calendar => row({ title: safe(calendar.name), caption: `${plural(calendar.events.length, 'event')} · ${calendar.hidden ? 'Hidden' : calendar.url ? `Updated ${friendlyDate(calendar.updated ? localDate(new Date(calendar.updated)) : today, dateFormat)}` : `Read ${friendlyDate(calendar.updated ? localDate(new Date(calendar.updated)) : today, dateFormat)}`}`, lead: icon('calendar', 16), context: `id="calendar-${safe(calendar.id)}" data-context="calendar" data-id="${safe(calendar.id)}"`, after: more('calendar', calendar.id, calendar.name) })).join('');
     return `${pageHeader('Settings', { caption: 'Saved as you change them.' })}<div class="settings">
       ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
+      ${state.team ? people() : ''}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
         ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
         ${setting('Sky', 'The landscape around the app.', segments(skies, preferences.sky, 'sky', 'Sky'))}
@@ -270,13 +291,15 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${toggle('artwork', 'Artwork', 'The landscape, and objects on projects.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}
         ${toggle('letters', 'Single-letter shortcuts', 'C, G, and ? without Ctrl. Turn this off if you use a screen reader or dictation.', preferences.letters)}`)}
-      ${panel('People', `${state.db.people.length ? `<div class="list list-plain">${state.db.people.map(person => row({ title: safe(person.name), caption: plural(activeTasks(state.db).filter(task => task.status === 'open' && task.people.includes(person.id)).length, 'open task'), lead: avatar(initialsOf(person.name), { tone: person.tone }), context: `id="person-${safe(person.id)}"`, after: iconButton(`Remove ${person.name}`, 'close', { size: 'sm', attrs: `data-action="person-remove" data-id="${safe(person.id)}"` }) })).join('')}</div>` : ''}${setting('Add someone', 'So their face is on the tasks they do.', button('Add person', { attrs: 'data-action="person-add"' }))}`)}
+      ${state.team ? '' : people()}
       ${panel('Calendars', `${calendars.length ? `<div class="list list-plain">${calendarRows}</div>` : ''}${setting('Add a calendar file', 'An .ics file from Google Calendar, Outlook, or Apple Calendar. Daymark shows its events and never changes them.', button('Choose file', { attrs: 'data-action="calendar-file"' }))}
         ${state.desktop ? setting('Follow a calendar address', 'Read again a few times a day. Daymark contacts only that address.', button('Add address', { attrs: 'data-action="calendar-address"' })) : ''}`)}
       ${state.desktop && !state.desktop.root ? panel('Your files', setting('You are looking at the sample', 'Nothing here is saved. Choose a folder to start your own.', button('Choose folder', { variant: 'primary', attrs: 'data-action="choose-root"' }))) : state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { attrs: 'data-action="open-root"' }))}
         ${setting('Use a different folder', 'Nothing is moved. Daymark reads the folder you choose.', button('Choose folder', { attrs: 'data-action="choose-root"' }))}
         ${setting('Bring in work from the demo', 'Adds the projects from an exported copy to this folder.', button('Choose copy', { attrs: 'data-action="merge"' }))}`)
-        : panel('This demo', `${setting('Save a copy', 'Everything in one file.', button('Export', { attrs: 'data-action="export"' }))}
+        : state.team ? `${panel('Your account', `${setting('Signed in', safe(state.team.user.email), button('Sign out', { attrs: 'data-action="sign-out"' }))}${setting('Password', 'Changing it signs you out everywhere else.', button('Change password', { attrs: 'data-action="password"' }))}`)}
+        ${panel('The team’s work', `${setting('Save a copy', 'Everything in one file, readable without Daymark.', button('Export', { attrs: 'data-action="export"' }))}${state.team.user.role === 'viewer' ? '' : `${setting('Bring in a copy', 'Adds the projects from an exported file. What is here stays.', button('Choose copy', { attrs: 'data-action="merge"' }))}${setting('Add the sample', 'Three projects with a week of work. You can undo it.', button('Add sample', { attrs: 'data-action="add-sample"' }))}`}`)}`
+        : panel('This demo', `${state.served ? setting('Work with your team', 'Leaves the demo. What you did here stays in this browser.', button('Sign in', { variant: 'primary', attrs: 'data-action="leave-demo"' })) : ''}${setting('Save a copy', 'Everything in one file.', button('Export', { attrs: 'data-action="export"' }))}
         ${setting('Open a copy', 'Replaces what is here. You can undo it.', button('Import', { attrs: 'data-action="import"' }))}
         ${setting('Start empty', 'Removes the sample projects. You can undo it.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
         ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
@@ -286,6 +309,24 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     </div>`;
   }
 
+  // The front door of a team server: set it up, join, sign in, or choose a new password.
+  function signin() {
+    const { mode = 'sign-in', team, email = '', problem = '', role } = state.door || {};
+    const text = (label, name, options = {}) => field(label, input(name, { ...options, attrs: `required ${options.attrs || ''}` }), { name, help: options.help });
+    const mail = () => text('Email', 'email', { type: 'email', value: email, attrs: `autocomplete="username" maxlength="200" ${mode === 'reset' ? 'readonly' : ''}` });
+    const fresh = () => text(mode === 'reset' ? 'New password' : 'Password', 'password', { type: 'password', help: 'At least 10 characters.', attrs: 'autocomplete="new-password" maxlength="200"' });
+    const name = () => text('Your name', 'name', { attrs: 'autocomplete="name" maxlength="42"' });
+    const [title, note, fields, action] = {
+      'sign-in': [team ? `Welcome back to ${safe(team)}.` : 'Welcome back.', 'Everything is where your team left it.', () => mail() + text('Password', 'password', { type: 'password', attrs: 'autocomplete="current-password" maxlength="200"' }), 'Sign in'],
+      setup: ['Give your team a home.', 'Nobody owns this server yet. The setup code is in its log.', () => text('Setup code', 'code', { attrs: 'autocomplete="off" spellcheck="false"' }) + text('Team name', 'team', { attrs: 'maxlength="42" autocomplete="organization"' }) + name() + mail() + fresh(), 'Create the team'],
+      join: [`Join ${safe(team)}.`, role === 'viewer' ? 'You can look at everything, and an owner can give you more.' : 'Your name and face go on the tasks you do.', () => name() + mail() + fresh(), 'Join the team'],
+      reset: ['Choose a new password.', 'You will be signed out everywhere else.', () => mail() + fresh(), 'Save and sign in'],
+    }[mode];
+    return `<div class="door"><div class="door-words"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting" tabindex="-1">${title}</h1><p>${note}</p>
+        <div class="door-try">${button('Look around with sample data', { glyph: 'spark', attrs: 'data-action="try-demo"' })}<small>No account. It stays in this browser.</small></div></div>
+      ${card({ title: action, surface: 'paper', size: 'md', heading: 'h2', html: `<form id="door-form" class="form" novalidate>${fields()}<p id="door-problem" class="door-problem peach" role="alert" ${problem ? '' : 'hidden'}>${safe(problem)}</p>${button(action, { variant: 'primary', type: 'submit' })}${mode === 'sign-in' ? '<small>Forgot it? An owner of your team can make you a new link.</small>' : ''}</form>` })}</div>`;
+  }
+
   function welcome() {
     return `<div class="welcome-body"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting" tabindex="-1">Choose a home for your projects.</h1>
       <p>Daymark keeps notes, boards, and plans as ordinary files in one folder you pick. Files you link stay where they are.</p>
@@ -293,5 +334,5 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${card({ title: 'Look around first', note: 'Opens three sample projects. Nothing is saved, and you can choose a folder later in Settings.', surface: 'glass', size: 'md', glyph: 'spark', open: 'data-action="use-sample"' })}</div></div>`;
   }
 
-  return { dashboard, projects, project, tasks, notes, log, settings, welcome, map: () => renderMap(state.db, state), timeline: () => renderTimeline(state) };
+  return { dashboard, projects, project, tasks, notes, log, settings, welcome, signin, map: () => renderMap(state.db, state), timeline: () => renderTimeline(state) };
 }

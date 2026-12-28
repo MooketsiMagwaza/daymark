@@ -98,3 +98,10 @@
   .shell:is([data-view="board"], [data-view="mindmap"]) .workspace { height: calc(100dvh - var(--topbar-height) - 3 * var(--window-gap)); min-height: 620px; }
   .shell:is([data-view="board"], [data-view="mindmap"]) :is(.board-layout, .mind-frame) { min-height: 0; }
 }
+/* Teammates who have it open now. */
+.here { position: relative; display: inline-flex; align-items: center; --tone-face: var(--panel); }
+.here-mark { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border: 2px solid var(--panel); border-radius: var(--radius-full); background: var(--success); }
+@media (max-width: 1140px) { .topbar .here { display: none; } }
+#save-state[data-status="offline"] { color: var(--danger); }
+.rail:has([data-status="offline"]) .profile .avatar { outline: 3px dashed var(--danger); outline-offset: 2px; }
+.rail:has([data-status="saving"]) .profile .avatar { outline: 2px solid var(--focus); outline-offset: 2px; }

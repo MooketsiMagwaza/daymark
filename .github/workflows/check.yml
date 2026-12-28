@@ -23,6 +23,17 @@ jobs:
           if [ "$ENGINE" = chromium ]; then export CHROMIUM=$(node -p "require('playwright-core').chromium.executablePath()"); fi
           npm run test:browser
         env: { ENGINE: '${{ matrix.engine }}', WORKERS: 3 }
+      - name: Two people on one server
+        run: |
+          if [ "$ENGINE" = chromium ]; then export CHROMIUM=$(node -p "require('playwright-core').chromium.executablePath()"); fi
+          npm run test:team
+        env: { ENGINE: '${{ matrix.engine }}' }
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait
+      - run: curl -fsS localhost:4330/api/session
   desktop:
     runs-on: ${{ matrix.os }}
     strategy:
