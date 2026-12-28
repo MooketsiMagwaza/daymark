@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design lab, Daymark</title>
+<link rel="icon" href="../public/assets/mark.svg">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="looks.css">
+</head>
+<body>
+<header id="bar">
+  <span class="logo"><img src="../public/assets/mark.svg" alt="" width="24" height="24">Design lab</span>
+  <div id="views" class="seg" role="group" aria-label="View"></div>
+  <div id="looks" class="seg" role="group" aria-label="Look"></div>
+  <span class="end"><button type="button" role="switch" id="size" data-do="size">Phone size</button><button type="button" data-do="reset">Reset</button></span>
+</header>
+<main id="out"></main>
+<div id="say" role="status"></div>
+<script src="icons.js"></script>
+<script src="lab.js"></script>
+<script src="looks.js"></script>
+</body>
+</html>
