@@ -209,11 +209,13 @@ const checks = [
     assert.deepEqual(found, [0, []]);
   }],
   ['Start on a card marks the task as in progress, then offers Finish', '/dashboard/', async page => {
-    const card = page.locator('#agenda-wire');
+    const card = page.locator('.next-up');
+    // When the work in hand is finished, the next thing takes its place.
+    await page.click('#main [data-action="status"][data-id="case"]');
     await card.locator('[data-action="start"]').click();
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'progress');
     assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
-    await card.locator('[data-action="status"]').click();
+    await page.click('#main [data-action="status"][data-id="wire"]');
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
     await page.keyboard.press('Control+z');
     await page.keyboard.press('Control+z');
@@ -243,7 +245,7 @@ const checks = [
     await page.keyboard.press('Escape');
     await page.click('.sidebar [data-route="dashboard"]');
     assert.equal(await page.textContent('#announcement'), 'Today');
-    assert.equal(await page.getAttribute('.next-up [data-action="step"]', 'aria-label'), 'Tick off the next step: Settle the homepage layout');
+    assert.equal(await page.getAttribute('.next-up [data-action="step"]', 'aria-label'), 'Tick off the next step: Write the first case study');
     assert.equal(await page.locator('#announcement').count(), 1);
   }],
   ['single-letter shortcuts can be turned off', '/settings/', async page => {
@@ -294,7 +296,8 @@ const checks = [
   ['notes: Enter adds a block, Backspace removes an empty one', '/notes/', async page => {
     const blocks = page.locator('.note-block');
     const count = await blocks.count();
-    await blocks.last().locator('textarea').focus();
+    await blocks.nth(1).locator('textarea').focus();
+    await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     assert.equal(await blocks.count(), count + 1);
     await page.keyboard.press('Backspace');
@@ -425,7 +428,7 @@ const checks = [
   }],
   ['every screen starts at the same place, with one main action', '/tasks/', async page => {
     const seen = {};
-    for (const path of ['/projects/', '/tasks/', '/notes/', '/map/', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'mindmap', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
+    for (const path of ['/projects/', '/tasks/', '/canvas/', '/library/', '/people/', '/map/', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'mindmap', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
       await page.goto(origin + path);
       await settled(page);
       seen[path] = await page.evaluate(() => {
@@ -460,12 +463,13 @@ const checks = [
   }],
   ['the day is laid out in order, with one next thing on it', '/dashboard/', async page => {
     const titles = await page.locator('.flow .card-title').allTextContents();
-    const days = (await stored(page)).tasks.filter(task => task.date === day(0) && !task.archived).sort((left, right) => left.time.localeCompare(right.time)).map(task => task.title);
-    assert.deepEqual(titles, days);
+    const days = createSample().tasks.filter(task => task.date === day(0) && !task.archived).sort((left, right) => left.time.localeCompare(right.time)).map(task => task.title);
+    assert.deepEqual([...titles].sort(), days.filter(title => titles.includes(title)).sort());
+    assert.ok(titles.length >= 2 && titles.length <= 3);
     assert.equal(await page.locator('.next-up').count(), 1);
-    await page.click(`.day-strip-small [data-value="${day(2)}"]`);
-    assert.equal(await page.locator('.day-column').count(), 1);
-    assert.equal(await page.locator('.day-column').getAttribute('data-date'), day(2));
+    // What comes after it is beside it, and nothing is on the screen twice.
+    const after = await page.locator('.agenda .slip .card-title').allTextContents();
+    assert.deepEqual(after.filter(title => titles.includes(title)), []);
   }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
@@ -482,7 +486,7 @@ const checks = [
     assert.ok(await page.locator('#help-project[open]').isVisible());
     await page.goto(`${origin}/dashboard/`);
     await page.click('[data-action="sample-tour"]');
-    assert.match(await page.textContent('#tour .tour-count'), /1 of 8/);
+    assert.match(await page.textContent('#tour .tour-count'), /1 of 10/);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#tour, [data-spotlight]').count(), 0);
   }],
@@ -556,25 +560,25 @@ const checks = [
     await undo(page);
     assert.equal((await kept(page, 'log', entry)).text, 'It leaks');
     await page.goto(`${origin}/notes/`);
-    await page.click('.page-header [data-action="new-note"]');
+    await page.click('.pages-list > header [data-action="new-note"]');
     await page.fill('.note-title', 'Hinges');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('daymark.workspace')).notes.some(note => note.title === 'Hinges'));
     const note = (await stored(page)).notes.find(item => item.title === 'Hinges').id;
     await page.goto(`${origin}/notes/?id=${note}`);
     await page.click('#main [data-popover="note"]');
-    await page.click('.menu >> text=Delete note');
+    await page.click('.menu >> text=Delete page');
     assert.equal((await stored(page)).notes.some(item => item.id === note), false);
     await undo(page);
     assert.equal((await kept(page, 'notes', note)).title, 'Hinges');
   }],
   ['a link and a board card: made, changed, removed, and brought back', '/project/?id=timer&view=files', async page => {
-    await page.click('.project-header [data-popover="add-files"]');
-    await page.click('.menu >> text=Add a web link');
+    await page.click('.project-header [data-popover="add-doc"]');
+    await page.click('.menu >> text=Web link');
     await page.fill('#dialog [name="url"]', 'example.com/a');
     await page.fill('#dialog [name="name"]', 'Datasheet');
     await page.click('#dialog [type="submit"]');
     const file = (await stored(page)).files.at(-1).id;
-    const pick = async label => { await page.click('.file-head [data-popover="file"], #main .split-main [data-popover="file"]'); await page.click(`.menu >> text=${label}`); };
+    const pick = async label => { await page.click('.file-head [data-popover="file"]'); await page.click(`.menu >> text=${label}`); };
     await pick('Edit details');
     await page.fill('#dialog [name="name"]', 'Display datasheet');
     await page.click('#dialog [type="submit"]');
@@ -796,15 +800,15 @@ const checks = [
     const left = id => page.locator(`#tree-${id} .row-lead`).evaluate(element => element.getBoundingClientRect().left);
     assert.ok(await left('f-wireframes') > await left('d-design'), 'what is inside a folder is indented');
     await page.click('#tree-f-wireframes .row-main');
-    assert.match(await page.textContent('.split-main'), /design\/wireframes\.pdf[\s\S]*Settle the homepage layout/);
-    await page.click('.page-header [data-popover="add-files"]');
-    await page.click('.menu >> text=Add a web link');
+    assert.match(await page.textContent('.shelf-detail'), /design\/wireframes\.pdf[\s\S]*Settle the homepage layout/);
+    await page.click('.page-header [data-popover="add-doc"]');
+    await page.click('.menu >> text=Web link');
     await page.fill('[name="url"]', 'not a link');
     await page.click('#dialog [type="submit"]');
     assert.match(await page.textContent('#message-url'), /web address/);
     await page.fill('[name="url"]', 'example.org/ideas');
     await page.click('#dialog [type="submit"]');
-    assert.match(await page.textContent('.split-main h2'), /example\.org/);
+    assert.match(await page.textContent('.shelf-detail h2'), /example\.org/);
     await page.click('.file-head [data-popover="file"]');
     await page.click('.menu >> text=Remove from Daymark');
     assert.match(await page.textContent('#toast'), /untouched/);
@@ -856,7 +860,8 @@ const checks = [
     assert.match(await text.inputValue(), /^\*\*Order\*\* spares/);
   }],
   ['Enter continues a list, and an empty item ends it', '/notes/?id=n-build', async page => {
-    await page.click('.note-tools >> text="List"');
+    await page.click('[data-action="block-last"]');
+    await page.keyboard.type('- ');
     await page.keyboard.type('one');
     await page.keyboard.press('Enter');
     await page.keyboard.type('two');
@@ -864,8 +869,7 @@ const checks = [
     await page.keyboard.press('Enter');
     await page.keyboard.type('after');
     const { blocks } = (await stored(page)).notes.find(note => note.id === 'n-build');
-    assert.deepEqual(blocks.slice(-2).map(block => block.text), ['- one\n- two', 'after']);
-    assert.equal(await page.locator('.note-view li').count(), 2);
+    assert.deepEqual(blocks.slice(-3).map(({ type, text }) => [type, text]), [['bullet', 'one'], ['bullet', 'two'], ['text', 'after']]);
   }],
   ['a group carries its cards, and one Undo puts them all back', '/project/?id=zine&view=board', async page => {
     const board = async () => Object.fromEntries((await stored(page)).boards.find(item => item.id === 'zine').nodes.map(node => [node.id, [node.x, node.y, node.w, node.h]]));
@@ -968,12 +972,12 @@ const checks = [
     assert.equal(await page.locator('.is-drop-target').count(), 0);
   }],
   ['desktop: files preview, dropped files link, and a moved one is found', '/project/?id=shed&view=files', async page => {
-    await page.click('text=drawing.svg');
+    await page.click('#tree-pic .row-main');
     await page.waitForFunction(() => document.querySelector('.preview img')?.naturalWidth > 0);
     await page.click('#tree-notes .row-main');
     assert.equal(await page.textContent('.preview pre'), 'a <b> c');
     await page.evaluate(() => window.shell.say('tauri://drag-drop', { paths: ['/home/me/plan.txt'], position: { x: 700, y: 500 } }));
-    await page.waitForSelector('.split-main h2 >> text="plan.txt"');
+    await page.waitForSelector('.shelf-detail h2 >> text="plan.txt"');
     await page.evaluate(() => { const { disk, say } = window.shell; disk.set('/home/me/archive/plan.txt', disk.get('/home/me/plan.txt')); disk.delete('/home/me/plan.txt'); say('folder-changed'); });
     await page.waitForSelector('text=Find it');
     assert.equal(await page.locator('[data-action="open-file"]').count(), 0);

@@ -200,7 +200,7 @@ export function openConnectForm(node, trigger) {
 export function openBranchForm(map, id, trigger) {
   const own = (table, kind, word) => state.db[table].filter(item => item.project === map.project && !(table === 'tasks' && item.archived)).map(item => [`${kind}:${item.id}`, `${item.title || item.name || 'Untitled'} (${word})`]);
   const options = [...own('files', 'file', 'file'), ...own('notes', 'note', 'note'), ...own('tasks', 'task', 'task')];
-  if (!options.length) { toast('Add a file, note, or task to this project first'); return; }
+  if (!options.length) { toast('Add a file, page, or task to this project first'); return; }
   openDialog({ title: 'Link branch', body: `<form id="branch-form" class="form" data-id="${safe(id)}" novalidate>${field('Link to', select('to', options, options[0][0], { attrs: 'autofocus' }), { name: 'to' })}</form>`, footer: actions('Link', 'branch-form') }, trigger);
 }
 
@@ -269,7 +269,7 @@ export function searchResults(query = '') {
 }
 export function openSearch(trigger, query = '') {
   if (isDialogOpen()) return;
-  openDialog({ kind: 'search', bare: true, body: `<h2 class="sr-only" id="dialog-title">Search</h2><div class="search-head"><label class="search-box">${icon('search', 20)}<input id="search-input" type="search" aria-label="Search projects, tasks, notes, and files" placeholder="Search everything" autocomplete="off" value="${safe(query)}" autofocus></label></div><div id="search-results" class="search-results">${searchResults(query)}</div>` }, trigger);
+  openDialog({ kind: 'search', bare: true, body: `<h2 class="sr-only" id="dialog-title">Search</h2><div class="search-head"><label class="search-box">${icon('search', 20)}<input id="search-input" type="search" aria-label="Search projects, tasks, pages, canvases, and files" placeholder="Search everything" autocomplete="off" value="${safe(query)}" autofocus></label></div><div id="search-results" class="search-results">${searchResults(query)}</div>` }, trigger);
 }
 
 /* ---------- Menus: the ⋯ button and right-click open the same one ---------- */
@@ -306,7 +306,7 @@ const menus = {
     if (!branch) return null;
     const record = branch.ref && refOf(state.db, branch.ref);
     const move = (label, glyph, value) => ({ label, glyph, attrs: `data-action="branch-shift" data-value="${value}" data-id="${safe(id)}"` });
-    return [...(record ? [item(`Open ${branch.ref.split(':')[0]}`, 'upRight', 'branch-open', id), item('Remove link', 'minus', 'branch-unlink', id)] : [item('Make a task', 'task', 'branch-task', id), item('Make a note', 'doc', 'branch-note', id), item('Link to…', 'link', 'branch-link', id)]),
+    return [...(record ? [item(`Open ${{ note: 'page' }[branch.ref.split(':')[0]] || branch.ref.split(':')[0]}`, 'upRight', 'branch-open', id), item('Remove link', 'minus', 'branch-unlink', id)] : [item('Make a task', 'task', 'branch-task', id), item('Make a page', 'doc', 'branch-note', id), item('Link to…', 'link', 'branch-link', id)]),
       item('Put on board', 'board', 'branch-board', id), '-', item('Edit text', 'doc', 'branch-edit', id), move('Move up', 'up', 'up'), move('Move down', 'down', 'down'), move('Move under the one above', 'right', 'in'), move('Move out one level', 'left', 'out'), '-', item('Delete branch', 'trash', 'branch-remove', id, { danger: true })];
   },
   member: id => [item('Make a new password link', 'refresh', 'member-reset', id), '-', item('Remove from the team', 'close', 'member-remove', id, { danger: true })],
@@ -326,7 +326,6 @@ const menus = {
 };
 const infos = {
   'page-icon': anchor => ['Symbol', `<div class="icon-grid">${icons.map(symbol => `<button type="button" data-action="page-icon" data-value="${symbol}" data-id="${safe(anchor.dataset.id)}">${symbol}</button>`).join('')}</div>${button('No symbol', { size: 'sm', variant: 'ghost', attrs: `data-action="page-icon" data-value="" data-id="${safe(anchor.dataset.id)}"` })}`],
-  plan: anchor => ['Day details', `<strong>${friendlyDate(anchor.dataset.date)}</strong><p>${anchor.dataset.planned} planned · ${anchor.dataset.done} done</p>${button('View tasks', { size: 'sm', attrs: `data-metric="schedule-day" data-value="${anchor.dataset.date}"` })}`],
   'timeline-settings': () => ['View options', `<div class="form">${segments([['day', 'Day'], ['workweek', 'Workweek'], ['full', 'Week']], state.scheduleView, 'schedule-view', 'Days shown')}${segments([['regular', 'Comfortable'], ['compact', 'Compact']], state.timelineDensity, 'timeline-density', 'Row height')}${button(state.timelineArchive ? 'Back to the schedule' : 'Show archive', { glyph: 'archive', attrs: 'data-action="timeline-archive"' })}${button('Reset view', { glyph: 'refresh', attrs: 'data-action="timeline-reset"' })}</div>`],
 };
 export function openFor(kind, trigger, id, point) {
@@ -344,5 +343,6 @@ export function openMapItem(id, trigger) {
   if (projectOf(db, id)) return navigate('project', { record: id });
   if (find(db, 'tasks', id)) return openTask(find(db, 'tasks', id), trigger);
   if (find(db, 'notes', id)) return navigate('notes', { record: id });
+  if (find(db, 'designs', id)) return navigate('canvas', { record: id });
   return 'file';
 }

@@ -44,7 +44,7 @@ export function createViews(state, base) {
       const picture = item.art && db.settings.artwork ? `<img src="${base}assets/project-${item.art}.webp" alt="" width="40" height="40">` : safe(item.key);
       return `<a href="${projectHref(item.id)}" class="rail-project ${item.tone}" id="nav-${safe(item.id)}" data-route="project" data-record="${safe(item.id)}" data-context="project" data-id="${safe(item.id)}" title="${safe(item.name)}, ${percent}% done" ${current === item.id ? 'aria-current="page"' : ''}>${ring(percent, picture)}<span>${safe(item.name)}</span><span class="sr-only">, ${percent}% done</span></a>`;
     };
-    return `<aside class="sidebar" id="sidebar" ${state.mobileNav ? 'data-open' : ''}>
+    return `<aside class="sidebar" id="sidebar" aria-label="Navigation" ${state.mobileNav ? 'data-open' : ''}>
       <div class="topbar on-frame"><div class="sidebar-brand">${brand()}</div>
         <nav class="places" aria-label="Places">${mainNav.map(link).join('')}</nav>
         <div class="sidebar-actions">${present()}

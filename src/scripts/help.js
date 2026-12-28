@@ -11,7 +11,7 @@ export function firstSteps(db) {
   return [
     { done: db.projects.length > 0, title: 'Start a project', caption: 'One thing you want to make.', label: 'New project', attrs: 'data-action="new-project"' },
     { done: db.tasks.length > 0, title: 'Add a first task', caption: 'Something you could finish in one sitting.', label: 'New task', attrs: 'data-action="new"' },
-    { done: db.files.length + db.notes.length > 0, title: 'Bring in a file, a link, or a note', caption: 'What you already have for it.', label: 'Open Files', attrs: open('files') },
+    { done: db.files.length + db.notes.length > 0, title: 'Bring in a file, a link, or a page', caption: 'What you already have for it.', label: 'Open Files', attrs: open('files') },
     { done: db.boards.some(board => board.nodes.length), title: 'Put something on the board', caption: 'See the parts next to each other.', label: 'Open the board', attrs: open('board') },
     { done: db.tasks.some(task => task.status === 'done'), title: 'Finish a task', caption: 'Tick its box. Progress moves forward.', label: 'Open Tasks', attrs: open('tasks') },
     { done: db.log.some(entry => entry.kind === 'note'), title: 'Write what happened', caption: 'One sentence in the log.', label: 'Open the log', attrs: open('log') },

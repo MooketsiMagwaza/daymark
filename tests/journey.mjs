@@ -37,7 +37,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   assert.ok(await page.locator('#questions details').count() >= 6);
   await look();
 
-  await say('Take the tour', 'Eight short stops, on real screens');
+  await say('Take the tour', 'Ten short stops, on real screens');
   await click('.landing-hero >> text=Take the tour');
   await page.waitForSelector('#tour');
   const stops = [];
@@ -49,7 +49,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
     await say();
     await click('#tour [data-value="1"]');
   }
-  assert.equal(new Set(stops).size, 8);
+  assert.equal(new Set(stops).size, 10);
 
   await say('Start your own', 'The sample clears, and the first steps appear');
   await click('#tour >> text=Start my own');
@@ -88,19 +88,18 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
 
   await say('2. Gather', 'Link what you already have');
   await open('files');
-  assert.match(await text('.empty'), /No files yet/);
-  await click('.empty >> text=Add files');
-  await click('#popover >> text=Add a web link');
+  await click('.project-header [data-popover="add-doc"]');
+  await click('#popover >> text=Web link');
   await type('#dialog [name="url"]', 'example.com/shed-plans');
   await type('#dialog [name="name"]', 'Shed plans');
   await click('#dialog [type="submit"]');
   assert.equal(await text('.file-head h2'), 'Shed plans');
 
-  await say('Write a note', 'It saves as you type');
+  await say('Write a page', 'It saves as you type');
   await open('notes');
-  await click('.empty >> text=New note');
+  await click('.empty >> text=New page');
   await type('.note-title', 'What it needs');
-  await type('[data-block="0"]', 'A north window, a bench, and a door wide enough for the barrow.');
+  await type('[data-block]', 'A north window, a bench, and a door wide enough for the barrow.');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('daymark.workspace')).notes[0]?.blocks[0].text.includes('barrow'));
 
   await say('3. Arrange', 'Put the parts on the board and connect them');

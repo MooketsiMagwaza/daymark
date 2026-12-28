@@ -19,7 +19,7 @@ export function resolveNode(db, node) {
   const item = find(db, { task: 'tasks', note: 'notes', file: 'files' }[node.kind], node.ref);
   if (!item) return null;
   if (node.kind === 'task') return { title: item.title, glyph: types[item.type].icon, tone: types[item.type].tone, surface: 'tone', label: item.date ? friendlyDate(item.date) : 'No date', open: `data-task="${safe(item.id)}"`, done: item.status === 'done', faces: facesOf(db, item) };
-  if (node.kind === 'note') return { title: item.title || 'Untitled', glyph: 'doc', label: 'Note', tone, surface: tone ? 'tone' : 'panel', open: `data-route="notes" data-record="${safe(item.id)}"` };
+  if (node.kind === 'note') return { title: item.title || 'Untitled', glyph: 'doc', label: 'Page', tone, surface: tone ? 'tone' : 'panel', open: `data-route="notes" data-record="${safe(item.id)}"` };
   return { title: item.name, glyph: fileGlyph(item), label: { folder: 'Folder', link: 'Web link' }[item.kind] || 'File', tone, surface: tone ? 'tone' : 'panel', open: `data-file="${safe(item.id)}"` };
 }
 
@@ -101,7 +101,7 @@ export function renderBoard(db, project, state) {
       ])}
       <div class="zoom">${iconButton('Zoom in', 'plus', { attrs: `data-action="zoom" data-value="1" ${zoom === zooms.at(-1) ? 'disabled' : ''}` })}<small>${Math.round(zoom * 100)}%</small>${iconButton('Zoom out', 'minus', { attrs: `data-action="zoom" data-value="-1" ${zoom === zooms[0] ? 'disabled' : ''}` })}</div>
     </section>
-    <aside class="tray">
+    <aside class="tray" aria-label="Plan and add">
       <section aria-labelledby="days-title">${sectionHeader('Give it a day', '', { id: 'days-title', caption: 'Drop a card here to plan it.' })}
         <div class="day-strip" role="group" aria-label="Drop a card on a day to schedule it">${days.map((date, index) => {
           const planned = db.tasks.filter(task => task.date === date && !task.archived && task.status !== 'done').length;
@@ -109,9 +109,9 @@ export function renderBoard(db, project, state) {
         }).join('')}</div></section>
       <section class="tray-rest" aria-labelledby="tray-title">${sectionHeader('Not on the board', '', { id: 'tray-title', caption: 'Drag in, or select to add.' })}
       ${tray.length ? `<div class="list list-plain">${tray.map(({ kind, item }) => row({
-        title: safe(item.title || item.name || 'Untitled'), caption: kind === 'task' ? 'Task' : kind === 'note' ? 'Note' : { folder: 'Folder', link: 'Web link' }[item.kind] || 'File',
+        title: safe(item.title || item.name || 'Untitled'), caption: kind === 'task' ? 'Task' : kind === 'note' ? 'Page' : { folder: 'Folder', link: 'Web link' }[item.kind] || 'File',
         lead: kind === 'task' ? emblem(types[item.type].icon, { size: 'sm', tone: types[item.type].tone }) : emblem(kind === 'note' ? 'doc' : fileGlyph(item), { size: 'sm', tone: kind === 'file' ? 'sky' : '' }),
         attrs: `data-action="place" data-value="${kind}" data-id="${safe(item.id)}"`, context: `id="tray-${safe(item.id)}" data-tray="${kind}" data-id="${safe(item.id)}"`,
-      })).join('')}</div>` : `<p class="tray-empty">${nodes.length ? 'Everything in this project is on the board.' : 'Tasks, files, and notes you add to this project appear here.'}</p>`}</section></aside>
+      })).join('')}</div>` : `<p class="tray-empty">${nodes.length ? 'Everything in this project is on the board.' : 'Tasks, files, and pages you add to this project appear here.'}</p>`}</section></aside>
   </div>`;
 }

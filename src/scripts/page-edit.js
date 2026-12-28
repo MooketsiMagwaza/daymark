@@ -7,7 +7,7 @@ import { formatted, inline, useNames } from './markdown.js';
 import { announce, isDialogOpen, toast } from './overlays.js';
 import { openPage, templates } from './pages.js';
 import { refGlyph, refTitle } from './records.js';
-import { app, commit, navigate, pathFor, persist, state, undoLast } from './runtime.js';
+import { app, commit, isViewer, navigate, pathFor, persist, state, undoLast } from './runtime.js';
 import { choosePicture, findRecords, openRecordPicker } from './studio/actions.js';
 import { cleanDesign } from './studio/model.js';
 import { shrink } from './studio/edit.js';
@@ -29,7 +29,8 @@ useNames((name, label) => {
 // Takes what is in the boxes into the record. Every key does this, so nothing is ever only on the screen.
 export function saveNote(form) {
   const note = find(state.db, 'notes', form.dataset.id);
-  if (!note) return null;
+  if (!note || isViewer()) return null;
+  const before = JSON.stringify(note);
   const data = new FormData(form);
   note.title = data.get('title').replace(/\n/g, ' ');
   if (data.get('project') !== note.project) { note.project = data.get('project'); note.folder = ''; }
@@ -37,6 +38,7 @@ export function saveNote(form) {
     block.text = data.get(`block-${block.id}`) ?? block.text;
     if (block.type === 'check') block.done = data.has(`done-${block.id}`);
   }
+  if (JSON.stringify(note) === before) return note;
   note.edited = new Date().toISOString();
   persist();
   return note;

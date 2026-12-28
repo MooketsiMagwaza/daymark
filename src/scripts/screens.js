@@ -42,7 +42,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
 
   const quickTools = () => [
     { label: 'New task', glyph: 'task', tone: 'lilac', attrs: 'data-action="new"' },
-    { label: 'New note', glyph: 'doc', tone: 'yellow', attrs: 'data-action="new-note"' },
+    { label: 'New page', glyph: 'doc', tone: 'yellow', attrs: 'data-action="new-note"' },
     { label: 'Add a web link', glyph: 'globe', tone: 'sky', attrs: 'data-action="new-link"' },
     { label: 'New meeting', glyph: 'video', tone: 'peach', attrs: 'data-action="new" data-type="meeting"' },
     { label: 'New project', glyph: 'folder', tone: 'mint', attrs: 'data-action="new-project"' },
@@ -101,7 +101,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       const task = doing(entry);
       const open = all.filter(item => item.status === 'open' && item.people.includes(entry.id));
       const time = soon.filter(item => item.people.includes(entry.id) && item.status === 'open').reduce((sum, item) => sum + item.duration, 0);
-      return card({ title: safe(entry.name), size: 'md', surface: 'tone', tone: entry.tone, heading: 'h2', className: 'person-card', attrs: `id="who-${safe(entry.id)}"`, lead: avatar(initialsOf(entry.name), { size: 'xl', tone: entry.tone }), when: here.has(entry.id) ? 'Here now' : meIn(db) === entry ? 'You' : '',
+      return card({ title: `${safe(entry.name)}${here.has(entry.id) || meIn(db) === entry ? ` <small>${here.has(entry.id) ? 'Here now' : 'You'}</small>` : ''}`, size: 'md', surface: 'tone', tone: entry.tone, heading: 'h2', className: 'person-card', attrs: `id="who-${safe(entry.id)}"`, lead: avatar(initialsOf(entry.name), { size: 'xl', tone: entry.tone }),
         note: task ? `${task.stage === 'progress' ? 'Now: ' : 'Next: '}${safe(task.title)}` : 'Nothing planned', open: task ? `data-task="${safe(task.id)}"` : '', footer: `<span class="time-pill">${icon('task', 16)}${plural(open.length, 'open task')}</span><small>${time ? `${formatDuration(time)} this week` : 'Free this week'}</small>` });
     };
     return `${pageHeader('People', { caption: 'What everyone is on, and where the week goes.', actions: state.team ? button('Manage the team', { attrs: 'data-route="settings"' }) : button('Add person', { variant: 'primary', glyph: 'plus', attrs: 'data-action="person-add"' }) })}
@@ -118,10 +118,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const archived = db.projects.filter(project => project.archived && !project.finishedOn);
     const finished = db.projects.filter(project => project.archived && project.finishedOn).sort((left, right) => right.finishedOn.localeCompare(left.finishedOn));
     const shelf = (title, list, caption) => list.length ? `<section class="after">${sectionHeader(title)}<div class="list">${list.map(project => row({ title: safe(project.name), caption: caption(project), lead: projectDot(project), href: projectHref(project.id), attrs: routeAttrs('project', project.id), context: `id="archived-${safe(project.id)}" data-context="project" data-id="${safe(project.id)}"`, after: more('project', project.id, project.name) })).join('')}</div></section>` : '';
-    const coming = sorted(activeTasks(db).filter(task => task.status === 'open' && task.date)).slice(0, 5);
-    return `${pageHeader('Projects', { caption: 'Each one holds its files, notes, board, and plan.', actions: primary('New project', 'new-project') })}
+    return `${pageHeader('Projects', { caption: 'Each one holds its files, pages, canvases, and plan.', actions: primary('New project', 'new-project') })}
       ${scroller(`${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>` : (db.projects.length ? empty('No open projects', 'The ones you closed are below.', adding('New project', 'new-project'), 'folder') : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', adding('New project', 'new-project'), 'folder', { steps: ['Name the thing you want to make.', 'Link the files you already have.', 'Plan the first task.'], topic: 'project' }))}
-      ${coming.length ? `<section class="after">${sectionHeader('Coming up', textLink('All tasks', pathFor('tasks'), 'data-route="tasks"'))}<div class="list">${coming.map(task => taskRow(db, task, { check: true, scope: 'coming' })).join('')}</div></section>` : ''}
       ${shelf('Finished', finished, project => `Finished ${friendlyDate(project.finishedOn, dateFormat)} · ${contents(db, project.id)}`)}
       ${shelf('Archived', archived, project => contents(db, project.id))}`)}`;
   }
@@ -277,7 +275,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
 
   function welcome() {
     return `<div class="welcome-body"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting" tabindex="-1">Choose a home for your projects.</h1>
-      <p>Daymark keeps notes, boards, and plans as ordinary files in one folder you pick. Files you link stay where they are.</p>
+      <p>Daymark keeps pages, canvases, and plans as ordinary files in one folder you pick. Files you link stay where they are.</p>
       <div class="card-stack">${card({ title: 'Choose a folder', note: 'An empty folder, or one Daymark has used before.', surface: 'paper', size: 'md', glyph: 'folder', open: 'data-action="choose-root"' })}
         ${card({ title: 'Look around first', note: 'Opens three sample projects. Nothing is saved, and you can choose a folder later in Settings.', surface: 'glass', size: 'md', glyph: 'spark', open: 'data-action="use-sample"' })}</div></div>`;
   }

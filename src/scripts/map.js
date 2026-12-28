@@ -1,9 +1,9 @@
-// The map draws itself: every project, task, note, file, and tag, joined by the links between them.
+// The map draws itself: every project, task, page, canvas, file, and tag, joined by the links between them.
 import { plural, safe } from './core.js';
-import { activeProjects, activeTasks } from './data/workspace.js';
+import { activeProjects, activeTasks, refsIn } from './data/workspace.js';
 import { button, empty, filterChip, pageHeader, toolbar } from './ui.js';
 
-export const mapKinds = [['task', 'Tasks', 'lilac'], ['note', 'Notes', ''], ['file', 'Files', 'sky'], ['tag', 'Tags', '']];
+export const mapKinds = [['task', 'Tasks', 'lilac'], ['note', 'Pages', ''], ['design', 'Canvases', 'peach'], ['file', 'Files', 'sky'], ['tag', 'Tags', '']];
 const width = 1200;
 const height = 720;
 let cache = { key: '', layout: null, sides: [] };
@@ -24,13 +24,15 @@ export function graphOf(db, hidden = []) {
   const projects = activeProjects(db);
   const ids = new Set(projects.map(project => project.id));
   projects.forEach(project => add(project.id, 'project', project.name, { tone: project.tone }));
-  const groups = [shows('task') && ['task', activeTasks(db).filter(task => task.status !== 'done')], shows('note') && ['note', db.notes], shows('file') && ['file', db.files]].filter(Boolean);
+  const groups = [shows('task') && ['task', activeTasks(db).filter(task => task.status !== 'done')], shows('note') && ['note', db.notes], shows('design') && ['design', db.designs], shows('file') && ['file', db.files]].filter(Boolean);
   for (const [kind, items] of groups) for (const item of items) if (ids.has(item.project)) add(item.id, kind, item.title || item.name || 'Untitled');
-  if (shows('tag')) for (const [, items] of groups) for (const item of items) for (const tag of item.tags) if (nodes.has(item.id) && !nodes.has(`tag:${tag}`)) add(`tag:${tag}`, 'tag', `#${tag}`);
-  for (const [, items] of groups) for (const item of items) {
-    join(item.id, item.parent && nodes.has(item.parent) ? item.parent : item.project, 'member');
+  if (shows('tag')) for (const [, items] of groups) for (const item of items) for (const tag of item.tags || []) if (nodes.has(item.id) && !nodes.has(`tag:${tag}`)) add(`tag:${tag}`, 'tag', `#${tag}`);
+  for (const [kind, items] of groups) for (const item of items) {
+    join(item.id, [item.parent, item.folder].find(parent => nodes.has(parent)) || item.project, 'member');
     (item.links || []).forEach(link => join(item.id, link));
-    item.tags.forEach(tag => join(item.id, `tag:${tag}`, 'tag'));
+    if (kind === 'note') refsIn(db, item).forEach(link => join(item.id, link));
+    if (kind === 'design') item.items.filter(entry => entry.kind === 'record').forEach(entry => join(item.id, entry.ref.slice(entry.ref.indexOf(':') + 1)));
+    (item.tags || []).forEach(tag => join(item.id, `tag:${tag}`, 'tag'));
   }
   for (const board of db.boards) {
     const refs = new Map(board.nodes.map(node => [node.id, node.ref]));
@@ -46,7 +48,7 @@ export function arrange({ nodes, edges }) {
   const index = new Map(nodes.map((node, position) => [node.id, position]));
   const lines = edges.map(edge => [index.get(edge.from), index.get(edge.to), edge.strength === 'tag' ? .4 : 1]);
   // Large maps get fewer rounds, so opening one still feels immediate.
-  const rounds = Math.round(Math.min(130, Math.max(12, 3e6 / (nodes.length ** 2 + 1))));
+  const rounds = Math.round(Math.min(110, Math.max(12, 2.2e6 / (nodes.length ** 2 + 1))));
   for (let round = 0; round < rounds; round += 1) {
     const heat = 40 * (1 - round / rounds) + .5;
     const push = at.map(point => ({ x: (width / 2 - point.x) * 1.2, y: (height / 2 - point.y) * 2.6 }));

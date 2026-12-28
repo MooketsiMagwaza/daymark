@@ -43,7 +43,7 @@ test('field outlines meet 3:1', () => {
   for (const [mode, roles] of Object.entries(modes)) assert.ok(contrast(roles['--control-line'], roles['--panel']) >= 3, mode);
 });
 const views = ['tasks', 'files', 'board', 'mindmap', 'notes', 'log'];
-const screens = ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'map', 'log', 'settings', 'help', 'welcome'];
+const screens = ['home', 'dashboard', 'projects', 'tasks', 'timeline', 'notes', 'canvas', 'library', 'people', 'map', 'log', 'settings', 'help', 'welcome'];
 const render = (db, route, patch = {}) => createViews(Object.assign(createState(db, route), patch), '/').renderPage();
 
 test('a task keeps its tone at every density', () => {

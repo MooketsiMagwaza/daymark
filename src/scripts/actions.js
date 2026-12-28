@@ -235,7 +235,7 @@ export const actions = {
   ...studioCommands,
   'open-ref': (control, value, id, source) => openRef(value, source),
   'new-mindmap'() {
-    const map = { id: newId(), project: state.projectId, title: 'New mind map', items: [] };
+    const map = { id: newId(), project: state.projectId, title: 'New mind map', folder: '', items: [] };
     commit(null, db => db.mindmaps.push(map));
     setView({ mindId: map.id, branch: '', folded: {} });
     centerMap();

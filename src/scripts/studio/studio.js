@@ -43,7 +43,7 @@ function layers(items, studio) {
 }
 const shelf = db => `<div class="studio-pieces">${Object.entries(pieces).map(([key, piece]) => `<button type="button" data-action="studio-piece" data-value="${key}"><span>${thumbnail(db, { id: `piece-${key}`, items: startItems(key) })}</span><small>${piece.name}</small></button>`).join('')}</div>`;
 
-const section = (title, body, end = '') => `<section class="studio-section"><h3>${title}${end}</h3>${body}</section>`;
+const section = (title, body, end = '') => `<section class="studio-section"><h2>${title}${end}</h2>${body}</section>`;
 const aligns = [['left', 'Align left', 'alignLeft'], ['center', 'Align centres', 'alignCenter'], ['right', 'Align right', 'alignRight'], ['top', 'Align tops', 'alignTop'], ['middle', 'Align middles', 'alignMiddle'], ['bottom', 'Align bottoms', 'alignBottom']];
 const slide = (label, name, value, { min = 0, max = 100, step = 1 } = {}) => `<label class="slide"><span>${label}</span><input type="range" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" data-change="studio" aria-label="${label}"><output>${value}${name === 'opacity' ? '%' : ''}</output></label>`;
 

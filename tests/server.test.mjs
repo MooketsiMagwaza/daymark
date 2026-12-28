@@ -143,6 +143,13 @@ test('who is here is shown, and leaves with them', async () => {
   let from = mine.heard.length;
   await ask('POST', '/api/here', { client: 'two', place: 'timeline' }, { cookie: people.mo });
   assert.ok((await mine.next('presence', from)).some(({ id, place }) => id === people.moId && place === 'timeline'));
+  // A pointer reaches only the windows with the same canvas open, and never the one it came from.
+  await ask('POST', '/api/here', { client: 'one', place: 'canvas:c' }, { cookie: people.owner });
+  const quiet = theirs.heard.length;
+  await ask('POST', '/api/cursor', { client: 'two', place: 'canvas:c', x: 10, y: 20 }, { cookie: people.mo });
+  assert.deepEqual(await mine.next('cursor', from), { id: people.moId, place: 'canvas:c', x: 10, y: 20 });
+  assert.ok(!theirs.heard.slice(quiet).some(([name]) => name === 'cursor'));
+  assert.equal((await ask('POST', '/api/cursor', { place: 'timeline', x: 1, y: 1 }, { cookie: people.mo })).status, 400);
   from = mine.heard.length;
   theirs.stop();
   assert.ok(!(await mine.next('presence', from)).some(({ id }) => id === people.moId));

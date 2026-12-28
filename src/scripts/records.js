@@ -11,7 +11,7 @@ export const more = (kind, id, name, { size = 'sm' } = {}) => iconButton(`Action
 export function branch({ id, text, level, tone = '', record, kind, place, at = 1, of = 1, folded = false, below = 0, left = false, selected = false, editing = null }) {
   const done = kind === 'task' && record?.status === 'done';
   const mark = record ? icon(done ? 'check' : { task: 'task', note: 'doc', file: record.kind === 'link' ? 'globe' : 'file' }[kind], 14) : '';
-  const says = record ? `<span class="sr-only">, ${done ? 'finished task' : { task: 'task', note: 'note', file: 'file' }[kind]}</span>` : '';
+  const says = record ? `<span class="sr-only">, ${done ? 'finished task' : { task: 'task', note: 'page', file: 'file' }[kind]}</span>` : '';
   return `<div class="branch ${tone}" role="treeitem" id="branch-${safe(id || 'root')}" data-branch="${safe(id)}" data-level="${level}" data-side="${level ? left ? 'left' : 'right' : 'middle'}" data-parent="${safe(place.parent?.id || '')}" data-context="${id ? 'branch' : 'mindmap'}" data-id="${safe(id || place.map || '')}" ${done ? 'data-done' : ''}
     tabindex="${selected && !editing ? 0 : -1}" aria-level="${level + 1}" aria-posinset="${at}" aria-setsize="${of}" aria-selected="${selected}" ${below ? `aria-expanded="${!folded}"` : ''} style="--x:${place.x}px;--y:${place.y}px;--w:${place.w}px;--h:${place.h}px;--lines:${place.lines}">
     ${editing ? `<input id="branch-input-${editing.key}" value="${safe(editing.text)}" aria-label="${id ? 'Idea' : 'Idea in the middle'}" placeholder="New idea" maxlength="200" autocomplete="off">` : `${mark}<span class="branch-text">${safe(text || 'Untitled')}</span>${says}`}
@@ -158,7 +158,7 @@ export function projectStats(db, id) {
   const completed = tasks.filter(task => task.status === 'done').length;
   return { tasks, completed, percent: tasks.length ? Math.round(completed * 100 / tasks.length) : 0 };
 }
-export const contents = (db, id) => [[db.files, 'file'], [db.notes, 'note']].map(([list, word]) => plural(list.filter(item => item.project === id).length, word)).concat(plural(boardOf(db, id).nodes.filter(node => node.kind !== 'group').length, 'board card')).join(' · ');
+export const contents = (db, id) => [[db.files, 'file'], [db.notes, 'page'], [db.designs, 'canvas']].map(([list, word]) => plural(list.filter(item => item.project === id).length, word)).concat(plural(boardOf(db, id).nodes.filter(node => node.kind !== 'group').length, 'board card')).join(' · ');
 
 // Shown wherever something needs a project and there is none.
 export const startFirst = (what, glyph) => empty('Start with a project', `${what} belong to a project: one thing you are making.`, button('New project', { glyph: 'plus', attrs: 'data-action="new-project"' }), glyph, { steps: ['Name the thing you want to make.', 'Add its files, notes, and tasks.', 'Give a task a day, and it shows up on Today.'], topic: 'project' });
@@ -185,9 +185,9 @@ export const fileFacts = file => file.kind === 'link' ? file.url : [file.kind ==
 // One entry point for anything that can be connected: used by panels, search, the board, and the map.
 export function anyRow(db, { table, item }, { pathFor, scope = 'link', trail = '' }) {
   if (table === 'tasks') return taskRow(db, item, { scope, project: false });
-  const glyph = table === 'notes' ? 'doc' : fileGlyph(item);
-  const target = table === 'notes' ? { href: `${pathFor('notes')}?id=${encodeURIComponent(item.id)}`, attrs: `data-route="notes" data-record="${safe(item.id)}"` } : { attrs: `data-file="${safe(item.id)}"` };
-  return row({ title: safe(item.title || item.name || 'Untitled'), caption: table === 'notes' ? 'Note' : safe(fileFacts(item)), lead: emblem(glyph, { size: 'sm', tone: table === 'files' ? 'sky' : '' }), context: `id="${scope}-${safe(item.id)}" ${context(table === 'notes' ? 'note' : 'file', item.id)}`, trail, ...target });
+  const glyph = table === 'notes' ? 'doc' : table === 'designs' ? 'canvas' : fileGlyph(item);
+  const target = table === 'notes' ? { href: `${pathFor('notes')}?id=${encodeURIComponent(item.id)}`, attrs: `data-route="notes" data-record="${safe(item.id)}"` } : table === 'designs' ? { href: `${pathFor('canvas')}?id=${encodeURIComponent(item.id)}`, attrs: `data-route="canvas" data-record="${safe(item.id)}"` } : { attrs: `data-file="${safe(item.id)}"` };
+  return row({ title: safe(item.title || item.name || 'Untitled'), caption: table === 'notes' ? 'Page' : table === 'designs' ? 'Canvas' : safe(fileFacts(item)), lead: emblem(glyph, { size: 'sm', tone: table === 'files' ? 'sky' : '' }), context: `id="${scope}-${safe(item.id)}" ${context(table === 'notes' ? 'note' : table === 'designs' ? 'design' : 'file', item.id)}`, trail, ...target });
 }
 
 export const refGlyph = (kind, item) => kind === 'task' ? types[item.type].icon : kind === 'file' ? fileGlyph(item) : { note: 'doc', design: 'canvas' }[kind];

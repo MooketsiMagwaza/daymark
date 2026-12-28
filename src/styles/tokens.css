@@ -82,7 +82,7 @@
   --inset-glass: #17161bf2; /* the dock on the calendar */
   --card-paper: #ffffff; /* white things lying on a coloured card */
   --today: #f6f2ff; /* today on the calendar */
-  --faint: #8e8998; /* days that are not today; the date is also said in words */
+  --faint: #878291; /* days that are not today; the date is also said in words */
   --card-arrow: 36px;
   --next-go: 104px; /* the one large button on Today */
   --ring-sm: 40px;
