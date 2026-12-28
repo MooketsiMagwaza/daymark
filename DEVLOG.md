@@ -245,3 +245,11 @@
 - Signing out now empties the window. Before, the Back button could show the team's work from memory. Found by reading the code again, then covered by a test.
 - Filmed again, because every screen changed. The film is the full journey test with a voice, so it also proves the journey works.
 - Checked for 0.6.0: 87 unit and 10 Rust tests; the site in Chromium (79), Firefox (75), and WebKit (75); two people on one server in all three.
+
+## 2026-12-28 · Six looks to choose from
+
+- Stopped restyling the app in place. One attempt is kept, unmerged, on `feat/one-canvas`; five of its browser checks fail.
+- The lab draws one week of work in six ways: Frame, Bento, Planner, Sky, Studio, and Vault. The data and the actions are the same, so only the design differs.
+- It has its own styles on purpose. The locked design system stays as it is until a look is chosen.
+- Checked in Chromium: dragging a card and undoing it, moving things on the canvas, pressing every control in each look, linked items in the graph, choosing, the mix after a reload, and each look at desktop and phone width. Not checked in Firefox or WebKit. Dragging needs a mouse.
+- Changed after the first showing: each look was one long page with every part stacked on it. Now every look fills the window and never scrolls, its menu switches screens, and each thing has one place. Only a list inside a screen may scroll. A phone shows one thing per screen and one day at a time. Measured at 1366 × 720, 1440 × 800, 1920 × 970, and phone size.
