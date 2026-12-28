@@ -30,7 +30,7 @@ const fresh = () => ({
     { id: 'b3', kind: 'task', ref: 'scan', x: 34, y: 38 }, { id: 'b4', kind: 'task', ref: 'ideas', x: 38, y: 72 },
     { id: 'b5', kind: 'task', ref: 'proof', x: 67, y: 12 }, { id: 'b6', kind: 'task', ref: 'print', x: 70, y: 56 },
   ],
-  filter: '', page: 'why', mode: 'Cards', mine: false,
+  filter: '', page: 'why', mode: 'Cards', mine: false, day: TODAY,
 });
 const LINES = [['b1', 'b3'], ['b2', 'b3'], ['b3', 'b5'], ['b4', 'b5'], ['b5', 'b6'], ['b2', 'b4']];
 const PAGES = [['why', 'What the zine is for', '2 min ago', 'a'], ['paper', 'Paper and printing', '1 hour ago', 'j'], ['study', 'Case study draft', 'Yesterday', 'a'], ['colour', 'Colours that survive', 'Sunday', 's']];
@@ -43,6 +43,7 @@ const GRAPH = {
 let S = fresh();
 let view = 'screen';
 let look = '';
+let screen = '';
 let kind = 'next';
 let undo = null;
 
@@ -64,15 +65,15 @@ const face = (key, size = 28) => `<span class="face" style="--s:${size}px;backgr
 const faces = (who, size) => `<span class="faces">${[...who].map(key => face(key, size)).join('')}</span>`;
 const tick = (t, inner, c = 'tick') => act('done', inner || I('check', 18), { v: t.id, c, label: `${t.done ? 'Reopen' : 'Finish'}: ${t.title}` });
 const steps = t => t.steps ? `<ul class="steps">${t.steps.map(([text, done], index) => `<li>${act('step', `<i>${done ? I('check', 12) : ''}</i>${esc(text)}`, { v: `${t.id}|${index}`, on: done })}</li>`).join('')}</ul>` : '';
-const MENU = [['Today', 'home', 'next'], ['Calendar', 'calendar', 'calendar'], ['Canvas', 'board', 'canvas'], ['Pages', 'doc', 'page'], ['Graph', 'map', 'graph'], ['People', 'people', 'people']];
-const menu = (c, { icons = true, words = true } = {}) => `<nav class="${c}" aria-label="Menu">${MENU.map(([name, glyph, to], index) => act('go', `${icons ? I(glyph) : ''}${words ? `<span>${name}</span>` : ''}`, { v: to, on: !index, label: words ? undefined : name })).join('')}</nav>`;
+// The menu lists a look's own screens. Every look decides what belongs together on one screen.
+const menu = (id, c, { icons = true, words = true } = {}) => `<nav class="${c}" aria-label="Menu">${Object.entries(LOOKS[id].screens).map(([key, [name, glyph]]) => act('go', `${icons ? I(glyph) : ''}${words ? `<span>${name}</span>` : ''}`, { v: key, on: key === screenOf(id), label: words ? undefined : name })).join('')}</nav>`;
 const filters = c => `<div class="${c}" role="group" aria-label="Kinds of work">${Object.entries(TYPES).map(([type, [name]]) => act('filter', `<i class="t-${type}"></i>${name}`, { v: type, on: S.filter === type })).join('')}</div>`;
 
 // A week with cards you can drag. `body(task)` draws what is inside a card.
-function week(body, { from = 9, to = 17, px = 58, head = ([name, date]) => `<b>${date}</b> ${name}` } = {}) {
-  return `<div class="week" style="--px:${px}px;--from:${from};--hours:${to - from}" data-from="${from}" data-to="${to}"><div class="week-head"><span></span>${DAYS.map((day, index) => `<div ${index === TODAY ? 'data-today' : ''}>${head(day, index)}</div>`).join('')}</div>
+function week(body, { from = 9, to = 17, head = ([name, date]) => `<b>${date}</b> ${name}` } = {}) {
+  return `<div class="week" style="--from:${from};--hours:${to - from}" data-from="${from}" data-to="${to}"><div class="days" role="group" aria-label="Day">${DAYS.map(([name, date], index) => act('day', `<small>${name}</small><b>${date}</b>`, { v: index, on: S.day === index })).join('')}</div><div class="week-head"><span></span>${DAYS.map((day, index) => `<div ${index === TODAY ? 'data-today' : ''}>${head(day, index)}</div>`).join('')}</div>
     <div class="week-body"><div class="hours">${Array.from({ length: to - from }, (_, index) => `<span>${from + index}:00</span>`).join('')}</div>
-    ${DAYS.map((_, day) => `<div class="col" data-day="${day}" ${day === TODAY ? 'data-today' : ''}>${S.tasks.filter(t => t.day === day).map(t => `<article class="ev t-${t.type}" data-ev="${t.id}" ${t.done ? 'data-done' : ''} ${(S.filter && S.filter !== t.type) || (S.mine && !t.who.includes('a')) ? 'data-dim' : ''} style="--at:${t.at};--long:${t.long}">${body(t)}</article>`).join('')}${day === TODAY ? `<i class="now" style="--at:${NOW}"><span>${clock(NOW)}</span></i>` : ''}</div>`).join('')}</div></div>`;
+    ${DAYS.map((_, day) => `<div class="col" data-day="${day}" ${day === S.day ? 'data-show' : ''} ${day === TODAY ? 'data-today' : ''}>${S.tasks.filter(t => t.day === day).map(t => `<article class="ev t-${t.type}" data-ev="${t.id}" ${t.done ? 'data-done' : ''} ${(S.filter && S.filter !== t.type) || (S.mine && !t.who.includes('a')) ? 'data-dim' : ''} style="--at:${t.at};--long:${t.long}">${body(t)}</article>`).join('')}${day === TODAY ? `<i class="now" style="--at:${NOW}"><span>${clock(NOW)}</span></i>` : ''}</div>`).join('')}</div></div>`;
 }
 
 // A canvas with things you can move; the lines follow.
@@ -88,9 +89,13 @@ const graph = () => `<svg class="graph" viewBox="0 0 400 256" role="img" aria-la
 
 // A page: writing with [[links]], a live task inside it, and what links back.
 const link = name => `<a class="wiki" data-do="link" data-v="${esc(name)}" href="#">${esc(name)}</a>`;
-const pageBody = t => `<p>Twenty-four pages from this year’s sketchbooks, for people who <b>draw but never finish one</b>. The paper matters more than the count, see ${link('Paper and printing')}.</p>
-  <h4>Before Friday</h4>${steps(t)}<div class="embed t-${t.type}">${I(TYPES[t.type][1], 18)}<span><b>${esc(t.title)}</b><small>${DAYS[t.day][0]} ${span(t)}</small></span>${faces(t.who, 24)}</div>
-  <p>The quiet cover is winning. ${link('Colours that survive')} has the tests.</p>`;
+const TEXT = {
+  why: ['scan', 'Before Friday', `Twenty-four pages from this year’s sketchbooks, for people who <b>draw but never finish one</b>. The paper matters more than the count, see ${link('Paper and printing')}.`, `The quiet cover is winning. ${link('Colours that survive')} has the tests.`],
+  paper: ['fold', 'Try it first', `Uncoated, 120 g inside and 200 g for the cover. It should feel like <b>the sketchbook it came from</b>. The reason is in ${link('What the zine is for')}.`, 'Fifty copies is the smallest run that makes sense.'],
+  study: ['case', 'What is left', `Start with the problem, then the one decision that mattered. The pictures come from ${link('What the zine is for')}.`, 'If a paragraph only describes the picture next to it, cut it.'],
+  colour: ['scan', 'To compare', `Pinks fade first. The two inks that held at noon are <b>the blue and the deep green</b>. Prices are in ${link('Paper and printing')}.`, 'Look at them again at four, when the light is warm.'],
+};
+const pageBody = () => { const [id, title, first, last] = TEXT[S.page]; const t = task(id); return `<p>${first}</p><h4>${title}</h4>${steps(t)}<div class="embed t-${t.type}">${I(TYPES[t.type][1], 18)}<span><b>${esc(t.title)}</b><small>${DAYS[t.day][0]} ${span(t)}</small></span>${faces(t.who, 24)}</div><p>${last}</p>`; };
 const backlinks = () => `<div class="back"><small>Linked from</small>${['Case study draft', 'Scan the sketchbook', 'spring-scans'].map(link).join('')}</div>`;
 const pageList = c => `<ul class="${c}">${PAGES.map(([id, name, when, who]) => `<li>${act('page', `${I('doc', 18)}<span><b>${esc(name)}</b><small>${when}</small></span>${face(who, 24)}`, { v: id, on: S.page === id })}</li>`).join('')}</ul>`;
 const pageTitle = () => PAGES.find(([id]) => id === S.page)[1];
@@ -101,6 +106,7 @@ const LOOKS = {};
 const addLook = (id, spec) => { LOOKS[id] = spec; };
 const KINDS = [['menu', 'Menu'], ['next', 'Next thing'], ['calendar', 'Calendar'], ['canvas', 'Canvas'], ['page', 'Page'], ['graph', 'Graph'], ['coming', 'Coming up'], ['people', 'People'], ['numbers', 'Numbers']];
 const part = (id, name, F) => `<section class="part p-${name}" data-part="${name}" aria-label="${KINDS.find(([key]) => key === name)[1]}">${LOOKS[id].parts[name](F)}</section>`;
+const screenOf = id => LOOKS[id].screens[screen] ? screen : Object.keys(LOOKS[id].screens)[0];
 const mix = () => { try { return JSON.parse(localStorage.getItem('daymark.lab') || '{}'); } catch { return {}; } };
 const keep = value => { try { localStorage.setItem('daymark.lab', JSON.stringify(value)); } catch { /* the choices last until a reload */ } };
 const names = value => [value.look && `Whole look: ${LOOKS[value.look].name}`, ...KINDS.filter(([key]) => value[key]).map(([key, name]) => `${name}: ${LOOKS[value[key]].name}`)].filter(Boolean);
@@ -109,13 +115,16 @@ function draw() {
   const F = facts();
   const chosen = mix();
   const out = $('#out');
+  document.body.dataset.view = view;
   $('#views').innerHTML = [['screen', 'Screens'], ['parts', 'Parts'], ['mix', `My mix${names(chosen).length ? ` (${names(chosen).length})` : ''}`]].map(([key, name]) => act('view', name, { v: key, on: view === key })).join('');
   $('#looks').innerHTML = Object.entries(LOOKS).map(([key, spec]) => act('look', spec.name, { v: key, on: look === key })).join('');
   $('#looks').hidden = $('#size').hidden = view !== 'screen';
   $('#size').setAttribute('aria-checked', out.dataset.size === 'phone');
   if (view === 'screen') {
     const spec = LOOKS[look];
-    out.innerHTML = `<div class="frame"><div class="d d-${look}">${spec.screen(name => part(look, name, F), F)}</div></div><div class="about"><p><b>${spec.name}.</b> ${spec.from} ${spec.note} The other people’s cursors are acted.</p>${act('choose', chosen.look === look ? 'Chosen as the foundation' : 'Choose this as the foundation', { v: look, c: 'solid', on: chosen.look === look })}</div>`;
+    const now = screenOf(look);
+    const P = name => part(look, name, F);
+    out.innerHTML = `<div class="frame"><div class="d d-${look} on-${now}">${P('menu')}<div class="view v-${now}">${spec.screens[now][2](P, F)}</div>${spec.over?.[now]?.() || ''}</div></div><footer class="about"><p><b>${spec.name}.</b> ${spec.from} ${spec.note}</p>${act('choose', chosen.look === look ? 'Chosen' : 'Choose this look', { v: look, c: 'solid', on: chosen.look === look })}</footer>`;
   } else if (view === 'parts') {
     out.innerHTML = `<div id="kinds" role="group" aria-label="Part">${KINDS.map(([key, name]) => act('kind', name, { v: key, on: key === kind })).join('')}</div>
       <div class="grid k-${kind}">${Object.entries(LOOKS).map(([id, spec]) => `<article><header><h2>${spec.name}</h2>${act('pick', chosen[kind] === id ? 'In my mix' : 'Pick this one', { v: id, c: 'pickit', on: chosen[kind] === id })}</header><div class="d d-${id} alone">${part(id, kind, F)}</div></article>`).join('')}</div>`;
@@ -135,7 +144,7 @@ function say(text, back) {
   say.timer = setTimeout(() => box.classList.remove('on'), 5000);
 }
 function change(text, edit) { const was = structuredClone(S); edit(); draw(); say(text, () => { S = was; draw(); }); }
-const address = () => history.replaceState(null, '', view === 'screen' ? `#${look}` : view === 'parts' ? `#parts-${kind}` : '#mix');
+const address = () => history.replaceState(null, '', view === 'screen' ? `#${look}-${screenOf(look)}` : view === 'parts' ? `#parts-${kind}` : '#mix');
 
 const DO = {
   view(v) { view = v; address(); draw(); scrollTo(0, 0); },
@@ -154,9 +163,10 @@ const DO = {
   mode(v) { S.mode = v; draw(); },
   mine(v) { S.mine = Boolean(v); draw(); },
   share() { say('In the real app this sends an invitation. Nothing leaves this page'); },
-  page(v) { S.page = v; draw(); },
-  link(v) { const page = PAGES.find(([, name]) => name === v); if (page) { S.page = page[0]; draw(); } else say(v); },
-  go(v) { const target = $(`.part[data-part="${v}"]`); if (!target || view !== 'screen') return; $$('nav [data-do="go"]').forEach(item => item.setAttribute('aria-pressed', item.dataset.v === v)); target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); },
+  page(v) { S.page = v; if (view === 'screen' && LOOKS[look].screens.page) screen = 'page'; address(); draw(); },
+  link(v) { const page = PAGES.find(([, name]) => name === v); if (page) DO.page(page[0]); else say(v); },
+  go(v) { screen = v; address(); draw(); },
+  day(v) { S.day = Number(v); draw(); },
   add() { change('Added to Thursday', () => S.tasks.push({ id: `x${Date.now()}`, title: 'Something new', type: 'task', day: 3, at: 16, long: 1, who: 'a', note: 'Drag it to another day.' })); },
 };
 let dragged = false;
@@ -222,7 +232,7 @@ document.addEventListener('pointerover', event => {
 });
 function open() {
   const [name, sub] = location.hash.slice(1).split('-');
-  if (LOOKS[name]) { view = 'screen'; look = name; } else if (name === 'parts') { view = 'parts'; if (KINDS.some(([key]) => key === sub)) kind = sub; } else if (name === 'mix') view = 'mix';
+  if (LOOKS[name]) { view = 'screen'; look = name; screen = sub || screen; } else if (name === 'parts') { view = 'parts'; if (KINDS.some(([key]) => key === sub)) kind = sub; } else if (name === 'mix') view = 'mix';
   look ||= Object.keys(LOOKS)[0];
   draw();
 }

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Design lab** (`lab/index.html`, opens without a build): six complete looks for Daymark on the same sample week, nine parts to compare, and a mix you can put together.
+- **Design lab** (`lab/index.html`, opens without a build): six complete looks for Daymark on the same sample week, each a set of fixed screens that fit the window, nine parts to compare, and a mix you can put together.
 
 ## 0.6.0 · 2026-12-28
 

@@ -31,11 +31,16 @@ i { font-style: normal; }
 [role="switch"][aria-checked="true"]::before { background: radial-gradient(circle at 24px 10px, #fff 7px, #0000 7.5px) #17161b; }
 
 #out { max-width: 1520px; margin: auto; padding: 20px 20px 100px; }
-.frame { max-width: 1440px; margin: auto; container-type: inline-size; }
-#out[data-size="phone"] .frame { width: 390px; max-width: 100%; }
-.about { max-width: 760px; margin: 22px auto 0; color: #55535f; text-align: center; }
+/* A look fills the window, like an app. The page itself never scrolls. */
+[data-view="screen"] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+[data-view="screen"] #out { flex: 1; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 1760px; min-height: 0; padding: 12px 16px 10px; }
+.frame { flex: 1; width: 100%; min-height: 0; margin: auto; container: app / size; }
+.frame > .d { height: 100%; }
+#out[data-size="phone"] .frame { width: 390px; max-width: 100%; flex: 0 1 800px; }
+.about { display: flex; align-items: center; justify-content: center; gap: 18px; color: #55535f; font-size: 14px; }
+.about p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .about b { color: #17161b; }
-.about .solid { display: inline-block; margin-top: 14px; }
+.about .solid { flex: none; padding: 7px 16px; }
 .solid { padding: 10px 18px; border-radius: 99px; background: #17161b; color: #fff; font-weight: 600; }
 .solid[aria-pressed="true"] { background: #1c6b43; }
 
@@ -50,8 +55,9 @@ i { font-style: normal; }
 .pickit { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; background: #e4dbfb; color: #2a1c57; font-weight: 600; }
 .pickit[aria-pressed="true"] { background: #17161b; color: #fff; }
 /* A part on its own, standing on a piece of its look's background. */
-.alone { min-height: 0 !important; padding: 26px !important; overflow: hidden; border-radius: 22px !important; container-type: inline-size; }
-.alone > .part:not(.p-menu) { height: auto !important; }
+.alone { min-height: 0 !important; padding: 26px !important; overflow: hidden; border-radius: 22px !important; container: app / inline-size; }
+.alone > :is(.p-calendar, .p-canvas) { height: 620px !important; }
+.alone > .p-graph { height: 420px !important; }
 .mixhead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
 .mixhead p { max-width: 900px; margin-right: auto; }
 .mixed .m-menu, .mixed .m-calendar { grid-column: 1 / -1; }
@@ -62,5 +68,5 @@ i { font-style: normal; }
 #say { position: fixed; left: 50%; bottom: 24px; z-index: 95; display: flex; gap: 18px; max-width: 92vw; padding: 12px 20px; translate: -50% 90px; visibility: hidden; border-radius: 99px; background: #17161b; color: #fff; opacity: 0; transition: translate .35s, opacity .2s, visibility .35s; }
 #say.on { translate: -50% 0; visibility: visible; opacity: 1; }
 #say button { color: #dccffa; font-weight: 700; }
-@media (max-width: 820px) { .grid, .mixed { grid-template-columns: minmax(0, 1fr); } #out { padding: 12px 10px 90px; } #size { display: none; } .end { margin-left: 0; } }
+@media (max-width: 820px) { .grid, .mixed { grid-template-columns: minmax(0, 1fr); } #out { padding: 12px 10px 90px; } [data-view="screen"] #out { padding: 8px; } .about p { display: none; } #size { display: none; } .end { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
