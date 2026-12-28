@@ -244,3 +244,4 @@
 - SVG files instead of Mermaid: the same picture works on GitHub, on the build docs, and offline, in the project's own colours.
 - Signing out now empties the window. Before, the Back button could show the team's work from memory. Found by reading the code again, then covered by a test.
 - Filmed again, because every screen changed. The film is the full journey test with a voice, so it also proves the journey works.
+- Checked for 0.6.0: 87 unit and 10 Rust tests; the site in Chromium (79), Firefox (75), and WebKit (75); two people on one server in all three.
