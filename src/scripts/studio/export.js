@@ -30,7 +30,7 @@ export function buildPdf(pages, title = 'Canvas') {
 }
 
 let font;
-const typeface = () => font ||= fetch('/fonts/figtree.woff2').then(answer => answer.arrayBuffer()).then(buffer => { let text = ''; const bytes = new Uint8Array(buffer); for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(text); }).catch(() => '');
+const typeface = () => font ||= fetch(`${document.body.dataset.base || '/'}fonts/figtree.woff2`).then(answer => answer.arrayBuffer()).then(buffer => { let text = ''; const bytes = new Uint8Array(buffer); for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(text); }).catch(() => '');
 
 // A file on its own: the colours are written out and the typeface goes along.
 export async function toSvg(db, items, { box, background = '' } = {}) {

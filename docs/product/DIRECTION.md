@@ -13,13 +13,30 @@ Daymark is a **portfolio project**. It is not for sale. It has to show three thi
 | **Solution** | Open Daymark and it answers with **one thing**, shows the real object, and lets you do it there. The week is made of things you recognise, with the faces of the people on them |
 | **We know it works when** | Someone new can say what is next, who is on it, and what is late within ten seconds of opening it |
 
+## The look: Frame
+
+Chosen by the owner on 2026-12-28 from six in the [design lab](../../lab/index.html). A black frame around one sheet, soft coloured cards, and dotted lines that lead from one thing to the next.
+
+## What it brings together
+
+| Known from | In Daymark | Where |
+| --- | --- | --- |
+| Notion Calendar | The week as cards, with what is next beside it | Calendar |
+| Figma | An endless canvas with frames, shapes, ink, and live pointers | Canvas |
+| Notion | Pages made of blocks | Pages |
+| Obsidian | Links that go both ways, a map that draws itself, and plain files on the desktop | Pages, Map |
+| A file manager | Every folder, page, canvas, and file | Library |
+
+They are one app because the same record appears in all of them. A task on a canvas or a page is the task, not a copy.
+
 ## What we are optimising for
 
-1. **One next thing.** Today opens on a sentence and an action, never on statistics.
-2. **Objects, not boxes.** A call has faces and a join button. A design has a picture. A review has its checklist. You can tell them apart without reading.
-3. **State you can see.** Rings, faces, hatching, and the light outside. Words confirm it.
-4. **One place.** The app is a window standing in a landscape that follows the time of day. No screen looks like a stock admin panel.
-5. **Real underneath.** Accounts, roles, and live changes between people, on a server anyone can run with one command.
+1. **One fixed screen.** Every screen fits the window. Its frame never scrolls; only a list inside it does.
+2. **Each thing in one place.** Numbers about people are on People. The day is on Today. Nothing is shown twice to fill space.
+3. **One next thing.** Today opens on an action, never on statistics.
+4. **Objects, not boxes.** A call has faces. A design has a picture. A folder looks like a folder.
+5. **Desktop first.** Pointer, right-click, keyboard, and drag everywhere. A phone gets the same screens, stacked.
+6. **Real underneath.** Accounts, roles, and live changes, on a server anyone can run with one command.
 
 ## What was wrong in 0.5
 

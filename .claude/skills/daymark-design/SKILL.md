@@ -13,12 +13,12 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 
 1. **Pick a template.** `src/scripts/templates.js` has 14. Choose the closest: list, cards, list and record, record page, record with its own work, summary, form, settings, first run, empty, loading, long task, error, not found.
 2. **Call components.** Use `ui.js` for generic parts and `records.js` for tasks, projects, and files. Do not write `class="card"`, `class="row"`, or `class="button"` markup yourself.
-3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `board.css`, `mindmap.css`, `landing.css`, `docs.css`) and uses only `var(--…)` values.
+3. **Arrange with tokens.** Layout CSS goes in `src/styles/screens.css` (or `timeline.css`, `board.css`, `mindmap.css`, `studio.css`, `landing.css`, `docs.css`) and uses only `var(--…)` values.
 4. **Change records only through `commit()`** in `runtime.js`, so Undo works. Refer to records by id.
 5. **Follow the interaction contract** in `docs/design/INTERACTIONS.md`. Each input already has a meaning.
 6. **Say what to do.** An empty place uses `empty()` with up to three steps and a help topic. A new feature gets a topic in `src/scripts/help-content.js`, then `npm run docs:guide`.
 7. **Cover the states:** no records, no projects, empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
-8. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
+8. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Add the address to `screens` in `tests/tools.mjs`, which checks that it fits. Look at the screen at 1440 and 390 px in both modes.
 
 ## Before anything else
 
@@ -28,6 +28,8 @@ Read the problem and solution in `docs/product/DIRECTION.md`. Then ask of the sc
 
 | Question | Answer |
 | --- | --- |
+| How tall is a screen? | Exactly the window, on a desktop. Put a long list in `.screen-scroll`; the frame never scrolls. On a phone it stacks and flows. |
+| Can two screens show the same thing? | No. Give it one home and link to it. |
 | Which card? | `card()`. Set `surface` (panel, paper, tone, glass), `size` (xs, sm, md, lg), and `tone`. Tasks use `taskCard(db, task, density)`. |
 | Card or row? | Rows by default. Cards when colour or a picture helps people recognise the item. |
 | Which colour? | A role (`--text`, `--panel`, `--line`). A tone only for its meaning: yellow meeting, peach design, mint focus, lilac task, sky review. A project keeps its one tone. |

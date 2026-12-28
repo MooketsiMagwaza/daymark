@@ -30,12 +30,15 @@ const lines = {
 const screens = [
   ['today', 900, 'It opens on one thing', 'What to do next, and the place to do it. Below it: the rest of the day, what needs someone, and who is on what.'],
   ['timeline', 900, 'A week of things you recognise', 'A call shows its people, a design its picture, a task its steps. Drag one to move it, and your team sees it move.'],
-  ['board', 900, 'A board for each project', 'You arrange it. Tasks, notes, files, and loose thoughts, with lines between them.'],
+  ['canvas', 900, 'A canvas to draw on', 'Screens, flows, sticky notes, and ink. Put a live task on it, then show it as slides.'],
+  ['page', 900, 'Pages made of blocks', 'Type / for anything. Two brackets link one page to another, and the link goes both ways.'],
+  ['library', 900, 'One library', 'Every folder, page, canvas, and file, like the file manager on your computer.'],
+  ['board', 900, 'A board for each project', 'You arrange it. Tasks, pages, files, and loose thoughts, with lines between them.'],
   ['mindmap', 900, 'Ideas that arrange themselves', 'Type what comes to mind. Turn the branches worth keeping into tasks.'],
 ];
 
 const files = [
-  ['Your folder/', '', 0], ['Garden shed/', 'one folder for each project', 1], ['project.json', 'details, tasks, links', 2], ['notes/Plan.md', 'plain Markdown', 2], ['mindmaps/Ideas.md', 'ideas, as a list', 2],
+  ['Your folder/', '', 0], ['Garden shed/', 'one folder for each project', 1], ['project.json', 'details, tasks, links', 2], ['notes/Plan.md', 'plain Markdown', 2], ['mindmaps/Ideas.md', 'ideas, as a list', 2], ['canvases/Layout.json', 'every shape and line', 2],
   ['board.canvas', 'opens in other canvas apps', 2], ['log.json', 'what happened, and when', 2], ['.daymark/trash/', 'earlier versions, kept', 1],
 ];
 

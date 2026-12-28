@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 · 2026-12-28
+
+The Frame look, and three new places to work.
+
+- **One fixed screen.** Every screen fits the window and never scrolls as a whole. Today, People, and the calendar were laid out again so nothing is on two screens.
+- **Canvas.** An endless sheet with frames, shapes, text, sticky notes, pen, pencil, highlighter, pictures, and connectors that follow what they join. Snapping, layers, groups, align and tidy, ten ready-made pieces, slides, and export as PNG, SVG, or PDF. Live tasks, pages, and files can lie on it, and a sticky note can become a task.
+- **Pages** replace notes. Blocks for headings, lists, to-dos, toggles, quotes, callouts, code, pictures, and things from Daymark. `/` opens the menu, `[[` links pages, blocks drag by their handle, and a page has a symbol and a cover. Older notes open as they were.
+- **Library.** Every folder, page, canvas, mind map, and file, with a tree, a grid or a list, and drag to move.
+- **People** has its own screen: who is on what, and where the week goes.
+- On a team, pointers of others show live on a canvas.
+- The map shows canvases and links between pages.
+- The three number panels under the calendar are gone. The calendar has their room.
+- Fixed: people were saved in a desktop folder but never read back.
 
 - **Design lab** (`lab/index.html`, opens without a build): six complete looks for Daymark on the same sample week, each a set of fixed screens that fit the window, nine parts to compare, and a mix you can put together.
 

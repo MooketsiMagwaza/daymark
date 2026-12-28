@@ -1,7 +1,7 @@
 // The canvas screen: every canvas as a card, or one of them open with its tools, layers, and settings.
 import { icon, plural, safe } from '../core.js';
-import { activeProjects, find, projectOf } from '../data/workspace.js';
-import { more } from '../records.js';
+import { activeProjects, find, projectOf, resolveRef } from '../data/workspace.js';
+import { more, refTitle } from '../records.js';
 import { button, card, empty, glyphs, iconButton, measure, pageHeader, swatches, toolDock } from '../ui.js';
 import { boundsOf, boundsOfAll, isBox } from './geometry.js';
 import { dashes, frameOf, frameSizes, heads, labelOf, makePiece, paints, papers, pieces, shapes } from './model.js';
@@ -33,10 +33,10 @@ const startItems = key => startCache[key] ||= makePiece(key, () => `s${startSeri
 
 /* ---------- One canvas ---------- */
 
-function layers(items, studio) {
+function layers(db, items, studio) {
   const picked = new Set(studio.picked);
   const frames = new Map(items.map(item => [item.id, frameOf(items, item)?.id || '']));
-  const line = (item, depth) => `<li id="layer-${safe(item.id)}" style="--depth:${depth}"><button type="button" class="layer" data-action="studio-pick" data-id="${safe(item.id)}" aria-pressed="${picked.has(item.id)}" ${item.hidden ? 'data-hidden' : ''}>${icon(itemGlyph(item), 14)}<span>${safe(labelOf(item))}</span></button>${iconButton(item.locked ? `Unlock ${labelOf(item)}` : `Lock ${labelOf(item)}`, item.locked ? 'lock' : 'unlock', { size: 'sm', className: 'layer-act', attrs: `data-action="studio-flag" data-value="locked" data-id="${safe(item.id)}" ${item.locked ? 'data-on' : ''}` })}${iconButton(item.hidden ? `Show ${labelOf(item)}` : `Hide ${labelOf(item)}`, item.hidden ? 'eyeOff' : 'eye', { size: 'sm', className: 'layer-act', attrs: `data-action="studio-flag" data-value="hidden" data-id="${safe(item.id)}" ${item.hidden ? 'data-on' : ''}` })}</li>`;
+  const line = (item, depth) => `<li id="layer-${safe(item.id)}" style="--depth:${depth}"><button type="button" class="layer" data-action="studio-pick" data-id="${safe(item.id)}" aria-pressed="${picked.has(item.id)}" ${item.hidden ? 'data-hidden' : ''}>${icon(itemGlyph(item), 14)}<span>${safe(titleOf(db, item))}</span></button>${iconButton(item.locked ? `Unlock ${titleOf(db, item)}` : `Lock ${titleOf(db, item)}`, item.locked ? 'lock' : 'unlock', { size: 'sm', className: 'layer-act', attrs: `data-action="studio-flag" data-value="locked" data-id="${safe(item.id)}" ${item.locked ? 'data-on' : ''}` })}${iconButton(item.hidden ? `Show ${titleOf(db, item)}` : `Hide ${titleOf(db, item)}`, item.hidden ? 'eyeOff' : 'eye', { size: 'sm', className: 'layer-act', attrs: `data-action="studio-flag" data-value="hidden" data-id="${safe(item.id)}" ${item.hidden ? 'data-on' : ''}` })}</li>`;
   const top = [...items].reverse();
   const out = top.filter(item => !frames.get(item.id)).map(item => line(item, 0) + (item.kind === 'frame' ? top.filter(child => frames.get(child.id) === item.id).map(child => line(child, 1)).join('') : '')).join('');
   return items.length ? `<ul class="layers">${out}</ul>` : '<p class="studio-hint">Nothing here yet. Pick a tool below and draw.</p>';
@@ -71,7 +71,7 @@ function inspector(db, design, studio) {
   const all = key => { const values = new Set(list.filter(item => key in item).map(item => item[key])); return values.size === 1 ? [...values][0] : undefined; };
   const boxes = list.filter(isBox);
   const lines = list.every(item => item.kind === 'line');
-  const kinds = one ? labelOf(one) : plural(list.length, 'thing');
+  const kinds = one ? titleOf(db, one) : plural(list.length, 'thing');
   return `<header class="studio-what">${icon(one ? itemGlyph(one) : 'layers', 16)}<strong>${safe(kinds)}</strong>${iconButton('More', 'more', { size: 'sm', attrs: `data-popover="studio-item" data-id="" aria-haspopup="menu" aria-expanded="false"` })}</header>
     ${boxes.length ? section('Place', `<div class="measures">${measure('X', 'Across', 'x', round(box.x))}${measure('Y', 'Down', 'y', round(box.y))}${measure('W', 'Width', 'w', round(box.w), { attrs: `min="1" ${one ? '' : 'disabled'}` })}${measure('H', 'Height', 'h', round(box.h), { attrs: `min="1" ${one ? '' : 'disabled'}` })}${one && 'rotate' in one ? measure('↻', 'Turn', 'rotate', Math.round(one.rotate)) : ''}${has('radius') ? measure('◜', 'Corners', 'radius', all('radius') ?? 0, { attrs: 'min="0"' }) : ''}</div>${glyphs('Align', aligns, undefined, '', { action: 'studio-align' })}${list.length > 2 ? glyphs('Spread out', [['x', 'Same gaps across', 'spaceAcross'], ['y', 'Same gaps down', 'spaceDown']], undefined, '', { action: 'studio-distribute' }) : ''}`) : ''}
     ${list.some(item => 'fill' in item) ? section('Fill', swatches('Fill', paints, all('fill'), 'fill', { none: 'No fill', custom: true })) : ''}
@@ -109,7 +109,7 @@ function editor(db, state, design, { pathFor }) {
     ${studio.editing ? writer(items.find(item => item.id === studio.editing), studio) : ''}
     ${showing ? '' : `<header class="studio-head"><div class="studio-name">${iconButton('All canvases', 'left', { attrs: 'data-route="canvas" data-record=""' })}<input class="studio-title" id="studio-title" value="${safe(design.title)}" placeholder="Untitled" maxlength="90" aria-label="Name of this canvas" data-change="design-title" ${viewer ? 'readonly' : ''}><small>${safe(projectOf(db, design.project)?.name || '')}</small>${more('design', design.id, design.title || 'this canvas', { size: 'md' })}</div>
       <div class="studio-top">${iconButton('Panels', 'layers', { attrs: `data-action="studio-panels" aria-pressed="${Boolean(studio.side)}"` })}<span class="studio-zoom">${iconButton('Zoom out', 'minus', { size: 'sm', attrs: 'data-action="studio-zoom" data-value="out"' })}<button type="button" id="studio-zoom" data-action="studio-zoom" data-value="fit" title="See it all (Shift 1)">${Math.round(studio.zoom * 100)}%</button>${iconButton('Zoom in', 'plus', { size: 'sm', attrs: 'data-action="studio-zoom" data-value="in"' })}</span>${button('Present', { variant: 'primary', glyph: 'play', attrs: 'data-action="studio-do" data-value="present"' })}</div></header>`}
-    ${studio.side && !showing ? `<aside class="studio-panel studio-left" aria-label="Layers and pieces"><div class="segments studio-choice" role="group" aria-label="Panel"><button type="button" data-action="studio-side" data-value="layers" aria-pressed="${studio.side === 'layers'}">Layers</button><button type="button" data-action="studio-side" data-value="pieces" aria-pressed="${studio.side === 'pieces'}">Pieces</button></div>${studio.side === 'pieces' ? shelf(db) : layers(items, studio)}</aside>
+    ${studio.side && !showing ? `<aside class="studio-panel studio-left" aria-label="Layers and pieces"><div class="segments studio-choice" role="group" aria-label="Panel"><button type="button" data-action="studio-side" data-value="layers" aria-pressed="${studio.side === 'layers'}">Layers</button><button type="button" data-action="studio-side" data-value="pieces" aria-pressed="${studio.side === 'pieces'}">Pieces</button></div>${studio.side === 'pieces' ? shelf(db) : layers(db, items, studio)}</aside>
       ${viewer ? '' : `<aside class="studio-panel studio-right" id="studio-settings" aria-label="Settings">${inspector(db, design, studio)}</aside>`}` : ''}
     ${showing ? presenting(items, studio) : viewer ? '' : dock(studio)}</section>`;
 }
@@ -126,6 +126,9 @@ function writer(item, studio) {
   const css = { x: box.x * studio.zoom + studio.x, y: box.y * studio.zoom + studio.y, w: Math.max(24, (item.kind === 'text' && studio.fresh ? Math.max(box.w, 320) : box.w) * studio.zoom), h: box.h * studio.zoom, size: label ? 14 : item.size * studio.zoom };
   return `<div id="studio-write" class="studio-write" data-kind="${item.kind}" data-align="${label ? 'center' : item.align}" style="--x:${css.x}px;--y:${css.y}px;--w:${css.w}px;--h:${css.h}px;--size:${css.size}px;--weight:${label ? 600 : item.weight};--ink:${item.color?.startsWith('#') ? safe(item.color) : `var(--paint-${item.color || 'ink'})`};--turn:${item.rotate || 0}deg"><textarea id="studio-words" rows="1" aria-label="Words" maxlength="4000" spellcheck="true">${safe(item.kind === 'frame' ? item.name : item.text)}</textarea></div>`;
 }
+
+// Something from Daymark goes by its own name.
+const titleOf = (db, item) => { const found = item.kind === 'record' && !item.name && resolveRef(db, item.ref); return found ? refTitle(found.item) : labelOf(item); };
 
 export function renderStudio(db, state, links) {
   const design = find(db, 'designs', state.studio.id);

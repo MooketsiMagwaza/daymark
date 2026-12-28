@@ -253,3 +253,19 @@
 - It has its own styles on purpose. The locked design system stays as it is until a look is chosen.
 - Checked in Chromium: dragging a card and undoing it, moving things on the canvas, pressing every control in each look, linked items in the graph, choosing, the mix after a reload, and each look at desktop and phone width. Not checked in Firefox or WebKit. Dragging needs a mouse.
 - Changed after the first showing: each look was one long page with every part stacked on it. Now every look fills the window and never scrolls, its menu switches screens, and each thing has one place. Only a list inside a screen may scroll. A phone shows one thing per screen and one day at a time. Measured at 1366 × 720, 1440 × 800, 1920 × 970, and phone size.
+
+## 2026-12-28 · Frame, and four tools in one window
+
+- The owner chose Frame from the design lab, and asked for a full system with a design canvas, block pages, and a document library.
+- The rule behind the layout came from their review of the first demos: people want one screen with what they need, not a page to scroll. The shell is now as tall as the window, and a list inside it scrolls. That removed the statistics under the calendar and "Coming up" on Projects, because both repeated another screen.
+- The canvas started from Pathfinder Draw, the owner's Obsidian plugin: its shape recognition, connectors, snapping, and PDF writer. Items are plain records and a drag draws only the moving item, so the page is not rebuilt until the pointer lifts.
+- Paper on a canvas stays light in dark mode. Colours on a drawing are content, and content should look the same to everyone.
+- A page's blocks have ids now. Two people can edit different blocks of one page, and undo of a split or a move goes through the same field-level history as everything else.
+- Pages and canvases go in folders by pointing at a folder record. On disk they stay in `notes/` and `canvases/`, so moving one never renames a file.
+- A pointer on a canvas is sent only to windows with the same canvas open, at most every 60 ms, and is not kept.
+- Found by the new checks: people were written to the desktop folder but never read back; windows between 861 and 1140 px hid half the calendar.
+
+### Verification
+
+- 97 unit tests, 79 browser checks, 37 tool checks, and 11 team steps in Chromium.
+- Every screen at 1024, 1280, 1440, and 1920 px has no page scroll; none is wider than 390 px.

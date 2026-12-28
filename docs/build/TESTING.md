@@ -9,6 +9,7 @@ A change is finished when a test would fail without it.
 | Design check | `npm run check:design` | Raw values, component markup in the wrong place, generated documents that are out of date |
 | Unit | `npm test` | Records, file format, repair, parsing, contrast, escaping, drawing with no data |
 | Browser | `npm run build && npm run test:browser` | The built site, clicked and typed through, and an accessibility audit |
+| Tools | `node tests/tools.mjs`, part of the browser suite | Canvas, pages, and library driven by pointer and keys, and that every screen fits its window |
 | Desktop | `npm run test:desktop` | Reading, writing, refusing, and keeping files |
 
 ## Browser tests

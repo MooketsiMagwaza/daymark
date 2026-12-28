@@ -20,6 +20,10 @@ const shots = [
   ['timeline', '/timeline/', 1440, 900],
   ['mindmap', '/project/?id=zine&view=mindmap', 1440, 900],
   ['board', '/project/?id=portfolio&view=board', 1440, 900],
+  ['canvas', '/canvas/?id=c-home', 1440, 900],
+  ['page', '/notes/?id=n-brief', 1440, 900],
+  ['library', '/library/?id=portfolio', 1440, 900],
+  ['people', '/people/', 1440, 900],
 ];
 const folder = 'public/assets/screens';
 await mkdir(folder, { recursive: true });
@@ -33,7 +37,10 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}${path}`);
     await page.waitForSelector('#main');
     if (sky) { await page.goto(`http://127.0.0.1:${server.address().port}/settings/`); await page.click(`[data-action="sky"][data-value="${sky}"]`); await page.goto(`http://127.0.0.1:${server.address().port}${path}`); await page.waitForSelector('.next-up'); }
-    await page.evaluate(() => document.fonts.ready);
+    // The typeface is used only when it is there in time, which it is on a second visit.
+    await page.reload();
+    await page.waitForFunction(() => document.fonts.check('16px "Figtree Daymark"') && [...document.fonts].some(face => face.status === 'loaded'));
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().filter(item => item.effect.getComputedTiming().endTime < 5000).map(item => item.finished)).then(() => {}));
     await page.screenshot({ path: `${folder}/${name}.png` });
     const { status, stderr } = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${folder}/${name}.png`, '-vf', 'scale=1680:-1', '-quality', '84', `${folder}/${name}.webp`], { encoding: 'utf8' });
     if (status) throw new Error(stderr);
