@@ -46,7 +46,7 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
 ---
 <Document title="Design system · Daymark" description="Tokens, components, templates, and interaction rules for Daymark.">
   <div class="sheet">
-    <aside class="sidebar">
+    <aside class="side">
       <a class="brand" href={base}><img src={base + 'assets/mark.svg'} width="32" height="32" alt=""><span>daymark</span></a>
       <nav aria-label="Design system">{nav.map(([id, label]) => <a class="nav-link" href={'#' + id}>{label}</a>)}</nav>
       <div class="sidebar-end"><div class="segments" role="group" aria-label="Color mode"><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="light">Light</button></div></div>
@@ -64,7 +64,7 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
         <h3>Rules</h3><table class="table"><tbody>
           <tr><th>Clear space</th><td>Half the mark’s height on every side. Smallest mark: 16 px. Smallest lockup: 88 px wide.</td></tr>
           <tr><th>Voice</th><td>Plain and short. Buttons name the result: “Create task”, not “Submit”. Say when something is simulated.</td></tr>
-          <tr><th>Artwork</th><td>Hills only on Overview and the product home. One object per project card, on its own tone.</td></tr>
+          <tr><th>Artwork</th><td>Hills only on Today and the product home. One object per project card, on its own tone.</td></tr>
           <tr><th>Never</th><td>Recolor, tilt, or outline the mark. Set body text in Newsreader. Use a tone for decoration.</td></tr></tbody></table></section>
 
       <section id="colour"><h2>Color</h2><p class="lead">Roles describe the job, so they work in both modes. Tones carry meaning and keep it on every screen.</p>

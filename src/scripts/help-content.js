@@ -7,7 +7,7 @@ export const lifecycle = [
   { id: 'gather', title: 'Gather', glyph: 'folder', text: 'Link the files, folders, and pages you already have. Nothing is moved.', topic: 'files' },
   { id: 'arrange', title: 'Arrange', glyph: 'board', text: 'Put them on the board and draw lines between what belongs together.', topic: 'board' },
   { id: 'plan', title: 'Plan', glyph: 'calendar', text: 'Drop a card on a day. It becomes a task with a time.', topic: 'plan' },
-  { id: 'work', title: 'Work', glyph: 'check', text: 'Start, tick the steps, finish. Overview shows what today holds.', topic: 'tasks' },
+  { id: 'work', title: 'Work', glyph: 'check', text: 'Start, tick the steps, finish. Today shows the one thing to do next.', topic: 'tasks' },
   { id: 'record', title: 'Record', glyph: 'log', text: 'Write down what happened and what you decided.', topic: 'log' },
   { id: 'finish', title: 'Finish', glyph: 'flag', text: 'Close the project with a few words. Everything stays, and you can reopen it.', topic: 'finish' },
 ];
@@ -18,7 +18,7 @@ export const topics = [
     { id: 'project', title: 'Start a project', where: ['projects'], text: 'A project is one thing you are making. It holds its own tasks, files, board, mind maps, notes, and log.', steps: ['Select “New project” and name it.', 'Say what it is for. Add a due date if there is one.', 'Pick a color. The project keeps it everywhere.'], more: 'Daymark makes a short key from the name, such as GS for Garden shed. Tasks are numbered with it: GS-1, GS-2.' },
     { id: 'tasks', title: 'Add and finish tasks', where: ['tasks'], text: 'A task is a piece of work you can finish in one sitting.', steps: ['Press C anywhere, or select “New task”.', 'Give it a title. A date is optional.', 'Open “More options” for steps, a repeat, a link, or high priority.', 'Select “Start” when you begin, and the box when you are done.'], more: 'A repeating task makes its next one when you finish it. If you finish late, the next date counts from today.' },
     { id: 'plan', title: 'Plan your time', where: ['timeline'], text: 'The timeline shows a week or a day, from 7 AM to 11 PM.', steps: ['Select an empty hour to plan something there.', 'Drag a task to move it. With the keyboard, focus its grip and use the arrow keys.', 'Use the options button to show a day, the workweek, or the whole week.'], more: 'On a touch screen, open the task’s menu and choose “Edit or reschedule”.' },
-    { id: 'overview', title: 'See what today holds', where: ['dashboard'], text: 'Overview shows today across every project: what is planned, what is late, and what has no day yet.', steps: ['Select any number to see the tasks behind it.', 'Switch to “Next 7 days” to look further ahead.'], more: 'Every number is counted from your tasks. Finished means the day you marked a task done.' },
+    { id: 'overview', title: 'See what today holds', where: ['dashboard'], text: 'Today gathers every project: what is planned, what is late, and what has no day yet.', steps: ['Select any number to see the tasks behind it.', 'Switch to “Next 7 days” to look further ahead.'], more: 'Every number is counted from your tasks. Finished means the day you marked a task done.' },
   ] },
   { group: 'Inside a project', items: [
     { id: 'files', title: 'Bring in files', where: ['project', 'files'], text: 'Files shows what the project is made of. A linked file stays where it is.', steps: ['Open a project and choose “Files”.', 'Select “Add files”. In the desktop app you can also drag files in from your file manager.', 'Select a file to see where it is, preview it, and plan time for it.'], more: 'Daymark never moves, renames, or deletes a linked file. Removing it from Daymark leaves the file alone. In the browser you can add web links and folders; linking real files needs the desktop app.' },
@@ -78,14 +78,14 @@ export const questions = [
     { q: 'How is progress counted?', a: 'Finished tasks divided by all tasks in the project. Archived tasks do not count.' },
     { q: 'Board or mind map?', a: 'A mind map is for thinking: you type and it arranges itself. The board is for planning: you place each card and give it a day. “Put on board” takes a branch from one to the other.' },
     { q: 'What is the difference between the board and the map?', a: 'You arrange the board yourself, one for each project. The map draws itself and covers every project.' },
-    { q: 'Can it remind me?', a: 'No. Daymark has no notifications. Late tasks are listed on Overview.' },
+    { q: 'Can it remind me?', a: 'No. Daymark has no notifications. Late tasks are listed on Today, each with a way to move it.' },
   ] },
 ];
 
 // The tour runs on whatever is in the workspace. `target` is what the step points at.
 // `corner: 'top'` moves the tour out of the way of something at the bottom.
 export const tour = [
-  { route: 'dashboard', target: '#main .page-header', title: 'This is today', text: 'Overview gathers what is planned today from every project. Start and finish work right here.', tryIt: 'Select “Start” on a card.' },
+  { route: 'dashboard', target: '#main .page-header', title: 'This is today', text: 'The one thing to do next is on top, with a place to do it. Below are the rest of the day, what is stuck, and who is on what.', tryIt: 'Select “Start”, then tick off a step.' },
   { route: 'projects', target: '.project-deck', title: 'One place per project', text: 'Each project holds its tasks, files, board, mind maps, notes, and log. The stripes show how much is finished.', tryIt: 'Open a project’s ⋯ menu to see what you can do with it.' },
   { route: 'project', view: 'files', target: '.split', title: 'Gather what you have', text: 'Link files, folders, and pages. The originals stay where they are.', tryIt: 'Open a folder and select a file.' },
   { route: 'project', view: 'board', target: '.board-frame', title: 'Lay it out', text: 'Put anything from the project on the board and draw lines between what belongs together.', tryIt: 'Drag a card, then drop it on a day at the bottom.', corner: 'top' },

@@ -5,6 +5,7 @@
 //   <project>/board.canvas   JSON Canvas 1.0, opens in other apps
 //   <project>/log.json       the log
 //   .daymark/settings.json   preferences
+//   .daymark/people.json     who works on these projects
 //   .daymark/calendars.json  events from calendars the person added
 import { markdownToMindmap, mindmapToMarkdown } from './mindmap.js';
 import { SCHEMA, boardOf, find, repair } from './workspace.js';
@@ -107,6 +108,7 @@ export function toFiles(db, reserved = []) {
     if (log.length) files.set(`${dir}/log.json`, { id: `log:${project.id}`, text: `${JSON.stringify(log, null, 2)}\n` });
   }
   if (db.calendars.length) files.set('.daymark/calendars.json', { id: 'calendars', text: `${JSON.stringify(db.calendars, null, 1)}\n` });
+  if (db.people.length) files.set('.daymark/people.json', { id: 'people', text: `${JSON.stringify(db.people, null, 2)}\n` });
   files.set('.daymark/settings.json', { id: 'settings', text: `${JSON.stringify(db.settings, null, 2)}\n` });
   return files;
 }
@@ -168,6 +170,7 @@ export function fromFiles(entries) {
   }
   if (byPath.has('.daymark/settings.json')) raw.settings = json('.daymark/settings.json') || undefined;
   if (byPath.has('.daymark/calendars.json')) raw.calendars = json('.daymark/calendars.json') || [];
+  if (byPath.has('.daymark/people.json')) raw.people = json('.daymark/people.json') || [];
   return { db: repair(raw), unreadable };
 }
 

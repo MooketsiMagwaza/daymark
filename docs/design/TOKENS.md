@@ -20,6 +20,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--text-2xl` | `28px` |
 | `--text-3xl` | `40px` |
 | `--text-display` | `clamp(48px, 6vw, 88px)` |
+| `--text-greeting` | `clamp(40px, 4.4vw, 64px)` |
 | `--text-giant` | `clamp(40px, 6.4vw, 104px)` |
 | `--text-hero` | `clamp(56px, 12.4vw, 208px)` |
 | `--text-band` | `clamp(52px, 9.2vw, 156px)` |
@@ -63,10 +64,15 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--radius-full` | `999px` |
 | `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
 | `--gauge` | `var(--success)` |
+| `--state-late` | `#ffd43f` |
+| `--state-review` | `#8fdcff` |
 | `--inset` | `#1b1a21` |
 | `--inset-text` | `#f7f5fa` |
 | `--inset-muted` | `#b4afc1` |
 | `--card-arrow` | `36px` |
+| `--ring-sm` | `40px` |
+| `--ring-md` | `48px` |
+| `--ring-lg` | `64px` |
 | `--control-sm` | `28px` |
 | `--control-md` | `36px` |
 | `--control-lg` | `44px` |
@@ -77,8 +83,10 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
-| `--sidebar-width` | `224px` |
-| `--topbar-height` | `64px` |
+| `--rail-width` | `88px` |
+| `--side-width` | `224px` |
+| `--topbar-height` | `56px` |
+| `--window-gap` | `12px` |
 | `--mobilebar-height` | `56px` |
 | `--gutter` | `clamp(16px, 2.4vw, 32px)` |
 | `--measure` | `68ch` |
@@ -104,7 +112,9 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--night-muted` | `#bdb5d2` |
 | `--night-line` | `#ffffff2e` |
 | `--moon` | `#fff3cf` |
+| `--next-glow` | `#8fc9ff` |
 | `--done` | `#a6f0ba` |
+| `--float` | `#fffffff2` |
 | `--content-width` | `1200px` |
 | `--scene-clear` | `180px` |
 | `--ease` | `cubic-bezier(.2, .8, .2, 1)` |
@@ -220,6 +230,64 @@ Daylight: the sky and hills behind Overview and the product home.
 | `--skeleton` | `#edfaff9c` |
 | `--glass` | `#edfaffb8` |
 | `--shadow-1` | `0 1px 2px #386e881f, 0 8px 20px #386e8824` |
+
+## `.topbar`
+
+The bar of places keeps one look in every mode and under every sky.
+
+| Token | Value |
+| --- | --- |
+| `--text` | `#101a20` |
+| `--muted` | `#45525b` |
+| `--quiet` | `#45525b` |
+| `--hover` | `#e9eef2` |
+| `--line` | `#d8dfe4` |
+| `--panel` | `#fff` |
+| `--sidebar` | `#f3f6f8` |
+| `--focus` | `#174f70` |
+| `--inverse` | `var(--inset)` |
+| `--inverse-text` | `var(--inset-text)` |
+
+## `.shell[data-sky="dusk"] .on-sky`
+
+The same screen at the two other times of day. Its colours follow the sky, not the colour mode.
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#ffc793` |
+| `--panel` | `#fffaf6` |
+| `--sidebar` | `#fff6ef` |
+| `--raised` | `#ffefe3` |
+| `--hover` | `#fde4d3` |
+| `--line` | `#e2b79c` |
+| `--text` | `#2a1020` |
+| `--muted` | `#5e3a4a` |
+| `--quiet` | `#643e4e` |
+| `--link` | `#6d2f49` |
+| `--focus` | `#6d2f49` |
+
+## `.shell[data-sky="night"] .on-sky`
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#15122a` |
+| `--panel` | `#211c3d` |
+| `--sidebar` | `#1c1836` |
+| `--raised` | `#2a2449` |
+| `--hover` | `#322b56` |
+| `--line` | `#453d6b` |
+| `--control-line` | `#8279a6` |
+| `--text` | `#f7f5fa` |
+| `--muted` | `#bdb5d2` |
+| `--quiet` | `#b0a7c8` |
+| `--link` | `#d7bfff` |
+| `--focus` | `#d7bfff` |
+| `--current` | `#f7f5fa` |
+| `--current-text` | `#211c3d` |
+| `--inverse` | `#f7f5fa` |
+| `--inverse-text` | `#211c3d` |
+| `--danger` | `#ff9f8f` |
+| `--success` | `#8fdcae` |
 
 ## `:root, [data-palette="daymark"]`
 

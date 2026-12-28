@@ -1,6 +1,6 @@
 // The contents of every panel, form, and menu.
 import { artworks, friendlyDate, friendlyTime, icon, mainNav, minutes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineStart, today, tones, toTime, types } from './core.js';
-import { activeProjects, activeTasks, boardOf, connections, eventsOn, find, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
+import { activeProjects, activeTasks, boardOf, connections, eventsOn, find, initialsOf, peopleOn, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
 import { addDays } from './core.js';
 import { anyRow, contents, eventTime, fileFacts, fileGlyph, isLate, projectStats, repeatLabel, tagList, taskRows } from './records.js';
 import { resolveNode } from './board.js';
@@ -12,11 +12,11 @@ import { formatted, plain } from './markdown.js';
 import { formatDuration } from './parse.js';
 import { isDialogOpen, keepDraftsWith, openDialog, openPopover, toast } from './overlays.js';
 import { navigate, pathFor, projectHref, state } from './runtime.js';
-import { button, field, iconButton, input, kbd, menu, row, segments, select, textarea } from './ui.js';
+import { avatar, button, faces, field, iconButton, input, kbd, menu, pick, row, segments, select, textarea } from './ui.js';
 
 export const draftKey = form => `${form.id}:${form.dataset.id || ''}`;
 export const formValues = form => Object.fromEntries(new FormData(form));
-const isDirty = form => [...form.elements].some(control => control.name && (control.tagName === 'SELECT' ? [...control.options].some(option => option.selected !== option.defaultSelected) && control.selectedIndex !== 0 : control.value !== control.defaultValue));
+const isDirty = form => [...form.elements].some(control => control.name && (control.tagName === 'SELECT' ? [...control.options].some(option => option.selected !== option.defaultSelected) && control.selectedIndex !== 0 : control.type === 'checkbox' ? control.checked !== control.defaultChecked : control.value !== control.defaultValue));
 keepDraftsWith(form => {
   if (!isDirty(form)) return;
   state.drafts[draftKey(form)] = formValues(form);
@@ -65,6 +65,7 @@ export function openFinishForm(project, trigger) {
   }, trigger);
 }
 
+const whoField = on => `<fieldset class="who"><legend>Who is on it?</legend>${state.db.people.map(person => pick(`person-${person.id}`, person.name, on.includes(person.id), avatar(initialsOf(person.name), { size: 'sm', tone: person.tone }))).join('')}</fieldset>`;
 export function openTaskForm(task, trigger, preset = {}) {
   if (!task && !activeProjects(state.db).length) { openProjectForm(null, trigger, { kicker: 'A task belongs to a project, so start with one.' }); return; }
   const draft = state.drafts[`task-form:${task?.id || ''}`];
@@ -81,6 +82,7 @@ export function openTaskForm(task, trigger, preset = {}) {
         ${field('Type', select('type', Object.entries(types).map(([key, item]) => [key, item.label]), shown.type), { name: 'type' })}
         ${field('Date', input('date', { type: 'date', value: shown.date, attrs: 'min="2000-01-01" max="2099-12-31"' }), { name: 'date', optional: true, help: 'Leave empty to decide later.' })}
         ${field('Start', input('time', { value: shown.time, attrs: 'autocomplete="off"' }), { name: 'time', help: 'Try 9:30 or 7pm.' })}</div>
+      ${state.db.people.length ? whoField(draft ? state.db.people.filter(person => `person-${person.id}` in draft).map(person => person.id) : values.people || []) : ''}
       <details ${task || draft ? 'open' : ''}><summary>More options</summary><div class="form-grid">
         ${field('Duration', input('duration', { value: shown.duration, attrs: 'autocomplete="off"' }), { name: 'duration', help: 'Try 45m or 1h 30m.' })}
         ${field('Status', select('stage', [['todo', 'To do'], ['progress', 'In progress'], ['done', 'Done']], shown.stage), { name: 'stage' })}
@@ -101,7 +103,7 @@ export function openTask(task, trigger) {
   const related = connections(db, task.id);
   openDialog({
     kind: 'panel', tone: kind.tone, kicker: `${safe(taskKey(db, task))} · ${kind.label}`, title: safe(task.title),
-    body: `${facts([['Status', task.archived ? 'Archived' : isLate(task) ? `${stageLabel(task)}, late` : stageLabel(task)], ['Project', `<a class="text-link" href="${projectHref(task.project)}" data-route="project" data-record="${safe(task.project)}">${safe(projectOf(db, task.project)?.name || '')}</a>`], ['When', scheduleLabel(task)], ['Duration', formatDuration(task.duration)], ...(task.repeat ? [['Repeats', repeatLabel(task)]] : []), ['Priority', task.priority === 'high' ? 'High' : 'Normal'], ...(task.url ? [['Link', `<a class="text-link" href="${safe(task.url)}" target="_blank" rel="noreferrer">${safe(new URL(task.url).hostname)} ${icon('upRight', 14)}</a>`]] : [])])}
+    body: `${facts([['Status', task.archived ? 'Archived' : isLate(task) ? `${stageLabel(task)}, late` : stageLabel(task)], ['Project', `<a class="text-link" href="${projectHref(task.project)}" data-route="project" data-record="${safe(task.project)}">${safe(projectOf(db, task.project)?.name || '')}</a>`], ['When', scheduleLabel(task)], ...(peopleOn(db, task).length ? [['Who', `<span class="card-steps">${faces(peopleOn(db, task).map(person => ({ ...person, initials: initialsOf(person.name) })))}${safe(peopleOn(db, task).map(person => person.name.split(' ')[0]).join(', '))}</span>`]] : []), ['Duration', formatDuration(task.duration)], ...(task.repeat ? [['Repeats', repeatLabel(task)]] : []), ['Priority', task.priority === 'high' ? 'High' : 'Normal'], ...(task.url ? [['Link', `<a class="text-link" href="${safe(task.url)}" target="_blank" rel="noreferrer">${safe(new URL(task.url).hostname)} ${icon('upRight', 14)}</a>`]] : [])])}
       ${task.description ? `<section><h3>Notes</h3>${formatted(task.description) ? `<div class="rich">${formatted(task.description)}</div>` : `<p>${safe(task.description)}</p>`}</section>` : ''}
       ${task.checklist.length ? `<section><h3>Steps</h3><div class="checklist">${task.checklist.map((step, index) => `<label><input type="checkbox" data-change="checklist" data-id="${id}" data-index="${index}" ${step.done ? 'checked' : ''} ${task.archived ? 'disabled' : ''}><span>${safe(step.label)}</span></label>`).join('')}</div></section>` : ''}
       ${related.length ? `<section><h3>Connected to</h3><div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'panel' })).join('')}</div></section>` : ''}
@@ -129,6 +131,9 @@ export function openFileForm(file, kind, trigger) {
       ${field('Note', textarea('note', values.note, { rows: 2, attrs: 'maxlength="500"' }), { name: 'note', optional: true })}</form>`,
     footer: actions(file ? 'Save changes' : isLink ? 'Add link' : 'Create folder', 'file-form'),
   }, trigger);
+}
+export function openPersonForm(trigger) {
+  openDialog({ title: 'Add someone', kicker: 'So you can put them on a task. They are not told.', body: `<form id="person-form" class="form" novalidate>${field('Name', input('name', { value: state.drafts['person-form:']?.name, attrs: 'maxlength="42" autofocus autocomplete="off"' }), { name: 'name' })}</form>`, footer: actions('Add person', 'person-form') }, trigger);
 }
 export function openTagForm(note, trigger) {
   openDialog({ title: 'Tags', body: `<form id="tag-form" class="form" data-id="${safe(note.id)}" novalidate>${field('Tags', input('tags', { value: note.tags.join(', '), attrs: 'autofocus autocomplete="off"' }), { name: 'tags', optional: true, help: 'Separate with commas.' })}</form>`, footer: actions('Save tags', 'tag-form') }, trigger);
@@ -212,7 +217,7 @@ export function openMetric(key, value, trigger) {
   openDialog({ kind: 'panel', kicker: 'Where this number comes from', title, body: `${detail.startsWith('<') ? detail : `<p>${detail}</p>`}${tasks.length ? taskRows(db, tasks, 'metric') : ''}` }, trigger);
 }
 
-const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Overview', ['G', 'O']], ['Projects', ['G', 'P']], ['Timeline', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
+const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Today', ['G', 'O']], ['Projects', ['G', 'P']], ['Timeline', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
 export function openShortcuts(trigger) {
   openDialog({ title: 'Keyboard shortcuts', body: `<div class="shortcuts">${shortcuts.map(([label, keys]) => `<div><span>${label}</span>${kbd(keys)}</div>`).join('')}</div>` }, trigger);
 }

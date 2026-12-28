@@ -49,6 +49,10 @@ const drawings = {
   tag: '<path d="M4 4h8l8 8-8 8-8-8Z"/><path d="M8.500 8.500h.01" stroke-width="3"/>',
   log: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.700 2.400c-.8.4-1.200.9-1.200 1.600m0 3v.01"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/>',
+  pin: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-5.500 6.500-5.500s6.500 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400m2.500 4c1.900.8 3 2.400 3 4.800"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4.500 4"/>',
   minus: '<path d="M5 12h14"/>',
   spark: '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>',
 };
@@ -58,14 +62,16 @@ const types = {
   design: { label: 'Design', tone: 'peach', icon: 'design' },
   focus: { label: 'Focus time', tone: 'mint', icon: 'focus' },
   meeting: { label: 'Meeting', tone: 'yellow', icon: 'video' },
+  review: { label: 'Review', tone: 'sky', icon: 'eye' },
 };
 const tones = [['yellow', 'Yellow'], ['peach', 'Coral'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
 const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
 
 const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
+const skies = [['auto', 'Follow the clock'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
 const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
-const defaults = { name: 'You', theme: 'dark', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true };
-const mainNav = [['dashboard', 'Overview', 'grid'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
+const defaults = { name: 'You', theme: 'dark', palette: 'daymark', sky: 'auto', motion: true, artwork: true, compact: false, letters: true, guide: true };
+const mainNav = [['dashboard', 'Today', 'home'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', home: 'Product home' };
 
 // The person's own date. Everything in the product is relative to it.
@@ -79,7 +85,7 @@ const dateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric
 const timeFormat = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 const timelineStart = 7 * 60;
 const timelineEnd = 23 * 60;
-const slotPixels = 72;
+const slotPixels = 96;
 const compactSlotPixels = 35;
 
 function icon(name, size = 20) {
@@ -129,10 +135,12 @@ function timelineSlotSize(state) {
 
 const icons = Object.keys(drawings);
 
+// What it looks like outside. The app stands in it.
+const skyAt = (hour = new Date().getHours()) => hour < 6 || hour >= 20 ? 'night' : hour >= 17 ? 'dusk' : 'day';
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export {
   addDays, artworks, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, icons, isWeekend, localDate, mainNav, minutes, mondayOf,
-  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineSlotSize, timelineStart, today, tones, toTime, types,
+  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, skies, skyAt, sorted, timelineEnd, timelineSlotSize, timelineStart, today, tones, toTime, types,
 };

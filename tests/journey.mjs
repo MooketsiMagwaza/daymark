@@ -54,7 +54,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await say('Start your own', 'The sample clears, and the first steps appear');
   await click('#tour >> text=Start my own');
   assert.equal((await db()).projects.length, 0);
-  assert.match(await text('h1'), /Hello/);
+  assert.match(await text('h1'), /^(Good (morning|afternoon|evening)|Still up)\.$/);
   assert.equal(await progress(), 'Start a project');
 
   await say('1. Start', 'Name one thing you want to make');
@@ -135,9 +135,9 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await say('5. Work', 'Start, tick the steps, finish');
   await go('dashboard');
   assert.equal(await progress(), 'Finish a task');
-  await click('.overview [data-action="start"]');
+  await click('.next-up [data-action="start"]');
   assert.equal((await db()).tasks[0].stage, 'progress');
-  await click('.overview .card-stack .card-open');
+  await click('.next-up .card-open');
   await click('#dialog .checklist label >> nth=0');
   await click('#dialog .checklist label >> nth=1');
   await click('#dialog .dialog-footer >> text=Mark done');
@@ -170,7 +170,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   assert.match(await text('.log'), /barrow fits[\s\S]*Finished the project|Finished the project[\s\S]*barrow fits/);
   await go('projects');
   assert.match(await text('#main'), /Finished [A-Z]/);
-  assert.equal(await page.locator('.sidebar .dot').count(), 0);
+  assert.equal(await page.locator('.sidebar .rail-project').count(), 0);
   await say();
 
   await say('Change your mind', 'Reopen it, or undo');

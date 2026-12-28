@@ -12,7 +12,7 @@ const search = button('Search', { glyph: 'search', trailing: '', attrs: 'data-do
 <Document title={`${title} · Daymark build docs`} description={description} index={false}>
   <div class="docs" data-wide={headings.length ? undefined : ''}>
     <header class="mobile-bar"><span id="docs-toggle" set:html={iconButton('Open the page list', 'menu', { attrs: 'data-docs-menu aria-controls="docs-sidebar" aria-expanded="false"' })} /><strong>{title}</strong><span set:html={iconButton('Search the docs', 'search', { attrs: 'data-docs-search' })} /></header>
-    <aside class="sidebar" id="docs-sidebar">
+    <aside class="side" id="docs-sidebar">
       <div class="sidebar-brand"><a class="brand" href={base + 'docs/'} aria-label="daymark build docs"><img src={base + 'assets/mark.svg'} width="32" height="32" alt=""><span>daymark</span></a></div>
       <div class="sidebar-actions" set:html={search} />
       <nav class="docs-nav" aria-label="Build docs">

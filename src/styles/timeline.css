@@ -1,5 +1,5 @@
 /* Timeline layout: calendar, queue, analytics. Cards, chips and buttons come from the system. */
-.timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); height: calc(100dvh - var(--space-12)); min-height: 700px; }
+.timeline { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); height: calc(100dvh - var(--topbar-height) - 3 * var(--window-gap) - var(--space-12)); min-height: 700px; }
 .timeline-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .timeline .page-header h1 { white-space: nowrap; }
 .timeline .search-box { width: 144px; }

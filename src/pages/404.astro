@@ -3,4 +3,4 @@ import Document from '../layouts/Document.astro';
 import { button, empty } from '../scripts/ui.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<Document title="Page not found · Daymark"><main id="main" tabindex="-1" set:html={empty('This page isn’t here', 'The link may be old, or the item may have been deleted.', button('Go to Overview', { variant: 'primary', href: `${base}dashboard/` }), 'search')} /></Document>
+<Document title="Page not found · Daymark"><main id="main" tabindex="-1" set:html={empty('This page isn’t here', 'The link may be old, or the item may have been deleted.', button('Go to Today', { variant: 'primary', href: `${base}dashboard/` }), 'search')} /></Document>

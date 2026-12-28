@@ -19,6 +19,7 @@
   --text-2xl: 28px;
   --text-3xl: 40px;
   --text-display: clamp(48px, 6vw, 88px);
+  --text-greeting: clamp(40px, 4.4vw, 64px);
   --text-giant: clamp(40px, 6.4vw, 104px); /* product home only */
   --text-hero: clamp(56px, 12.4vw, 208px); /* product home only */
   --text-band: clamp(52px, 9.2vw, 156px); /* product home only */
@@ -69,11 +70,16 @@
   /* Hatching marks what is finished, in bars, gauges, and charts. */
   --hatch: repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px);
   --gauge: var(--success);
+  --state-late: #ffd43f; /* wants a person now */
+  --state-review: #8fdcff; /* waits for a person's eyes */
   /* The dark tab and pill set into a coloured card. The same in both modes. */
   --inset: #1b1a21;
   --inset-text: #f7f5fa;
   --inset-muted: #b4afc1;
   --card-arrow: 36px;
+  --ring-sm: 40px;
+  --ring-md: 48px;
+  --ring-lg: 64px;
 
   /* Control and row heights. */
   --control-sm: 28px;
@@ -88,8 +94,10 @@
   --icon-lg: 20px;
 
   /* Layout. */
-  --sidebar-width: 224px;
-  --topbar-height: 64px;
+  --rail-width: 88px;
+  --side-width: 224px; /* the page list in the docs and the design sheet */
+  --topbar-height: 56px;
+  --window-gap: 12px; /* the landscape seen between the parts of the app */
   --mobilebar-height: 56px;
   --gutter: clamp(16px, 2.4vw, 32px);
   --measure: 68ch;
@@ -119,7 +127,9 @@
   --night-muted: #bdb5d2;
   --night-line: #ffffff2e;
   --moon: #fff3cf;
+  --next-glow: #8fc9ff; /* the light behind the one next thing */
   --done: #a6f0ba;
+  --float: #fffffff2; /* the bar of places, over any sky */
   --content-width: 1200px;
   --scene-clear: 180px; /* room for the hills below content */
 
@@ -208,6 +218,16 @@
   --current: #152027; --current-text: #fff; --inverse: #142027; --skeleton: #edfaff9c; --glass: #edfaffb8;
   --shadow-1: 0 1px 2px #386e881f, 0 8px 20px #386e8824;
   color: var(--text);
+}
+
+/* The bar of places keeps one look in every mode and under every sky. */
+.topbar { color-scheme: light; --text: #101a20; --muted: #45525b; --quiet: #45525b; --hover: #e9eef2; --line: #d8dfe4; --panel: #fff; --sidebar: #f3f6f8; --focus: #174f70; --inverse: var(--inset); --inverse-text: var(--inset-text); }
+
+/* The same screen at the two other times of day. Its colours follow the sky, not the colour mode. */
+.shell[data-sky="dusk"] .on-sky { --bg: #ffc793; --panel: #fffaf6; --sidebar: #fff6ef; --raised: #ffefe3; --hover: #fde4d3; --line: #e2b79c; --text: #2a1020; --muted: #5e3a4a; --quiet: #643e4e; --link: #6d2f49; --focus: #6d2f49; }
+.shell[data-sky="night"] .on-sky {
+  color-scheme: dark; --bg: #15122a; --panel: #211c3d; --sidebar: #1c1836; --raised: #2a2449; --hover: #322b56; --line: #453d6b; --control-line: #8279a6;
+  --text: #f7f5fa; --muted: #bdb5d2; --quiet: #b0a7c8; --link: #d7bfff; --focus: #d7bfff; --current: #f7f5fa; --current-text: #211c3d; --inverse: #f7f5fa; --inverse-text: #211c3d; --danger: #ff9f8f; --success: #8fdcae;
 }
 
 /* Accent palettes. */

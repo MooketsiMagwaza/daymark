@@ -23,7 +23,7 @@ export function templates(db, base) {
     ['loading', 'Loading', 'Only for real waits, after 150 ms, at the exact size of the content.', () => `${pageHeader('Tasks', { caption: 'Loading' })}${skeletonList(4)}`],
     ['progress', 'Long task', 'Past ten seconds: name the step, show progress, allow leaving.', () => `<div class="template-narrow">${panel('Reading 240 files', `<p>You can keep working while this finishes.</p><span class="progress" role="img" aria-label="Reading: 62%"><i style="--value:62%"></i><small>62%</small></span><div class="actions">${button('Cancel')}</div>`, { action: chip('Step 2 of 3') })}</div>`],
     ['error', 'Error', 'What happened, what is safe, what to do.', () => empty('The folder could not be read', 'Nothing was changed. Check that the drive is connected and try again.', button('Try again', { variant: 'primary', glyph: 'refresh' }), 'alert')],
-    ['missing', 'Not found', 'A way back, never a dead end.', () => empty('This page isn’t here', 'The link may be old, or the item may have been deleted.', button('Go to Overview', { variant: 'primary' }), 'search')],
+    ['missing', 'Not found', 'A way back, never a dead end.', () => empty('This page isn’t here', 'The link may be old, or the item may have been deleted.', button('Go to Today', { variant: 'primary' }), 'search')],
   ];
 }
 

@@ -96,4 +96,4 @@ You arrange the board yourself, one for each project. The map draws itself and c
 
 **Can it remind me?**
 
-No. Daymark has no notifications. Late tasks are listed on Overview.
+No. Daymark has no notifications. Late tasks are listed on Today, each with a way to move it.

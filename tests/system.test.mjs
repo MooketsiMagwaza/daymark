@@ -54,7 +54,7 @@ test('a project has one tone in the sidebar and on its card', () => {
   const db = createSample();
   const page = render(db, 'projects');
   for (const project of db.projects) {
-    assert.ok(page.includes(`dot ${project.tone}"></span><span>${project.name}`), project.name);
+    assert.ok(page.includes(`rail-project ${project.tone}" id="nav-${project.id}"`), project.name);
     assert.match(projectCard(db, project, { base: '/', href: () => '#' }), new RegExp(`class="card ${project.tone} `));
   }
 });
