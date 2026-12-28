@@ -189,3 +189,12 @@ export function anyRow(db, { table, item }, { pathFor, scope = 'link', trail = '
   const target = table === 'notes' ? { href: `${pathFor('notes')}?id=${encodeURIComponent(item.id)}`, attrs: `data-route="notes" data-record="${safe(item.id)}"` } : { attrs: `data-file="${safe(item.id)}"` };
   return row({ title: safe(item.title || item.name || 'Untitled'), caption: table === 'notes' ? 'Note' : safe(fileFacts(item)), lead: emblem(glyph, { size: 'sm', tone: table === 'files' ? 'sky' : '' }), context: `id="${scope}-${safe(item.id)}" ${context(table === 'notes' ? 'note' : 'file', item.id)}`, trail, ...target });
 }
+
+export const refGlyph = (kind, item) => kind === 'task' ? types[item.type].icon : kind === 'file' ? fileGlyph(item) : { note: 'doc', design: 'canvas' }[kind];
+export const refTitle = item => item.title || item.name || 'Untitled';
+// What a record says about itself where it is shown inside something else: on a canvas, or in a page.
+export function recordFace(db, { kind, item }) {
+  const project = projectOf(db, item.project)?.name || '';
+  if (kind === 'task') return { title: item.title, label: `${types[item.type].label} · ${stageLabel(item)}`, foot: scheduleLabel(item), glyph: types[item.type].icon, tone: types[item.type].tone, done: item.status === 'done' };
+  return { title: refTitle(item), label: { note: 'Page', design: 'Canvas', file: { folder: 'Folder', link: 'Web link' }[item.kind] || 'File' }[kind], foot: project, glyph: refGlyph(kind, item), tone: kind === 'file' ? 'sky' : '' };
+}

@@ -60,11 +60,11 @@ export function renderHelp(state, { pathFor, projectHref }) {
   const topic = item => disclosure(item.title, `<p>${item.text}</p><ol class="steps-list">${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>${item.more ? `<p>${item.more}</p>` : ''}${link(item)}`, { id: `help-${item.id}`, open: state.topic === item.id });
   const stage = (item, index) => row({ title: `${index + 1}. ${item.title}`, caption: item.text, className: 'row-wrap', lead: emblem(item.glyph, { size: 'sm' }), attrs: `data-action="help" data-value="${item.topic}"` });
   return `${pageHeader('Help', { caption: `${plural(allTopics.length, 'topic')} and ${plural(questions.flatMap(group => group.items).length, 'question')}. Search finds them too.`, actions: tourSteps(state.db).length ? button('Take the tour', { variant: 'primary', glyph: 'spark', attrs: 'data-action="tour" data-value="start"' }) : button('New project', { variant: 'primary', glyph: 'plus', attrs: 'data-action="new-project"' }) })}
-    <div class="settings help">
+    <div class="screen-scroll"><div class="settings help">
       ${panel('A project, start to finish', `<div class="list list-plain">${lifecycle.map(stage).join('')}</div>`)}
       ${topics.map(group => panel(group.group, `<div class="faq">${group.items.map(topic).join('')}</div>`)).join('')}
       ${sectionHeader('Questions', '', { id: 'questions' })}
       ${questions.map(group => panel(group.group, renderQuestions(group.items))).join('')}
       ${panel('Keyboard', row({ title: 'See every shortcut', caption: 'Or press ? on any screen', lead: emblem('keyboard', { size: 'sm' }), attrs: 'data-action="shortcuts"' }))}
-    </div>`;
+    </div></div>`;
 }

@@ -127,6 +127,29 @@
   --canvas-dot: #d9d9de;
   --tilt: -3deg;
 
+  /* Paint: what things on a canvas can be coloured with. Paper is paper, so these are the same in both modes. */
+  --paint-paper: #f0f0f2;
+  --paint-dots: #cfcfd6;
+  --paint-ink: #17161b;
+  --paint-grey: #85838f;
+  --paint-silver: #dcdbe2;
+  --paint-white: #ffffff;
+  --paint-lilac: #e6d2fd;
+  --paint-peach: #ffd0df;
+  --paint-yellow: #fdeab0;
+  --paint-mint: #c9f6d0;
+  --paint-sky: #c9f0fc;
+  --paint-violet: #7a5fc9;
+  --paint-rose: #dd5f8c;
+  --paint-amber: #f0a92b;
+  --paint-green: #2f9b5c;
+  --paint-blue: #3b7fd9;
+  --studio-side: 248px; /* the panels either side of a canvas */
+  --library-side: 264px; /* the tree in the library and beside a page */
+  --page-width: 720px; /* a page of writing */
+  --swatch-size: 22px;
+  --text-page: 38px; /* a page's title */
+
   /* Daylight sky, used by the page background as well as the scene. */
   --sky-top: #d0ecfc;
   --sky: #c0e5f9;

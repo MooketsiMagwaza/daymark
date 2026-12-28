@@ -2,11 +2,13 @@
 //   <project>/project.json   details, tasks, and links to files
 //   <project>/notes/*.md     notes
 //   <project>/mindmaps/*.md  mind maps, as nested lists
+//   <project>/canvases/*.json  canvases: shapes, text, and ink
 //   <project>/board.canvas   JSON Canvas 1.0, opens in other apps
 //   <project>/log.json       the log
 //   .daymark/settings.json   preferences
 //   .daymark/people.json     who works on these projects
 //   .daymark/calendars.json  events from calendars the person added
+import { blocksToMarkdown, markdownToBlocks } from './blocks.js';
 import { markdownToMindmap, mindmapToMarkdown } from './mindmap.js';
 import { SCHEMA, boardOf, find, repair } from './workspace.js';
 
@@ -28,9 +30,9 @@ function unique(name, taken) {
 }
 
 export function noteToMarkdown(note) {
-  const head = ['---', `id: ${note.id}`, ...(note.tags.length ? [`tags: [${note.tags.join(', ')}]`] : []), '---', '', `# ${note.title.replace(/\n/g, ' ')}`, ''];
-  const body = note.blocks.map(block => block.type === 'heading' ? `## ${block.text.replace(/\n/g, ' ')}\n` : block.type === 'check' ? `- [${block.done ? 'x' : ' '}] ${block.text.replace(/\n/g, ' ')}` : `${block.text}\n`);
-  return `${[...head, ...body].join('\n').trimEnd()}\n`;
+  const extra = ['folder', 'icon', 'cover', 'edited'].filter(key => note[key]).map(key => `${key}: ${note[key]}`);
+  const head = ['---', `id: ${note.id}`, ...(note.tags.length ? [`tags: [${note.tags.join(', ')}]`] : []), ...extra, '---', '', `# ${note.title.replace(/\n/g, ' ')}`, ''];
+  return `${[...head, blocksToMarkdown(note.blocks)].join('\n').trimEnd()}\n`;
 }
 
 export function markdownToNote(source, path) {
@@ -39,25 +41,17 @@ export function markdownToNote(source, path) {
   const front = rest.match(/^---\n([\s\S]*?)\n---\n?/);
   if (front) {
     rest = rest.slice(front[0].length);
-    note.id = front[1].match(/^id:\s*(.+)$/m)?.[1].trim() || note.id;
+    const read = key => front[1].match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1].trim() || '';
+    note.id = read('id') || note.id;
     note.tags = (front[1].match(/^tags:\s*\[?([^\]\n]*)\]?$/m)?.[1] || '').split(',').map(tag => tag.trim()).filter(Boolean);
+    for (const key of ['folder', 'icon', 'cover', 'edited']) if (read(key)) note[key] = read(key);
   }
-  let paragraph = [];
-  const flush = () => { const text = paragraph.join('\n').trim(); if (text) note.blocks.push({ type: 'text', text }); paragraph = []; };
-  let fenced = false;
-  for (const line of rest.split('\n')) {
-    if (/^```/.test(line)) fenced = !fenced;
-    const heading = !fenced && line.match(/^(#{1,6})\s+(.*)$/);
-    const check = !fenced && line.match(/^\s*[-*]\s+\[([ xX])\]\s?(.*)$/);
-    if (heading && heading[1] === '#' && !note.title && !note.blocks.length && !paragraph.join('').trim()) { note.title = heading[2]; paragraph = []; }
-    else if (heading) { flush(); note.blocks.push({ type: 'heading', text: heading[2] }); }
-    else if (check) { flush(); note.blocks.push({ type: 'check', text: check[2], done: check[1] !== ' ' }); }
-    else if (!line.trim() && !fenced) flush();
-    else paragraph.push(line);
-  }
-  flush();
-  if (!note.title) note.title = path.split('/').at(-1).replace(/\.md$/i, '');
-  if (!note.blocks.length) note.blocks.push({ type: 'text', text: '' });
+  // The first line is the title when it is a title.
+  const title = rest.match(/^\s*# +([^\n]*)(?:\n|$)/);
+  if (title) { note.title = title[1].trim(); rest = rest.slice(title[0].length); }
+  note.blocks = markdownToBlocks(rest);
+  if (!note.title) note.title = title ? '' : path.split('/').at(-1).replace(/\.md$/i, '');
+  if (!note.blocks.length) note.blocks.push({ id: 'b1', type: 'text', text: '' });
   return note;
 }
 
@@ -84,6 +78,9 @@ export function boardToCanvas(db, project, notePaths) {
   }, null, 2)}\n`;
 }
 
+// One line for each thing, so a change to one is a change to one line.
+export const designToText = ({ items, ...design }) => `${JSON.stringify({ daymark: SCHEMA, ...design }, null, 2).slice(0, -2)},\n  "items": [${items.map(item => `\n    ${JSON.stringify(item)}`).join(',')}\n  ]\n}\n`;
+
 // Returns Map(path -> { id, text }). The id lets a renamed note be moved instead of deleted and rewritten.
 export function toFiles(db, reserved = []) {
   const files = new Map();
@@ -100,6 +97,8 @@ export function toFiles(db, reserved = []) {
     }
     const maps = new Set();
     for (const map of db.mindmaps.filter(item => item.project === project.id)) files.set(`${dir}/mindmaps/${unique(slug(map.title), maps)}.md`, { id: `mindmap:${map.id}`, text: mindmapToMarkdown(map) });
+    const canvases = new Set();
+    for (const { project: owner, ...design } of db.designs.filter(item => item.project === project.id)) files.set(`${dir}/canvases/${unique(slug(design.title), canvases)}.json`, { id: `design:${design.id}`, text: designToText(design) });
     const own = table => db[table].filter(item => item.project === project.id).map(({ project: owner, ...item }) => item);
     const { dir: folder, ...details } = project;
     files.set(`${dir}/project.json`, { id: `project:${project.id}`, text: `${JSON.stringify({ daymark: SCHEMA, ...details, tasks: own('tasks'), files: own('files') }, null, 2)}\n` });
@@ -139,7 +138,7 @@ function fromCanvas(canvas, notes) {
 
 // `entries` is [{ path, text }]. Files that cannot be read are reported, never overwritten.
 export function fromFiles(entries) {
-  const raw = { projects: [], tasks: [], notes: [], files: [], boards: [], mindmaps: [], log: [] };
+  const raw = { projects: [], tasks: [], notes: [], files: [], boards: [], mindmaps: [], designs: [], log: [] };
   const unreadable = [];
   const byPath = new Map(entries.map(entry => [entry.path, entry.text]));
   const json = path => { try { return JSON.parse(byPath.get(path)); } catch { unreadable.push(path); return null; } };
@@ -161,6 +160,11 @@ export function fromFiles(entries) {
       const note = { ...markdownToNote(entry.text, entry.path), project: project.id };
       raw.notes.push(note);
       notes.set(entry.path.slice(dir.length + 1), note.id);
+    }
+    for (const entry of entries) {
+      if (!entry.path.startsWith(`${dir}/canvases/`) || !/\.json$/i.test(entry.path)) continue;
+      const { daymark: written, ...design } = json(entry.path) || {};
+      if (design.id) raw.designs.push({ ...design, project: project.id }); else if (Object.keys(design).length) unreadable.push(entry.path);
     }
     const canvas = byPath.has(`${dir}/board.canvas`) && json(`${dir}/board.canvas`);
     if (canvas) raw.boards.push({

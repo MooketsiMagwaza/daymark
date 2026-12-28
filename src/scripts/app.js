@@ -2,7 +2,6 @@
 import { addDays, localDate, timelineEnd, timelineStart, today, toTime } from './core.js';
 import { find } from './data/workspace.js';
 import { timelineRecords } from './timeline.js';
-import { continueList } from './markdown.js';
 import { boardPoint } from './board-drag.js';
 import { setupDrop } from './drop.js';
 import { checkField, checkForm, tidyField } from './forms.js';
@@ -11,12 +10,15 @@ import { finishBoardDrag, isBoardDragging, setupBoardDrag } from './board-drag.j
 import { grid } from './board.js';
 import { sizeOf } from './data/format.js';
 import { announce, closeDialog, closePopover, dialogOpener, isDialogOpen, popoverAnchor } from './overlays.js';
-import { app, base, currentRoute, navigate, openAddress, openFile, persist, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
+import { app, base, currentRoute, navigate, openAddress, openFile, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
 import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
-import { actions, addBlock, addFiles, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, previewBlock, saveNote, schedule, submit, toggleMark, typeText } from './actions.js';
+import { actions, addFiles, connect, currentBoard, moveNode, moveTask, openRef, renameDesign, patchTask, place, preference, schedule, submit } from './actions.js';
 import { desktop } from './desktop.js';
 import { team } from './team.js';
 import { centerMap, mindKey, setupMindmap } from './mind-edit.js';
+import { openedCanvas, receiveCursor, setupStudio, studioKey, whenPointing } from './studio/edit.js';
+import { studioChange } from './studio/actions.js';
+import { pageKey, pageTyped, previewBlock, saveNote } from './page-edit.js';
 import { tourSteps } from './help.js';
 import { moveLanding } from './landing-motion.js';
 
@@ -91,7 +93,7 @@ document.addEventListener('input', event => {
   if (target.id === 'search-input') document.querySelector('#search-results').innerHTML = searchResults(target.value);
   if (target.id === 'timeline-search') setView({ timelineQuery: target.value });
   if (target.form?.id === 'note-form') saveNote(target.form);
-  if (target.dataset.block) previewBlock(target);
+  if (target.dataset.block) { previewBlock(target); pageTyped(target); }
   if (['log-form', 'profile-form'].includes(target.form?.id)) state.drafts[draftKey(target.form)] = formValues(target.form);
   if (target.getAttribute('aria-invalid') === 'true') checkField(target);
 });
@@ -105,6 +107,8 @@ document.addEventListener('change', event => {
   const { target } = event;
   if (target.form?.id === 'note-form') { saveNote(target.form); render(); }
   if (target.form?.id === 'task-form' && target.name === 'date') checkField(target.form.elements.time);
+  if (target.dataset.change === 'studio') studioChange(target);
+  if (target.dataset.change === 'design-title') renameDesign(target.value);
   if (target.dataset.change === 'project') setView({ project: target.value });
   if (target.dataset.change === 'mindmap') { setView({ mindId: target.value, branch: '', folded: {} }); centerMap(); }
   if (target.dataset.change === 'role') team.act('POST', '/api/members/role', { id: target.dataset.id, role: target.value }, 'Role changed').then(render);
@@ -126,7 +130,7 @@ document.addEventListener('submit', event => {
 
 /* ---------- Keyboard ---------- */
 
-const goTo = { o: 'dashboard', p: 'projects', t: 'timeline', a: 'tasks', n: 'notes', m: 'map', l: 'log', s: 'settings', h: 'help' };
+const goTo = { o: 'dashboard', p: 'projects', t: 'timeline', a: 'tasks', n: 'notes', v: 'canvas', f: 'library', u: 'people', m: 'map', l: 'log', s: 'settings', h: 'help' };
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 let goUntil = 0;
 document.addEventListener('keydown', event => {
@@ -134,9 +138,10 @@ document.addEventListener('keydown', event => {
   const command = event.metaKey || event.ctrlKey;
   const typing = target.closest('input:not([type="checkbox"]), textarea, select');
   if (command && key.toLowerCase() === 'k') { event.preventDefault(); openSearch(document.activeElement); return; }
+  if (pageKey(event)) return;
   if (command && key === 'Enter' && target.form) { event.preventDefault(); target.form.requestSubmit(); return; }
   if (command && key.toLowerCase() === 'z' && !event.shiftKey && !typing) { event.preventDefault(); undoLast(); return; }
-  if (mindKey(event)) return;
+  if (mindKey(event) || studioKey(event)) return;
   if (key === 'Escape') {
     if (isDragging()) finishDrag(false);
     else if (isBoardDragging()) finishBoardDrag(false);
@@ -157,31 +162,6 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     const rows = [...document.querySelectorAll('#search-results .row-main')];
     (rows[rows.indexOf(target) + (key === 'ArrowDown' ? 1 : -1)] || document.querySelector('#search-input')).focus();
-    return;
-  }
-  if (target.dataset.block && command && ['b', 'i'].includes(key.toLowerCase())) { event.preventDefault(); toggleMark(target, key.toLowerCase() === 'b' ? '**' : '*'); return; }
-  if (target.dataset.block && !command && !event.shiftKey && !event.isComposing) {
-    const index = Number(target.dataset.block);
-    const note = find(state.db, 'notes', target.form.dataset.id);
-    const block = note.blocks[index];
-    const list = key === 'Enter' && block.type === 'text' && target.selectionStart === target.selectionEnd && continueList(target.value, target.selectionStart);
-    if (list?.insert) { event.preventDefault(); typeText(target, list.insert); return; }
-    if (list?.end) {
-      event.preventDefault();
-      target.setSelectionRange(Math.max(0, list.start - 1), target.selectionStart);
-      typeText(target, '');
-      if (list.text.trim()) addBlock(target.form, 'text', index + 1);
-      return;
-    }
-    if (key === 'Enter') { event.preventDefault(); addBlock(target.form, block.type === 'check' ? 'check' : 'text', index + 1); }
-    if (key === 'Backspace' && !target.value && note.blocks.length > 1) {
-      event.preventDefault();
-      note.blocks.splice(index, 1);
-      persist();
-      target.blur();
-      render();
-      app.querySelector(`[data-block="${Math.max(0, index - 1)}"]`)?.focus();
-    }
     return;
   }
   if (target.dataset.map && ['Enter', ' '].includes(key)) { event.preventDefault(); if (openMapItem(target.dataset.map, target) === 'file') openFile(target.dataset.map); return; }
@@ -224,11 +204,17 @@ document.addEventListener('keydown', event => {
 
 setupDrag({ findTask: task, onMove: moveTask });
 setupMindmap();
+setupStudio();
+document.addEventListener('daymark:menu', event => openFor('studio-item', document.querySelector('#studio-stage'), '', event.detail));
+document.addEventListener('daymark:open', event => openRef(event.detail));
+whenPointing(point => team.point(point));
+team.onCursor = receiveCursor;
 state.served = team.served;
 setupBoardDrag(currentBoard, { move: moveNode, connect, schedule, place, cancel: render });
 whenShown(({ route, record }) => {
   if (route === 'home') moveLanding();
   if (state.view === 'mindmap') centerMap();
+  if (route === 'canvas') openedCanvas();
   team.here();
   if (team.served && !state.team && !state.door && route !== 'home') team.stayInDemo();
   if (route === 'tasks' && record && task(record)) openTask(task(record)); });

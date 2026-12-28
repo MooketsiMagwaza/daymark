@@ -11,7 +11,9 @@ const client = newId();
 const asked = () => { try { return new URLSearchParams(location.search).has('tour') || sessionStorage.getItem(demoKey) === '1'; } catch { return false; } };
 const served = 'server' in document.body.dataset;
 // Someone in the middle of writing or dragging should not have the page change under them.
-const busy = () => Boolean(popoverAnchor()) || document.body.classList.contains('is-dragging') || Boolean(document.activeElement?.closest('#note-form'));
+const busy = () => Boolean(popoverAnchor()) || document.body.classList.contains('is-dragging') || Boolean(document.activeElement?.closest('#note-form, #studio-write, #studio-title')) || Boolean(state.studio.editing);
+const whereNow = () => state.route === 'project' ? `project:${state.projectId}` : state.route === 'canvas' && state.studio.id ? `canvas:${state.studio.id}` : state.route === 'notes' && state.noteId ? `notes:${state.noteId}` : state.route;
+let pointing = 0;
 let waiting = false;
 let live = null;
 let next = 'dashboard';
@@ -96,6 +98,7 @@ function listen() {
   on('hello', async ({ rev, members }) => { await meet(members); if (!state.team) return; if (store.behind(rev)) await reload(); else store.retry(); team.here(); });
   on('change', event => { if (store.receive(event)) redraw(); });
   on('presence', here => { state.team.here = here; redraw(); });
+  on('cursor', ({ id, ...spot }) => { const person = state.db.people.find(entry => entry.id === id); if (id !== state.team.user.id) team.onCursor({ id, ...spot, name: person?.name.split(' ')[0] || 'Someone', tone: person?.tone }); });
   on('members', meet);
   live.addEventListener('error', async () => {
     if (!state.team) return;
@@ -146,7 +149,16 @@ export const team = {
   leaveDemo() { try { sessionStorage.removeItem(demoKey); } catch { /* nothing to remove */ } location.href = `${base}signin/`; },
   async signOut() { await store.flush?.(); await ask('POST', '/api/sign-out', {}).catch(() => {}); unsent.write([]); signedOut('Signed out'); },
   // Says where this person is, so the others can see it.
-  here() { if (live) ask('POST', '/api/here', { client, place: state.route === 'project' ? `project:${state.projectId}` : state.route }).catch(() => {}); },
+  here() { if (live) ask('POST', '/api/here', { client, place: whereNow() }).catch(() => {}); },
+  // Where the pointer is on a canvas, at most every 60 ms, and only when someone else is on it.
+  point({ x, y }) {
+    const place = whereNow();
+    const others = (state.team?.here || []).some(entry => entry.id !== state.team.user.id && entry.place === place);
+    if (!live || !others || pointing) return;
+    pointing = setTimeout(() => { pointing = 0; }, 60);
+    ask('POST', '/api/cursor', { client, place, x: Math.round(x), y: Math.round(y) }).catch(() => {});
+  },
+  onCursor() {},
   async act(method, path, body, message) {
     try { const answer = await ask(method, path, body); await readTeam(); render(); if (message) toast(message); return answer; }
     catch (error) { toast(error.message); return null; }

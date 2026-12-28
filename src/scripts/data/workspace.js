@@ -1,10 +1,14 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
 import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, skies, today, tones, types } from '../core.js';
+import { cleanDesign } from '../studio/model.js';
+import { cleanBlocks, wikiLink } from './blocks.js';
 import { tidy } from './mindmap.js';
 import { apply, diff, same } from './patch.js';
 
 export const SCHEMA = 2;
-export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log', 'calendars', 'people'];
+export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'designs', 'log', 'calendars', 'people'];
+// What lives inside a project, beside its board.
+export const inProject = ['tasks', 'notes', 'files', 'mindmaps', 'designs', 'log'];
 export const repeats = [['', 'Never'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['fortnightly', 'Every two weeks'], ['monthly', 'Every month']];
 export const emptyWorkspace = () => ({ schema: SCHEMA, ...Object.fromEntries(tables.map(name => [name, []])), settings: { ...defaults } });
 
@@ -33,7 +37,7 @@ const shape = {
     checklist: list(item.checklist).filter(step => step?.label).map(step => ({ label: String(step.label), done: Boolean(step.done) })), links: strings(item.links), tags: cleanTags(item.tags), people: [...new Set(strings(item.people))],
     repeat: isDate(item.date) ? oneOf(repeats, item.repeat, '') : '', repeatDay: Math.min(31, Math.max(0, number(item.repeatDay, 0))),
   }),
-  notes: item => ({ ...item, title: text(item.title), project: text(item.project), tags: cleanTags(item.tags), blocks: list(item.blocks).filter(block => ['text', 'heading', 'check'].includes(block?.type)).map(block => ({ type: block.type, text: text(block.text), ...(block.type === 'check' ? { done: Boolean(block.done) } : {}) })) }),
+  notes: item => ({ ...item, title: text(item.title), project: text(item.project), folder: text(item.folder), icon: text(item.icon).slice(0, 8), cover: oneOf(tones, item.cover, ''), edited: text(item.edited), tags: cleanTags(item.tags), blocks: cleanBlocks(item.blocks) }),
   files: item => ({ ...item, name: text(item.name, 'Untitled'), project: text(item.project), parent: text(item.parent), kind: ['file', 'folder', 'link'].includes(item.kind) ? item.kind : 'file', path: text(item.path), url: webAddress(item.url), size: number(item.size, null), modified: text(item.modified), mode: item.mode === 'kept' ? 'kept' : 'linked', tags: cleanTags(item.tags), note: text(item.note) }),
   boards: item => {
     const nodes = list(item.nodes).filter(node => node?.id && ['text', 'task', 'note', 'file', 'group'].includes(node.kind)).map(node => ({ ...node, ...sizes(node), x: Math.max(0, number(node.x, 32)), y: Math.max(0, number(node.y, 32)), text: text(node.text), ref: text(node.ref) }));
@@ -42,8 +46,9 @@ const shape = {
   },
   mindmaps: item => {
     const seen = new Set();
-    return { ...item, project: text(item.project), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(tones.some(([key]) => key === entry.tone) ? { tone: entry.tone } : {}) }))) };
+    return { ...item, project: text(item.project), folder: text(item.folder), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(tones.some(([key]) => key === entry.tone) ? { tone: entry.tone } : {}) }))) };
   },
+  designs: cleanDesign,
   people: item => ({ ...item, name: text(item.name, 'Someone').slice(0, 42), tone: oneOf(tones, item.tone, 'lilac') }),
   log: item => ({ ...item, project: text(item.project), at: Number.isNaN(Date.parse(item.at)) ? new Date(0).toISOString() : new Date(item.at).toISOString(), kind: item.kind === 'change' ? 'change' : 'note', text: text(item.text), by: text(item.by) }),
   calendars: item => ({
@@ -64,7 +69,7 @@ export function repair(raw) {
     db[name] = list(raw[name]).filter(item => item && typeof item.id === 'string' && item.id && !seen.has(item.id) && seen.add(item.id)).map(shape[name]);
   }
   const ids = new Set(db.projects.map(project => project.id));
-  const orphans = ['tasks', 'notes', 'files', 'mindmaps', 'log'].flatMap(name => db[name].filter(item => !ids.has(item.project)));
+  const orphans = inProject.flatMap(name => db[name].filter(item => !ids.has(item.project)));
   if (orphans.length) {
     if (!ids.has('recovered')) db.projects.push(shape.projects({ id: 'recovered', name: 'Recovered', key: 'RE', summary: 'Items whose project could not be found.' }));
     for (const item of orphans) item.project = 'recovered';
@@ -123,6 +128,24 @@ export function newKey(db, name) {
   for (let index = 2; ; index += 1) if (!taken.has(`${stem}${index}`)) return `${stem}${index}`;
 }
 
+// What a page points at: things put into it, and [[names]] in its text.
+export function refsIn(db, note) {
+  const refs = new Set();
+  for (const block of note.blocks) {
+    if (block.type === 'embed' && block.ref) refs.add(block.ref.slice(block.ref.indexOf(':') + 1));
+    if (block.type !== 'code' && block.text.includes('[[')) for (const [, name] of block.text.matchAll(wikiLink)) { const found = named(db, name); if (found) refs.add(found.item.id); }
+  }
+  return refs;
+}
+// The page, canvas, task, or file with this name. Pages come first, as in the menu that offers them.
+export function named(db, name) {
+  const key = name.trim().toLowerCase();
+  for (const [table, kind, field] of [['notes', 'note', 'title'], ['designs', 'design', 'title'], ['tasks', 'task', 'title'], ['files', 'file', 'name']]) { const item = db[table].find(entry => entry[field].trim().toLowerCase() === key); if (item) return { table, kind, item }; }
+  return null;
+}
+export const refTables = { task: 'tasks', note: 'notes', file: 'files', design: 'designs' };
+export function resolveRef(db, ref) { const at = String(ref).indexOf(':'); const kind = String(ref).slice(0, at); const table = refTables[kind]; const item = table && find(db, table, ref.slice(at + 1)); return item ? { kind, table, item } : null; }
+
 // Everything a record is connected to: its own links, links pointing at it, and lines drawn on the board.
 export function connections(db, id) {
   const found = new Set();
@@ -138,8 +161,16 @@ export function connections(db, id) {
       if (to === id && from) found.add(from);
     }
   }
+  const mine = find(db, 'notes', id);
+  if (mine) for (const ref of refsIn(db, mine)) found.add(ref);
+  for (const note of db.notes) if (note.id !== id && refsIn(db, note).has(id)) found.add(note.id);
+  for (const design of db.designs) {
+    const refs = design.items.filter(item => item.kind === 'record').map(item => item.ref.slice(item.ref.indexOf(':') + 1));
+    if (design.id === id) refs.forEach(ref => found.add(ref));
+    else if (refs.includes(id)) found.add(design.id);
+  }
   found.delete(id);
-  return [...found].map(ref => ['tasks', 'notes', 'files'].map(table => ({ table, item: find(db, table, ref) })).find(entry => entry.item)).filter(Boolean);
+  return [...found].map(ref => ['tasks', 'notes', 'files', 'designs'].map(table => ({ table, item: find(db, table, ref) })).find(entry => entry.item)).filter(Boolean);
 }
 
 // Events from calendars the person added. They are shown, never changed.
@@ -224,6 +255,9 @@ export function removeRecord(db, table, id) {
   if (table === 'people') for (const task of db.tasks) if (task.people.includes(id)) task.people = task.people.filter(person => person !== id);
   for (const task of db.tasks) if (task.links.some(link => ids.has(link))) task.links = task.links.filter(link => !ids.has(link));
   clearRefs(db);
+  // What lay in a folder moves out of it. Cards on a canvas go with what they stood for.
+  for (const table of ['notes', 'designs', 'mindmaps']) for (const item of db[table]) if (ids.has(item.folder)) item.folder = '';
+  for (const design of db.designs) if (design.items.some(item => item.kind === 'record' && ids.has(item.ref.slice(item.ref.indexOf(':') + 1)))) design.items = design.items.filter(item => !(item.kind === 'record' && ids.has(item.ref.slice(item.ref.indexOf(':') + 1))));
   for (const board of db.boards) {
     const gone = new Set(board.nodes.filter(node => ids.has(node.ref)).map(node => node.id));
     if (!gone.size) continue;
@@ -235,7 +269,7 @@ export function removeRecord(db, table, id) {
 export function removeProject(db, id) {
   db.projects = db.projects.filter(project => project.id !== id);
   db.boards = db.boards.filter(board => board.id !== id);
-  for (const table of ['tasks', 'notes', 'files', 'mindmaps', 'log']) db[table] = db[table].filter(item => item.project !== id);
+  for (const table of inProject) db[table] = db[table].filter(item => item.project !== id);
 }
 
 // Closing a project puts it away and keeps the date. Bringing it back clears both.
@@ -249,7 +283,7 @@ export function mergeWorkspace(db, copy) {
   db.people.push(...copy.people.filter(person => !here.has(person.id)));
   const ids = new Set(added.map(project => project.id));
   for (const project of added) db.projects.push({ ...project, dir: '', key: db.projects.some(item => item.key === project.key) ? newKey(db, project.name) : project.key });
-  for (const table of ['tasks', 'notes', 'files', 'mindmaps', 'log']) { const known = new Set(db[table].map(item => item.id)); db[table].push(...copy[table].filter(item => ids.has(item.project) && !known.has(item.id))); }
+  for (const table of inProject) { const known = new Set(db[table].map(item => item.id)); db[table].push(...copy[table].filter(item => ids.has(item.project) && !known.has(item.id))); }
   db.boards.push(...copy.boards.filter(board => ids.has(board.id)));
   return added.length;
 }

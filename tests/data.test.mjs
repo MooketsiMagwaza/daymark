@@ -75,7 +75,7 @@ test('a workspace written to files reads back the same', () => {
 test('notes written elsewhere are read without losing words', () => {
   const note = markdownToNote('# Shopping\n\nTwo lines\nin one paragraph\n\n## Later\n\n- [x] Bread\n* [ ] Milk\n- plain item\n\n```\n# not a heading\n```\n', 'p/notes/Shopping.md');
   assert.equal(note.title, 'Shopping');
-  assert.deepEqual(note.blocks.map(block => block.type), ['text', 'heading', 'check', 'check', 'text', 'text']);
+  assert.deepEqual(note.blocks.map(block => block.type), ['text', 'heading', 'check', 'check', 'bullet', 'code']);
   assert.match(note.blocks.at(-1).text, /# not a heading/);
   const again = markdownToNote(noteToMarkdown(note), 'x.md');
   assert.deepEqual(again.blocks, note.blocks);

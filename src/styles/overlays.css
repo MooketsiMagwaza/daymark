@@ -28,10 +28,11 @@ dialog[data-kind="panel"] .dialog-body { flex: 1; align-content: start; }
 
 .popover { position: fixed; z-index: var(--z-popover); width: max-content; max-width: min(320px, calc(100vw - var(--space-5))); padding: var(--space-3); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--raised); color: var(--text); box-shadow: var(--shadow-2); }
 .popover[data-kind="menu"] { width: var(--menu-width); padding: var(--space-1); }
+.page-menu { width: var(--menu-width); max-height: 320px; padding: var(--space-1); }
 .popover > p { margin: var(--space-1) 0 var(--space-3); color: var(--muted); font-size: var(--text-sm); }
 .menu-item { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); }
 .menu-item > span:not(.keys) { flex: 1; }
-.menu-item:is(:hover, :focus-visible) { outline: 0; background: var(--hover); }
+.menu-item:is(:hover, :focus-visible, [data-active]) { outline: 0; background: var(--hover); }
 .menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
 .menu-item[data-danger] { color: var(--danger); }
 .menu hr { margin: var(--space-1) 0; border: 0; border-top: 1px solid var(--line); }

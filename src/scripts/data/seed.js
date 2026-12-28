@@ -9,6 +9,10 @@ const step = (label, done = false) => ({ label, done });
 const file = (id, project, parent, name, kind, extra = {}) => ({ id, project, parent, name, kind, ...extra });
 
 export const sampleName = 'Alex Morgan';
+// Ink for the sample canvases, drawn by a formula.
+const line = (x1, y1, x2, y2) => [x1, y1, .5, x2, y2, .5];
+const wave = (x, y, w, h) => Array.from({ length: 15 }, (_, index) => [Math.round(x + w * index / 14), Math.round(y - Math.sin(index / 14 * Math.PI * 2) * h), .5]).flat();
+
 export const createSample = () => repair({
   settings: { name: sampleName },
   people: [
@@ -78,6 +82,33 @@ export const createSample = () => repair({
       { id: 'b5', depth: 1, text: 'Printing', tone: 'mint', ref: '' }, { id: 'b6', depth: 2, text: 'Questions for the printer', ref: 'note:n-print' }, { id: 'b7', depth: 2, text: 'Uncoated paper', ref: '' },
       { id: 'b8', depth: 1, text: 'Who gets one', tone: 'sky', left: true, ref: '' }, { id: 'b9', depth: 2, text: 'The library', ref: '' }, { id: 'b10', depth: 2, text: 'Two bookshops', ref: '' },
       { id: 'b11', depth: 1, text: 'Next issue', tone: 'yellow', left: true, ref: '' }, { id: 'b12', depth: 2, text: 'Night buses', ref: '' }, { id: 'b13', depth: 2, text: 'Interviews instead of drawings?', ref: '' },
+    ] },
+  ],
+  designs: [
+    { id: 'c-home', project: 'portfolio', title: 'Homepage, first look', paper: 'dots', edited: at(0, '08:50'), items: [
+      { id: 'h-frame', kind: 'frame', name: 'Homepage', x: 0, y: 0, w: 960, h: 640, fill: 'white', radius: 20 },
+      { id: 'h-bar', kind: 'shape', x: 24, y: 20, w: 912, h: 56, fill: 'ink', radius: 20 }, { id: 'h-brand', kind: 'text', x: 48, y: 36, w: 160, h: 24, text: 'Alex Morgan', size: 18, weight: 700, color: 'white' },
+      { id: 'h-n1', kind: 'text', x: 690, y: 38, w: 60, h: 20, text: 'Work', size: 15, color: 'white' }, { id: 'h-n2', kind: 'text', x: 750, y: 38, w: 60, h: 20, text: 'About', size: 15, color: 'silver' }, { id: 'h-n3', kind: 'shape', x: 820, y: 30, w: 100, h: 36, fill: 'lilac', radius: 18, text: 'Say hello', size: 14, weight: 600 },
+      { id: 'h-line', kind: 'text', x: 48, y: 122, w: 470, h: 214, text: 'I make maps people can read', size: 56, weight: 700 }, { id: 'h-sub', kind: 'text', x: 50, y: 348, w: 400, h: 50, text: 'Signs, museum guides, and small printed things.', size: 19, color: 'grey' },
+      { id: 'h-go', kind: 'shape', x: 48, y: 424, w: 190, h: 54, fill: 'ink', radius: 27, text: 'See the work', size: 17, weight: 600, color: 'white' },
+      { id: 'h-blob', kind: 'shape', shape: 'ellipse', x: 560, y: 112, w: 350, h: 350, fill: 'lilac' }, { id: 'h-map', kind: 'shape', x: 622, y: 164, w: 226, h: 246, fill: 'white', radius: 22, rotate: -7, shadow: true },
+      { id: 'h-r1', kind: 'stroke', tool: 'pen', stroke: 'violet', width: 7, pts: wave(650, 330, 170, 34) }, { id: 'h-r2', kind: 'stroke', tool: 'pen', stroke: 'rose', width: 7, pts: wave(652, 262, 160, 22) }, { id: 'h-p1', kind: 'shape', shape: 'ellipse', x: 700, y: 222, w: 26, h: 26, fill: 'amber' }, { id: 'h-p2', kind: 'shape', shape: 'ellipse', x: 768, y: 330, w: 26, h: 26, fill: 'green' },
+      ...['peach', 'mint', 'yellow'].map((fill, index) => ({ id: `h-c${index}`, kind: 'shape', x: 48 + index * 298, y: 510, w: 280, h: 106, fill, radius: 22, text: ['Museum map', 'Trail signs', 'Rain zine'][index], size: 20, weight: 600 })),
+      { id: 'h-phone', kind: 'frame', name: 'On a phone', x: 1080, y: 0, w: 312, h: 640, fill: 'white', radius: 40 }, { id: 'p-island', kind: 'shape', x: 1186, y: 12, w: 100, h: 26, fill: 'ink', radius: 13 }, { id: 'p-line', kind: 'text', x: 1106, y: 70, w: 260, h: 132, text: 'I make maps people can read', size: 34, weight: 700 },
+      { id: 'p-hero', kind: 'shape', x: 1102, y: 216, w: 268, h: 190, fill: 'lilac', radius: 28 }, { id: 'p-star', kind: 'shape', shape: 'star', x: 1194, y: 262, w: 86, h: 86, fill: 'white', rotate: 12 }, { id: 'p-one', kind: 'shape', x: 1102, y: 420, w: 128, h: 116, fill: 'peach', radius: 24 }, { id: 'p-two', kind: 'shape', x: 1242, y: 420, w: 128, h: 116, fill: 'mint', radius: 24 }, { id: 'p-go', kind: 'shape', x: 1102, y: 556, w: 268, h: 56, fill: 'ink', radius: 28, text: 'See the work', size: 17, weight: 600, color: 'white' },
+      { id: 'a-note', kind: 'sticky', x: -300, y: 40, w: 210, h: 176, fill: 'yellow', size: 20, weight: 500, text: 'Ten seconds.\nWhat do I make, and how do you ask for it?' }, { id: 'a-task', kind: 'record', x: -330, y: 296, w: 250, h: 128, ref: 'task:wire' }, { id: 'a-page', kind: 'record', x: -330, y: 490, w: 250, h: 116, ref: 'note:n-brief' },
+      { id: 'a-l1', kind: 'line', from: 'a-note', to: 'h-line', fromSide: 'right', toSide: 'left', route: 'elbow', head: 'end', stroke: 'violet', width: 2.5, dash: 'dotted' }, { id: 'a-l2', kind: 'line', from: 'a-task', to: 'h-go', fromSide: 'right', toSide: 'left', route: 'elbow', head: 'end', stroke: 'violet', width: 2.5, dash: 'dotted' }, { id: 'a-l3', kind: 'line', from: 'h-c2', to: 'p-hero', fromSide: 'right', toSide: 'left', route: 'curve', head: 'end', stroke: 'violet', width: 2.5, text: 'Same blocks, stacked' },
+      { id: 'a-ring', kind: 'stroke', tool: 'marker', stroke: 'yellow', width: 20, pts: line(50, 208, 400, 212) },
+    ] },
+    { id: 'c-cover', project: 'zine', title: 'Cover ideas', paper: 'grid', edited: at(-1, '18:10'), items: [
+      ...['yellow', 'sky', 'peach'].flatMap((fill, index) => [{ id: `v${index}`, kind: 'frame', name: ['Rain', 'Hands', 'Seeds'][index], x: index * 300, y: 0, w: 260, h: 360, fill, radius: 8 }, { id: `v${index}t`, kind: 'text', x: index * 300 + 22, y: 292, w: 216, h: 46, text: ['Rain on the allotment', 'Hands holding tools', 'What we planted'][index], size: 20, weight: 700 }]),
+      ...[0, 1, 2, 3, 4].map(index => ({ id: `r${index}`, kind: 'stroke', tool: 'pen', stroke: 'blue', width: 4, pts: line(50 + index * 40, 50 + (index % 2) * 34, 34 + index * 40, 110 + (index % 2) * 34) })), { id: 'r-hill', kind: 'shape', shape: 'triangle', x: 40, y: 178, w: 180, h: 96, fill: 'green', radius: 0 },
+      { id: 'k1', kind: 'shape', shape: 'ellipse', x: 366, y: 70, w: 126, h: 126, fill: 'white' }, { id: 'k2', kind: 'shape', x: 418, y: 130, w: 24, h: 140, fill: 'ink', radius: 12, rotate: 24 }, ...[0, 1, 2].map(index => ({ id: `s${index}`, kind: 'shape', shape: 'ellipse', x: 650 + index * 58, y: 90 + (index % 2) * 60, w: 40, h: 54, fill: ['rose', 'amber', 'violet'][index], rotate: index * 24 })),
+      { id: 'vote', kind: 'sticky', x: 930, y: 40, w: 190, h: 150, fill: 'mint', size: 19, text: 'One color, so the rain one is cheapest.' }, { id: 'v-l', kind: 'line', from: 'vote', to: 'v2', route: 'curve', head: 'end', stroke: 'green', width: 2.5 },
+    ] },
+    { id: 'c-flow', project: 'timer', title: 'How the timer works', paper: 'dots', edited: at(-2, '19:30'), items: [
+      { id: 'f1', kind: 'shape', x: 0, y: 40, w: 170, h: 76, fill: 'mint', radius: 38, text: 'Turn the dial', weight: 600 }, { id: 'f2', kind: 'shape', shape: 'diamond', x: 250, y: 8, w: 210, h: 140, fill: 'yellow', text: 'Lights off?', weight: 600 }, { id: 'f3', kind: 'shape', x: 540, y: 40, w: 180, h: 76, fill: 'lilac', radius: 20, text: 'Count down', weight: 600 }, { id: 'f4', kind: 'shape', x: 265, y: 220, w: 180, h: 76, fill: 'peach', radius: 20, text: 'Dim the display', weight: 600 }, { id: 'f5', kind: 'record', x: 530, y: 200, w: 230, h: 124, ref: 'task:solder' },
+      ...[['f1', 'f2', ''], ['f2', 'f3', 'Yes'], ['f2', 'f4', 'No'], ['f4', 'f3', '']].map(([from, to, text], index) => ({ id: `fl${index}`, kind: 'line', from, to, text, route: 'elbow', head: 'end', stroke: 'ink', width: 2.5, ...(index === 3 ? { fromSide: 'right', toSide: 'bottom' } : {}) })),
     ] },
   ],
   boards: [

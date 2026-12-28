@@ -17,9 +17,14 @@ import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, op
 import { desktop } from './desktop.js';
 import { under } from './data/mindmap.js';
 import { addBranch, centerMap, change as changeMap, current as currentMap, editBranch, focusBranch, foldBranch, removeBranch, shiftBranch } from './mind-edit.js';
-import { formatted } from './markdown.js';
+import { makePage, pageCommands } from './page-edit.js';
+import { shelfCommands } from './library-edit.js';
+import { resolveRef } from './data/workspace.js';
+import { studioCommands } from './studio/actions.js';
 
 const get = (table, id) => find(state.db, table, id);
+// The project whose files are on the screen.
+const shelfProject = () => state.route === 'library' ? state.shelf.project : state.route === 'project' ? state.projectId : '';
 const copy = async (text, message) => { try { await navigator.clipboard.writeText(text); toast(message); } catch { toast('Copying is blocked here'); } };
 const leaveDialog = () => { if (isDialogOpen()) closeDialog({ returnFocus: false }); };
 export function refreshTask(id) { if (isDialogOpen() && document.querySelector('#dialog').dataset.kind === 'panel' && get('tasks', id)) openTask(get('tasks', id)); }
@@ -35,6 +40,12 @@ export function moveTask(task, date, time) {
   patchTask(task.id, { date, time }, `Moved to ${friendlyDate(date)} at ${friendlyTime(time)}`);
   document.getElementById(`event-${task.id}`)?.classList.add('placed');
 }
+export function openRef(ref, source) {
+  const found = resolveRef(state.db, ref);
+  if (!found) { toast('That is not here any more'); return; }
+  if (found.kind === 'task') openTask(found.item, source); else if (found.kind === 'file') openFile(found.item.id); else navigate(found.kind === 'note' ? 'notes' : 'canvas', { record: found.item.id });
+}
+export const renameDesign = title => commit(null, db => { find(db, 'designs', state.studio.id).title = title.trim(); });
 const branchOf = id => currentMap().items.find(item => item.id === id);
 const setPreference = (key, value) => { state.db.settings[key] = value; persist(); render(); };
 export const preference = setPreference;
@@ -95,17 +106,17 @@ function adopt(id, path) {
   if (get('files', id)) return id;
   const entry = Object.values(state.folders).flatMap(list => list || []).find(item => item.path === path);
   if (!entry) return '';
-  const known = state.db.files.find(file => file.path === path && file.project === state.projectId);
+  const known = state.db.files.find(file => file.path === path && file.project === shelfProject());
   if (known) return known.id;
-  const record = fileRecord(entry, state.projectId, { parent: folderOf(path, state.projectId) });
+  const record = fileRecord(entry, shelfProject(), { parent: folderOf(path, shelfProject()) });
   state.db.files.push(record);
   state.fileId = record.id;
   persist();
   return record.id;
 }
-export function addFiles(entries, project = state.projectId, { mode = 'linked', spot = null } = {}) {
+export function addFiles(entries, project = shelfProject(), { mode = 'linked', spot = null } = {}) {
   const known = new Map(state.db.files.filter(file => file.project === project && file.path).map(file => [file.path, file]));
-  const fresh = entries.filter(entry => !entry.path || !known.has(entry.path)).map(entry => fileRecord(entry, project, { mode, parent: folderOf(entry.path, project) }));
+  const fresh = entries.filter(entry => !entry.path || !known.has(entry.path)).map(entry => fileRecord(entry, project, { mode, parent: folderOf(entry.path, project) || (project === state.shelf.project && !state.shelf.folder.startsWith('disk:') ? state.shelf.folder : '') }));
   if (!fresh.length) {
     // Dropping a file that is already here still puts it where it was dropped.
     if (spot && entries.length === 1) place('file', known.get(entries[0].path).id, spot, project);
@@ -118,7 +129,7 @@ export function addFiles(entries, project = state.projectId, { mode = 'linked', 
     const { nodes } = ensureBoard(db, project);
     fresh.forEach((file, index) => nodes.push({ id: newId(), kind: 'file', ref: file.id, text: '', ...(index ? freeSpot(nodes, nodes.at(-1)) : spot) }));
   }, { project, log: fresh.length === 1 ? `Added ${fresh[0].name}` : `Added ${fresh.length} files` });
-  if (state.route === 'project' && state.projectId === project && state.view === 'files') selectFile(fresh[0].id);
+  if (shelfProject() === project && (state.route === 'library' || state.view === 'files')) selectFile(fresh[0].id);
 }
 // The file is somewhere else now. If it is a folder, everything saved inside it moves along.
 function useFound(id, entry) {
@@ -215,15 +226,14 @@ export const actions = {
   },
 
   'new-note'(control, value, id, source) {
-    const project = likelyProject();
-    if (!project) { openProjectForm(null, source, { kicker: 'A note belongs to a project, so start with one.' }); return; }
-    const note = { id: newId(), title: '', project, tags: [], blocks: [{ type: 'text', text: '' }] };
-    state.db.notes.unshift(note);
-    persist();
-    navigate('notes', { record: note.id, focus: false });
-    app.querySelector('.note-title')?.focus();
+    const { project = shelfProject() || likelyProject(), folder = '' } = control?.dataset || {};
+    if (!project) { openProjectForm(null, source, { kicker: 'A page belongs to a project, so start with one.' }); return; }
+    makePage('', true, project, folder);
   },
-  'note-block': (control, value) => addBlock(control.form, value),
+  ...pageCommands,
+  ...shelfCommands,
+  ...studioCommands,
+  'open-ref': (control, value, id, source) => openRef(value, source),
   'new-mindmap'() {
     const map = { id: newId(), project: state.projectId, title: 'New mind map', items: [] };
     commit(null, db => db.mindmaps.push(map));
@@ -281,9 +291,9 @@ export const actions = {
     });
   },
   'edit-tags': (control, value, id, source) => openTagForm(get('notes', id), source),
-  'note-task': (control, value, id, source) => taskFor(id, get('notes', id).title || 'this note', source),
+  'note-task': (control, value, id, source) => taskFor(id, get('notes', id).title || 'this page', source),
   'note-to-board': (control, value, id) => place('note', id, null, get('notes', id).project),
-  'delete-note': (control, value, id) => commit('Note deleted', db => removeRecord(db, 'notes', id)),
+  'delete-note': (control, value, id) => commit('Page deleted', db => removeRecord(db, 'notes', id)),
 
   'edit-entry': (control, value, id, source) => openEntryForm(get('log', id), source),
   'copy-entry': (control, value, id) => copy(get('log', id).text, 'Text copied'),
@@ -300,7 +310,7 @@ export const actions = {
   'edit-file': (control, value, id, source) => openFileForm(get('files', id), '', source),
   'pick-files': async () => addFiles(await desktop.pick('files')),
   'pick-folder': async () => addFiles(await desktop.pick('folder')),
-  async 'copy-files'() { const project = projectOf(state.db, state.projectId); addFiles(await desktop.keep(project.dir), project.id, { mode: 'kept' }); },
+  async 'copy-files'() { const project = projectOf(state.db, shelfProject()); addFiles(await desktop.keep(project.dir), project.id, { mode: 'kept' }); },
   async relink(control, value, id) {
     const file = get('files', id);
     const [entry] = await desktop.pick(file.kind === 'folder' ? 'folder' : 'file');
@@ -435,55 +445,6 @@ export const actions = {
   'use-sample': () => desktop.useSample(),
 };
 
-/* ---------- Notes ---------- */
-
-export function saveNote(form) {
-  const note = get('notes', form.dataset.id);
-  if (!note) return null;
-  const data = new FormData(form);
-  note.title = data.get('title').replace(/\n/g, ' ');
-  note.project = data.get('project');
-  note.blocks.forEach((block, index) => {
-    block.text = data.get(`block-${index}`) ?? block.text;
-    if (block.type === 'check') block.done = data.has(`done-${index}`);
-  });
-  persist();
-  return note;
-}
-// Shows the formatted version of what is being typed, ready for when the caret leaves.
-export function previewBlock(control) {
-  const html = formatted(control.value);
-  control.parentElement.toggleAttribute('data-formatted', Boolean(html));
-  control.nextElementSibling.innerHTML = html;
-}
-// Typing through the browser keeps its own undo working.
-export function typeText(control, text) {
-  if (text ? document.execCommand('insertText', false, text) : document.execCommand('delete')) return;
-  control.setRangeText(text, control.selectionStart, control.selectionEnd, 'end');
-  control.dispatchEvent(new Event('input', { bubbles: true }));
-}
-export function toggleMark(control, mark) {
-  const { selectionStart: start, selectionEnd: end, value } = control;
-  const picked = value.slice(start, end);
-  const wrapped = value.slice(start - mark.length, start) === mark && value.slice(end, end + mark.length) === mark;
-  if (wrapped) control.setSelectionRange(start - mark.length, end + mark.length);
-  typeText(control, wrapped ? picked : mark + picked + mark);
-  const from = start + (wrapped ? -mark.length : mark.length);
-  control.setSelectionRange(from, from + picked.length);
-}
-export function addBlock(form, type, after) {
-  const note = saveNote(form);
-  if (!note) return;
-  const index = after ?? note.blocks.length;
-  note.blocks.splice(index, 0, { type: type === 'list' ? 'text' : type, text: type === 'list' ? '- ' : '', ...(type === 'check' ? { done: false } : {}) });
-  persist();
-  document.activeElement?.blur();
-  render();
-  const block = app.querySelector(`[data-block="${index}"]`);
-  block?.focus();
-  block?.setSelectionRange(block.value.length, block.value.length);
-}
-
 /* ---------- Forms ---------- */
 
 export const submit = {
@@ -550,7 +511,7 @@ export const submit = {
     if (file) { commit('Details saved', db => Object.assign(find(db, 'files', file.id), record)); return; }
     const added = fileRecord(record, form.dataset.project, { kind: form.dataset.kind });
     commit(`Added ${record.name}`, db => db.files.push(added), form.dataset.kind === 'link' ? { project: added.project, log: `Added ${record.name}` } : {});
-    openFile(added.id);
+    if (state.route === 'library') selectFile(added.id); else openFile(added.id);
   },
   'tag-form'(form, values) { closeDialog(); commit('Tags saved', db => { find(db, 'notes', form.dataset.id).tags = cleanTags(values.tags); }); },
   'card-form'(form, values) {

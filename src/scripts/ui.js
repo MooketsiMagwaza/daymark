@@ -107,9 +107,26 @@ export function shares(parts) {
   return `<ul class="shares">${parts.map(part => `<li class="${part.tone}" style="--share:${part.share}"><small>${safe(part.value)}</small><i></i><span>${safe(part.label)}</span></li>`).join('')}</ul>`;
 }
 
-// The black tab along the bottom of a canvas, with one coloured circle for each thing you can put on it.
+// The black tab along the bottom of a canvas, with one coloured circle for each thing you can put on it. '|' is a gap.
 export function toolDock(label, tools, end = '') {
-  return `<div class="tool-dock on-frame" role="toolbar" aria-label="${safe(label)}">${tools.map(({ label: name, glyph, tone, attrs }) => `<button type="button" class="tool ${tone}" aria-label="${safe(name)}" title="${safe(name)}" ${attrs}>${icon(glyph, 20)}</button>`).join('')}${end}</div>`;
+  return `<div class="tool-dock on-frame" role="toolbar" aria-label="${safe(label)}">${tools.map(tool => tool === '|' ? '<hr>' : tool).map(tool => typeof tool === 'string' ? tool : (({ label: name, glyph, tone = '', attrs }) => `<button type="button" class="tool ${tone}" aria-label="${safe(name)}" title="${safe(name)}" ${attrs}>${icon(glyph, 20)}</button>`)(tool)).join('')}${end}</div>`;
+}
+
+// A set of colours to choose from. `options` is [name, label]; the colour is the token `--paint-name`. `custom` adds any other.
+export function swatches(label, options, value, key, { none = '', custom = false, action = 'studio-set' } = {}) {
+  const dot = ([name, text]) => `<button type="button" class="swatch" aria-label="${safe(text)}" title="${safe(text)}" aria-pressed="${name === value}" data-action="${action}" data-value="${key}:${name}" ${name ? `style="--swatch:var(--paint-${name})"` : 'data-none'}></button>`;
+  const own = /^#/.test(value || '');
+  return `<div class="swatches" role="group" aria-label="${safe(label)}">${none ? dot(['', none]) : ''}${options.map(dot).join('')}${custom ? `<label class="swatch swatch-custom" title="Another colour" ${own ? `data-on style="--swatch:${safe(value)}"` : ''}><span class="sr-only">Another colour</span><input type="color" name="${key}" value="${own ? safe(value) : '\u0023dccffa'}" data-change="studio"></label>` : ''}</div>`;
+}
+
+// A small box for one number, with its letter in front.
+export function measure(letter, label, name, value, { attrs = '', unit = '' } = {}) {
+  return `<label class="measure"><span aria-hidden="true">${letter}</span><input type="number" name="${name}" aria-label="${safe(label)}" value="${value}" data-change="studio" ${attrs}>${unit ? `<i aria-hidden="true">${unit}</i>` : ''}</label>`;
+}
+
+// A row of small symbols that belong together: choose one, or press one. `options` is [value, label, glyph].
+export function glyphs(label, options, value, key, { action = 'studio-set' } = {}) {
+  return `<div class="glyphs" role="group" aria-label="${safe(label)}">${options.map(([name, text, glyph]) => `<button type="button" aria-label="${safe(text)}" title="${safe(text)}" ${value === undefined ? '' : `aria-pressed="${name === value}"`} data-action="${action}" data-value="${key ? `${key}:` : ''}${name}">${icon(glyph, 16)}</button>`).join('')}</div>`;
 }
 
 export function kbd(keys) {

@@ -170,3 +170,31 @@ input[type="checkbox"]:not(.switch):checked::after { content: ""; width: 5px; he
   .segments button { height: var(--control-md); }
   .input, .search-box input { font-size: var(--text-lg); }
 }
+/* On a canvas a tool stays pressed until another is chosen. */
+.tool-dock hr { width: 1px; height: 24px; margin: 0 var(--space-1); border: 0; background: var(--inset-line); }
+.tool[aria-pressed="true"] { outline: 3px solid var(--inset-text); outline-offset: 2px; }
+.tool[aria-pressed="true"]:not([class*=" "]), .tool[aria-pressed="true"][class="tool "] { background: var(--inset-text); color: var(--inset); outline: 0; }
+.tool:disabled { opacity: .4; }
+.tool-more { display: grid; place-items: center; width: 20px; height: var(--control-lg); margin-left: calc(-1 * var(--space-2)); border-radius: var(--radius-full); color: var(--inset-muted); }
+.tool-more:hover { background: var(--inset-hover); color: var(--inset-text); }
+
+/* Colours, numbers, and symbols in a panel of settings. */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, var(--swatch-size)); gap: var(--space-2) var(--space-2); }
+.swatch { position: relative; display: block; width: var(--swatch-size); height: var(--swatch-size); overflow: hidden; border-radius: var(--radius-full); background: var(--swatch); box-shadow: inset 0 0 0 1px var(--control-line); }
+.swatch[data-none] { background: linear-gradient(135deg, transparent 47%, var(--danger) 47% 53%, transparent 53%), var(--panel); }
+.swatch:is([aria-pressed="true"], [data-on]) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.swatch-custom:not([data-on]) { background: conic-gradient(var(--paint-rose), var(--paint-amber), var(--paint-green), var(--paint-blue), var(--paint-violet), var(--paint-rose)); }
+.swatch-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.swatch-custom:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.measures { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.measure { display: flex; align-items: center; gap: var(--space-1); height: 32px; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--raised); color: var(--muted); font-size: var(--text-xs); }
+.measure:focus-within { border-color: var(--focus); }
+.measure input { flex: 1; width: 0; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font-size: var(--text-sm); font-variant-numeric: tabular-nums; appearance: textfield; }
+.measure input::-webkit-inner-spin-button { display: none; }
+.glyphs { display: flex; flex-wrap: wrap; gap: var(--space-0); }
+.glyphs button { display: grid; place-items: center; width: 34px; height: 32px; border-radius: var(--radius-sm); color: var(--text); transition: background var(--dur-feedback); }
+.glyphs button:hover { background: var(--hover); }
+.glyphs button[aria-pressed="true"] { background: var(--current); color: var(--current-text); }
+.slide { display: grid; grid-template-columns: 1fr auto; gap: var(--space-0) var(--space-2); font-size: var(--text-xs); color: var(--muted); }
+.slide input { grid-column: 1 / -1; grid-row: 2; width: 100%; accent-color: var(--focus); }
+.slide output { color: var(--text); font-variant-numeric: tabular-nums; }
