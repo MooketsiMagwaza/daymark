@@ -230,6 +230,7 @@ whenShown(({ route, record }) => {
   if (route === 'home') moveLanding();
   if (state.view === 'mindmap') centerMap();
   team.here();
+  if (team.served && !state.team && !state.door && route !== 'home') team.stayInDemo();
   if (route === 'tasks' && record && task(record)) openTask(task(record)); });
 matchMedia('(max-width: 860px)').addEventListener('change', () => { if (state.mobileNav) setView({ mobileNav: false }); });
 document.addEventListener('visibilitychange', () => {

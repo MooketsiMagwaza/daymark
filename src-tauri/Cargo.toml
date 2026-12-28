@@ -1,7 +1,7 @@
 [package]
 name = "daymark"
-version = "0.5.0"
-description = "A home for personal projects"
+version = "0.6.0"
+description = "A home for a small team and its projects"
 license = "AGPL-3.0-or-later"
 edition = "2021"
 

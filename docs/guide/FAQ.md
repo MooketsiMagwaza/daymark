@@ -6,11 +6,11 @@ Generated from `src/scripts/help-content.js` by `npm run docs:guide`. Do not edi
 
 **Who is it for?**
 
-One person with projects of their own: a site, a zine, a shed, a synth. It suits work that has files, decisions, and no deadline but yours.
+Two to six people making something together: a site, a zine, a synth. It works for one person too.
 
 **Can my team use it?**
 
-No. Daymark is for one person. You can link to the tools your team already uses.
+Yes. Someone runs the server, which takes one command, and invites the others with a link. Everyone sees changes as they happen.
 
 **What does it cost?**
 
@@ -58,7 +58,7 @@ No. The demo fits a phone screen, but it saves separately in that phone’s brow
 
 **Is anything sent anywhere?**
 
-No. There is no account, server, or tracking. The desktop app uses the network only to read a calendar address you add.
+The demo and the desktop app send nothing, except to read a calendar address you add. With a team, your work goes to your team’s own server and nowhere else.
 
 **Will it touch my files?**
 

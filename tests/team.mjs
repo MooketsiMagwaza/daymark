@@ -126,6 +126,9 @@ try {
     await ada.click('[data-action="sign-out"]');
     await ada.waitForSelector('#door-form');
     assert.ok(!await ada.evaluate(() => document.body.textContent.includes('Portfolio site') || Object.keys(localStorage).some(key => localStorage[key].includes('Portfolio'))));
+    await ada.goBack().catch(() => {});
+    await ada.waitForSelector('#door-form');
+    assert.ok(!await ada.evaluate(() => document.body.textContent.includes('Portfolio site')), 'Back shows nothing of the team');
     await shot(ada, 'signin');
     await fill(ada, { email: 'ada@example.com', password });
     await ada.click('#door-form [type="submit"]');
@@ -133,8 +136,8 @@ try {
   });
   await step('a visitor can try the demo without an account', async () => {
     const visitor = await open('/');
-    await visitor.waitForSelector('.landing');
-    await visitor.goto(`${origin}/dashboard/`);
+    await visitor.click('.landing-signin');
+    await visitor.waitForSelector('#door-form');
     await visitor.click('[data-action="try-demo"]');
     await visitor.waitForSelector('.next-up');
     assert.match(await visitor.textContent('#save-state'), /Demo/);

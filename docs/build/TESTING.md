@@ -1,5 +1,7 @@
 # Testing
 
+![Tests written for each part](../images/tests.svg)
+
 A change is finished when a test would fail without it.
 
 | Suite | Command | Covers |

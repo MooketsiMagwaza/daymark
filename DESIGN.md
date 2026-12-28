@@ -16,15 +16,19 @@ The original three references still show: the scenic dashboard gave daylight and
 
 The product home may use what no other screen does: type up to 208 px, whole screens in a project's color, and an evening palette. It tells the idea as one day, from morning sky to the same hills at night. The reasons are in [the landing page research](docs/research/LANDING.md).
 
+A fourth came with 0.6: **the place**. The app is a window standing in a landscape. The light outside follows the clock, places are a white bar on top, and projects are objects on a yellow rail.
+
 ## Principles
 
-1. **The basics are borrowed.** Sidebar on the left, main action top right, search on Ctrl+K, details from the right. Character comes from colour, type, and artwork.
-2. **Colour means something.** One hue, one meaning, on every screen.
-3. **It answers at once.** Local data never waits. Actions apply first and can be undone.
-4. **Everything moves one way.** Fade in over a short distance; leave immediately.
-5. **Nothing jumps.** Messages, scrollbars, and fonts have their space reserved.
-6. **Numbers open.** A total leads to the records behind it.
-7. **Files are the person's.** Originals are never touched, and the interface says so where it matters.
+1. **One next thing.** A screen opens on what to do and lets you do it there. Statistics come last.
+2. **Objects, not boxes.** A call, a poster, and a checklist look different before you read them. Colour is the last difference, not the only one.
+3. **The basics are borrowed.** Places on top, projects on the left, main action top right, search on Ctrl+K, details from the right. Character comes from colour, type, and artwork.
+4. **Colour means something.** One hue, one meaning, on every screen.
+5. **It answers at once.** Local data never waits. Actions apply first and can be undone.
+6. **Everything moves one way.** Fade in over a short distance; leave immediately.
+7. **Nothing jumps.** Messages, scrollbars, and fonts have their space reserved.
+8. **Numbers open.** A total leads to the records behind it.
+9. **Files are the person's.** Originals are never touched, and the interface says so where it matters.
 
 ## How each rule from the brief is met
 
@@ -43,4 +47,4 @@ The product home may use what no other screen does: type up to 208 px, whole scr
 
 ## Layout
 
-Sidebar 224 px. Gutter 16 to 32 px. Text no wider than 68 characters. Breakpoints: 560 (phone), 860 (sidebar becomes a drawer), 1140 (two columns). Container queries use the same three.
+Top bar 56 px, project rail 88 px, and 12 px of landscape around the window. Gutter 16 to 32 px. Text no wider than 68 characters. Breakpoints: 560 (phone), 860 (bar and rail become one drawer), 1140 (two columns). Container queries use the same three.

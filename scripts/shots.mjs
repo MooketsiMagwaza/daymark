@@ -13,6 +13,10 @@ const server = createServer(async (request, response) => {
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 
 const shots = [
+  ['today', '/dashboard/', 1440, 900],
+  ['dusk', '/dashboard/', 1440, 900, 'dusk'],
+  ['night', '/dashboard/', 1440, 900, 'night'],
+  ['project', '/project/?id=zine', 1440, 900],
   ['timeline', '/timeline/', 1440, 900],
   ['mindmap', '/project/?id=zine&view=mindmap', 1440, 900],
   ['board', '/project/?id=portfolio&view=board', 1440, 900],
@@ -21,13 +25,14 @@ const folder = 'public/assets/screens';
 await mkdir(folder, { recursive: true });
 const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
 try {
-  await Promise.all(shots.map(async ([name, path, width, height]) => {
+  await Promise.all(shots.map(async ([name, path, width, height, sky]) => {
     // Noon on a Wednesday, so the week is full on both sides whatever day this runs.
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(2026, 9, 14, 12, 10));
     await page.goto(`http://127.0.0.1:${server.address().port}${path}`);
     await page.waitForSelector('#main');
+    if (sky) { await page.goto(`http://127.0.0.1:${server.address().port}/settings/`); await page.click(`[data-action="sky"][data-value="${sky}"]`); await page.goto(`http://127.0.0.1:${server.address().port}${path}`); await page.waitForSelector('.next-up'); }
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${folder}/${name}.png` });
     const { status, stderr } = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${folder}/${name}.png`, '-vf', 'scale=1680:-1', '-quality', '84', `${folder}/${name}.webp`], { encoding: 'utf8' });

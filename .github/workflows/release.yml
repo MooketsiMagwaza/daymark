@@ -5,6 +5,20 @@ on:
   push: { tags: ['v*'] }
 permissions: { contents: write }
 jobs:
+  container:
+    runs-on: ubuntu-24.04
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build, try, and push the team server
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -t "$image:${GITHUB_REF_NAME#v}" -t "$image:latest" .
+          docker run -d --name try -p 4330:4330 "$image:latest"
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 localhost:4330/api/health
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$image"
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
   build:
     runs-on: ${{ matrix.os }}
     strategy:

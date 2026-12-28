@@ -4,6 +4,7 @@ export const docsNav = [
     { slug: 'setup', title: 'Set up', file: 'docs/build/SETUP.md', about: 'Run it, and the commands worth knowing' },
     { slug: 'architecture', title: 'Architecture', file: 'docs/ARCHITECTURE.md', about: 'Which file owns what, and how data moves' },
     { slug: 'server', title: 'Team server', file: 'docs/build/SERVER.md', about: 'Run it, put it online, and how changes meet' },
+    { slug: 'packages', title: 'Packages', file: 'docs/build/PACKAGES.md', about: 'Everything it is built with, and why' },
     { slug: 'recipes', title: 'Recipes', file: 'docs/build/RECIPES.md', about: 'Add an action, a field, a screen, or a component' },
     { slug: 'contributing', title: 'Contributing', file: 'CONTRIBUTING.md', about: 'The promises every change keeps' },
   ] },
@@ -17,7 +18,7 @@ export const docsNav = [
     { slug: 'assets', title: 'Assets', file: 'docs/design/ASSETS.md', about: 'Artwork, fonts, and their rights' },
   ] },
   { group: 'Quality and release', pages: [
-    { slug: 'testing', title: 'Testing', file: 'docs/build/TESTING.md', about: 'Four suites and what each one covers' },
+    { slug: 'testing', title: 'Testing', file: 'docs/build/TESTING.md', about: 'Five suites and what each one covers' },
     { slug: 'film', title: 'The film', file: 'docs/build/FILM.md', about: 'How the narrated walkthrough is made, and made again' },
     { slug: 'releasing', title: 'Releasing', file: 'docs/build/RELEASING.md', about: 'Versions, installers, and the website' },
     { slug: 'changelog', title: 'Changelog', file: 'CHANGELOG.md', about: 'What changed' },
@@ -25,7 +26,7 @@ export const docsNav = [
   ] },
   { group: 'Product and research', pages: [
     { slug: 'direction', title: 'Direction', file: 'docs/product/DIRECTION.md', about: 'The problem, the solution, and what we optimise for' },
-    { slug: 'work-orders', title: 'Work orders', file: 'docs/WORK_ORDERS.md', about: 'What to do next' },
+    { slug: 'work-orders', title: 'Work orders', file: 'docs/WORK_ORDERS.md', about: 'The build board, and what to do next' },
     { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'How the mind map works, and the choices behind it' },
     { slug: 'landing-page', title: 'Landing page', file: 'docs/research/LANDING.md', about: 'What award winners do, and what we took' },
     { slug: 'patterns', title: 'Interface patterns', file: 'docs/research/PATTERNS.md', about: 'How leading apps handle the basics' },

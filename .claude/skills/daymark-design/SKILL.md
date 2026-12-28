@@ -20,13 +20,17 @@ The living reference is `/design/` (`src/pages/design.astro`). It renders the re
 7. **Cover the states:** no records, no projects, empty, filtered to nothing, long text, invalid input, phone width, light mode, keyboard only.
 8. **Check.** `npm run check`, then `npm run build && npm run test:browser`. Look at the screen at 1440 and 390 px in both modes.
 
+## Before anything else
+
+Read the problem and solution in `docs/product/DIRECTION.md`. Then ask of the screen: does it open on **one next thing**? Would you know each object **without reading it**? Can you **see its state**? If a screen could belong to any admin panel, it is not finished.
+
 ## Rules that decide most questions
 
 | Question | Answer |
 | --- | --- |
 | Which card? | `card()`. Set `surface` (panel, paper, tone, glass), `size` (xs, sm, md, lg), and `tone`. Tasks use `taskCard(db, task, density)`. |
 | Card or row? | Rows by default. Cards when colour or a picture helps people recognise the item. |
-| Which colour? | A role (`--text`, `--panel`, `--line`). A tone only for its meaning: yellow meeting, peach design, mint focus, lilac task, sky information. A project keeps its one tone. |
+| Which colour? | A role (`--text`, `--panel`, `--line`). A tone only for its meaning: yellow meeting, peach design, mint focus, lilac task, sky review. A project keeps its one tone. |
 | Which radius? | 8 controls and rows, 12 calendar cards and menus, 16 small cards, panels and dialogs, 24 task, agenda and project cards. Buttons and chips on a card are full pills. |
 | Which gap? | 8 related, 16 between groups, 24 or more between sections. |
 | Where does the main action go? | Top right of its page or region. One primary button per region; the sidebar's New task is secondary. In dialogs: bottom right, Cancel to its left. |

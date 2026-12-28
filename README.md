@@ -1,97 +1,94 @@
-# Daymark
+<p align="center"><img src="public/assets/mark.svg" width="72" height="72" alt=""></p>
+<h1 align="center">Daymark</h1>
+<p align="center"><strong>A place for a small team's work to land. It opens on the one thing to do next.</strong></p>
 
-A home for personal projects. Each project keeps its tasks, files, notes, board, and log together, and shows when you will work on it. For one person, on their own computer. No account and no server.
+![Today: a landscape behind a window that says "Write the first case study", with the task and its next step beside it](public/assets/screens/today.webp)
 
-**Drag a file onto the board. Connect it to a task. Drop the task on a day.**
+## Why
 
-## Two ways to run it
+Two to six people are making something together. The plan is in a calendar, the files are in a drive, and who is doing what is in a chat. Everyone opens three apps and still asks *what should I do now?*
 
-**In a browser.** The demo opens with three sample projects and saves in that browser. It cannot link folders on your computer.
+Daymark answers with **one next thing**, shows the real object, and lets you do it there.
 
-```sh
-npm ci
-npm run dev -- --port 4327
-```
+## What it looks like
 
-Open `http://127.0.0.1:4327/dashboard/?tour=1` to start with a tour. `npm run build && npm run demo` films the [whole walkthrough](docs/guide/README.md).
-
-**On the desktop.** Same interface, saved as ordinary files in a folder you choose. Needs [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
-
-```sh
-npm run desktop          # run it
-npm run desktop:build    # make installers for the system you are on
-```
-
-Node 22.23.4 or newer. The desktop app has been tried on Windows 11, Ubuntu, Fedora, and Arch Linux, not on macOS. The desktop app also previews pictures and text files, takes files dragged from a file manager, notices edits made in other apps, and looks for linked files that have moved.
-
-## Your files
-
-Linked files stay where they are. Daymark never moves, renames, or deletes them. Its own work looks like this and can be read without it:
-
-```
-Your folder/
-  Garden shed/
-    project.json     details, tasks, links to files
-    notes/Plan.md    notes, as Markdown
-    mindmaps/*.md    mind maps, as nested lists
-    board.canvas     the board, as JSON Canvas
-    log.json         the log
-    files/           copies you asked to keep
-  .daymark/
-    settings.json
-    trash/           earlier versions of anything replaced or removed
-```
-
-To back up, copy the folder. To sync, keep it in a folder that already syncs.
-
-## Calendars
-
-Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop app. Its events appear on the timeline and Today beside your tasks. Daymark only reads them. Reading an address is the one time the app uses the network. A private calendar address is saved in `.daymark/calendars.json`, so share that folder with care.
-
-## Screens
-
-| Route | Screen |
+| | |
 | --- | --- |
-| `/` | Product home |
-| `/docs/` | How Daymark is built |
-| `/dashboard/` | Today: today, across projects |
-| `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, mind maps, notes, and log |
-| `/timeline/` | A week or a day, 7 AM to 11 PM. Drag to reschedule |
-| `/tasks/`, `/notes/`, `/log/` | The same records from every project |
-| `/map/` | Everything and how it is connected |
-| `/settings/` | Name, appearance, calendars, export and import |
-| `/help/` | How everything works, questions, and the tour |
-| `/design/` | The design system |
+| ![The week, with a different card for each kind of work](public/assets/screens/timeline.webp) | **A week of things you recognise.** A call shows its people. A design shows its picture. A review shows its file, and a task its steps. |
+| ![A project's banner in its own colour, with its tasks](public/assets/screens/project.webp) | **Projects are objects.** Each keeps its own colour and thing, with a ring for how far it has come. |
+| ![A board with connected cards](public/assets/screens/board.webp) | **A board and a mind map** in every project. Drop a card on a day and it is planned. |
 
-Press **?** for shortcuts and **Ctrl/Cmd+K** to search.
+The light outside follows the clock.
 
-## Checks
+| Day | Dusk | Night |
+| --- | --- | --- |
+| ![Today by day](public/assets/screens/today.webp) | ![Today at dusk](public/assets/screens/dusk.webp) | ![Today at night](public/assets/screens/night.webp) |
 
-```sh
-npm run check                           # design lock and unit tests
-npm run build && npm run test:browser   # the built site in Chromium
-ENGINE=firefox npm run test:browser     # or webkit, once Playwright's own copy is installed
-npm run test:desktop                    # file handling in the desktop app
-git config core.hooksPath .githooks     # run the first check before each commit
-```
+## Try it
 
-## Documentation
-
-- [Walkthrough](docs/guide/README.md), [help](docs/guide/HELP.md), [questions](docs/guide/FAQ.md), [what can happen to each record](docs/guide/LIFECYCLE.md)
-- [Work orders](docs/WORK_ORDERS.md): what is done and what comes next
-- [Architecture](docs/ARCHITECTURE.md), [design language](DESIGN.md), [theming](docs/THEMING.md)
-- [The design skill](.claude/skills/daymark-design/SKILL.md): how to build a new screen
-- [Contributing](CONTRIBUTING.md)
-- [Everything else](docs/README.md), [changelog](CHANGELOG.md), [dev log](DEVLOG.md)
-
-## Put the demo online
+**Look around**, in your browser. Needs Node 22.23.4 or newer.
 
 ```sh
-SITE_URL=https://example.com BASE_PATH=/daymark npm run build   # leave out BASE_PATH at the top of a domain
+npm ci && npm run build && npm run preview      # http://localhost:4321/dashboard/?tour=1
 ```
 
-Upload `dist/`. `SITE_URL` turns on canonical links and the preview image shown when a link is shared.
+**Work as a team**, on your own server.
+
+```sh
+docker compose up -d
+docker compose logs daymark                     # shows the setup code
+```
+
+Open `http://localhost:4330/signin/`, name your team, and send the others a link. [Put it online](docs/build/SERVER.md#put-it-online).
+
+**Work alone, offline**, with ordinary files in a folder you choose. Needs [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
+
+```sh
+npm run desktop
+```
+
+## How it works
+
+![One interface, three ways to save: the demo in the browser, a team server, and files on the desktop](docs/images/system.svg)
+
+![The path of one change: Ada drags a card, only what differs is sent, the server checks and saves it, and Mo sees it move](docs/images/change.svg)
+
+A few choices worth a look:
+
+- **Changes merge by field.** Ada renames a task while Mo moves it: both stay. Undo uses the same code, so it never takes back a teammate's work. [`patch.js`](src/scripts/data/patch.js)
+- **The server has no packages.** Accounts, roles, live changes, and offline catch-up in Node and SQLite. [`server/`](server), [how it works](docs/build/SERVER.md)
+- **The design system is enforced.** A check fails on a colour, size, or shadow that is not a token, and on a card drawn by hand. [`check-design.mjs`](scripts/check-design.mjs), [the language](DESIGN.md)
+- **Your files stay yours.** The desktop app writes Markdown, JSON, and JSON Canvas. It never moves or deletes a file you linked.
+
+## Built with
+
+[Astro](https://astro.build), plain JavaScript, and plain CSS. [Idiomorph](https://github.com/bigskysoftware/idiomorph) for updates, [ical.js](https://github.com/kewisch/ical.js) for calendars, [Tauri](https://tauri.app) for the desktop. [Every package, and why](docs/build/PACKAGES.md).
+
+## Where it stands
+
+![The build board](docs/images/build.svg)
+
+![Tests written for each part](docs/images/tests.svg)
+
+```sh
+npm run check                                   # design rules and unit tests
+npm run build && npm run test:browser           # every screen, and an accessibility audit
+npm run test:team                               # two people, two browsers, one server
+npm run test:desktop                            # files on disk
+```
+
+The desktop app has been tried on Windows 11, Ubuntu, Fedora, and Arch Linux. It has not been tried on macOS, or with a screen reader other than Orca.
+
+## Read more
+
+| To use it | To build on it | To see how it was made |
+| --- | --- | --- |
+| [Walkthrough](docs/guide/README.md) | [Architecture](docs/ARCHITECTURE.md) | [Direction](docs/product/DIRECTION.md) |
+| [Help](docs/guide/HELP.md) | [Contributing](CONTRIBUTING.md) | [Dev log](DEVLOG.md) |
+| [Questions](docs/guide/FAQ.md) | [Building a screen](.claude/skills/daymark-design/SKILL.md) | [Changelog](CHANGELOG.md) |
+
+The same documents are on the site at `/docs/`, and the design system at `/design/`.
 
 ## Licence
 
-Code: [AGPL-3.0-or-later](LICENSE). Fonts: SIL Open Font License. Artwork is AI-generated; see [assets](docs/design/ASSETS.md).
+Code: [AGPL-3.0-or-later](LICENSE). Fonts: SIL Open Font License. The artwork and the faces are AI-generated, and nobody in them is real; see [assets](docs/design/ASSETS.md).

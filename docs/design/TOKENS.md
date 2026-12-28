@@ -216,7 +216,7 @@ Paper: where content is written or scheduled.
 
 ## `.on-daylight`
 
-Daylight: the sky and hills behind Overview and the product home.
+Daylight: the sky and hills behind Today and the product home.
 
 | Token | Value |
 | --- | --- |

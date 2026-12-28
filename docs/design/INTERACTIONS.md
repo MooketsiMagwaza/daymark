@@ -28,6 +28,8 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | Drop files from outside | Adds them to the project, or to the board where they land ✓ |
 | Click a paragraph in a note | Shows its Markdown for editing ✓ |
 | Click an event from a calendar | Its details, and Make a task ✓ |
+| Tick it off, on Today | Finishes the next step. The one after it takes its place. Undo restores ✓ |
+| Give it a day, Move to today | Plans a loose or late task without opening it ✓ |
 | Click a line | Menu to remove the connection |
 | Drag from the list beside the board | Places it there. Selecting it places it in the first free spot ✓ |
 | Scroll | Moves only the region under the pointer |
@@ -76,3 +78,13 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 ## Real waits
 
 Saving to disk happens in the background and is mentioned only if it fails. Never leave a spinner without a label. Under 150 ms show nothing; up to 1 s a skeleton; past 1 s name the step; past 10 s show progress and a way to leave.
+
+## With a team
+
+| Moment | Response |
+| --- | --- |
+| A teammate changes something | It moves on your screen. No message ✓ |
+| You are writing a note, dragging, or in a menu | It waits until you are done |
+| Saving, offline | A ring around your picture; dashed when offline. Work goes on ✓ |
+| Undo | Takes back what you did, never what a teammate did since ✓ |
+| A viewer tries to change something | It is refused with the reason, and nothing moves ✓ |

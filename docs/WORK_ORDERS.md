@@ -1,6 +1,8 @@
 # Work orders
 
-Updated 2026-12-28 for 0.6.0, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
+Updated 2026-12-28 for 0.6.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
+
+![The build board](images/build.svg)
 
 ## 0.6.0
 
@@ -10,7 +12,7 @@ Updated 2026-12-28 for 0.6.0, around the new [direction](product/DIRECTION.md): 
 | **DM-31** | People on tasks. A window in a landscape, places on top, projects in a rail. Today opens on one next thing | `feat/frame-and-today` | Done |
 | **DM-32** | Calendar cards that match the reference | `feat/calendar-objects` | Done |
 | **DM-33** | Team server: accounts, roles, invitations, live changes, one-command deploy | `feat/team-server` | Done |
-| **DM-34** | Front door: README, diagrams, build board, release, packages | `docs/front-door` | Next |
+| **DM-34** | Front door: README, diagrams, build board, release, packages | `docs/front-door` | Done |
 
 ## Next: these need the owner
 
@@ -18,7 +20,7 @@ Updated 2026-12-28 for 0.6.0, around the new [direction](product/DIRECTION.md): 
 | --- | --- | --- | --- |
 | 1 | **DM-01** Use it for one real project for two weeks | P1 | There is a list of what got in the way |
 | 2 | **DM-03** Choose the public address, then build with `SITE_URL` (and `BASE_PATH`). The settings are built and tested | P1 | Link previews show the image |
-| 3 | **DM-04** Create the public repository and publish the first release. The contributor guide is written | P1 | Someone else installs it unaided |
+| 3 | **DM-04** Make the repository public and publish the draft release | P1 | Someone else installs it unaided |
 | 4 | **DM-05** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux: it reads a form error when you return to the field, but not the moment it appears, because WebKitGTK sends no event for it | P1 | Findings fixed or listed |
 
 ## Next: work
