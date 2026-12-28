@@ -80,8 +80,12 @@ export function openPopover(trigger, { body, label, kind = 'info', point }) {
   popover.innerHTML = body;
   popover.hidden = false;
   placePopover(point);
+  openedFrom = place(trigger);
   popover.querySelector('button, a')?.focus({ preventScroll: true });
 }
+
+let openedFrom = '';
+const place = element => { const { left, top } = element.getBoundingClientRect(); return `${Math.round(left)},${Math.round(top)}`; };
 
 function placePopover(point) {
   const edge = 8;
@@ -105,7 +109,8 @@ export function closePopover(returnFocus = true) {
 }
 
 addEventListener('resize', () => closePopover(false));
-addEventListener('scroll', event => { if (!popover.hidden && !popover.contains(event.target)) closePopover(false); }, { capture: true, passive: true });
+// A scroll that was already ending when the menu opened moves nothing, so it closes nothing.
+addEventListener('scroll', event => { if (!popover.hidden && !popover.contains(event.target) && place(anchor) !== openedFrom) closePopover(false); }, { capture: true, passive: true });
 document.addEventListener('pointerdown', event => {
   if (!popover.hidden && !popover.contains(event.target) && !anchor?.contains(event.target)) closePopover(false);
 });

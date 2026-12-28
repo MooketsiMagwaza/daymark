@@ -1,7 +1,7 @@
 // How a record looks. Each has one definition here, so it reads the same on every screen.
-import { dateFormat, friendlyDate, friendlyTime, localDate, plural, safe, scheduleLabel, sorted, today, types } from './core.js';
+import { dateFormat, friendlyDate, friendlyTime, localDate, plural, safe, scheduleLabel, sorted, timeSpan, today, types } from './core.js';
 import { boardOf, initialsOf, peopleOn, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
-import { button, card, checkControl, chip, emblem, empty, faces, icon, iconButton, row, steps, track } from './ui.js';
+import { button, card, checkControl, chip, emblem, empty, faces, icon, iconButton, poster, progress as progressBar, row, steps, track } from './ui.js';
 import { formatDuration, formatSize } from './parse.js';
 
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
@@ -37,6 +37,37 @@ export const stageChip = task => { const stage = task.status === 'done' ? 'done'
 // When a checklist has to be cut, keep the next open step in view.
 const aroundNext = (list, room) => { const from = Math.max(0, Math.min(list.findIndex(item => !item.done) - 1, list.length - room)); return list.slice(from, from + room); };
 
+/* What a card on the calendar holds. Each kind of work looks like itself, and shows as much as its length has room for:
+   a call shows its people, design and focus a picture, a review its file, and a task its steps. */
+function eventBody(db, task, height) {
+  const title = safe(task.title);
+  if (!roomy(height)) return { className: 'event event-short', title: shortTitle(task.title, timeSpan(task)) };
+  const who = peopleOn(db, task).map(face);
+  const { total, done } = stepsOf(task);
+  // What is left once the title, its time, and the padding have their place.
+  let room = height - 26 - 16 - (task.title.length > 17 ? 34 : 17);
+  const take = size => room >= size && (room -= size, true);
+  const body = { className: 'event', title, when: timeSpan(task) };
+  if (room < 0) return { ...body, className: 'event event-short', when: friendlyTime(task.time) };
+  // An hour is enough for the faces if the title keeps to one line.
+  if (task.type === 'meeting' && room < 44 && height >= 88) { body.className = 'event event-tight'; room += task.title.length > 17 ? 17 : 0; room = Math.max(room, 36); }
+  if (task.type === 'meeting' && take(36)) body.lead = `<span class="event-lead">${faces(who, { size: 'md', max: 3 })}<i class="event-badge">${icon(task.url ? 'video' : 'chat', 16)}</i></span>`;
+  if (['design', 'focus'].includes(task.type) && room >= 74) {
+    const foot = who.length && room >= 118 ? 34 : 0;
+    body.lead = `<span class="event-art" style="--art:${room - foot}px">${poster(task.id, task.type === 'focus' ? 'rings' : 'shapes')}</span>`;
+    room = foot;
+  }
+  const linked = task.type === 'review' && db.files.find(file => task.links.includes(file.id));
+  if (linked && take(44)) body.below = `<span class="event-file">${icon(fileGlyph(linked), 14)}<span>${safe(linked.name)}</span></span>`;
+  if (total && !body.lead && take(38)) {
+    body.below = `${body.below || ''}<span class="event-done"><small>Done <b>${done}/${total}</b></small>${progressBar(Math.round(done * 100 / total), false)}</span>`;
+    const lines = Math.min(total, Math.floor((room - (who.length ? 30 : 0)) / 20));
+    if (lines > 0) { body.checks = aroundNext(task.checklist, lines); room -= lines * 20; }
+  }
+  if (who.length && task.type !== 'meeting') { if (take(30)) body.footer = faces(who, { size: 'sm', max: 4 }); else if (room >= 8 && !body.checks && !body.below) body.html = `<span class="event-corner">${faces(who, { size: 'sm', max: 2 })}</span>`; }
+  return body;
+}
+
 export function taskCard(db, task, density, extra = {}) {
   const { label, tone, icon: glyph } = types[task.type];
   const project = safe(projectOf(db, task.project)?.name || '');
@@ -57,14 +88,12 @@ export function taskCard(db, task, density, extra = {}) {
     agenda: () => ({ surface: 'paper', size: 'md', inline: true, tag: `${task.priority === 'high' ? chip('High priority', { glyph: 'flag', tone: 'peach' }) : ''}${chip(label, { tone })}`,
       facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]],
       footer: `<span class="card-steps">${facesOf(db, task)}${total ? `${steps(done, total)}<small>${done} of ${plural(total, 'step')}</small>` : `<small>${stageLabel(task)}</small>`}</span>${move}` }),
-    queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${time(task)}${task.priority === 'high' ? ` ${highPriority}` : ''}`, note: safe(task.description), inset, percent: progress, controls: more('task', task.id, task.title),
-      footer: `<span><small>Project</small>${project}</span>${move}` }),
+    queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${task.date ? `${friendlyDate(task.date, dateFormat)} · <time datetime="${safe(task.date)}T${safe(task.time)}">${timeSpan(task)}</time>` : 'No date'}${task.priority === 'high' ? ` ${highPriority}` : ''}`, note: safe(task.description), inset, controls: more('task', task.id, task.title),
+      html: `<div class="card-status">${stageChip(task)}${total ? task.type === 'task' ? steps(done, total) : progressBar(progress) : `<small>${project}</small>`}</div>`,
+      footer: `<span class="card-steps">${facesOf(db, task, { size: 'md' })}${total ? `<small>${project}</small>` : ''}</span>${move}` }),
     board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
       footer: `<span class="card-steps">${facesOf(db, task)}<span>${time(task)}</span></span>${stageChip(task)}` }),
-    event: () => ({ surface: 'tone', size: 'xs', className: 'event', style: extra.style,
-      ...(roomy(extra.height) ? { overline: friendlyTime(task.time) } : { glyph: '', className: 'event event-short', title: shortTitle(task.title, friendlyTime(task.time)) }),
-      ...(extra.height < 72 && roomy(extra.height) ? { className: 'event event-short' } : {}), caption: extra.height >= 88 && !(total && extra.height >= 144) ? project : '', percent: extra.height >= 108 ? progress : undefined,
-      checks: total && extra.height >= 144 ? aroundNext(task.checklist, Math.floor((extra.height - 96) / 22)) : undefined,
+    event: () => ({ surface: 'tone', size: 'xs', style: extra.style, glyph: '', ...eventBody(db, task, extra.height),
       controls: `${iconButton(`Move ${task.title}`, 'grip', { size: 'sm', className: 'drag-handle', attrs: `data-drag="${safe(task.id)}" aria-describedby="timeline-keys"` })}${roomy(extra.height) ? more('task', task.id, task.title) : ''}` }),
   };
   return card({ ...base, ...variants[density]() });
@@ -128,7 +157,8 @@ export function projectCard(db, project, { base, href }) {
 
 // Something from an added calendar. It can be read and turned into a task, not changed.
 export const eventTime = event => event.time ? friendlyTime(event.time) : 'All day';
-export const eventCard = (event, { style, height }) => card({ title: roomy(height) ? safe(event.title) : shortTitle(event.title, eventTime(event)), size: 'xs', className: `event event-outside ${roomy(height) ? '' : 'event-short'}`, overline: roomy(height) ? eventTime(event) : '', caption: height >= 72 ? safe(event.place || event.calendar) : '', style, open: `data-event="${safe(event.id)}"`, attrs: `id="outside-${safe(event.id)}"` });
+export const eventCard = (event, { style, height }) => card({ title: roomy(height) ? safe(event.title) : shortTitle(event.title, eventTime(event)), size: 'xs', className: `event event-outside ${roomy(height) ? '' : 'event-short'}`, when: roomy(height) ? event.time && event.duration ? timeSpan(event) : eventTime(event) : '',
+  lead: height >= 116 && event.place ? `<span class="event-lead"><span class="event-place">${icon('pin', 14)}<span>${safe(event.place)}</span></span></span>` : '', caption: height >= 92 && (height < 116 || !event.place) ? safe(event.place || event.calendar) : '', style, open: `data-event="${safe(event.id)}"`, attrs: `id="outside-${safe(event.id)}"` });
 export const eventRow = (event, { showDate = false } = {}) => row({ title: safe(event.title), caption: `${showDate ? `${friendlyDate(event.date)} · ` : ''}${eventTime(event)} · ${safe(event.calendar)}`, lead: icon('calendar', 16), attrs: `data-event="${safe(event.id)}"`, context: `id="outside-row-${safe(event.id)}"` });
 
 export const fileGlyph = file => ({ folder: 'folder', link: 'globe' })[file.kind] || 'file';

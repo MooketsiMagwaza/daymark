@@ -123,6 +123,12 @@ function toTime(total) {
   return [Math.floor(total / 60), total % 60].map(value => String(value).padStart(2, '0')).join(':');
 }
 
+// "9:30 – 11:30 AM": the half of the day is said once when both ends share it.
+function timeSpan({ time, duration }) {
+  const [from, to] = [friendlyTime(time), friendlyTime(toTime(Math.min(minutes(time) + duration, 24 * 60 - 1)))];
+  return from.slice(-2) === to.slice(-2) ? `${from.slice(0, -3)} – ${to}` : `${from} – ${to}`;
+}
+
 function sorted(tasks) {
   // Tasks without a date follow scheduled ones.
   const key = task => task.date ? task.date + task.time : '9999';
@@ -142,5 +148,5 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export {
   addDays, artworks, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, icons, isWeekend, localDate, mainNav, minutes, mondayOf,
-  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, skies, skyAt, sorted, timelineEnd, timelineSlotSize, timelineStart, today, tones, toTime, types,
+  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, skies, skyAt, sorted, timelineEnd, timelineSlotSize, timelineStart, timeSpan, today, tones, toTime, types,
 };

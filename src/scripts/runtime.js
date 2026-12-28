@@ -100,7 +100,7 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
     main.classList.remove('page-enter');
     void main.offsetWidth;
     main.classList.add('page-enter');
-    if (route === 'timeline') { const calendar = app.querySelector('#calendar'); if (calendar) calendar.scrollTop = calendar.querySelector('.time-rail div').offsetHeight; }
+    if (route === 'timeline') { const calendar = app.querySelector('#calendar'); if (calendar) { const hour = calendar.querySelector('.time-rail div').offsetHeight; const first = Math.min(...[...calendar.querySelectorAll('.event')].map(card => card.offsetTop)); calendar.scrollTop = Number.isFinite(first) ? Math.max(0, first - hour / 4) : hour; } }
   }
   // The heading, so a screen reader says where it is. Keyboard order carries on from there.
   if (focus) { (main.querySelector('h1') || main).focus({ preventScroll: true }); announce(document.title.split(' · ')[0]); }
