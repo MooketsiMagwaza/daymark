@@ -23,7 +23,7 @@ export const docsNav = [
     { slug: 'dev-log', title: 'Dev log', file: 'DEVLOG.md', about: 'Why it changed, and how it was checked' },
   ] },
   { group: 'Product and research', pages: [
-    { slug: 'direction', title: 'Direction', file: 'docs/product/DIRECTION.md', about: 'What Daymark is for, and what it will not be' },
+    { slug: 'direction', title: 'Direction', file: 'docs/product/DIRECTION.md', about: 'The problem, the solution, and what we optimise for' },
     { slug: 'work-orders', title: 'Work orders', file: 'docs/WORK_ORDERS.md', about: 'What to do next' },
     { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'How the mind map works, and the choices behind it' },
     { slug: 'landing-page', title: 'Landing page', file: 'docs/research/LANDING.md', about: 'What award winners do, and what we took' },
@@ -40,4 +40,4 @@ export const docsNav = [
 export const docsPages = docsNav.flatMap(({ group, pages }) => pages.map(page => ({ ...page, group })));
 
 // Kept in the project, but about versions that no longer exist or the first request.
-export const leftOut = ['docs/README.md', 'docs/architecture/', 'docs/audit/', 'docs/brief/ORIGINAL_REQUEST.md', 'docs/brief/UNDERSTANDING.md', 'docs/brief/INTENT_OVERVIEW.md', 'docs/brief/COMPARISON.md'];
+export const leftOut = ['docs/product/DIRECTION-0.5.md', 'docs/README.md', 'docs/architecture/', 'docs/audit/', 'docs/brief/ORIGINAL_REQUEST.md', 'docs/brief/UNDERSTANDING.md', 'docs/brief/INTENT_OVERVIEW.md', 'docs/brief/COMPARISON.md'];
