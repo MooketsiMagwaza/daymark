@@ -1,7 +1,7 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
 import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, skies, sorted, today, types } from './core.js';
 import { find, activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
-import { anyRow, contents, eventRow, face, fileFacts, fileGlyph, more, nextUp, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow } from './records.js';
+import { anyRow, contents, face, fileFacts, fileGlyph, more, nextUp, projectCard, projectDot, planCard, projectStats, slip, startFirst, tagList, taskCard, taskRow } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
 import { renderBoard } from './board.js';
 import { renderMindmaps } from './mindmap.js';
@@ -9,9 +9,10 @@ import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
 import { formatDuration } from './parse.js';
 import { formatted, plain } from './markdown.js';
-import { avatar, banner, button, card, chip, empty, emblem, faces, field, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, textLink, toggle, toolbar } from './ui.js';
+import { avatar, banner, button, card, chip, empty, emblem, faces, field, figure, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, shares, textLink, toggle, toolbar, toolDock } from './ui.js';
 
 const longDay = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
 const clock = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
 const localDay = at => { const date = new Date(at); return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-'); };
 
@@ -35,53 +36,71 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   const split = (label, rows, main, { mainClass = '', mainId = '', bare = false } = {}) => `<div class="split"><aside class="split-list" aria-label="${label}">${bare ? rows : `<div class="list list-plain">${rows}</div>`}</aside><section class="split-main ${mainClass}" ${mainId ? `id="${mainId}"` : ''}>${main}</section></div>`;
   const savedText = () => state.team ? 'Saved for everyone' : state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
 
+  const quickTools = () => [
+    { label: 'New task', glyph: 'task', tone: 'lilac', attrs: 'data-action="new"' },
+    { label: 'New note', glyph: 'doc', tone: 'yellow', attrs: 'data-action="new-note"' },
+    { label: 'Add a web link', glyph: 'globe', tone: 'sky', attrs: 'data-action="new-link"' },
+    { label: 'New meeting', glyph: 'video', tone: 'peach', attrs: 'data-action="new" data-type="meeting"' },
+    { label: 'New project', glyph: 'folder', tone: 'mint', attrs: 'data-action="new-project"' },
+  ];
+
+  // Today is a canvas with the day laid out on it, and the calendar beside it.
   function dashboard() {
     const { db } = state;
     const isWeek = state.period === 'week';
     const all = activeTasks(db);
-    const range = all.filter(task => task.date && task.date >= today && task.date <= (isWeek ? addDays(today, 6) : today));
-    const open = sorted(range.filter(task => task.status === 'open'));
-    const events = eventsOn(db, Array.from({ length: isWeek ? 7 : 1 }, (_, index) => addDays(today, index)));
-    const loose = all.filter(task => !task.date && task.status === 'open');
-    const done = range.length - open.length;
-    const planned = range.reduce((sum, task) => sum + task.duration, 0);
-    const history = Array.from({ length: 7 }, (_, index) => all.filter(task => task.doneOn === addDays(today, index - 6)).length);
-    const finished = history.reduce((sum, count) => sum + count, 0);
-    const most = Math.max(1, ...history);
     const active = activeProjects(db);
-    const suggestions = loose.length ? { action: button(`Choose from ${loose.length} without a date`, { attrs: 'data-metric="loose"' }), copy: 'Give a day to something you already have, or add a new task.' } : { action: '', copy: 'Add something you want to get done, and give it a day.' };
-    const starting = showsFirstSteps(db);
-    const header = switcher => `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting" tabindex="-1">${partOfDay()}${db.settings.name === defaults.name ? '' : `, ${safe(db.settings.name.split(/\s+/)[0])}`}.</h1></div>
-        ${switcher ? `<div class="page-actions">${switcher}</div>` : ''}</header>`;
-    if (!active.length) return `${header('')}<div class="overview-start"><section aria-label="First steps">${db.projects.length ? card({ title: 'No open projects', surface: 'paper', size: 'md', heading: 'h2', html: `<p>Everything you made is finished or archived. It is all still there.</p><div class="actions">${primary('New project', 'new-project')}${button('See finished projects', { href: pathFor('projects'), attrs: 'data-route="projects"' })}</div>` }) : renderFirstSteps(db)}</section>
-        <section aria-label="Ways to look around">${state.desktop ? '' : card({ title: 'See it filled in', note: 'Load three sample projects and take the tour. You can undo it.', surface: 'glass', size: 'md', heading: 'h2', glyph: 'spark', open: 'data-action="sample-tour"' })}
-          ${card({ title: 'How a project goes', note: 'From the first idea to finished, in seven short steps.', surface: 'glass', size: 'md', heading: 'h2', glyph: 'map', href: pathFor('help'), open: 'data-route="help"' })}</section></div>`;
     const days = Array.from({ length: isWeek ? 7 : 1 }, (_, index) => addDays(today, index));
+    const range = sorted(all.filter(task => days.includes(task.date)));
+    const done = range.filter(task => task.status === 'done').length;
+    const name = db.settings.name === defaults.name ? '' : `, ${safe(db.settings.name.split(/\s+/)[0])}`;
+    const head = (extra = '') => `<header class="page-header overview-header"><div><h1 class="greeting" tabindex="-1">${partOfDay()}${name}</h1><p>${friendlyDate(today, longDay)}</p></div>${extra}</header>`;
+    if (!active.length) return `${head()}<div class="overview-start"><section aria-label="First steps">${db.projects.length ? card({ title: 'No open projects', surface: 'panel', size: 'md', heading: 'h2', html: `<p>Everything you made is finished or archived. It is all still there.</p><div class="actions">${primary('New project', 'new-project')}${button('See finished projects', { href: pathFor('projects'), attrs: 'data-route="projects"' })}</div>` }) : renderFirstSteps(db)}</section>
+        <section aria-label="Ways to look around">${state.desktop ? '' : card({ title: 'See it filled in', note: 'Load three sample projects and take the tour. You can undo it.', surface: 'tone', tone: 'lilac', size: 'md', heading: 'h2', badge: 'spark', open: 'data-action="sample-tour"' })}
+          ${card({ title: 'How a project goes', note: 'From the first idea to finished, in seven short steps.', surface: 'tone', tone: 'sky', size: 'md', heading: 'h2', badge: 'map', href: pathFor('help'), open: 'data-route="help"' })}</section></div>`;
+
+    const starting = showsFirstSteps(db);
     const next = nextFor(db, days);
-    const rest = open.filter(task => task !== next);
+    const loose = all.filter(task => !task.date && task.status === 'open');
     const stuck = needsSomeone(db);
-    const reviews = open.filter(task => task.type === 'review' && task !== next && task.people.includes(meIn(db)?.id));
+    const reviews = range.filter(task => task.status === 'open' && task.type === 'review' && task !== next && task.people.includes(meIn(db)?.id));
+
+    // The day in order. The next thing is always on it; when there is too much, the earliest finished work goes first.
+    let shown = next && !range.includes(next) ? [next, ...range] : range;
+    while (shown.length > 6) { const spare = shown.findIndex(task => task.status === 'done'); shown = spare >= 0 ? shown.toSpliced(spare, 1) : shown.slice(0, 6).includes(next) ? shown.slice(0, 6) : [next, ...shown.slice(0, 5)]; }
+    const hidden = range.filter(task => !shown.includes(task)).length;
+    const canvas = shown.length ? `<div class="flow" style="--count:${shown.length}">${shown.map((task, index) => `<div class="flow-spot" style="--at:${index + 1}">${task === next ? nextUp(db, task, { note: nowLabel(task) }) : planCard(db, task, { showDate: isWeek })}</div>${index ? `<i class="flow-link" style="--at:${index}" aria-hidden="true"></i>` : ''}`).join('')}</div>`
+      : `<div class="flow-empty">${empty('Nothing planned', loose.length ? 'Give a day to something you already have, or add a new task.' : 'Add something you want to get done, and give it a day.', `${adding('New task', 'new')}${loose.length ? button(`Choose from ${loose.length} without a date`, { attrs: 'data-metric="loose"' }) : ''}`, 'calendar')}</div>`;
+
+    // Beside it: the week, and what comes after what is on the canvas.
+    const week = Array.from({ length: 6 }, (_, index) => addDays(today, index));
+    const coming = [...sorted(all.filter(task => task.status === 'open' && task.date >= today && !shown.includes(task))).map(task => ({ task, at: `${task.date} ${task.time}` })), ...eventsOn(db, Array.from({ length: 7 }, (_, index) => addDays(today, index))).map(event => ({ event, at: `${event.date} ${event.time || '00:00'}` }))].sort((left, right) => left.at.localeCompare(right.at)).slice(0, 5);
+    const strip = `<div class="day-strip-small" role="group" aria-label="Open a day in the calendar">${week.map(date => `<button type="button" data-action="open-day" data-value="${date}" ${date === today ? 'aria-current="date"' : ''}><small>${friendlyDate(date, weekday)}</small><strong>${Number(date.slice(-2))}</strong><i ${all.some(task => task.date === date && task.status === 'open') ? 'data-busy' : ''}></i><span class="sr-only">, ${plural(all.filter(task => task.date === date && task.status === 'open').length, 'open task')}</span></button>`).join('')}</div>`;
+
+    // Below: the people, the hours, and what needs a decision.
     const line = ({ task, why }) => row({ title: safe(task.title), caption: why === 'late' ? `Was planned for ${friendlyDate(task.date, dateFormat)}` : why === 'review' ? 'Waiting for you to look' : `${safe(projectOf(db, task.project)?.name || '')} · no day yet`, lead: `<span class="state" data-state="${why}"></span>`, attrs: `data-task="${safe(task.id)}"`, context: `id="stuck-${safe(task.id)}" data-context="task" data-id="${safe(task.id)}"`,
       after: why === 'late' ? button('Move to today', { size: 'sm', attrs: `data-action="plan-today" data-id="${safe(task.id)}"` }) : why === 'review' ? button('Open', { size: 'sm', attrs: `data-task="${safe(task.id)}"` }) : button('Give it a day', { size: 'sm', attrs: `data-action="edit" data-id="${safe(task.id)}"` }) });
     const lines = [...stuck.filter(item => item.why === 'late'), ...reviews.map(task => ({ task, why: 'review' })), ...stuck.filter(item => item.why === 'loose')];
     const doing = person => { const own = sorted(all.filter(task => task.status === 'open' && task.people.includes(person.id) && task.date)); return own.find(task => task.stage === 'progress') || own.find(task => task.date >= today) || own[0]; };
-    const percentOf = person => { const own = all.filter(task => task.people.includes(person.id)); return own.length ? Math.round(own.filter(task => task.status === 'done').length * 100 / own.length) : 0; };
-    const percent = range.length ? Math.round(done * 100 / range.length) : 0;
-    const summary = `<button class="day-figure" type="button" data-metric="done">${ring(percent, `${done}/${range.length}`, { size: 'lg' })}<span><strong>${isWeek ? 'Next 7 days' : 'Today'}</strong><small>${range.length ? `${done} of ${plural(range.length, 'task')} done · ${formatDuration(planned)} planned` : 'Nothing planned'}</small></span></button>`;
-    return `${header(`${summary}${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown')}`)}
-      ${starting ? `<section class="overview-steps" aria-label="First steps">${renderFirstSteps(db)}</section>` : ''}
-      ${next ? `<section class="overview-next" aria-label="Next">${nextUp(db, next, { note: nowLabel(next) })}</section>` : starting && !range.length ? '' : `<section class="overview-next" aria-label="Next">${card({ title: done ? 'All done' : 'Nothing planned', surface: 'paper', size: 'md', heading: 'h2', glyph: done ? 'check' : 'calendar', note: done ? `Everything for ${isWeek ? 'these days' : 'today'} is finished. ${loose.length ? 'You could look at what has no day yet.' : 'Enjoy the rest of it.'}` : suggestions.copy, html: `<div class="actions">${adding('New task', 'new')}${suggestions.action}</div>` })}</section>`}
-      <div class="overview">
-        <section aria-label="The rest">${card({ title: next ? isWeek ? 'After that' : 'Then today' : isWeek ? 'Next 7 days' : 'Today', surface: 'paper', size: 'sm', heading: 'h2', className: 'sheet-card', controls: textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), html: `${rest.length ? `<div class="card-stack agenda-grid">${rest.slice(0, 4).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('')}</div>` : `<p class="quiet">${next ? 'That is the last one.' : 'The rest of the day is free.'}</p>`}
-          ${rest.length > 4 ? textLink(`${rest.length - 4} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
-          ${events.length ? `<h3>From your calendars</h3><div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` : ''}` })}
-        </section>
-        <section aria-label="Needs someone, and who is on what">
-          ${card({ title: 'Needs someone', surface: 'paper', size: 'sm', heading: 'h2', tag: '', controls: lines.length ? chip(String(lines.length), { tone: 'yellow' }) : '', html: lines.length ? `<div class="list list-plain">${lines.slice(0, 4).map(line).join('')}</div>${lines.length > 4 ? button(`${lines.length - 4} more`, { size: 'sm', variant: 'ghost', attrs: 'data-metric="late"' }) : ''}` : `<p class="all-clear"><span class="state" data-state="clear">${icon('check', 14)}</span>Nothing is late, and everything has a day.</p>` })}
-          ${db.people.length ? card({ title: 'Who is on what', surface: 'paper', size: 'sm', heading: 'h2', html: `<div class="list list-plain">${db.people.slice(0, 6).map(person => { const task = doing(person); return row({ title: safe(person.name), caption: task ? `${task.stage === 'progress' ? 'Now: ' : 'Next: '}${safe(task.title)}` : 'Nothing planned', lead: ring(percentOf(person), avatar(initialsOf(person.name), { size: 'md', tone: person.tone }), { tone: person.tone }), trail: task ? chip(types[task.type].label, { tone: types[task.type].tone }) : '', attrs: task ? `data-task="${safe(task.id)}"` : '', context: `id="who-${safe(person.id)}"` }); }).join('')}</div>` }) : ''}
-          ${card({ title: `${finished} finished`, surface: 'paper', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map((count, index) => `<i ${index === 6 ? 'data-now' : ''} style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
-        </section>
-      </div>`;
+    const soon = all.filter(task => task.date >= today && task.date <= addDays(today, 6));
+    const hours = soon.reduce((sum, task) => sum + task.duration, 0);
+    const mix = Object.values(types).map(kind => ({ ...kind, sum: soon.filter(task => types[task.type] === kind).reduce((sum, task) => sum + task.duration, 0) })).filter(kind => kind.sum).sort((left, right) => right.sum - left.sum).slice(0, 4);
+    const history = Array.from({ length: 7 }, (_, index) => ({ date: addDays(today, index - 6), count: all.filter(task => task.doneOn === addDays(today, index - 6)).length }));
+    const finished = history.reduce((sum, day) => sum + day.count, 0);
+    const most = Math.max(1, ...history.map(day => day.count));
+
+    return `<div class="overview"><section class="overview-canvas" aria-label="${isWeek ? 'The next 7 days' : 'Today'}">
+        ${head(`<div class="overview-side">${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown')}<div class="figures">${figure(range.length, 'Planned', { tone: 'sky', attrs: 'data-metric="planned"' })}${figure(done, 'Done', { tone: 'mint', attrs: 'data-metric="done"' })}${figure(stuck.length, 'To sort out', { attrs: 'data-metric="sort"' })}</div></div>`)}
+        ${starting ? `<div class="overview-steps">${renderFirstSteps(db)}</div>` : ''}
+        ${canvas}${hidden ? textLink(`${hidden} more in the calendar`, pathFor('timeline'), 'data-route="timeline"') : ''}</section>
+      <aside class="agenda" aria-labelledby="agenda-title">${sectionHeader('Coming up', iconButton('Open the calendar', 'upRight', { variant: 'secondary', attrs: 'data-action="open-day" data-value="' + today + '"' }), { id: 'agenda-title' })}${strip}
+        <div class="card-stack">${coming.map((item, index) => slip(db, item, { first: !index })).join('')}<button type="button" class="slip-slot" data-action="new">${icon('plus', 16)}<span>${coming.length ? 'Plan something else' : 'Nothing else planned. Add something'}</span></button></div></aside>
+      <section class="bento" aria-label="People, hours, and what needs a decision">
+        ${db.people.length ? card({ title: 'People', size: 'md', heading: 'h2', className: 'bento-people', html: `<ul class="crew">${db.people.slice(0, 6).map(person => { const task = doing(person); return `<li id="who-${safe(person.id)}"><button type="button" ${task ? `data-task="${safe(task.id)}"` : 'disabled'}>${avatar(initialsOf(person.name), { size: 'xl', tone: person.tone })}<strong>${safe(person.name)}</strong><small>${task ? `${task.stage === 'progress' ? 'Now: ' : ''}${safe(task.title)}` : 'Free'}</small></button></li>`; }).join('')}</ul>` }) : ''}
+        ${card({ title: '<span class="sr-only">Planned in the next 7 days: </span>' + formatDuration(hours), size: 'md', heading: 'h2', className: 'bento-hours', overline: 'Next 7 days', html: mix.length ? shares(mix.map(kind => ({ label: kind.label, value: formatDuration(kind.sum), share: kind.sum, tone: kind.tone }))) : '<p class="quiet">Nothing planned yet.</p>' })}
+        ${card({ title: 'Needs someone', size: 'md', heading: 'h2', className: 'bento-stuck', tag: '', html: lines.length ? `<div class="list list-plain">${lines.slice(0, 3).map(line).join('')}</div>${lines.length > 3 ? button(`${lines.length - 3} more`, { size: 'sm', variant: 'ghost', attrs: 'data-metric="sort"' }) : ''}` : `<p class="all-clear"><span class="state" data-state="clear">${icon('check', 14)}</span>Nothing is late, and everything has a day.</p>` })}
+        ${card({ title: `${finished}<small> finished</small>`, size: 'md', heading: 'h2', className: 'bento-done', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="columns" aria-hidden="true">${history.map(day => `<span ${day.date === today ? 'data-now' : ''}><i style="--bar:${Math.max(8, day.count * 100 / most)}%"></i><small>${friendlyDate(day.date, weekday).slice(0, 1)}</small></span>`).join('')}</span>` })}
+      </section></div>${toolDock('Add something', quickTools())}`;
   }
 
   function projects() {
@@ -197,7 +216,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const item = projectOf(db, state.projectId);
     if (!item) return empty('This project isn’t here', 'It may have been deleted, or the link is from another workspace.', button('All projects', { variant: 'primary', href: pathFor('projects'), attrs: 'data-route="projects"' }), 'folder');
     const { percent, completed, tasks } = projectStats(db, item.id);
-    const actions = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in timeline', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), mindmap: primary('New mind map', 'new-mindmap'), notes: primary('New note', 'new-note'), log: '' };
+    const actions = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('Add files', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-files" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in calendar', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), mindmap: primary('New mind map', 'new-mindmap'), notes: primary('New note', 'new-note'), log: '' };
     const notes = db.notes.filter(note => note.project === item.id);
     const files = db.files.filter(file => file.project === item.id);
     const status = item.finishedOn ? banner(`Finished ${friendlyDate(item.finishedOn, dateFormat)}. Everything is still here.`, '', { glyph: 'flag', tone: item.tone })
@@ -286,7 +305,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       ${state.team ? people() : ''}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
         ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
-        ${setting('Sky', 'The landscape around the app.', segments(skies, preferences.sky, 'sky', 'Sky'))}
+        ${setting('Backdrop', 'The colour around the app, in light mode.', segments(skies, preferences.sky, 'sky', 'Backdrop'))}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'The landscape, and objects on projects.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}

@@ -37,7 +37,7 @@ A repeating task makes its next one when you finish it. If you finish late, the 
 
 ### Plan your time
 
-The timeline shows a week or a day, from 7 AM to 11 PM.
+The calendar shows a week or a day, from 7 AM to 11 PM.
 
 1. Select an empty hour to plan something there.
 2. Drag a task to move it. With the keyboard, focus its grip and use the arrow keys.
@@ -181,7 +181,7 @@ Daymark remembers the last 50 changes until you close it. Typing in a note has i
 Everything works without a mouse. Press ? to see every shortcut.
 
 1. C starts a task. Ctrl+K searches.
-2. G and then a letter goes to a screen: G T opens Timeline.
+2. G and then a letter goes to a screen: G T opens Calendar.
 3. Shift+F10 opens the menu of whatever is focused.
 
 Single-letter shortcuts can be turned off in Settings if you use dictation or a screen reader.
@@ -242,7 +242,7 @@ In the browser, storage is full or blocked, often by a private window. On the de
 It is usually hidden or recoverable.
 
 1. Check that the filters say “All” and “All projects”.
-2. Look under Finished and Archived on Projects, and in the archive in the timeline’s options.
+2. Look under Finished and Archived on Projects, and in the archive in the calendar’s options.
 3. Select “Undo” if it just happened.
 4. Desktop: look in .daymark/trash/ inside your folder.
 

@@ -54,6 +54,7 @@ const drawings = {
   people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-5.500 6.500-5.500s6.500 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400m2.500 4c1.900.8 3 2.400 3 4.800"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4.500 4"/>',
   minus: '<path d="M5 12h14"/>',
+  play: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>',
   spark: '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>',
 };
 
@@ -64,14 +65,14 @@ const types = {
   meeting: { label: 'Meeting', tone: 'yellow', icon: 'video' },
   review: { label: 'Review', tone: 'sky', icon: 'eye' },
 };
-const tones = [['yellow', 'Yellow'], ['peach', 'Coral'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
+const tones = [['yellow', 'Yellow'], ['peach', 'Pink'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
 const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
 
-const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
+const colorModes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
 const skies = [['auto', 'Follow the clock'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
-const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
-const defaults = { name: 'You', theme: 'dark', palette: 'daymark', sky: 'auto', motion: true, artwork: true, compact: false, letters: true, guide: true };
-const mainNav = [['dashboard', 'Today', 'home'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
+const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
+const defaults = { name: 'You', theme: 'light', palette: 'daymark', sky: 'auto', motion: true, artwork: true, compact: false, letters: true, guide: true };
+const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['projects', 'Projects', 'folder'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };
 
 // The person's own date. Everything in the product is relative to it.

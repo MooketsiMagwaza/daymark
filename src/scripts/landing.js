@@ -17,7 +17,7 @@ const chapters = [
   ['It starts scattered.', 'A file in Downloads. A note somewhere. A tab you never close. A plan you keep in your head.'],
   ['Bring it in.', 'Link the files, pages, and notes you already have. The originals stay exactly where they are.'],
   ['Connect it.', 'Lay everything on a board. Draw a line between the things that belong together.'],
-  ['Give it a day.', 'Drop the task on Wednesday. It has a time now, and it is on your timeline.'],
+  ['Give it a day.', 'Drop the task on Wednesday. It has a time now, and it is on your calendar.'],
   ['Finish it.', 'Tick it off. Everyone sees it move, and the log remembers why.'],
 ];
 

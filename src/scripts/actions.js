@@ -161,6 +161,7 @@ export const actions = {
   'map-kind': (control, value) => setView({ mapHidden: state.mapHidden.includes(value) ? state.mapHidden.filter(kind => kind !== value) : [...state.mapHidden, value] }),
   week: (control, value) => setView(state.scheduleView === 'day' ? { timelineArchive: false, day: value === '0' ? 0 : Math.max(-728, Math.min(728, state.day + Number(value))) } : { timelineArchive: false, week: value === '0' ? 0 : Math.max(-104, Math.min(104, state.week + Number(value))) }),
   'schedule-view': (control, value) => setView(changeSpan(state, value)),
+  'open-day'(control, value) { Object.assign(state, { scheduleView: 'day', timelineArchive: false, day: Math.round((Date.parse(value) - Date.parse(today)) / 864e5) }); navigate('timeline'); },
   'timeline-day': (control, value) => setView({ day: Math.round((Date.parse(value) - Date.parse(today)) / 864e5) }),
   'timeline-density': (control, value) => setView({ timelineDensity: value }),
   'timeline-mode': (control, value) => setView({ timelineMode: value, timelineArchive: false }),
@@ -171,7 +172,7 @@ export const actions = {
   theme: (control, value) => setPreference('theme', value),
   palette: (control, value) => setPreference('palette', value),
 
-  new: (control, value, id, source) => openTaskForm(null, source, control.dataset.project ? { project: control.dataset.project } : {}),
+  new: (control, value, id, source) => openTaskForm(null, source, { ...(control.dataset.project && { project: control.dataset.project }), ...(control.dataset.type && { type: control.dataset.type }) }),
   'new-named': (control, value, id, source) => { closeDialog({ returnFocus: false }); openTaskForm(null, source, { title: value }); },
   edit: (control, value, id, source) => openTaskForm(get('tasks', id), source),
   status(control, value, id) {
@@ -198,7 +199,7 @@ export const actions = {
   priority(control, value, id) { const high = get('tasks', id).priority !== 'high'; patchTask(id, { priority: high ? 'high' : 'normal' }, high ? 'Marked as high priority' : 'High priority cleared'); refreshTask(id); },
   'archive-task'(control, value, id) { const archived = !get('tasks', id).archived; leaveDialog(); patchTask(id, { archived }, archived ? 'Task archived' : 'Task restored'); },
   'delete-task'(control, value, id) { leaveDialog(); commit('Task deleted', db => removeRecord(db, 'tasks', id)); },
-  'copy-link': (control, value, id) => copy(new URL(`${pathFor('tasks')}?id=${encodeURIComponent(id)}`, location.href).href, 'Link copied. It works in this browser.'),
+  'copy-link': (control, value, id) => value ? copy(value, 'Link copied') : copy(new URL(`${pathFor('tasks')}?id=${encodeURIComponent(id)}`, location.href).href, 'Link copied. It works in this browser.'),
 
   'new-project': (control, value, id, source) => openProjectForm(null, source),
   'edit-project': (control, value, id, source) => openProjectForm(projectOf(state.db, id), source),
@@ -421,7 +422,6 @@ export const actions = {
   'sign-out': () => team.signOut(),
   password: (control, value, id, source) => openPasswordForm(source),
   invite: (control, value, id, source) => openInviteForm(source),
-  'copy-link': (control, value) => copy(value, 'Link copied'),
   'invite-cancel': (control, value, id) => team.act('DELETE', '/api/invites', { id }, 'That link no longer works'),
   async 'member-reset'(control, value, id, source) {
     const answer = await team.act('POST', '/api/members/reset', { id });

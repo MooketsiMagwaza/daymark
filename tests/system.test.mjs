@@ -22,9 +22,9 @@ const luminance = hex => {
   return .2126 * r + .7152 * g + .0722 * b;
 };
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
-const dark = vars(block(':root {\n  color-scheme: dark'));
-const light = vars(block(':root[data-theme="light"], .on-paper'));
-const modes = { dark, light, paper: { ...light, ...vars(block('.on-paper {')) }, daylight: { ...light, ...vars(block('.on-daylight {')) } };
+const dark = vars(block(':root[data-theme="dark"]'));
+const light = vars(block(':root, .on-daylight'));
+const modes = { dark, light, frame: { ...dark, '--panel': '#17161b', '--sidebar': '#17161b', '--bg': '#17161b', '--raised': '#34323d', '--hover': '#34323d', '--text': '#ffffff', '--muted': '#b4afc1', '--quiet': '#b4afc1', '--control-line': '#8a8796' } };
 
 test('text meets 4.5:1 on every surface in every mode', () => {
   const failures = [];
@@ -48,7 +48,7 @@ const render = (db, route, patch = {}) => createViews(Object.assign(createState(
 
 test('a task keeps its tone at every density', () => {
   const db = createSample();
-  for (const task of db.tasks) for (const density of ['agenda', 'queue', 'board', 'event']) assert.match(taskCard(db, task, density, { height: 90 }), new RegExp(`class="card ${types[task.type].tone} `));
+  for (const task of db.tasks) for (const density of ['queue', 'board', 'event']) assert.match(taskCard(db, task, density, { height: 90 }), new RegExp(`class="card ${types[task.type].tone} `));
 });
 test('a project has one tone in the sidebar and on its card', () => {
   const db = createSample();

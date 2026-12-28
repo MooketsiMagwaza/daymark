@@ -1,6 +1,6 @@
 ---
 import '../styles/index.css';
-const { title, description = 'A home for a small team and the things it makes. It opens on the one thing to do next.', themeColor = '#141318', wait = false, italic = false, index = true } = Astro.props;
+const { title, description = 'A home for a small team and the things it makes. It opens on the one thing to do next.', themeColor = '#17161b', wait = false, italic = false, index = true } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : '';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const share = Astro.site ? new URL(`${base}assets/brand/share.png`, Astro.site).href : '';
@@ -21,17 +21,15 @@ const share = Astro.site ? new URL(`${base}assets/brand/share.png`, Astro.site).
     <title>{title}</title>
     <link rel="icon" href={base + 'assets/mark.svg'} type="image/svg+xml">
     <link rel="apple-touch-icon" href={base + 'assets/brand/icon-180.png'}>
-    <link rel="preload" href={base + 'fonts/inter.woff2'} as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href={base + 'fonts/newsreader.woff2'} as="font" type="font/woff2" crossorigin>
-    {italic && <link rel="preload" href={base + 'fonts/newsreader-italic.woff2'} as="font" type="font/woff2" crossorigin>}
+    <link rel="preload" href={base + 'fonts/figtree.woff2'} as="font" type="font/woff2" crossorigin>
     <script is:inline define:vars={{ wait }}>
       // Saved projects and today’s date are drawn in the first frame, never swapped in after it.
       if (wait || window.__TAURI__) { document.documentElement.dataset.loading = ''; setTimeout(() => delete document.documentElement.dataset.loading, 3000); }
       // Apply the saved theme before the first paint, so it never flashes.
       try {
-        const { theme = 'dark', palette = 'daymark' } = (JSON.parse(localStorage.getItem('daymark.workspace')) || {}).settings || {};
+        const { theme = 'light', palette = 'daymark' } = (JSON.parse(localStorage.getItem('daymark.workspace')) || {}).settings || {};
         Object.assign(document.documentElement.dataset, { palette, theme: theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme });
-      } catch { document.documentElement.dataset.theme = 'dark'; }
+      } catch { document.documentElement.dataset.theme = 'light'; }
     </script>
   </head>
   <body data-base={base}>

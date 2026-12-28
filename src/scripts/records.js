@@ -4,6 +4,7 @@ import { boardOf, initialsOf, peopleOn, projectOf, repeats, stageLabel, taskKey 
 import { button, card, checkControl, chip, emblem, empty, faces, icon, iconButton, poster, progress as progressBar, row, steps, track } from './ui.js';
 import { formatDuration, formatSize } from './parse.js';
 
+const slipDate = new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
 export const more = (kind, id, name, { size = 'sm' } = {}) => iconButton(`Actions for ${name}`, 'more', { size, attrs: `data-popover="${kind}" data-id="${safe(id)}" aria-haspopup="menu" aria-expanded="false"` });
 // One idea on a mind map. `place` is where the layout put it; `record` is the task, note, or file it became.
@@ -85,9 +86,6 @@ export function taskCard(db, task, density, extra = {}) {
     : task.stage === 'progress' ? button('Finish', { size: 'sm', variant: 'inverse', glyph: 'check', attrs: `${act('Finish')}"status"` })
     : button('Start', { size: 'sm', variant: 'inverse', trailing: 'right', attrs: `${act('Start')}"start"` });
   const variants = {
-    agenda: () => ({ surface: 'paper', size: 'md', inline: true, tag: `${task.priority === 'high' ? chip('High priority', { glyph: 'flag', tone: 'peach' }) : ''}${chip(label, { tone })}`,
-      facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]],
-      footer: `<span class="card-steps">${facesOf(db, task)}${total ? `${steps(done, total)}<small>${done} of ${plural(total, 'step')}</small>` : `<small>${stageLabel(task)}</small>`}</span>${move}` }),
     queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${task.date ? `${friendlyDate(task.date, dateFormat)} · <time datetime="${safe(task.date)}T${safe(task.time)}">${timeSpan(task)}</time>` : 'No date'}${task.priority === 'high' ? ` ${highPriority}` : ''}`, note: safe(task.description), inset, controls: more('task', task.id, task.title),
       html: `<div class="card-status">${stageChip(task)}${total ? task.type === 'task' ? steps(done, total) : progressBar(progress) : `<small>${project}</small>`}</div>`,
       footer: `<span class="card-steps">${facesOf(db, task, { size: 'md' })}${total ? `<small>${project}</small>` : ''}</span>${move}` }),
@@ -99,27 +97,48 @@ export function taskCard(db, task, density, extra = {}) {
   return card({ ...base, ...variants[density]() });
 }
 
-/* The one thing to do now: a sentence, the task itself, and the place to do its next step. */
+const doing = (task, word, action, extra) => iconButton(`${word}: ${task.title}`, extra.glyph, { variant: 'secondary', ...extra, attrs: `data-id="${safe(task.id)}" data-action="${action}"` });
+
+/* The one thing to do now, lying on the canvas a little crooked: what it is, its next step, and a button to do it. */
 export function nextUp(db, task, { note = '' } = {}) {
   const { total, done } = stepsOf(task);
   const step = task.checklist.find(item => !item.done);
-  const { label, tone, icon: glyph } = types[task.type];
-  const project = projectOf(db, task.project);
-  const linked = db.files.find(file => task.links.includes(file.id));
-  const id = `data-id="${safe(task.id)}"`;
-  const act = (word, action, extra) => button(word, { ...extra, attrs: `${id} data-action="${action}" aria-label="${word}: ${safe(task.title)}"` });
+  const { label, tone } = types[task.type];
   const begun = task.stage === 'progress';
-  return `<article class="next-up" id="agenda-${safe(task.id)}" ${context('task', task.id)}>
-    <div class="next-say">${chip(note || label, { tone, glyph: begun ? 'refresh' : 'clock' })}<h2>${safe(task.title)}.</h2>
-      <p>${safe(task.description || project?.summary || '')}</p>
-      ${linked ? `<button type="button" class="next-file" data-file="${safe(linked.id)}">${icon(fileGlyph(linked), 16)}<span>${safe(linked.name)}</span></button>` : ''}
-      ${total ? `<div class="next-steps">${track(done, total)}<small>${done} of ${plural(total, 'step')} done</small></div>` : ''}</div>
-    ${card({ title: `<span class="sr-only">${safe(task.title)}, </span>${safe(friendlyTime(task.time))}`, surface: 'tone', size: 'sm', tone, className: 'card-task next-slip', heading: 'strong', overline: `${label} · ${safe(taskKey(db, task))}`, glyph, open: `data-task="${safe(task.id)}"`,
-      html: `<dl class="slip-facts"><div><dt>Project</dt><dd>${safe(project?.name || '')}</dd></div><div><dt>Takes</dt><dd>${formatDuration(task.duration)}</dd></div></dl>`, footer: `${facesOf(db, task, { size: 'md' }) || '<small>Nobody yet</small>'}${task.priority === 'high' ? chip('High priority', { glyph: 'flag' }) : ''}` })}
-    <div class="next-slot"><small>${step ? 'Next step' : begun ? 'Last thing' : 'Ready when you are'}</small><strong>${safe(step?.label || (begun ? 'Call it finished' : 'Start it'))}</strong>
-      ${begun ? step ? act('Tick it off', 'step', { variant: 'inverse', size: 'lg', glyph: 'check' }) : '' : act('Start', 'start', { variant: 'inverse', size: 'lg', trailing: 'right' })}
-      ${begun ? act('Finish', 'status', { variant: step ? 'ghost' : 'inverse', size: step ? 'md' : 'lg', glyph: step ? undefined : 'check' }) : task.url ? button('Open the link', { variant: 'ghost', glyph: 'link', href: safe(task.url), attrs: 'target="_blank" rel="noreferrer"' }) : act('Another day', 'edit', { variant: 'ghost' })}</div>
-  </article>`;
+  const act = (word, action, glyph) => `<button type="button" class="next-go" data-id="${safe(task.id)}" data-action="${action}" aria-label="${word}: ${safe(task.title)}" title="${word}"><span>${icon(glyph, 20)}</span></button>`;
+  return card({
+    title: safe(task.title), surface: 'tone', size: 'md', tone, className: 'next-up', heading: 'h2', overline: `${label} · ${safe(projectOf(db, task.project)?.name || '')}`, open: `data-task="${safe(task.id)}"`, attrs: `id="agenda-${safe(task.id)}" ${context('task', task.id)}`,
+    note: safe(task.description),
+    html: `${begun ? step ? act('Tick off the next step', 'step', 'check') : act('Finish', 'status', 'check') : act('Start', 'start', 'play')}
+      ${step ? `<p class="next-step"><small>Next step</small><strong>${safe(step.label)}</strong>${track(done, total)}</p>` : ''}`,
+    footer: `<span class="time-pill">${icon('clock', 16)}${safe(note || friendlyTime(task.time))}</span>${begun && step ? doing(task, 'Finish', 'status', { glyph: 'check', className: 'card-done' }) : ''}${facesOf(db, task, { size: 'md' })}`,
+  });
+}
+
+/* Anything else today, on the canvas. */
+export function planCard(db, task, { showDate = false } = {}) {
+  const finished = task.status === 'done';
+  const { total } = stepsOf(task);
+  return card({
+    title: safe(task.title), surface: 'panel', size: 'md', tone: types[task.type].tone, className: 'plan-card', heading: 'h2', badge: finished ? 'check' : types[task.type].icon, open: `data-task="${safe(task.id)}"`, attrs: `id="plan-${safe(task.id)}" ${context('task', task.id)}`,
+    note: safe(task.description || projectOf(db, task.project)?.name || ''), checks: total && !finished ? aroundNext(task.checklist, 3) : undefined,
+    footer: `${finished ? chip('Done', { tone: 'mint', glyph: 'check' }) : `<span class="time-pill">${icon('clock', 16)}${showDate ? `${friendlyDate(task.date, dateFormat)}, ` : ''}${friendlyTime(task.time)}</span>`}
+      <span class="card-acts">${facesOf(db, task)}${more('task', task.id, task.title, { size: 'md' })}${doing(task, finished ? 'Reopen' : 'Finish', 'status', { glyph: finished ? 'undo' : 'check', variant: finished ? 'secondary' : 'inverse' })}</span>`,
+  });
+}
+
+/* Something coming up, in the list beside the canvas. The first one says when it starts. */
+export function slip(db, item, { first = false } = {}) {
+  const task = item.task;
+  const { label, tone, icon: glyph } = task ? types[task.type] : { label: safe(item.event.calendar), tone: '', icon: 'calendar' };
+  const { date } = task || item.event;
+  const when = task ? friendlyTime(task.time) : eventTime(item.event);
+  const people = task ? facesOf(db, task) : '';
+  return card({
+    title: safe((task || item.event).title), surface: task ? 'tone' : 'panel', size: 'sm', tone, className: 'slip', heading: 'h3', glyph, overline: label, tag: `<time datetime="${safe(date)}">${friendlyDate(date, slipDate)}</time>`,
+    open: task ? `data-task="${safe(task.id)}"` : `data-event="${safe(item.event.id)}"`, attrs: task ? `id="slip-${safe(task.id)}" ${context('task', task.id)}` : `id="slip-${safe(item.event.id)}"`,
+    html: first ? `<span class="slip-start">${icon('clock', 16)}Starts at ${when}</span>` : '', footer: first ? '' : `<span>${when}</span>${people}`,
+  });
 }
 
 export function taskRow(db, task, { check = false, scope = 'row', project = true } = {}) {
@@ -159,7 +178,6 @@ export function projectCard(db, project, { base, href }) {
 export const eventTime = event => event.time ? friendlyTime(event.time) : 'All day';
 export const eventCard = (event, { style, height }) => card({ title: roomy(height) ? safe(event.title) : shortTitle(event.title, eventTime(event)), size: 'xs', className: `event event-outside ${roomy(height) ? '' : 'event-short'}`, when: roomy(height) ? event.time && event.duration ? timeSpan(event) : eventTime(event) : '',
   lead: height >= 116 && event.place ? `<span class="event-lead"><span class="event-place">${icon('pin', 14)}<span>${safe(event.place)}</span></span></span>` : '', caption: height >= 92 && (height < 116 || !event.place) ? safe(event.place || event.calendar) : '', style, open: `data-event="${safe(event.id)}"`, attrs: `id="outside-${safe(event.id)}"` });
-export const eventRow = (event, { showDate = false } = {}) => row({ title: safe(event.title), caption: `${showDate ? `${friendlyDate(event.date)} · ` : ''}${eventTime(event)} · ${safe(event.calendar)}`, lead: icon('calendar', 16), attrs: `data-event="${safe(event.id)}"`, context: `id="outside-row-${safe(event.id)}"` });
 
 export const fileGlyph = file => ({ folder: 'folder', link: 'globe' })[file.kind] || 'file';
 export const fileFacts = file => file.kind === 'link' ? file.url : [file.kind === 'folder' ? 'Folder' : formatSize(file.size), file.modified ? friendlyDate(localDate(new Date(file.modified)), dateFormat) : ''].filter(Boolean).join(' · ');

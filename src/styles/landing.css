@@ -2,7 +2,7 @@
 .landing { --p: 1; min-height: 100dvh; background: var(--bg); overflow-x: clip; }
 :root:has(.landing) { --strip: var(--sky); background: var(--strip); }
 .landing :is(h1, h2, strong) { overflow-wrap: normal; }
-.landing em { font-family: var(--font-display); font-weight: var(--weight-body); letter-spacing: var(--track-display); }
+.landing em { font-style: normal; }
 .landing :is(section, article, figure) { scroll-margin-top: var(--space-24); }
 .landing-header { position: sticky; top: var(--space-3); z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-2); width: calc(100% - 2 * var(--gutter)); max-width: 1040px; height: var(--topbar-height); margin: 0 auto calc(-1 * var(--topbar-height)); padding: 0 var(--space-3) 0 var(--space-4); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow-2); }
 .landing-header nav { display: flex; gap: var(--space-1); margin: 0 auto; }
@@ -34,7 +34,7 @@
 .landing-statement { min-height: 150vh; padding: 0 var(--gutter); background: var(--night); color: var(--night-text); }
 .landing-statement p { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 0 .24em; max-width: 1240px; min-height: 100svh; margin: 0 auto; font-size: var(--text-giant); font-weight: var(--weight-strong); line-height: 1; letter-spacing: var(--track-giant); }
 .landing-statement span { opacity: clamp(.16, (var(--p) * 1.7 - .55) * var(--count) - var(--i), 1); }
-.landing-statement [data-strong] { color: var(--accent); font-family: var(--font-display); font-style: italic; font-weight: var(--weight-body); }
+.landing-statement [data-strong] { color: var(--accent); }
 
 /* One task, from a thought to done. The text scrolls; the table stays and changes. */
 .story { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); transition: background var(--dur-scene) var(--ease); }

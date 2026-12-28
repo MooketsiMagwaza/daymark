@@ -210,10 +210,10 @@ const checks = [
   }],
   ['Start on a card marks the task as in progress, then offers Finish', '/dashboard/', async page => {
     const card = page.locator('#agenda-wire');
-    await card.locator('text="Start"').click();
+    await card.locator('[data-action="start"]').click();
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'progress');
     assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
-    await card.locator('text="Finish"').click();
+    await card.locator('[data-action="status"]').click();
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
     await page.keyboard.press('Control+z');
     await page.keyboard.press('Control+z');
@@ -243,7 +243,7 @@ const checks = [
     await page.keyboard.press('Escape');
     await page.click('.sidebar [data-route="dashboard"]');
     assert.equal(await page.textContent('#announcement'), 'Today');
-    assert.equal(await page.getAttribute('#agenda-wire [data-action="start"]', 'aria-label'), 'Start: Settle the homepage layout');
+    assert.equal(await page.getAttribute('.next-up [data-action="step"]', 'aria-label'), 'Tick off the next step: Settle the homepage layout');
     assert.equal(await page.locator('#announcement').count(), 1);
   }],
   ['single-letter shortcuts can be turned off', '/settings/', async page => {
@@ -458,10 +458,15 @@ const checks = [
       assert.doesNotMatch(await page.locator('#main').innerText(), /0 of 0|Everything in this project/, view);
     }
   }],
-  ['text over the hills sits on a card', '/dashboard/', async page => {
-    const loose = await page.locator('.overview h2').evaluateAll(list => list.filter(item => !item.closest('.card')).map(item => item.textContent));
-    assert.deepEqual(loose, []);
-  }, { viewport: { width: 820, height: 900 } }],
+  ['the day is laid out in order, with one next thing on it', '/dashboard/', async page => {
+    const titles = await page.locator('.flow .card-title').allTextContents();
+    const days = (await stored(page)).tasks.filter(task => task.date === day(0) && !task.archived).sort((left, right) => left.time.localeCompare(right.time)).map(task => task.title);
+    assert.deepEqual(titles, days);
+    assert.equal(await page.locator('.next-up').count(), 1);
+    await page.click(`.day-strip-small [data-value="${day(2)}"]`);
+    assert.equal(await page.locator('.day-column').count(), 1);
+    assert.equal(await page.locator('.day-column').getAttribute('data-date'), day(2));
+  }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
     for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/']) {
@@ -729,7 +734,7 @@ const checks = [
     const board = async () => (await stored(page)).boards.find(item => item.id === 'portfolio');
     await settled(page);
     const frame = await page.locator('#board').boundingBox();
-    await drag(await middle('#tray-f-type'), [frame.x + 460, frame.y + 460]);
+    await drag(await middle('#tray-f-type'), [frame.x + 460, frame.y + 420]);
     const node = (await board()).nodes.find(item => item.ref === 'f-type');
     assert.ok(node, 'the file is on the board');
     // Not page.hover(): it scrolls the board while the new card is still fading in.
@@ -864,7 +869,7 @@ const checks = [
   }],
   ['a group carries its cards, and one Undo puts them all back', '/project/?id=zine&view=board', async page => {
     const board = async () => Object.fromEntries((await stored(page)).boards.find(item => item.id === 'zine').nodes.map(node => [node.id, [node.x, node.y, node.w, node.h]]));
-    await page.click('.board-tools >> text=Card');
+    await page.click('.tool-dock [aria-label="Card"]');
     await page.fill('[name="text"]', 'x');
     await page.click('#dialog [type="submit"]');
     const before = await board();

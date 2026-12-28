@@ -32,7 +32,9 @@
 .event-place > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-picker { margin-bottom: var(--space-3); }
 .day-picker .segments { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); height: var(--control-lg); white-space: normal; word-spacing: 100vw; }
+.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); height: var(--control-xl); line-height: var(--leading-snug); text-align: center; white-space: normal; word-spacing: 100vw; }
+.day-picker .segments { background: var(--raised); border-radius: var(--radius-lg); }
+.day-picker .segments button { border-radius: var(--radius-md); }
 .time-rail { position: sticky; left: 0; z-index: calc(var(--z-sticky) - 1); background: var(--panel); color: var(--muted); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
 .time-rail div { height: var(--slot); }
 .time-rail div, .now-label { translate: 0 calc(-1 * var(--space-2)); }

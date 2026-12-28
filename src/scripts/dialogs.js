@@ -1,6 +1,6 @@
 // The contents of every panel, form, and menu.
 import { artworks, friendlyDate, friendlyTime, icon, mainNav, minutes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineStart, today, tones, toTime, types } from './core.js';
-import { activeProjects, activeTasks, boardOf, connections, eventsOn, find, initialsOf, peopleOn, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
+import { activeProjects, activeTasks, boardOf, connections, eventsOn, find, initialsOf, needsSomeone, peopleOn, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
 import { addDays } from './core.js';
 import { anyRow, contents, eventTime, fileFacts, fileGlyph, isLate, projectStats, repeatLabel, tagList, taskRows } from './records.js';
 import { resolveNode } from './board.js';
@@ -222,6 +222,7 @@ export function openMetric(key, value, trigger) {
       done: () => { const list = range.filter(task => task.status === 'done'); return ['Done', list, `${list.length} of ${plural(range.length, 'task')} ${when}.`]; },
       planned: () => ['Planned', range, `${minutesOf(range)} ${when}, finished work included.`],
       late: () => { const list = sorted(all.filter(isLate)); return ['Late', list, list.length ? 'Their day has passed. Open one to reschedule it.' : 'Nothing is late.']; },
+      sort: () => { const list = needsSomeone(db).map(item => item.task); return ['To sort out', list, list.length ? 'Late, or without a day.' : 'Nothing is late, and everything has a day.']; },
       loose: () => { const list = all.filter(task => !task.date && task.status === 'open'); return ['Without a date', list, list.length ? 'Open one to give it a day.' : 'Every open task has a date.']; },
       finished: () => { const list = all.filter(task => task.doneOn && task.doneOn >= addDays(today, -6)).sort((left, right) => right.doneOn.localeCompare(left.doneOn)); return ['Finished', list, `${plural(list.length, 'task')} in the last 7 days.`]; },
     }[key]();
@@ -229,7 +230,7 @@ export function openMetric(key, value, trigger) {
   openDialog({ kind: 'panel', kicker: 'Where this number comes from', title, body: `${detail.startsWith('<') ? detail : `<p>${detail}</p>`}${tasks.length ? taskRows(db, tasks, 'metric') : ''}` }, trigger);
 }
 
-const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Today', ['G', 'O']], ['Projects', ['G', 'P']], ['Timeline', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
+const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Today', ['G', 'O']], ['Projects', ['G', 'P']], ['Calendar', ['G', 'T']], ['Tasks', ['G', 'A']], ['Notes', ['G', 'N']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
 export function openShortcuts(trigger) {
   openDialog({ title: 'Keyboard shortcuts', body: `<div class="shortcuts">${shortcuts.map(([label, keys]) => `<div><span>${label}</span>${kbd(keys)}</div>`).join('')}</div>` }, trigger);
 }
@@ -277,7 +278,7 @@ const menus = {
   },
   project(id) {
     const project = projectOf(state.db, id);
-    return project && [{ label: 'Open board', glyph: 'board', attrs: `data-route="project" data-record="${safe(id)}" data-view="board"` }, item('Show in timeline', 'calendar', 'project-timeline', id), { label: 'New task here', glyph: 'plus', attrs: `data-action="new" data-project="${safe(id)}"` }, item('Edit project', 'settings', 'edit-project', id), '-', ...(project.archived ? [] : [item('Finish project', 'flag', 'finish-project', id)]), item(project.finishedOn ? 'Reopen' : project.archived ? 'Restore' : 'Archive', project.finishedOn ? 'undo' : 'archive', 'archive-project', id), item('Delete', 'trash', 'delete-project', id, { danger: true })];
+    return project && [{ label: 'Open board', glyph: 'board', attrs: `data-route="project" data-record="${safe(id)}" data-view="board"` }, item('Show in calendar', 'calendar', 'project-timeline', id), { label: 'New task here', glyph: 'plus', attrs: `data-action="new" data-project="${safe(id)}"` }, item('Edit project', 'settings', 'edit-project', id), '-', ...(project.archived ? [] : [item('Finish project', 'flag', 'finish-project', id)]), item(project.finishedOn ? 'Reopen' : project.archived ? 'Restore' : 'Archive', project.finishedOn ? 'undo' : 'archive', 'archive-project', id), item('Delete', 'trash', 'delete-project', id, { danger: true })];
   },
   note: id => [item('Edit tags', 'tag', 'edit-tags', id), item('Plan time for it', 'calendar', 'note-task', id), item('Put on board', 'board', 'note-to-board', id), '-', item('Delete note', 'trash', 'delete-note', id, { danger: true })],
   file(id) {

@@ -54,7 +54,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await say('Start your own', 'The sample clears, and the first steps appear');
   await click('#tour >> text=Start my own');
   assert.equal((await db()).projects.length, 0);
-  assert.match(await text('h1'), /^(Good (morning|afternoon|evening)|Still up)\.$/);
+  assert.match(await text('h1'), /^(Good (morning|afternoon|evening)|Still up)$/);
   assert.equal(await progress(), 'Start a project');
 
   await say('1. Start', 'Name one thing you want to make');

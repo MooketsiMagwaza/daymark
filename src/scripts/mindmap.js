@@ -43,10 +43,10 @@ export function renderMindmaps(db, project, state) {
   const id = safe(state.branch);
   const chosen = map.items.some(item => item.id === state.branch);
   return `${maps.length > 1 ? toolbar(`<label><span class="sr-only">Mind map</span>${select('mindmap', maps.map(item => [item.id, item.title || 'Untitled']), map.id, { id: 'mindmap-choice', attrs: 'data-change="mindmap"' })}</label>`, '') : ''}
-    <section class="mind-frame on-paper" aria-label="Mind map">
+    <section class="mind-frame" aria-label="Mind map">
       <div class="mind-scroll" id="mind">${drawMap(db, map, { folded: state.folded, selected: state.branch, edit: state.mindEdit, zoom: state.zoom })}</div>
       <p class="mind-hint" aria-hidden="true"><kbd>Tab</kbd> under <kbd>Enter</kbd> beside <kbd>Space</kbd> fold</p>
-      <div class="board-tools">${button('Under', { size: 'sm', glyph: 'plus', attrs: `data-action="branch-add" data-value="under" title="New branch under the chosen one"` })}${button('Beside', { size: 'sm', glyph: 'plus', attrs: `data-action="branch-add" data-value="beside" ${chosen ? '' : 'disabled'} title="New branch beside the chosen one"` })}${more(chosen ? 'branch' : 'mindmap', chosen ? state.branch : map.id, chosen ? 'the chosen branch' : 'this mind map')}
+      <div class="board-tools on-frame">${button('Under', { size: 'sm', glyph: 'plus', attrs: `data-action="branch-add" data-value="under" title="New branch under the chosen one"` })}${button('Beside', { size: 'sm', glyph: 'plus', attrs: `data-action="branch-add" data-value="beside" ${chosen ? '' : 'disabled'} title="New branch beside the chosen one"` })}${more(chosen ? 'branch' : 'mindmap', chosen ? state.branch : map.id, chosen ? 'the chosen branch' : 'this mind map')}
         <span class="zoom">${iconButton('Zoom out', 'minus', { size: 'sm', attrs: `data-action="zoom" data-value="-1" ${state.zoom === zooms[0] ? 'disabled' : ''}` })}<small>${Math.round(state.zoom * 100)}%</small>${iconButton('Zoom in', 'plus', { size: 'sm', attrs: `data-action="zoom" data-value="1" ${state.zoom === zooms.at(-1) ? 'disabled' : ''}` })}</span></div>
     </section>`;
 }

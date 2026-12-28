@@ -1,16 +1,15 @@
 /* Board and map layout. Board cards are ordinary cards that know where they are. */
-.board-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--space-4); min-height: 520px; }
-.board-frame { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.board-layout { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 312px; min-height: 520px; }
+.board-frame { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; overflow: hidden; }
 .board-scroll { grid-area: 1 / 1; position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .board-scroll:focus-visible { outline-offset: -2px; }
 .board-scroll > .empty { position: absolute; inset: 0; align-content: center; }
-.board-surface { position: relative; width: var(--w); min-width: 100%; height: var(--h); min-height: 100%; background: radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 16px 16px; transform: scale(var(--zoom)); transform-origin: 0 0; }
+.board-surface { position: relative; width: var(--w); min-width: 100%; height: var(--h); min-height: 100%; background: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.5px) 0 0 / 16px 16px; transform: scale(var(--zoom)); transform-origin: 0 0; }
 .board-lines { position: absolute; inset: 0; pointer-events: none; }
-.edge { fill: none; stroke: var(--control-line); stroke-width: 1.5; }
+.edge { fill: none; stroke: var(--connector); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 6; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
-[data-edge]:hover .edge, .edge-draft { stroke: var(--focus); stroke-width: 2.5; }
-.edge-draft { stroke-dasharray: 5 4; }
-.card.board-node { position: absolute; left: var(--x); top: var(--y); width: var(--node-width); height: var(--node-height); box-shadow: var(--shadow-1); cursor: grab; touch-action: none; user-select: none; }
+[data-edge]:hover .edge, .edge-draft { stroke: var(--focus); stroke-width: 3; }
+.card.board-node { position: absolute; left: var(--x); top: var(--y); width: var(--node-width); height: var(--node-height); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); cursor: grab; touch-action: none; user-select: none; }
 .board-node:not(.board-group):is(:hover, :focus-within) { z-index: var(--z-raised); }
 .board-node .card-title { display: -webkit-box; overflow: hidden; font-size: var(--text-md); letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
 .board-node .card-top { padding-right: var(--space-16); }
@@ -27,25 +26,37 @@
 .board-node .connect { cursor: crosshair; touch-action: none; }
 .board-node.is-target { outline: 2px solid var(--focus); outline-offset: 2px; }
 .board-node.drag-source { z-index: calc(var(--z-raised) + 1); box-shadow: var(--shadow-3); }
-.board-tools { grid-area: 1 / 1; align-self: end; justify-self: end; z-index: calc(var(--z-raised) + 2); margin: var(--space-4); display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); box-shadow: var(--shadow-1); }
-.zoom { display: flex; align-items: center; }
-.zoom small { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
-.day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); background: var(--panel); }
-.day-drop { display: grid; justify-items: center; align-content: center; min-height: 56px; border-radius: var(--radius-sm); transition: background var(--dur-feedback); }
-.day-drop strong { font-size: var(--text-sm); }
+.board-tools { grid-area: 1 / 1; align-self: end; justify-self: center; z-index: calc(var(--z-raised) + 2); display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-4); border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--inset); color: var(--inset-text); }
+.board-tools .zoom { display: flex; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
+/* The tools hang from the bottom of the frame; the zoom is at the side. */
+.board-frame > .tool-dock { position: absolute; bottom: 0; left: 50%; z-index: calc(var(--z-raised) + 2); }
+.board-frame > .tool-dock::before, .board-frame > .tool-dock::after { bottom: 0; }
+.zoom { grid-area: 1 / 1; align-self: end; justify-self: start; z-index: calc(var(--z-raised) + 2); display: grid; justify-items: center; margin: var(--space-4); padding: var(--space-1); border-radius: var(--radius-full); background: var(--panel); box-shadow: var(--shadow-1); }
+.zoom small { min-width: 5ch; text-align: center; font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
+.day-drop { display: grid; justify-items: center; align-content: start; gap: var(--space-0); min-height: 92px; padding: var(--space-2) 0; border: 1px dashed var(--control-line); border-radius: var(--radius-md); transition: background var(--dur-feedback); }
 .day-drop small { color: var(--muted); font-size: var(--text-2xs); }
-.is-dragging .day-drop { box-shadow: inset 0 0 0 1px var(--control-line); }
+.day-drop strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.day-drop i { display: grid; place-items: center; width: 20px; height: 20px; margin-top: var(--space-1); border-radius: var(--radius-full); font-size: var(--text-2xs); font-weight: var(--weight-strong); }
+.day-drop i:not(:empty) { background: var(--panel); }
+.day-drop[data-today] { border: 1px solid transparent; background: var(--inset); color: var(--inset-text); }
+.day-drop[data-today] small { color: var(--inset-muted); }
+.day-drop[data-today] i { background: var(--inset-hover); }
 .is-dragging .day-drop.is-target { background: var(--current); color: var(--current-text); box-shadow: inset 0 0 0 2px var(--focus); }
 .is-dragging .day-drop.is-target small { color: inherit; }
 .is-dragging #toast { visibility: hidden; }
-.tray { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tray { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; min-height: 0; padding: var(--space-5) var(--space-5) var(--space-3); border-radius: var(--radius-xl) 0 var(--radius-xl) 0; background: var(--hover); }
+.tray-rest { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tray .row:hover { background: var(--panel); }
 .tray .list { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
 .tray .row { cursor: grab; user-select: none; }
 .tray-empty { color: var(--muted); font-size: var(--text-sm); }
-.shell[data-view="board"] .content { height: 100dvh; min-height: 720px; }
+/* On the board and the mind map the canvas runs to the edge of the frame. */
+.shell:is([data-view="board"], [data-view="mindmap"]) .content { min-height: 0; padding: var(--gutter) 0 0; }
+.shell:is([data-view="board"], [data-view="mindmap"]) :is(.project-header, .project-bar, .banner, .toolbar) { margin-inline: var(--gutter); }
 @media (pointer: coarse) { .board-node .card-controls { opacity: 1; } .board-node > .resize { opacity: .6; } }
 
-.map { flex: 1; min-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }
+.map { flex: 1; min-height: 420px; overflow: auto; border-radius: var(--radius-xl); background: var(--panel); }
 .map svg { display: block; width: 100%; min-width: 860px; height: 100%; }
 .map line { stroke: var(--control-line); stroke-width: 1.5; transition: opacity var(--dur-feedback); }
 .map line[data-strength="member"] { stroke: var(--line); }
@@ -63,7 +74,7 @@
 .map-node:focus-visible circle { stroke: var(--focus); stroke-width: 3; }
 .map [data-dim] { opacity: .2; }
 @container workspace (max-width: 860px) {
-  .board-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(480px, 1fr) auto; }
+  .board-layout { grid-template: minmax(480px, 1fr) auto / minmax(0, 1fr); }
   .tray .list { max-height: 260px; flex: none; }
 }
-@media (max-width: 860px) { .shell[data-view="board"] .content { height: auto; min-height: 0; } }
+@media (max-width: 860px) { .tray { border-radius: 0; } }
