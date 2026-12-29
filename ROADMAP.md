@@ -1,6 +1,6 @@
 # Roadmap
 
-What is built is in the [changelog](CHANGELOG.md). This is what comes next, and when. The pieces of each release are on the [build board](docs/WORK_ORDERS.md).
+What is built is in the [changelog](CHANGELOG.md). This is what comes next, and when. The pieces of each release are on the [build board](docs/WORK_ORDERS.md), and each piece has an [issue](https://github.com/MooketsiMagwaza/daymark/issues).
 
 ## When
 
@@ -21,7 +21,9 @@ Dates are targets for one person with a few evenings a week. If one slips, the m
 - [x] Canvas, pages, and library
 - [x] The demo and the team version set apart
 - [x] A film from the app itself
-- [ ] The checks have run on GitHub
+- [x] The screens fill the frame, with a black side column
+- [x] The repository is public
+- [ ] The checks are green on GitHub
 - [ ] The installers have been built there
 
 ## 0.8 Harbour: nothing gets lost
