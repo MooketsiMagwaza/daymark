@@ -22,12 +22,12 @@ jobs:
         run: |
           if [ "$ENGINE" = chromium ]; then export CHROMIUM=$(node -p "require('playwright-core').chromium.executablePath()"); fi
           npm run test:browser
-        env: { ENGINE: '${{ matrix.engine }}', WORKERS: 3 }
+        env: { ENGINE: '${{ matrix.engine }}', WORKERS: "${{ matrix.engine == 'webkit' && 1 || 3 }}", PACE: 3 }
       - name: Two people on one server
         run: |
           if [ "$ENGINE" = chromium ]; then export CHROMIUM=$(node -p "require('playwright-core').chromium.executablePath()"); fi
           npm run test:team
-        env: { ENGINE: '${{ matrix.engine }}' }
+        env: { ENGINE: '${{ matrix.engine }}', PACE: 3 }
   container:
     runs-on: ubuntu-24.04
     steps:

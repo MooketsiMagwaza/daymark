@@ -21,7 +21,7 @@ const check = (name, path, run, options = {}) => { if (options.only && !options.
   const { only, ...settings } = options;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...settings });
   const page = await context.newPage();
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(4000 * (Number(process.env.PACE) || 1));
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   try { await page.goto(origin + path); await page.waitForTimeout(250); await run(page, context); assert.deepEqual(errors, []); results.push([true, name]); }

@@ -95,7 +95,7 @@ button.chip[aria-pressed="true"] { border-color: transparent; background: var(--
 .bubbles circle { fill: var(--tone); }
 .bubbles text { fill: var(--tone-ink); font-size: var(--text-sm); font-weight: var(--weight-strong); }
 /* One number, said large. The dashed one is waiting for something. */
-.figure { display: grid; justify-items: center; align-content: center; min-width: 88px; min-height: 76px; padding: var(--space-2) var(--space-3); border: 1px dashed var(--control-line); border-radius: var(--radius-lg); text-align: center; transition: transform var(--dur-enter) var(--ease); }
+.figure { display: grid; justify-items: center; align-content: center; min-width: min(88px, 100%); max-width: 100%; overflow-wrap: anywhere; min-height: 76px; padding: var(--space-2) var(--space-3); border: 1px dashed var(--control-line); border-radius: var(--radius-lg); text-align: center; transition: transform var(--dur-enter) var(--ease); }
 .figure:is(.sky, .mint, .lilac, .yellow, .peach) { border-color: transparent; background: var(--tone); color: var(--tone-ink); }
 button.figure:hover { transform: translateY(var(--lift)); }
 .figure strong { font-size: var(--text-2xl); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }

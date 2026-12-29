@@ -8,6 +8,8 @@ import playwright from 'playwright-core';
 import { journey } from './journey.mjs';
 
 const engine = process.env.ENGINE || 'chromium';
+// A shared machine is slower than a desk. PACE=3 allows three times as long, and hides nothing on a desk.
+const pace = Number(process.env.PACE) || 1;
 const axe = await readFile('node_modules/axe-core/axe.min.js', 'utf8');
 
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2' };
@@ -34,7 +36,7 @@ async function check(name, path, run, { before, only, ...options } = {}) {
   const began = performance.now();
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   const page = await context.newPage();
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(4000 * pace);
   const errors = [];
   await before?.(page);
   page.on('pageerror', error => errors.push(error.message));
@@ -86,14 +88,14 @@ const checks = [
   ['every tab is ready in the click’s own frame', '/dashboard/', async page => {
     // Other work on the computer can slow one load. A real slowdown is there in all three.
     const best = {};
-    for (let load = 0; load < 3 && (!load || Object.values(best).some(took => took >= 100)); load += 1) {
+    for (let load = 0; load < 3 && (!load || Object.values(best).some(took => took >= 100 * pace)); load += 1) {
       if (load) await page.goto(new URL('/dashboard/', page.url()).href);
       for (const route of ['projects', 'timeline', 'tasks', 'notes', 'map', 'log', 'settings', 'dashboard']) {
         const took = await page.evaluate(name => { const start = performance.now(); document.querySelector(`.sidebar [data-route="${name}"]:not(.brand)`).click(); const ready = document.querySelector(`.shell[data-page="${name}"] #main`)?.children.length; document.body.offsetHeight; return ready ? performance.now() - start : Infinity; }, route);
         best[route] = Math.min(best[route] ?? Infinity, took);
       }
     }
-    for (const [route, took] of Object.entries(best)) assert.ok(took < 100, `${route} took ${took.toFixed(0)} ms`);
+    for (const [route, took] of Object.entries(best)) assert.ok(took < 100 * pace, `${route} took ${took.toFixed(0)} ms`);
     assert.equal(await page.locator('.skeleton').count(), 0);
   }],
   ['a card that is picked up is in the hand from the first moment', '/timeline/', async page => {

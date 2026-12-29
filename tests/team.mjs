@@ -23,7 +23,7 @@ const browser = await playwright[engine].launch(engine === 'chromium' ? { execut
 const open = async (path, options = {}) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   const page = await context.newPage();
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(5000 * (Number(process.env.PACE) || 1));
   page.on('pageerror', error => problems.push(error.message));
   page.on('console', message => { if (/Content Security Policy/.test(message.text())) problems.push(message.text()); });
   await page.goto(origin + path);
