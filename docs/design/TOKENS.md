@@ -220,7 +220,9 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | `--shadow-dock` | `inset 0 1px 0 #ffffff, inset 0 -3px 8px #5a41ae14, 0 1px 2px #2a1c5714, 0 14px 32px #2a1c5729` |
 | `--shadow-rim` | `inset 0 0 0 1px #ffffffc0, 0 0 0 1px #2a1c570d, 0 18px 40px #2a1c5726` |
 | `--shadow-well` | `inset 0 2px 5px #2a1c5733, inset 0 0 0 1px #2a1c570f, inset 0 -1px 0 #ffffffb0` |
-| `--shadow-sunk` | `inset 0 5px 14px #2a1c5738, inset 0 0 0 1px #2a1c5724, inset 0 -2px 6px #2a1c5714` |
+| `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c5966' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
+| `--shadow-object` | `0 18px 18px #1a103626` |
+| `--shadow-sunk` | `inset 0 2px 5px #2a1c5726, inset 0 0 0 1px #2a1c5724` |
 | `--shadow-clay` | `inset 0 1px 0 #ffffffb0, inset 0 -4px 10px #2a1c570a, 0 1px 2px #2a1c5712, 0 8px 22px #2a1c5714` |
 | `--shadow-lifted` | `inset 0 1px 0 #ffffffb0, 0 24px 44px #2a1c5733` |
 
@@ -262,7 +264,9 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | `--shadow-dock` | `inset 0 1px 0 #ffffff14, 0 14px 32px #0007` |
 | `--shadow-rim` | `inset 0 0 0 1px #ffffff12, 0 18px 40px #0007` |
 | `--shadow-well` | `inset 0 2px 6px #0009, inset 0 -1px 0 #ffffff12` |
-| `--shadow-sunk` | `inset 0 5px 16px #000a, inset 0 0 0 1px #0006` |
+| `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b9b5c6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
+| `--shadow-object` | `0 18px 18px #0008` |
+| `--shadow-sunk` | `inset 0 2px 6px #000a, inset 0 0 0 1px #0006` |
 | `--shadow-clay` | `inset 0 1px 0 #ffffff12, 0 8px 22px #0004` |
 | `--shadow-lifted` | `inset 0 1px 0 #ffffff1a, 0 24px 44px #0008` |
 
@@ -272,7 +276,7 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | --- | --- |
 | `--canvas-edge` | `var(--bg)` |
 
-## `.on-frame`
+## `.on-frame, .queue, .agenda`
 
 A tool dock is black in every mode.
 

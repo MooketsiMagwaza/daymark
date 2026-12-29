@@ -98,7 +98,7 @@ export function createLibrary(state, { pathFor, base = '/' }) {
     if (file.doc === 'design') return `<span class="doc-art" data-kind="canvas">${thumbnail(db, file.record, { prefix: `lib-${file.record.id}` })}</span>`;
     if (file.doc === 'note') return `<span class="doc-art ${file.record.cover}" data-kind="page"><i>${file.icon ? `<b>${safe(file.icon)}</b>` : ''}<strong>${safe(file.name)}</strong>${file.record.blocks.slice(0, 7).map(block => `<span data-type="${block.type}">${safe(plain(block.text).slice(0, 90))}</span>`).join('')}</i></span>`;
     if (file.doc === 'mindmap') return `<span class="doc-art" data-kind="map">${icon('mindmap', 20)}</span>`;
-    if (file.kind === 'folder') { const count = file.disk ? 0 : inside(file.project, file.id).length; return `<span class="doc-art" data-kind="folder"><i></i><b>${count || ''}</b></span>`; }
+    if (file.kind === 'folder') { const count = file.disk ? 0 : inside(file.project, file.id).length; return `<span class="doc-art ${find(db, 'projects', file.project)?.tone || ''}" data-kind="folder"><i></i><b>${count || ''}</b></span>`; }
     const small = file.store ? smallOf(file, where()) : '';
     if (small) return `<span class="doc-art" data-kind="${endingOf(file.name) === 'pdf' ? 'pdf' : 'image'}"><img src="${safe(small)}" alt="" loading="lazy"></span>`;
     return `<span class="doc-art" data-kind="file"><i>${file.kind === 'link' ? icon('globe', 20) : `<b>${safe((file.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'file').toUpperCase())}</b>`}</i></span>`;
@@ -106,7 +106,7 @@ export function createLibrary(state, { pathFor, base = '/' }) {
   const when = file => file.modified ? friendlyDate(localDate(new Date(file.modified)), dateFormat) : '';
   const attrsOf = file => `data-shelf="${safe(file.id)}" ${file.disk ? `data-path="${safe(file.path)}"` : ''} data-kind="${file.kind}"`;
   const contextOf = (file, scope) => `id="${scope}-${safe(file.id)}" ${file.disk ? '' : `data-context="${file.doc || 'file'}" data-id="${safe(file.doc ? file.record.id : file.id)}" data-doc="${safe(file.doc ? file.id : `file:${file.id}`)}"`} ${file.kind === 'folder' && !file.disk ? `data-into="${safe(file.project)}|${safe(file.id)}"` : ''}`;
-  const tile = file => card({ title: safe(file.name), size: 'sm', className: 'doc-tile', caption: `${wordOf(file)}${when(file) ? ` · ${when(file)}` : ''}`, media: picture(file), open: `${attrsOf(file)} aria-pressed="${state.fileId === file.id}"`, attrs: contextOf(file, 'tile') });
+  const tile = file => card({ title: safe(file.name), size: 'sm', className: `doc-tile ${file.kind === 'folder' ? '' : find(state.db, 'projects', file.project)?.tone || ''}`, caption: `${wordOf(file)}${when(file) ? ` · ${when(file)}` : ''}`, media: picture(file), open: `${attrsOf(file)} aria-pressed="${state.fileId === file.id}"`, attrs: contextOf(file, 'tile') });
   const line = file => row({ title: safe(file.name), caption: wordOf(file), lead: icon(glyphOf(file), 16), attrs: `${attrsOf(file)} aria-pressed="${state.fileId === file.id}"`, trail: `<span class="text">${file.size ? fileFacts(file) : when(file)}</span>`, context: contextOf(file, 'line') });
 
   function middle(project) {

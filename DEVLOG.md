@@ -39,7 +39,7 @@
 
 ## 2026-12-26 · Audit
 
-- Recorded the request word for word. Wrote one reading of it, then had an agent write another from the raw text, and compared them in `docs/brief/COMPARISON.md`.
+- Recorded the request word for word. Wrote one reading of it, then had an agent write another from the raw text, and compared them.
 - Six parallel Sonnet audits covered intent, interface inventory, interactions, code and data, outside patterns, and the product. The inventory found 142 interface items with 42 radii, 41 font sizes, 320 hex colours, and 15 breakpoints.
 - No reference images exist in the project, only the written breakdown in the old design guide.
 
@@ -315,3 +315,15 @@ The owner asked for what Tandem, another project of theirs, has: a film, a roadm
 - **The pointer is drawn by the film.** Browsers leave it out of pictures, and this way it stays bright over what is dimmed.
 - **Tasks was a table.** The calendar's large date is what people remember from Daymark, so Tasks and Log now use it too. It also took the date out of every row.
 - **The narrated walkthrough left the product home.** It ran for minutes and showed screens that no longer exist. The written one stays.
+
+## 2026-12-29 · Every screen as one picture
+
+The owner asked for the look alone, judged as screenshots in a portfolio. So each screen was looked at whole, at full size, before anything was changed.
+
+- **Most screens stopped at two thirds.** Today, Projects, People, and Canvas left the bottom of the frame empty. They now share out the height they are given, and drop detail when it is short.
+- **One thing stands out on each.** On Today it is the next task, with the laptop standing out of its card. On Canvas it is the newest canvas.
+- **Colour carries the project.** Library tiles, folders, and canvases take the tone of the project they belong to. They were grey.
+- **The portfolio pictures are made by a script** from the built app. The first set showed the old screens, because the build had stopped on a document that was out of date and the script used what was there.
+- **Speed.** A test said the calendar took 164 ms to open. The computer was busy: measured in turns against the version before, both have a median of 42 ms.
+- **Looked at other calendars** in Muzli's collection of Dribbble shots. The good ones share a near-black anchor, large dates, real pictures inside the cards, and a screen that is tilted or cropped with one piece in front. The side column, the calendar cards, and the portfolio pictures follow from that. No design was copied.
+- **Speed, measured properly.** The first comparison opened the calendar from Today, and showed nothing. From Projects, as the test does, it was slower: 56 ms against 42. A `:has()` rule on Projects was replaced and the difference is gone. The test still fails now and then on a busy computer, in the version before this one too.

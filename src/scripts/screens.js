@@ -76,7 +76,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${starting ? `<div class="overview-steps">${renderFirstSteps(db)}</div>` : ''}
         ${canvas}${hidden ? `<p class="flow-more">${textLink(`${hidden} more in the calendar`, pathFor('timeline'), 'data-route="timeline"')}</p>` : ''}</section>
       <aside class="agenda" aria-labelledby="agenda-title">${sectionHeader('Coming up', iconButton('Open the calendar', 'upRight', { attrs: `data-action="open-day" data-value="${today}"` }), { id: 'agenda-title' })}
-        <div class="agenda-list">${comingDays.map(day => `<h3>${day === today ? 'Later today' : day === addDays(today, 1) ? 'Tomorrow' : friendlyDate(day, longDay)}</h3>${coming.filter(item => (item.task || item.event).date === day).map(item => slip(db, item)).join('')}`).join('') || '<p class="quiet">Nothing else planned.</p>'}</div></aside></div>`;
+        <div class="agenda-list">${comingDays.map(day => `<h3><span class="sr-only">${friendlyDate(day, longDay)}</span><strong aria-hidden="true">${Number(day.slice(-2))}</strong><span aria-hidden="true">${day === today ? 'Later today' : day === addDays(today, 1) ? 'Tomorrow' : friendlyDate(day, weekday)}</span></h3>${coming.filter(item => (item.task || item.event).date === day).map(item => slip(db, item)).join('')}`).join('') || '<p class="quiet">Nothing else planned.</p>'}</div></aside></div>`;
   }
 
   // Who is here, what each is doing, and where the hours go.

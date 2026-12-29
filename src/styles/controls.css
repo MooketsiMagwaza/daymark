@@ -117,6 +117,8 @@ kbd { min-width: 20px; padding: 0 var(--space-1); border: 1px solid var(--line);
 
 .input { width: 100%; min-width: 0; height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: var(--sidebar); color: var(--text); font-size: var(--text-md); transition: border-color var(--dur-feedback); }
 textarea.input { height: auto; padding-block: var(--space-2); line-height: var(--leading-body); resize: none; field-sizing: content; max-height: 320px; }
+select.input { padding-right: var(--space-8); appearance: none; border-radius: var(--radius-full); padding-left: var(--space-4); background: var(--select-arrow) right var(--space-3) center no-repeat var(--sidebar); cursor: inherit; text-overflow: ellipsis; }
+:is(.toolbar, .note-meta, .composer, .dock) select.input { border-color: var(--line); }
 .input::placeholder { color: var(--quiet); opacity: 1; }
 .input:hover { border-color: var(--muted); }
 .input[aria-invalid="true"] { border-color: var(--danger); }

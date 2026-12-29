@@ -54,7 +54,8 @@ function eventBody(db, task, height) {
   if (task.type === 'meeting' && take(36)) body.lead = `<span class="event-lead">${faces(who, { size: 'md', max: 3 })}<i class="event-badge">${icon(task.url ? 'video' : 'chat', 16)}</i></span>`;
   if (['design', 'focus'].includes(task.type) && room >= 74) {
     const foot = who.length && room >= 118 ? 34 : 0;
-    body.lead = `<span class="event-art" style="--art:${room - foot}px">${poster(task.id, task.type === 'focus' ? 'rings' : 'shapes')}</span>`;
+    const object = (task.type === 'design' || task.stage === 'progress') && projectOf(db, task.project)?.art;
+    body.lead = `<span class="event-art" ${object ? `data-object="${safe(object)}"` : ''} style="--art:${room - foot}px">${object ? '' : poster(task.id, task.type === 'focus' ? 'rings' : 'shapes')}</span>`;
     room = foot;
   }
   const linked = task.type === 'review' && db.files.find(file => task.links.includes(file.id));
@@ -116,7 +117,7 @@ export function planCard(db, task, { showDate = false } = {}) {
   const finished = task.status === 'done';
   const { total } = stepsOf(task);
   return card({
-    title: safe(task.title), surface: 'panel', size: 'md', tone: types[task.type].tone, className: 'plan-card', lean: true, heading: 'h2', overline: types[task.type].label, glyph: types[task.type].icon, open: `data-task="${safe(task.id)}"`, attrs: `id="plan-${safe(task.id)}" ${context('task', task.id)}`,
+    title: safe(task.title), surface: finished ? 'panel' : 'tone', size: 'md', tone: types[task.type].tone, className: 'plan-card', lean: true, heading: 'h2', overline: types[task.type].label, glyph: types[task.type].icon, open: `data-task="${safe(task.id)}"`, attrs: `id="plan-${safe(task.id)}" ${context('task', task.id)}`,
     note: safe(task.description || projectOf(db, task.project)?.name || ''), checks: total && !finished ? aroundNext(task.checklist, 3) : undefined,
     footer: `${finished ? chip('Done', { tone: 'mint', glyph: 'check' }) : `<span class="time-pill">${icon('clock', 16)}${showDate ? `${friendlyDate(task.date, dateFormat)}, ` : ''}${friendlyTime(task.time)}</span>`}
       <span class="card-acts">${facesOf(db, task)}${more('task', task.id, task.title, { size: 'md' })}${doing(task, finished ? 'Reopen' : 'Finish', 'status', { glyph: finished ? 'undo' : 'check', variant: finished ? 'secondary' : 'inverse' })}</span>`,

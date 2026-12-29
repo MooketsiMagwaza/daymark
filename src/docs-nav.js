@@ -40,7 +40,7 @@ export const docsNav = [
     { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'How the mind map works, and the choices behind it' },
     { slug: 'landing-page', title: 'Landing page', file: 'docs/research/LANDING.md', about: 'What award winners do, and what we took' },
     { slug: 'patterns', title: 'Interface patterns', file: 'docs/research/PATTERNS.md', about: 'How leading apps handle the basics' },
-    { slug: 'prompts', title: 'Prompts behind the look', file: 'docs/brief/PROMPTS.md', about: 'How to get this look in another project' },
+    { slug: 'prompts', title: 'Artwork prompts', file: 'docs/design/ARTWORK_PROMPTS.md', about: 'What the pictures were made from' },
   ] },
   { group: 'For people using it', pages: [
     { slug: 'walkthrough', title: 'Walkthrough', file: 'docs/guide/README.md', about: 'One project from start to finish' },
@@ -52,4 +52,4 @@ export const docsNav = [
 export const docsPages = docsNav.flatMap(({ group, pages }) => pages.map(page => ({ ...page, group })));
 
 // Kept in the project, but about versions that no longer exist or the first request.
-export const leftOut = ['docs/product/DIRECTION-0.5.md', 'docs/README.md', 'docs/architecture/', 'docs/audit/', 'docs/brief/ORIGINAL_REQUEST.md', 'docs/brief/UNDERSTANDING.md', 'docs/brief/INTENT_OVERVIEW.md', 'docs/brief/COMPARISON.md'];
+export const leftOut = ['docs/product/DIRECTION-0.5.md', 'docs/README.md', 'docs/architecture/', 'docs/audit/'];

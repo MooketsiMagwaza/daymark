@@ -17,6 +17,8 @@ Daymark is a collaborative software calendar that holds all four. A sticky note 
 
 ![Today: a floating dock of places and projects beside a screen set into a thick round bezel, a large green card that says "Write the first case study" with a laptop beside it, two more tasks under it, and the coming days on the right](public/assets/screens/today.webp)
 
+Larger pictures of eight screens are in [docs/portfolio](docs/portfolio/).
+
 | | |
 | --- | --- |
 | ![The week, with a different card for each kind of work](public/assets/screens/timeline.webp) | **A week of things you recognise.** A call shows its people. A design shows its picture. A review shows its file, and a task its steps. |

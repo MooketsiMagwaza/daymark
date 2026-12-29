@@ -104,7 +104,7 @@
 .card[data-lean] { --rest: -1.1deg; transform: rotate(var(--rest)); box-shadow: var(--shadow-clay); transition: transform var(--dur-drop-tail) var(--ease), box-shadow var(--dur-drop-tail) var(--ease); }
 :nth-child(3n + 2) > .card[data-lean], .card[data-lean]:nth-child(3n + 2) { --rest: .9deg; }
 .card[data-lean]:nth-child(3n) { --rest: -.5deg; }
-.card.next-up[data-lean] { --rest: -.5deg; }
+.card.next-up[data-lean] { --rest: 0deg; }
 .card[data-lean]:is(:hover, :focus-within) { z-index: var(--z-raised); transform: perspective(900px) translateY(calc(2 * var(--lift))) rotateX(var(--lean-x)) rotateY(var(--lean-y)); box-shadow: var(--shadow-lifted); }
 .card[data-lean][data-leaning] { transition-duration: var(--dur-enter), var(--dur-drop-tail); }
 .card[data-lean]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle at var(--shine-x) var(--shine-y), var(--sheen), transparent 55%); opacity: 0; transition: opacity var(--dur-sheet); pointer-events: none; }
@@ -128,6 +128,8 @@
 .plan-card .card-checks [data-done] { color: var(--muted); }
 .plan-card .card-checks [data-done] i { border-color: transparent; background: var(--tone); color: var(--tone-ink); }
 .plan-card .icon-button { background: var(--raised); }
+.plan-card[data-surface="tone"] .icon-button:not([data-variant="inverse"]), .plan-card[data-surface="tone"] .time-pill { background: color-mix(in srgb, var(--card-paper) 46%, transparent); color: inherit; }
+.plan-card[data-surface="tone"] .card-checks [data-done] i { background: var(--tone-ink); color: var(--tone); }
 .plan-card .icon-button:hover { background: var(--hover); }
 .plan-card .icon-button[data-variant="inverse"] { background: var(--inverse); }
 .plan-card[data-done] { opacity: 1; }
@@ -135,10 +137,11 @@
 .time-pill { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--raised); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 
 /* The next thing: the one large coloured card on Today, with the thing it belongs to beside the words. */
-.card.next-up { gap: var(--space-2); min-height: max(260px, 36cqh); padding: var(--space-6); overflow: hidden; }
-.card.next-up .card-title { font-size: var(--text-2xl); line-height: var(--leading-tight); }
-.card.next-up > :is(.card-top, .card-open, .card-note, .next-step) { width: auto; max-width: 62%; }
-.card.next-up .card-media { right: var(--space-6); top: 50%; width: 30%; height: 80%; translate: 0 -50%; }
+.card.next-up { gap: var(--space-2); min-height: 260px; padding: var(--space-8); overflow: visible; border-radius: var(--radius-xl); }
+.card.next-up .card-title { font-size: var(--text-figure); line-height: var(--leading-tight); }
+.card.next-up > :is(.card-top, .card-open, .card-note, .next-step) { width: auto; max-width: 54%; }
+/* The thing it is for stands in front of the card, not inside it. */
+.card.next-up .card-media { right: var(--space-6); top: auto; bottom: calc(-1 * var(--space-4)); width: 42%; height: calc(100% + var(--space-12)); object-fit: contain; object-position: right bottom; filter: drop-shadow(var(--shadow-object)); }
 .next-step { display: grid; margin-top: var(--space-3); }
 .next-step small { font-size: var(--text-xs); }
 .card.next-up .card-footer { justify-content: flex-start; padding-top: var(--space-3); }

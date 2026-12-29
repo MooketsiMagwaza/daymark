@@ -5,6 +5,10 @@
 A frame of its own, and three new places to work.
 
 - **A film.** One card, from an idea to done, in twenty-five seconds. It is filmed from the real app with two people on one server, and only one thing is lit at a time. [How it was made](docs/build/FILM.md). It replaces the narrated walkthrough on the product home.
+- **Today, Projects, People, and Canvas fill the screen.** The next task is one large card with its project's object standing in front of it, and what follows is in colour. The newest canvas is shown large.
+- **The side column is black** on Today and the calendar, so the coloured cards stand out. Calendar days are larger, and a design or the task in progress shows its project's object.
+- **Page covers are landscapes**, library tiles take their project's colour, and lists to choose from are drawn by Daymark.
+- **[Pictures for a portfolio](docs/portfolio/)**, made from the app by `npm run portfolio`.
 - **Tasks and Log read by the day.** A large date stands beside what is on it, as in the calendar, and today has its own ground.
 - **Canvases show their project's colour**, and are larger. The library and the lists reach the bottom of the screen and fade out there.
 - **A page that is not there** is drawn like every other screen.

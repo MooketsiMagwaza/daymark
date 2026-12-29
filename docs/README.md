@@ -16,6 +16,6 @@ Easier to read at `/docs/`, with search. `src/docs-nav.js` decides what appears 
 | [audit/](audit/) | State of 0.2.1 before the rebuild: product, interface inventory, interactions, code, screenshots |
 | [research/PATTERNS.md](research/PATTERNS.md) | How leading apps handle the basics, with sources and licences |
 | [research/LANDING.md](research/LANDING.md) | What award-winning sites do, and what the product home took from them |
-| [brief/](brief/) | The original request, two readings of it, their comparison, and [the prompts behind the look](brief/PROMPTS.md) |
+| [design/ARTWORK_PROMPTS.md](design/ARTWORK_PROMPTS.md) | What the pictures were made from, word for word |
 
 The audit describes 0.2.1. File names and line numbers in it refer to code that has since been replaced; `git show 04f4e6c` has the original.
