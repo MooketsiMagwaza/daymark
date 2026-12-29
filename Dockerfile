@@ -13,6 +13,7 @@ COPY package.json LICENSE ./
 COPY server server
 COPY src/scripts/core.js src/scripts/core.js
 COPY src/scripts/data src/scripts/data
+COPY src/scripts/studio/model.js src/scripts/studio/geometry.js src/scripts/studio/
 COPY --from=build /app/dist dist
 RUN mkdir /data && chown node:node /data
 USER node

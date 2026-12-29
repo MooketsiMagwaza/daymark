@@ -26,6 +26,7 @@ export const docsNav = [
   ] },
   { group: 'Product and research', pages: [
     { slug: 'direction', title: 'Direction', file: 'docs/product/DIRECTION.md', about: 'The problem, the solution, and what we optimise for' },
+    { slug: 'engine', title: 'The engine', file: 'docs/product/ENGINE.md', about: 'What runs underneath, what it can carry, and what to build next' },
     { slug: 'work-orders', title: 'Work orders', file: 'docs/WORK_ORDERS.md', about: 'The build board, and what to do next' },
     { slug: 'mind-maps', title: 'Mind maps', file: 'docs/product/MINDMAP.md', about: 'How the mind map works, and the choices behind it' },
     { slug: 'landing-page', title: 'Landing page', file: 'docs/research/LANDING.md', about: 'What award winners do, and what we took' },

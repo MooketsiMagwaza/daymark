@@ -1,5 +1,6 @@
 // The sample workspace. Every date is an offset from today, so the demo is always current.
 import { addDays, today } from '../core.js';
+import { sampleFiles } from './sample-files.js';
 import { repair } from './workspace.js';
 
 // Never later than now: early in the morning, today's entries would otherwise sit above what a person writes.
@@ -7,6 +8,8 @@ const at = (days, time) => new Date(Math.min(Date.now(), new Date(`${addDays(tod
 const task = (id, project, title, type, day, time, duration, extra = {}) => ({ id, project, title, type, date: day === null ? '' : addDays(today, day), time, duration, status: 'open', ...extra, ...(extra.status === 'done' ? { doneOn: addDays(today, extra.finished ?? day) } : {}) });
 const step = (label, done = false) => ({ label, done });
 const file = (id, project, parent, name, kind, extra = {}) => ({ id, project, parent, name, kind, ...extra });
+// A document from public/samples, with its true size.
+const real = (id, parent, path, days, time, tags = [], extra = {}) => file(id, path.split('/')[0], parent, path.split('/').at(-1), 'file', { store: `sample/${path}`, size: sampleFiles[path].size, modified: at(days, time), tags, ...extra });
 
 export const sampleName = 'Alex Morgan';
 // Ink for the sample canvases, drawn by a formula.
@@ -27,26 +30,26 @@ export const createSample = () => repair({
     { id: 'timer', name: 'Darkroom timer', key: 'DT', tone: 'mint', art: 'ops', target: addDays(today, 9), summary: 'Rebuild an old enlarger timer with new electronics in the original case.' },
   ],
   tasks: [
-    task('wire', 'portfolio', 'Settle the homepage layout', 'design', 0, '09:30', 120, { priority: 'high', description: 'Pick one of the three wireframes and write down why.', checklist: [step('Look at them on a phone', true), step('Ask one friend', true), step('Choose')], links: ['f-wireframes', 'n-brief'], tags: ['layout'], people: ['p-alex', 'p-sofia'] }),
-    task('case', 'portfolio', 'Write the first case study', 'focus', 0, '14:00', 150, { stage: 'progress', description: 'Start with the problem, then show the decision that mattered.', checklist: [step('Collect the images', true), step('Write a rough draft'), step('Cut it by a third')], links: ['n-case'], tags: ['writing'], people: ['p-alex'] }),
+    task('wire', 'portfolio', 'Settle the homepage layout', 'design', 0, '09:30', 120, { priority: 'high', description: 'Pick one of the three wireframes and write down why.', checklist: [step('Look at them on a phone', true), step('Ask one friend', true), step('Choose')], links: ['f-wireframes', 'f-spec', 'n-brief'], tags: ['layout'], people: ['p-alex', 'p-sofia'] }),
+    task('case', 'portfolio', 'Write the first case study', 'focus', 0, '14:00', 150, { stage: 'progress', description: 'Start with the problem, then show the decision that mattered.', checklist: [step('Collect the images', true), step('Write a rough draft'), step('Cut it by a third')], links: ['n-case', 'f-visitors'], tags: ['writing'], people: ['p-alex'] }),
     task('solder', 'timer', 'Solder the display board', 'task', 0, '19:00', 75, { description: 'Fine tip, 330 degrees. Test each digit before moving on.', checklist: [step('Check the pin order'), step('Test all four digits')], links: ['f-schematic'], tags: ['electronics'], people: ['p-nico'] }),
     task('parts', 'timer', 'Order the missing resistors', 'task', 0, '08:30', 15, { status: 'done', description: 'Two 330 ohm and a spare 10k.', links: ['f-parts'], tags: ['electronics'], people: ['p-nico'] }),
     task('scan', 'zine', 'Scan the spring sketchbook', 'task', 1, '10:30', 120, { description: '600 dpi, one file per spread.', checklist: [step('Clean the scanner glass', true), step('Scan 14 spreads'), step('Name the files')], links: ['f-scans'], tags: ['print'], people: ['p-jun'] }),
-    task('print', 'zine', 'Call with the print shop', 'meeting', 2, '11:00', 60, { url: 'https://example.com/call', description: 'Ask about paper weight, minimum run, and a proof.', links: ['n-print'], tags: ['print'], people: ['p-alex', 'p-jun'] }),
+    task('print', 'zine', 'Call with the print shop', 'meeting', 2, '11:00', 60, { url: 'https://example.com/call', description: 'Ask about paper weight, minimum run, and a proof.', links: ['n-print', 'f-quote'], tags: ['print'], people: ['p-alex', 'p-jun'] }),
     task('deploy', 'portfolio', 'Put a test version online', 'task', 3, '16:00', 60, { description: 'A private address is enough for now.', tags: ['web'], people: ['p-nico'] }),
-    task('case-fit', 'timer', 'Fit the board into the case', 'task', 4, '18:30', 90, { description: 'The original screws are in the small tin.', links: ['f-case'], tags: ['electronics'], people: ['p-nico', 'p-alex'] }),
+    task('case-fit', 'timer', 'Fit the board into the case', 'task', 4, '18:30', 90, { description: 'The original screws are in the small tin.', links: ['f-case', 'f-sheet'], tags: ['electronics'], people: ['p-nico', 'p-alex'] }),
     task('cover', 'zine', 'Draw two cover ideas', 'design', null, '09:00', 120, { description: 'One quiet, one loud.', tags: ['layout'], people: ['p-sofia'] }),
     task('backup', 'zine', 'Back up the scans', 'task', 5, '17:00', 30, { repeat: 'weekly', description: 'Two copies: the external drive and the shelf drive.', tags: ['print'], people: ['p-jun'] }),
     task('about', 'portfolio', 'Rewrite the about page', 'focus', null, '09:00', 60, { tags: ['writing'] }),
     task('photos', 'portfolio', 'Photograph the printed work', 'task', -1, '15:00', 90, { status: 'done', tags: ['web'], people: ['p-jun'] }),
-    task('firmware', 'timer', 'Get the countdown working', 'focus', -2, '18:00', 120, { status: 'done', links: ['f-firmware'], tags: ['electronics'], people: ['p-nico'] }),
+    task('firmware', 'timer', 'Get the countdown working', 'focus', -2, '18:00', 120, { status: 'done', links: ['f-firmware', 'f-ino'], tags: ['electronics'], people: ['p-nico'] }),
     task('order', 'zine', 'Choose the page order', 'design', -3, '10:00', 60, { status: 'done', tags: ['layout'], people: ['p-sofia'] }),
-    task('proof', 'zine', 'Check the paper samples', 'review', 1, '15:00', 90, { priority: 'high', description: 'Hold each one next to the scans, in daylight.', checklist: [step('Uncoated 120 g', true), step('Uncoated 150 g', true), step('Recycled 135 g')], links: ['f-spread'], tags: ['print'], people: ['p-sofia', 'p-jun'] }),
+    task('proof', 'zine', 'Check the paper samples', 'review', 1, '15:00', 90, { priority: 'high', description: 'Hold each one next to the scans, in daylight.', checklist: [step('Uncoated 120 g', true), step('Uncoated 150 g', true), step('Recycled 135 g')], links: ['f-spread', 'f-paper'], tags: ['print'], people: ['p-sofia', 'p-jun'] }),
     task('feedback', 'portfolio', 'Show the draft to Sam', 'review', 1, '18:00', 45, { url: 'https://example.com/call', description: 'Two questions only: what do I make, and what would you click?', tags: ['writing'], people: ['p-alex', 'p-sofia'] }),
     task('second', 'portfolio', 'Outline the second case study', 'focus', 2, '14:00', 120, { description: 'The timetable posters. Start from the photo, not the brief.', checklist: [step('Pick five images'), step('One line per section')], links: ['d-images'], tags: ['writing'], people: ['p-alex'] }),
     task('contrast', 'portfolio', 'Test the colors in sunlight', 'design', 3, '10:00', 60, { description: 'On the phone, outside, at half brightness.', links: ['f-type'], tags: ['layout'], people: ['p-sofia'] }),
-    task('drift', 'timer', 'Measure the drift overnight', 'review', 3, '19:30', 90, { description: 'Compare it with the phone at the start and the end.', links: ['f-firmware'], tags: ['electronics'], people: ['p-nico'] }),
-    task('bind', 'zine', 'Fold and staple a dummy', 'task', 4, '10:00', 120, { description: 'Cheap paper first. Look for text lost in the fold.', checklist: [step('Print 6 sheets'), step('Fold'), step('Trim')], links: ['f-layout'], tags: ['print'], people: ['p-jun', 'p-sofia'] }),
+    task('drift', 'timer', 'Measure the drift overnight', 'review', 3, '19:30', 90, { description: 'Compare it with the phone at the start and the end.', links: ['f-firmware', 'f-drift'], tags: ['electronics'], people: ['p-nico'] }),
+    task('bind', 'zine', 'Fold and staple a dummy', 'task', 4, '10:00', 120, { description: 'Cheap paper first. Look for text lost in the fold.', checklist: [step('Print 6 sheets'), step('Fold'), step('Trim')], links: ['f-layout', 'f-pages'], tags: ['print'], people: ['p-jun', 'p-sofia'] }),
     task('images', 'portfolio', 'Resize the case study images', 'review', -1, '10:00', 90, { status: 'done', description: 'No picture over 300 KB.', checklist: [step('Export', true), step('Compress', true)], links: ['d-images'], tags: ['web'], people: ['p-alex'] }),
     task('knob', 'timer', 'Clean the old dial', 'task', -2, '11:00', 60, { status: 'done', description: 'Warm water and a soft brush.', tags: ['electronics'], people: ['p-nico'] }),
     task('grid', 'zine', 'Set up the page grid', 'design', -2, '14:00', 120, { status: 'done', description: 'Six columns, wide outer margin.', checklist: [step('Margins', true), step('Page numbers', true)], links: ['f-layout'], tags: ['layout'], people: ['p-sofia'] }),
@@ -66,20 +69,31 @@ export const createSample = () => repair({
     { id: 'n-build', project: 'timer', title: 'Build notes', icon: '🔧', folder: 'd-hardware', edited: at(-3, '20:05'), tags: ['electronics'], blocks: [{ type: 'heading', text: 'Display' }, { type: 'text', text: 'Digit three was dim until I swapped the resistor. Order spares.' }, { type: 'code', text: 'segments = 0b1101101  # digit 2\ndelay_ms = 4' }, { type: 'text', text: 'The order of the steps is in [[How the timer works]].' }] },
   ],
   files: [
-    file('d-design', 'portfolio', '', 'Design', 'folder', { path: '~/Projects/portfolio/design' }),
-    file('f-wireframes', 'portfolio', 'd-design', 'wireframes.pdf', 'file', { path: '~/Projects/portfolio/design/wireframes.pdf', size: 1840000, modified: at(-1, '17:20'), tags: ['layout'] }),
-    file('f-type', 'portfolio', 'd-design', 'type-samples.png', 'file', { path: '~/Projects/portfolio/design/type-samples.png', size: 642000, modified: at(-4, '12:05'), tags: ['layout'] }),
-    file('d-images', 'portfolio', '', 'Case study images', 'folder', { path: '~/Pictures/case-studies' }),
-    file('f-map', 'portfolio', 'd-images', 'museum-map.jpg', 'file', { path: '~/Pictures/case-studies/museum-map.jpg', size: 3120000, modified: at(-1, '15:40') }),
+    file('d-design', 'portfolio', '', 'Design', 'folder'),
+    real('f-wireframes', 'd-design', 'portfolio/wireframes.pdf', -1, '17:20', ['layout']),
+    real('f-spec', 'd-design', 'portfolio/homepage-spec.pdf', 0, '08:40', ['layout'], { note: 'Sizes, colors, and limits for whoever builds it.' }),
+    real('f-type', 'd-design', 'portfolio/type-samples.png', -4, '12:05', ['layout']),
+    file('d-images', 'portfolio', '', 'Case study images', 'folder'),
+    real('f-map', 'd-images', 'portfolio/museum-map.jpg', -1, '15:40'),
+    real('f-visitors', 'd-images', 'portfolio/visitor-numbers.csv', -2, '13:10', ['writing'], { note: 'The new map went up in week 5.' }),
+    real('f-brief', '', 'portfolio/project-brief.pdf', -9, '10:00', ['writing']),
     file('l-figma', 'portfolio', '', 'Homepage design file', 'link', { url: 'https://example.com/design', tags: ['layout'] }),
-    file('f-scans', 'zine', '', 'Scans', 'folder', { path: '~/Pictures/zine/scans' }),
-    file('f-spread', 'zine', 'f-scans', 'spread-01.tif', 'file', { path: '~/Pictures/zine/scans/spread-01.tif', size: 48200000, modified: at(-6, '10:10'), tags: ['print'] }),
-    file('f-layout', 'zine', '', 'zine-layout.afpub', 'file', { path: '~/Documents/zine/zine-layout.afpub', size: 9400000, modified: at(-3, '11:00'), tags: ['print', 'layout'] }),
-    file('d-hardware', 'timer', '', 'Hardware', 'folder', { path: '~/Projects/timer/hardware' }),
-    file('f-schematic', 'timer', 'd-hardware', 'display-board.pdf', 'file', { path: '~/Projects/timer/hardware/display-board.pdf', size: 210000, modified: at(-8, '20:15'), tags: ['electronics'] }),
-    file('f-parts', 'timer', 'd-hardware', 'parts-list.csv', 'file', { path: '~/Projects/timer/hardware/parts-list.csv', size: 4100, modified: at(0, '08:20'), tags: ['electronics'] }),
-    file('f-case', 'timer', 'd-hardware', 'case-measurements.txt', 'file', { path: '~/Projects/timer/hardware/case-measurements.txt', size: 900, modified: at(-7, '19:00') }),
-    file('f-firmware', 'timer', '', 'firmware', 'folder', { path: '~/Projects/timer/firmware', tags: ['electronics'] }),
+    file('f-scans', 'zine', '', 'Scans', 'folder'),
+    real('f-spread', 'f-scans', 'zine/spread-01.jpg', -6, '10:10', ['print']),
+    file('d-print', 'zine', '', 'Printing', 'folder'),
+    real('f-paper', 'd-print', 'zine/paper-spec.pdf', -3, '09:15', ['print']),
+    real('f-quote', 'd-print', 'zine/print-quote.pdf', -2, '16:30', ['print'], { note: 'Ask why delivery costs more for 500.' }),
+    real('f-layout', '', 'zine/zine-proof.pdf', -3, '11:00', ['print', 'layout']),
+    real('f-pages', '', 'zine/page-plan.csv', -3, '10:20', ['layout']),
+    file('d-hardware', 'timer', '', 'Hardware', 'folder'),
+    real('f-schematic', 'd-hardware', 'timer/display-board.pdf', -8, '20:15', ['electronics']),
+    real('f-parts', 'd-hardware', 'timer/parts-list.csv', 0, '08:20', ['electronics']),
+    real('f-case', 'd-hardware', 'timer/case-measurements.txt', -7, '19:00'),
+    file('f-firmware', 'timer', '', 'Firmware', 'folder', { tags: ['electronics'] }),
+    real('f-ino', 'f-firmware', 'timer/firmware/timer.ino', -2, '20:00', ['electronics']),
+    real('f-readme', 'f-firmware', 'timer/firmware/README.md', -2, '20:10'),
+    real('f-sheet', '', 'timer/timer-datasheet.pdf', -1, '21:00', ['electronics']),
+    real('f-drift', '', 'timer/drift-log.csv', -1, '07:30', ['electronics']),
   ],
   mindmaps: [
     { id: 'm-zine', project: 'zine', title: 'Spring issue', items: [

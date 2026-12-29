@@ -290,7 +290,7 @@ const menus = {
   file(id) {
     const file = find(state.db, 'files', id);
     if (!file) return null;
-    return [...(file.kind === 'link' || state.desktop ? [item('Open', 'upRight', 'open-file', id)] : []), ...(state.desktop && file.path ? [item('Show in file manager', 'folder', 'reveal-file', id)] : []), item('Edit details', 'settings', 'edit-file', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="file:${safe(id)}"` }), item('Copy location', 'link', 'copy-path', id), item('Plan time for it', 'calendar', 'file-task', id), item('Put on board', 'board', 'file-to-board', id), '-', item('Remove from Daymark', 'trash', 'delete-file', id, { danger: true })];
+    return [...(file.kind === 'link' || (state.desktop ? file.path : file.store) ? [item('Open', 'upRight', 'open-file', id)] : []), ...(state.desktop && file.path ? [item('Show in file manager', 'folder', 'reveal-file', id)] : []), item('Edit details', 'settings', 'edit-file', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="file:${safe(id)}"` }), item('Copy location', 'link', 'copy-path', id), item('Plan time for it', 'calendar', 'file-task', id), item('Put on board', 'board', 'file-to-board', id), '-', item(file.store ? 'Delete' : 'Remove from Daymark', 'trash', 'delete-file', id, { danger: true })];
   },
   node(id) {
     const board = boardOf(state.db, state.projectId);
@@ -319,7 +319,7 @@ const menus = {
   'add-doc'() {
     const { project, folder } = state.shelf;
     const attrs = `data-project="${safe(project)}" data-folder="${safe(folder.startsWith('disk:') ? '' : folder)}"`;
-    return [item('Page', 'doc', 'new-note', '', { attrs }), item('Canvas', 'canvas', 'new-design', '', { attrs }), item('Folder', 'folder', 'new-folder', ''), item('Web link', 'globe', 'new-link', ''), ...(state.desktop ? ['-', item('Link files', 'file', 'pick-files', ''), item('Link a folder', 'folder', 'pick-folder', ''), item('Keep a copy of files', 'archive', 'copy-files', '')] : [])];
+    return [item('Page', 'doc', 'new-note', '', { attrs }), item('Canvas', 'canvas', 'new-design', '', { attrs }), item('Folder', 'folder', 'new-folder', ''), item('Web link', 'globe', 'new-link', ''), ...(state.desktop ? ['-', item('Link files', 'file', 'pick-files', ''), item('Link a folder', 'folder', 'pick-folder', ''), item('Keep a copy of files', 'archive', 'copy-files', '')] : ['-', item('Files from this computer', 'file', 'upload-files', '')])];
   },
   entry: id => [item('Edit', 'doc', 'edit-entry', id), item('Copy text', 'doc', 'copy-entry', id), '-', item('Delete', 'trash', 'delete-entry', id, { danger: true })],
   edge: id => [item('Remove connection', 'trash', 'disconnect', id, { danger: true })],

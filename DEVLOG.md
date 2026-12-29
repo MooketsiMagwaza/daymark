@@ -279,3 +279,16 @@ The owner looked at the finished Frame version and called it ugly: the sidebar w
 - **Removed.** The backdrop colours, the time-of-day setting, the frame, and the tokens only they used. A saved backdrop choice is ignored.
 - **Tests that moved.** Four checks pressed New task on the Tasks screen and now press it in the sidebar. One canvas check drew where the Layers panel now is, so it draws further right.
 - **Found by looking.** At 1024 px the project title broke inside a word and the People cards lost their first line. A finished review was too faint in dark mode; the accessibility check caught that one.
+
+## 2026-12-29 · Real files, two versions, and a plan for the engine
+
+- **Why real documents.** The sample had names with nothing behind them, so the library looked full and opened nothing. The documents are drawn by `scripts/samples.mjs` from HTML with Chromium, so they can be changed like code. It stops when a page runs over its edge, which happened at once with the circuit. Each was looked at; the wiring, a hand, the cover, and the map were drawn again.
+- **One field says where a file is.** `store` is a sample, a name on the server, or a name in this browser. `cleanStore()` lets nothing else through, on the server too, so a record cannot point at another address.
+- **A picture of the first page, not a PDF viewer.** A viewer in the page would need a frame, which the security policy forbids, or a package of 37 MB. Uploaded PDFs open in a new tab and have no picture yet (DM-54).
+- **Files on the server are named after their contents.** The same file twice takes room once, caches never go stale, and a daily copy is made with hard links and takes no room. The price: removing a file needs a check that nothing uses it. It waits a week from the moment it was last used, not from when it was added, or Undo would find nothing.
+- **What people add cannot run.** Only pictures, PDFs, and plain text open in the browser. The rest is downloaded, and answers carry their own strict policy.
+- **The demo and the actual version** were one address with a door between them, which confused both. They are still one build and one image; `DAYMARK_DEMO=1` decides.
+- **The container was broken** since pages and canvases came: the server imports `studio/model.js`, and the image did not have it. Nothing had started the image since. A unit test now follows every import from `server/main.js` and compares it with the Dockerfile.
+- **Measured before planning.** 25 people hear a change in about 2 ms, also with 50,000 pages. Opening sends everything, 24 MB at that size. So the plan puts loading before search, and keeps SQLite.
+- **Checked in containers** (Podman, with Compose): set up from nothing in 54 seconds, account made, sample added, a file uploaded, container restarted, file still there, copy made, updated with the answers kept. The same through Caddy over HTTPS with its own local certificate. The demo container answers 404 to every question about accounts. Not checked: a real domain with a public certificate, and Docker itself, which was not running on this machine.
+

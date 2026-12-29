@@ -29,14 +29,15 @@ Daymark is a collaborative software calendar that holds all four. A sticky note 
 npm ci && npm run build && npm run preview      # http://localhost:4321/dashboard/?tour=1
 ```
 
-**Work as a team**, on your own server.
+**Work as a team**, on your own server. Needs Docker or Podman.
 
 ```sh
-docker compose up -d
-docker compose logs daymark                     # shows the setup code
+./setup.sh                                      # asks who may open it, then gives you a link
 ```
 
-Open `http://localhost:4330/signin/`, name your team, and send the others a link. [Put it online](docs/build/SERVER.md#put-it-online).
+Name your team, make your account, and send the others a link. It can also get a certificate for your domain, and it keeps a copy of everything each day. [How it is run](docs/build/SERVER.md).
+
+The first one is the demo: three sample projects, saved in your browser. The second is the actual thing: accounts, shared files, live changes, and an empty workspace. [What sets them apart, and what comes next](docs/product/ENGINE.md).
 
 **Work alone, offline**, with ordinary files in a folder you choose. Needs [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 
@@ -48,12 +49,14 @@ npm run desktop
 
 ![One interface, three ways to save: the demo in the browser, a team server, and files on the desktop](docs/images/system.svg)
 
+![The parts of the engine: what is built is filled, what is planned has a dashed edge](docs/images/engine.svg)
+
 ![The path of one change: Ada drags a card, only what differs is sent, the server checks and saves it, and Mo sees it move](docs/images/change.svg)
 
 A few choices worth a look:
 
 - **Changes merge by field.** Ada renames a task while Mo moves it: both stay. Undo uses the same code, so it never takes back a teammate's work. [`patch.js`](src/scripts/data/patch.js)
-- **The server has no packages.** Accounts, roles, live changes, and offline catch-up in Node and SQLite. [`server/`](server), [how it works](docs/build/SERVER.md)
+- **The server has no packages.** Accounts, roles, shared files, live changes, and offline catch-up in Node and SQLite. A change reaches 25 people in about 2 ms. [`server/`](server), [how it works](docs/build/SERVER.md)
 - **The design system is enforced.** A check fails on a colour, size, or shadow that is not a token, and on a card drawn by hand. [`check-design.mjs`](scripts/check-design.mjs), [the language](DESIGN.md)
 - **The canvas has no library.** Geometry, ink, snapping, connectors, and a PDF writer in about 1,500 lines, grown from my own Obsidian plugin, Pathfinder Draw. [`studio/`](src/scripts/studio)
 - **Your files stay yours.** The desktop app writes Markdown, JSON, and JSON Canvas. It never moves or deletes a file you linked.

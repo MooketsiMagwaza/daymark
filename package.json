@@ -17,6 +17,8 @@
     "docs:tokens": "node scripts/tokens-doc.mjs",
     "docs:guide": "node scripts/guide-doc.mjs",
     "docs:diagrams": "node scripts/diagrams.mjs",
+    "measure": "node scripts/measure-server.mjs",
+    "samples": "node scripts/samples.mjs",
     "shots": "node scripts/shots.mjs",
     "demo": "node scripts/demo.mjs",
     "desktop": "tauri dev",

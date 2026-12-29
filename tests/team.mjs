@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import playwright from 'playwright-core';
 import { createApp, readSite } from '../server/app.js';
+import { openFiles } from '../server/files.js';
 import { openStore } from '../server/store.js';
 
 const engine = process.env.ENGINE || 'chromium';
@@ -13,8 +14,9 @@ const folder = await mkdtemp(join(tmpdir(), 'daymark-team-'));
 const site = await readSite(new URL('../dist', import.meta.url).pathname.replace(/\/$/, ''));
 const problems = [];
 const store = openStore(join(folder, 'daymark.db'));
+const files = await openFiles(join(folder, 'files'), { each: 1024 * 1024 });
 let app;
-const start = async port => { app = createApp({ store, site, setupCode: 'open-sesame', log: message => problems.push(message) }); await new Promise(done => app.server.listen(port, '127.0.0.1', done)); return app.server.address().port; };
+const start = async port => { app = createApp({ store, site, files, setupCode: 'open-sesame', log: message => problems.push(message) }); await new Promise(done => app.server.listen(port, '127.0.0.1', done)); return app.server.address().port; };
 const port = await start(0);
 const origin = `http://127.0.0.1:${port}`;
 const browser = await playwright[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM || '/usr/bin/chromium' } : {});
@@ -150,13 +152,28 @@ try {
     await ada.click('#door-form [type="submit"]');
     await ada.waitForSelector('.rail-project');
   });
-  await step('a visitor can try the demo without an account', async () => {
+  await step('a file one person adds opens for the other', async () => {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await ada.goto(`${origin}/library/`);
+    await ada.dblclick('#shelf-timer [data-action="shelf-open"]');
+    await ada.click('[data-popover="add-doc"]');
+    const [chooser] = await Promise.all([ada.waitForEvent('filechooser'), ada.click('#popover [data-action="upload-files"]')]);
+    await chooser.setFiles([{ name: 'dot.png', mimeType: 'image/png', buffer: png }, { name: 'big.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(1024 * 1024 + 1) }]);
+    await ada.waitForSelector('.shelf-detail .preview img');
+    await saved(ada);
+    const record = store.workspace().files.find(file => file.name === 'dot.png');
+    assert.match(record.store, /^[0-9a-f]{64}$/);
+    assert.ok(!store.workspace().files.some(file => file.name === 'big.bin'), 'a file over the limit is not added');
+    await mo.goto(`${origin}/library/`);
+    await mo.dblclick('#shelf-timer [data-action="shelf-open"]');
+    await mo.click(`[data-shelf="${record.id}"]`);
+    await mo.waitForFunction(() => document.querySelector('.shelf-detail .preview img')?.naturalWidth === 1);
+    await shot(mo, 'shared-file');
+  });
+  await step('a team server opens on the team, not on the product page', async () => {
     const visitor = await open('/');
-    await visitor.click('.landing-signin');
     await visitor.waitForSelector('#door-form');
-    await visitor.click('[data-action="try-demo"]');
-    await visitor.waitForSelector('.next-up');
-    assert.match(await visitor.textContent('#save-state'), /Demo/);
+    assert.equal(await visitor.locator('[data-action="try-demo"]').count(), 0);
   });
   await step('a phone fits the front door', async () => {
     const phone = await open('/signin/', { viewport: { width: 390, height: 844 } });

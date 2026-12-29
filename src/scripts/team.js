@@ -62,7 +62,7 @@ const status = () => {
 
 async function enter() {
   const answer = await ask('GET', '/api/workspace');
-  state.team = { name: answer.team, user: answer.user, members: answer.members, here: answer.here, status: 'saved', invites: [], emails: {} };
+  state.team = { name: answer.team, user: answer.user, members: answer.members, here: answer.here, storage: answer.storage, status: 'saved', invites: [], emails: {} };
   useStore(createTeamStore(ask, {
     client,
     onStatus(next) { state.team.status = next; status(); if (next === 'saved' && live && live.readyState !== EventSource.OPEN) listen(); if (next === 'offline') announce('Offline. Your changes are kept in this window.'); },
@@ -122,9 +122,10 @@ export const team = {
   // Resolves with false when the sign-in screen is shown instead of the app.
   async start(route) {
     next = route;
-    const [, kind, token] = /^#(join|reset)=([\w-]+)$/.exec(location.hash) || [];
+    const [, kind, token] = /^#(join|reset|setup)=([\w-]+)$/.exec(location.hash) || [];
     try {
-      if (kind) {
+      if (kind === 'setup') history.replaceState({}, '', location.pathname);
+      else if (kind) {
         // The link works once, so it does not stay in the address or the history.
         history.replaceState({}, '', location.pathname);
         const invitation = await ask('POST', '/api/invitation', { token });
@@ -132,7 +133,7 @@ export const team = {
         return false;
       }
       const session = await ask('GET', '/api/session');
-      if (!session.user) { show(session.setup ? 'setup' : 'sign-in', { team: session.team }); return false; }
+      if (!session.user) { show(session.setup ? 'setup' : 'sign-in', { team: session.team, code: kind === 'setup' ? token : '' }); return false; }
       await enter();
       return true;
     } catch (error) { show('sign-in', { problem: error.message }); return false; }
@@ -143,7 +144,6 @@ export const team = {
     try { await doors[state.door.mode](values); await enterAndShow(); }
     catch (error) { button.disabled = false; const box = form.querySelector('#door-problem'); box.textContent = error.message; box.hidden = false; announce(error.message); }
   },
-  tryDemo() { team.stayInDemo(); location.href = `${base}dashboard/`; },
   // Someone who goes on from the product home without an account is in the demo, also after a reload.
   stayInDemo() { try { sessionStorage.setItem(demoKey, '1'); } catch { /* It lasts until a reload. */ } },
   leaveDemo() { try { sessionStorage.removeItem(demoKey); } catch { /* nothing to remove */ } location.href = `${base}signin/`; },

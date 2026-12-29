@@ -1,0 +1,21 @@
+// Made by scripts/samples.mjs. `small` means there is a picture of it in public/samples/small.
+export const sampleFiles = {
+  'portfolio/homepage-spec.pdf': { size: 150199, small: true },
+  'portfolio/museum-map.jpg': { size: 79931, small: true },
+  'portfolio/project-brief.pdf': { size: 115447, small: true },
+  'portfolio/type-samples.png': { size: 105474, small: true },
+  'portfolio/visitor-numbers.csv': { size: 203 },
+  'portfolio/wireframes.pdf': { size: 156843, small: true },
+  'timer/case-measurements.txt': { size: 566 },
+  'timer/display-board.pdf': { size: 193275, small: true },
+  'timer/drift-log.csv': { size: 316 },
+  'timer/firmware/README.md': { size: 412 },
+  'timer/firmware/timer.ino': { size: 2738 },
+  'timer/parts-list.csv': { size: 507 },
+  'timer/timer-datasheet.pdf': { size: 170640, small: true },
+  'zine/page-plan.csv': { size: 397 },
+  'zine/paper-spec.pdf': { size: 138393, small: true },
+  'zine/print-quote.pdf': { size: 115979, small: true },
+  'zine/spread-01.jpg': { size: 253410, small: true },
+  'zine/zine-proof.pdf': { size: 187910, small: true },
+};

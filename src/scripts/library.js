@@ -2,6 +2,7 @@
 // On the left where things are, in the middle what is in the open folder, on the right what is selected.
 import { dateFormat, friendlyDate, icon, localDate, plural, safe } from './core.js';
 import { activeProjects, connections, find, projectOf } from './data/workspace.js';
+import { addressOf, endingOf, isOwn, smallOf } from './data/stored.js';
 import { plain } from './markdown.js';
 import { anyRow, contents, fileFacts, fileGlyph, more, projectDot, startFirst, tagList } from './records.js';
 import { thumbnail } from './studio/render.js';
@@ -14,7 +15,8 @@ export const docsOf = (db, project) => [['note', db.notes], ['design', db.design
 const glyphOf = file => file.doc ? { note: 'doc', design: 'canvas', mindmap: 'mindmap' }[file.doc] : fileGlyph(file);
 const wordOf = file => kindWords[file.doc || file.kind];
 
-export function createLibrary(state, { pathFor }) {
+export function createLibrary(state, { pathFor, base = '/' }) {
+  const where = () => ({ base, team: state.team });
   // Saved items and, in the desktop app, what is really inside a linked folder.
   function tree(project) {
     const { db } = state;
@@ -41,12 +43,14 @@ export function createLibrary(state, { pathFor }) {
     return files.filter(file => !file.parent || !parents.has(file.parent)).sort(byName).map(file => line(file, 0)).join('');
   }
 
-  // Filled in by desktop.js once the file has been read. The browser demo has no real files to show.
+  // Filled in by desktop.js or keep.js once the file has been read.
   function preview(file) {
     const { preview: shown } = state;
-    if (!shown || shown.path !== file.path || !file.path) return '';
-    if (shown.kind === 'image') return `<figure class="preview"><img src="${safe(shown.url)}" alt="${safe(file.name)}"></figure>`;
-    if (shown.kind === 'text') return `<figure class="preview"><pre tabindex="0" aria-label="${safe(file.name)}">${safe(shown.text)}</pre>${shown.cut ? '<figcaption>The first part of the file. Open it to see the rest.</figcaption>' : ''}</figure>`;
+    if (!shown || !(shown.of ? shown.of === file.store : file.path && shown.path === file.path)) return '';
+    const rest = shown.cut ? '<figcaption>The first part of the file. Open it to see the rest.</figcaption>' : '';
+    if (shown.kind === 'table') return `<figure class="preview"><div class="preview-table" tabindex="0" role="region" aria-label="${safe(file.name)}"><table><thead><tr>${shown.rows[0]?.map(cell => `<th scope="col">${safe(cell)}</th>`).join('') || ''}</tr></thead><tbody>${shown.rows.slice(1).map(cells => `<tr>${cells.map(cell => `<td>${safe(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rest}</figure>`;
+    if (shown.kind === 'image') return `<figure class="preview"><img src="${safe(shown.url)}" alt="${shown.page ? `First page of ${safe(file.name)}` : safe(file.name)}"></figure>`;
+    if (shown.kind === 'text') return `<figure class="preview"><pre tabindex="0" aria-label="${safe(file.name)}">${safe(shown.text)}</pre>${rest}</figure>`;
     return '';
   }
 
@@ -59,15 +63,17 @@ export function createLibrary(state, { pathFor }) {
     const related = disk ? [] : connections(db, file.id);
     const placed = !disk && db.boards.some(board => board.nodes.some(node => node.ref === file.id));
     const attrs = action => `data-action="${action}" data-id="${id}" ${disk ? `data-path="${safe(file.path)}"` : ''}`;
-    const canOpen = file.kind === 'link' || (state.desktop && !state.missing.has(file.path));
+    const canOpen = file.kind === 'link' || (state.desktop ? file.path && !state.missing.has(file.path) : Boolean(file.store));
+    const address = addressOf(file, where());
+    const storage = file.store ? file.store.startsWith('sample/') ? 'A sample document that comes with Daymark' : isOwn(file) ? 'In this browser' : 'On your team’s server' : file.mode === 'kept' ? 'A copy in your Daymark folder' : file.path ? 'Linked. The original stays where it is' : file.kind === 'folder' ? 'A folder in Daymark' : 'Details only. The file itself is not here';
     return `<div class="file-head">${emblem(fileGlyph(file), { tone: 'sky' })}<div><h2>${safe(file.name)}</h2><p>${safe(fileFacts(file))}</p></div>${disk ? '' : more('file', file.id, file.name, { size: 'md' })}</div>
       ${state.missing.has(file.path) ? banner('This was moved or deleted outside Daymark.', `${button('Find it', { size: 'sm', attrs: attrs('find-moved') })}${button('Choose it', { size: 'sm', attrs: attrs('relink') })}`, { tone: 'peach' }) : ''}
-      <div class="actions">${canOpen ? button('Open', { variant: 'primary', glyph: 'upRight', ...(file.kind === 'link' && !state.desktop ? { href: safe(file.url), attrs: 'target="_blank" rel="noreferrer"' } : { attrs: attrs('open-file') }) }) : ''}
+      <div class="actions">${canOpen ? button('Open', { variant: 'primary', glyph: 'upRight', ...(!state.desktop && (file.url || address) ? { href: safe(file.url || address), attrs: 'target="_blank" rel="noreferrer"' } : { attrs: attrs('open-file') }) }) : ''}
         ${placed ? button('Show on board', { glyph: 'board', attrs: `data-action="project-view" data-value="board"` }) : button('Put on board', { glyph: 'board', attrs: attrs('file-to-board') })}
         ${button('Plan time for it', { glyph: 'calendar', attrs: attrs('file-task') })}</div>
       ${preview(file)}${file.tags.length ? tagList(file.tags) : ''}
       ${file.note ? `<p class="letter">${safe(file.note)}</p>` : ''}
-      <dl class="facts"><div><dt>${file.kind === 'link' ? 'Address' : 'Location'}</dt><dd class="path">${safe(file.url || file.path || 'Only in Daymark')}</dd></div>${file.kind === 'link' ? '' : `<div><dt>Storage</dt><dd>${file.mode === 'kept' ? 'A copy in your Daymark folder' : file.path || file.kind === 'folder' ? 'Linked. The original stays where it is' : 'Details only. The desktop app links the file itself'}</dd></div>`}</dl>
+      <dl class="facts">${file.url || file.path ? `<div><dt>${file.url ? 'Address' : 'Location'}</dt><dd class="path">${safe(file.url || file.path)}</dd></div>` : ''}${file.kind === 'link' ? '' : `<div><dt>Kept</dt><dd>${storage}</dd></div>`}</dl>
       ${related.length ? `<section>${sectionHeader('Connected to', '', { level: 3 })}<div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'file-link' })).join('')}</div></section>` : ''}`;
   }
 
@@ -93,6 +99,8 @@ export function createLibrary(state, { pathFor }) {
     if (file.doc === 'note') return `<span class="doc-art ${file.record.cover}" data-kind="page"><i>${file.icon ? `<b>${safe(file.icon)}</b>` : ''}<strong>${safe(file.name)}</strong>${file.record.blocks.slice(0, 7).map(block => `<span data-type="${block.type}">${safe(plain(block.text).slice(0, 90))}</span>`).join('')}</i></span>`;
     if (file.doc === 'mindmap') return `<span class="doc-art" data-kind="map">${icon('mindmap', 20)}</span>`;
     if (file.kind === 'folder') { const count = file.disk ? 0 : inside(file.project, file.id).length; return `<span class="doc-art" data-kind="folder"><i></i><b>${count || ''}</b></span>`; }
+    const small = file.store ? smallOf(file, where()) : '';
+    if (small) return `<span class="doc-art" data-kind="${endingOf(file.name) === 'pdf' ? 'pdf' : 'image'}"><img src="${safe(small)}" alt="" loading="lazy"></span>`;
     return `<span class="doc-art" data-kind="file"><i>${file.kind === 'link' ? icon('globe', 20) : `<b>${safe((file.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'file').toUpperCase())}</b>`}</i></span>`;
   }
   const when = file => file.modified ? friendlyDate(localDate(new Date(file.modified)), dateFormat) : '';
@@ -111,7 +119,7 @@ export function createLibrary(state, { pathFor }) {
     const body = term ? list.length ? show(list) : empty('Nothing has that name', 'Try fewer letters, or search everything with Ctrl K.', button('Clear', { attrs: 'data-action="shelf-clear"' }), 'search')
       : !project ? `<div class="doc-grid doc-projects">${activeProjects(db).map(item => card({ title: safe(item.name), size: 'sm', surface: 'tone', tone: item.tone, className: 'doc-tile', caption: contents(db, item.id), media: `<span class="doc-art" data-kind="folder"><i></i><b>${db.files.filter(file => file.project === item.id && !file.parent).length + docsOf(db, item.id).length}</b></span>`, open: `data-action="shelf-open" data-id="${safe(item.id)}" data-value=""`, attrs: `id="shelf-${safe(item.id)}" data-into="${safe(item.id)}|" data-context="project" data-id="${safe(item.id)}"` })).join('')}</div>
         ${sectionHeader('Last changed', '', { level: 2 })}${show(everything.filter(file => file.doc && file.modified).sort((a, b) => b.modified.localeCompare(a.modified)).slice(0, 8))}`
-      : list.length ? show(list) : empty(shelf.folder ? 'This folder is empty' : 'Nothing in here yet', 'Write a page, start a canvas, or bring in what you already have.', button('New', { glyph: 'plus', attrs: 'data-popover="add-doc" aria-haspopup="menu" aria-expanded="false"' }), 'folder', { steps: state.desktop ? ['Drag files in from your file manager.', 'Drag anything onto a folder to move it.'] : ['Add a page, a canvas, or a web link.', 'Drag anything onto a folder to move it.'], topic: 'files' });
+      : list.length ? show(list) : empty(shelf.folder ? 'This folder is empty' : 'Nothing in here yet', 'Write a page, start a canvas, or bring in what you already have.', button('New', { glyph: 'plus', attrs: 'data-popover="add-doc" aria-haspopup="menu" aria-expanded="false"' }), 'folder', { steps: state.desktop ? ['Drag files in from your file manager.', 'Drag anything onto a folder to move it.'] : ['Drag files in from your computer.', 'Drag anything onto a folder to move it.'], topic: 'files' });
     return `<section class="shelf-main" aria-label="${project ? safe(project.name) : 'Library'}"><header class="shelf-bar"><nav class="crumbs" aria-label="Where you are">${crumbs.map((crumb, index) => `${index ? icon('chevron', 14) : ''}<button type="button" ${crumb.attrs} ${crumb.into ? `data-into="${safe(crumb.into)}"` : ''} ${index === crumbs.length - 1 ? 'aria-current="location"' : ''}>${safe(crumb.label)}</button>`).join('')}</nav>
         <label class="search-box shelf-find">${icon('search', 16)}<input type="search" id="shelf-find" value="${safe(shelf.query)}" placeholder="Find by name" aria-label="Find in the library" autocomplete="off"></label>${segments([['grid', 'Grid'], ['list', 'List']], shelf.view, 'shelf-view', 'Library layout')}</header>
       <div class="shelf-scroll">${body}</div></section>`;

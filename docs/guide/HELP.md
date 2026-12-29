@@ -92,10 +92,10 @@ If the connection drops, your changes wait in this browser and are sent when it 
 The library holds every folder, page, canvas, mind map, and file, as the file manager on your computer does.
 
 1. Double-click a project or a folder to open it. One click shows what something is.
-2. Select “New” for a page, a canvas, a folder, or a web link. In the desktop app you can also drag files in.
+2. Select “New” for a page, a canvas, a folder, or a web link. Drag files in from your computer to add them.
 3. Drag anything onto a folder to move it, or choose “Move to…” from its menu.
 
-Daymark never moves, renames, or deletes a linked file. Moving it here changes only where Daymark lists it. In the browser you can add web links and folders; linking real files needs the desktop app.
+Daymark never moves, renames, or deletes a linked file. Moving it here changes only where Daymark lists it. A file added in the browser is a copy: on a team it is kept on your team’s server and everyone can open it, in the demo it stays in your browser. Pictures, tables, and text show beside the list.
 
 ### Lay it out on the board
 
@@ -216,7 +216,7 @@ Daymark shows events from three months back to about a year ahead. Reading a cal
 Your work is yours to copy.
 
 1. Desktop: copy the Daymark folder. That is the whole backup.
-2. Browser: in Settings, select “Export” to save everything in one file.
+2. Browser: in Settings, select “Export” to save everything you wrote in one file. Files you added are not in it.
 3. To restore, choose the folder again, or select “Import” in the browser.
 
 Clearing the browser’s site data deletes the demo. Export first if you want to keep it. On a team server, whoever runs it makes the backups.

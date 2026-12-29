@@ -15,6 +15,7 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/blocks.js` | A page's blocks, and their Markdown |
 | `data/mindmap.js` | A mind map's branches, layout, and Markdown |
 | `data/calendar.js` | Reads a calendar file into plain events. Loaded only when one is read |
+| `data/stored.js`, `data/sample-files.js` | Where the bytes of a file are, and the list of sample documents |
 | `data/patch.js` | The difference between two versions of a record. Undo, the browser, and the server share it |
 | `data/browser-store.js`, `data/desktop-store.js`, `data/team-store.js` | Saving: in a browser, as files, or on a team server |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
@@ -32,6 +33,7 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `dialogs.js` | Panels, forms, menus, search |
 | `actions.js` | What each `data-action` and form does |
 | `desktop.js` | Bridge to the shell |
+| `keep.js` | Keeps the files people add, on the server or in the browser, and reads them back for a preview |
 | `team.js` | Bridge to the team server: signing in, who is here, roles |
 | `mind-edit.js` | Keys, writing, and dragging in a mind map |
 | `drag.js`, `board-drag.js`, `drop.js` | Pointer work on the calendar and the board; files dropped from outside |
@@ -63,6 +65,7 @@ View state (filters, zoom, open folders) lives beside the data in `state` and is
 | Where | Demo | Team | Desktop |
 | --- | --- | --- | --- |
 | Saved in | `localStorage`, key `daymark.workspace` | SQLite, on the server | The chosen folder |
+| Files people add | IndexedDB, `daymark-files` | A folder beside the database, named after their contents | Stay where they are. Only linked |
 | When | At once | 150 ms after the last change | 400 ms after the last change, and on closing |
 | Changed elsewhere | Other tabs follow | Shown at once. It waits while someone is writing a note, dragging, or in a menu | The folder is watched. The change waits while someone is typing, dragging, or in a dialog |
 

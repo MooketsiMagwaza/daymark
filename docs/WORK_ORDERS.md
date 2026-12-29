@@ -1,6 +1,6 @@
 # Work orders
 
-Updated 2026-12-28 for 0.7.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
+Updated 2026-12-29 for 0.7.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
 
 ![The build board](images/build.svg)
 
@@ -25,6 +25,9 @@ Updated 2026-12-28 for 0.7.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-39** | Library | `feat/frame-system` | Done |
 | **DM-40** | Live pointers on a canvas | `feat/frame-system` | Done |
 | **DM-42** | Full screen, one sidebar, and quieter screens | `feat/full-screen` | Done |
+| **DM-43** | Real sample documents, and files people add: kept on the server, or in the browser in the demo | `feat/real-files` | Done |
+| **DM-44** | Demo and actual version apart, with `setup.sh`, HTTPS, and daily copies | `feat/real-files` | Done |
+| **DM-45** | The plan for the engine, with measurements | `feat/real-files` | Done |
 | **DM-41** | Film again with the new screens | `feat/full-screen` | Next |
 
 ## Next: these need the owner
@@ -43,6 +46,18 @@ Updated 2026-12-28 for 0.7.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-15** macOS build. It needs a Mac, or the automatic build on the public repository | P2 |
 | **DM-23** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
 | **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
+
+## Next: the engine
+
+The reasons, the numbers, and when each is done are in [the engine](product/ENGINE.md).
+
+| Phase | Work |
+| --- | --- |
+| 1. Nothing gets lost | DM-46 data versions, DM-47 history, DM-48 copies elsewhere and restore, DM-49 export with files |
+| 2. Opens at once | DM-50 only what changed, DM-51 project by project |
+| 3. Find anything | DM-52 job queue, DM-53 search on the server, DM-54 look inside files |
+| 4. Write in the same sentence | DM-55 count how often it matters, DM-56 shared typing if it does |
+| 5. Open to the outside | DM-57 roles for one project, DM-58 guest link, DM-59 calendar address, DM-60 access keys, DM-61 desktop joins a team |
 
 Not planned: billing, mail, chat, calls.
 
