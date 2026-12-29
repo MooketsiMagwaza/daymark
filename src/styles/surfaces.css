@@ -6,6 +6,7 @@
   border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--panel); color: var(--text);
   transition: transform var(--dur-enter) var(--ease), box-shadow var(--dur-enter) var(--ease), background var(--dur-feedback);
 }
+.card[data-surface="panel"] { border-color: var(--line); }
 .card[data-surface="paper"] { border-color: transparent; box-shadow: var(--shadow-1); }
 .card[data-surface="glass"] { border-color: transparent; background: var(--raised); }
 .card[data-surface="tone"] { --muted: var(--tone-ink); --quiet: var(--tone-ink); --focus: var(--tone-ink); --control-line: var(--tone-ink); border-color: transparent; background: var(--tone); color: var(--tone-ink); }
@@ -103,7 +104,7 @@
 .card-badge { position: absolute; z-index: var(--z-raised); top: calc(-1 * var(--space-2)); right: calc(-1 * var(--space-2)); display: grid; place-items: center; width: 44px; height: 44px; border: 4px solid var(--canvas-edge, var(--bg)); border-radius: var(--radius-full); background: var(--tone, var(--raised)); color: var(--tone-ink, var(--text)); pointer-events: none; }
 .card:has(> .card-badge) > :is(.card-open, .card-title) { padding-right: var(--space-6); }
 .plan-card { justify-content: flex-start; }
-.card.plan-card .card-footer, .card.next-up .card-footer, .card.slip .card-footer { padding-top: 0; border: 0; }
+.card.plan-card .card-footer, .card.next-up .card-footer { padding-top: 0; border: 0; }
 .plan-card .card-title, .next-up .card-title { font-weight: var(--weight-strong); line-height: 1.15; }
 .plan-card .card-footer { justify-content: flex-start; }
 .card-acts { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
@@ -121,37 +122,15 @@
 .plan-card[data-done] .card-title { color: var(--muted); text-decoration-thickness: 1px; }
 .time-pill { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--raised); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 
-/* The next thing. It lies a little crooked, as if just put there, and has the only large button on the canvas. */
-.card.next-up { z-index: var(--z-raised); gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-xl); rotate: var(--tilt); box-shadow: var(--shadow-2); transition: rotate var(--dur-sheet) var(--ease), box-shadow var(--dur-enter) var(--ease); }
-.card.next-up:is(:hover, :focus-within) { rotate: 0deg; box-shadow: var(--shadow-3); transform: none; }
-.card.next-up .card-title { font-size: var(--text-2xl); }
-.card.next-up > :is(.card-open, .card-note, .next-step) { width: auto; margin-right: calc(var(--next-go) + var(--space-3)); }
-.next-go { position: absolute; z-index: var(--z-raised); top: var(--space-12); right: var(--space-5); display: grid; place-items: center; width: var(--next-go); height: var(--next-go); border-radius: var(--radius-blob); background: color-mix(in srgb, var(--card-paper) 62%, transparent); transition: transform var(--dur-enter) var(--ease); }
-.next-go > span { display: grid; place-items: center; width: 60%; height: 60%; border: 4px solid var(--card-paper); border-radius: var(--radius-full); background: var(--tone); }
-.next-go .icon { width: 26px; height: 26px; }
-.next-go:hover { transform: scale(1.06); }
-.next-go:hover > span { background: var(--inset); color: var(--inset-text); }
-.next-step { display: grid; gap: var(--space-1); }
-.next-step small { color: var(--muted); }
-.next-step .track { margin-top: var(--space-1); }
-.next-step .track i { max-width: 32px; }
-.next-step .track i[data-done] { background: var(--tone-ink); }
-.next-up .time-pill { background: var(--card-paper); color: var(--inset); }
-.next-up .card-done { margin-left: auto; position: relative; z-index: var(--z-raised); }
-.next-up .card-done:not(:hover) { border-color: currentColor; background: none; color: inherit; }
-
-/* Coming up. */
-.card.slip { gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-lg); }
-.slip .card-top { min-height: var(--control-sm); padding: 0 var(--space-2); font-size: var(--text-sm); }
-.slip .card-overline { color: inherit; font-size: var(--text-sm); }
-.slip .card-top time { margin-left: auto; font-size: var(--text-xs); white-space: nowrap; }
-.slip .card-open { padding: var(--space-3); border-radius: var(--radius-md); background: color-mix(in srgb, var(--card-paper) 56%, transparent); }
-.slip:not([data-surface="tone"]) .card-open { background: var(--raised); }
-.slip .card-title { font-size: var(--text-md); font-weight: var(--weight-medium); letter-spacing: 0; }
-.slip .card-footer { min-height: 24px; padding-inline: var(--space-2); }
-.slip-start { display: flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; border-radius: var(--radius-md); background: var(--card-paper); color: var(--inset); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.slip-slot { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 72px; border: 2px dashed var(--control-line); border-radius: var(--radius-lg); color: var(--muted); font-size: var(--text-sm); }
-.slip-slot:hover { background: var(--panel); color: var(--text); }
+/* The next thing: the one large coloured card on Today, with the thing it belongs to beside the words. */
+.card.next-up { gap: var(--space-2); min-height: 260px; padding: var(--space-6); overflow: hidden; }
+.card.next-up .card-title { font-size: var(--text-2xl); line-height: var(--leading-tight); }
+.card.next-up > :is(.card-top, .card-open, .card-note, .next-step) { width: auto; max-width: 62%; }
+.card.next-up .card-media { right: var(--space-6); top: 50%; width: 30%; height: 80%; translate: 0 -50%; }
+.next-step { display: grid; margin-top: var(--space-3); }
+.next-step small { font-size: var(--text-xs); }
+.card.next-up .card-footer { justify-content: flex-start; padding-top: var(--space-3); }
+.next-up .card-footer > .people { margin-left: var(--space-2); }
 
 /* Row: one list item. */
 .list { min-width: 0; overflow: hidden; border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--panel); }
@@ -175,7 +154,7 @@
 :root[data-compact="on"] .list .row-main { min-height: var(--row-compact); padding-block: 0; }
 :root[data-compact="on"] .list:not(.list-plain) .row-text { display: flex; align-items: baseline; gap: var(--space-2); }
 
-.panel { min-width: 0; padding: var(--space-5); border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--panel); }
+.panel { min-width: 0; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }
 .section-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-sm); margin-bottom: var(--space-3); }
 .section-header p { color: var(--muted); font-size: var(--text-sm); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }

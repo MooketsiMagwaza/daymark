@@ -63,7 +63,6 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--radius-band` | `clamp(28px, 5vw, 72px)` |
 | `--radius-full` | `999px` |
 | `--radius-blob` | `46% 54% 52% 48% / 52% 46% 54% 48%` |
-| `--radius-frame` | `32px` |
 | `--radius-event` | `16px` |
 | `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
 | `--gauge` | `var(--success)` |
@@ -74,12 +73,10 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--inset-muted` | `#b4afc1` |
 | `--inset-hover` | `#34323d` |
 | `--inset-line` | `#4b4855` |
-| `--inset-glass` | `#17161bf2` |
 | `--card-paper` | `#ffffff` |
 | `--today` | `#f6f2ff` |
 | `--faint` | `#878291` |
 | `--card-arrow` | `36px` |
-| `--next-go` | `104px` |
 | `--ring-sm` | `40px` |
 | `--ring-md` | `48px` |
 | `--ring-lg` | `64px` |
@@ -93,12 +90,9 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
-| `--rail-width` | `76px` |
+| `--sidebar-width` | `236px` |
 | `--side-width` | `224px` |
 | `--topbar-height` | `64px` |
-| `--window-gap` | `clamp(8px, 1.4vw, 20px)` |
-| `--frame-edge` | `8px` |
-| `--frame-top` | `calc(var(--window-gap) + var(--topbar-height))` |
 | `--mobilebar-height` | `56px` |
 | `--gutter` | `clamp(16px, 1.9vw, 28px)` |
 | `--measure` | `68ch` |
@@ -108,13 +102,8 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--node-width` | `208px` |
 | `--node-height` | `96px` |
 | `--tree-indent` | `20px` |
-| `--backdrop-day` | `#dbf4fc` |
-| `--backdrop-dusk` | `#ffe3d3` |
-| `--backdrop-night` | `#cfc6ee` |
-| `--backdrop-dark` | `#26242e` |
 | `--connector` | `#5fb873` |
 | `--canvas-dot` | `#d9d9de` |
-| `--tilt` | `-3deg` |
 | `--paint-paper` | `#f0f0f2` |
 | `--paint-dots` | `#cfcfd6` |
 | `--paint-ink` | `#17161b` |
@@ -173,12 +162,12 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 
 ## `:root, .on-daylight`
 
-Colour roles: light is the default mode. A pale canvas, white cards, black for what you press.
+Colour roles: light is the default mode. White paper, a pale sidebar, black for what you press.
 
 | Token | Value |
 | --- | --- |
-| `--bg` | `#f0f0f2` |
-| `--sidebar` | `#f7f7f8` |
+| `--bg` | `#ffffff` |
+| `--sidebar` | `#f6f6f8` |
 | `--panel` | `#ffffff` |
 | `--raised` | `#f5f5f7` |
 | `--hover` | `#ececef` |
@@ -201,24 +190,16 @@ Colour roles: light is the default mode. A pale canvas, white cards, black for w
 | `--chart-2` | `var(--chart-2-paper)` |
 | `--inverse` | `#17161b` |
 | `--inverse-text` | `#ffffff` |
-| `--shadow-canvas` | `0 0 0 100vmax var(--inset)` |
 | `--shadow-1` | `0 1px 2px #17161b0a, 0 6px 20px #17161b0a` |
 | `--shadow-2` | `0 10px 30px #17161b1f` |
 | `--shadow-3` | `0 20px 60px #17161b33` |
-
-## `:root`
-
-| Token | Value |
-| --- | --- |
-| `--backdrop` | `var(--backdrop-day)` |
 
 ## `:root[data-theme="dark"]`
 
 | Token | Value |
 | --- | --- |
-| `--backdrop` | `var(--backdrop-dark)` |
 | `--bg` | `#1f1e25` |
-| `--sidebar` | `#24232b` |
+| `--sidebar` | `#19181e` |
 | `--panel` | `#2b2a33` |
 | `--raised` | `#34323e` |
 | `--hover` | `#3c3a47` |
@@ -248,28 +229,13 @@ Colour roles: light is the default mode. A pale canvas, white cards, black for w
 
 ## `.shell`
 
-Outside the frame. It follows the time of day in light mode.
-
 | Token | Value |
 | --- | --- |
 | `--canvas-edge` | `var(--bg)` |
-| `--shadow-backdrop` | `0 0 0 100vmax var(--backdrop)` |
-
-## `:root:not([data-theme="dark"]) .shell[data-sky="dusk"]`
-
-| Token | Value |
-| --- | --- |
-| `--backdrop` | `var(--backdrop-dusk)` |
-
-## `:root:not([data-theme="dark"]) .shell[data-sky="night"]`
-
-| Token | Value |
-| --- | --- |
-| `--backdrop` | `var(--backdrop-night)` |
 
 ## `.on-frame`
 
-The top of the frame is black in every mode, and so is anything docked in it.
+A tool dock is black in every mode.
 
 | Token | Value |
 | --- | --- |

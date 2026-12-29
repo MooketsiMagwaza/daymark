@@ -269,3 +269,13 @@
 
 - 97 unit tests, 79 browser checks, 37 tool checks, and 11 team steps in Chromium.
 - Every screen at 1024, 1280, 1440, and 1920 px has no page scroll; none is wider than 390 px.
+
+## 2026-12-29 · Full screen, one sidebar
+
+The owner looked at the finished Frame version and called it ugly: the sidebar was wrong, it should be full screen, and too much was going on.
+
+- **What was wrong.** The frame came from a picture of an app lying on a coloured page. Copying the page with it cost a border on every side and made the app look like a picture of itself. Navigation was in two places, and eight of nine places were symbols without words. Today had a tilted card, dotted paper, dashed connectors, corner badges, three coloured counters, a dock, and a dashed slot, all asking to be looked at first.
+- **What changed.** The shell is two columns, a sidebar and the page. The page is white, and thin lines divide it. Each screen keeps one loud thing. Today lost its dock: New task is always in the sidebar, and pages, links, and projects are made where they live. The Tasks screen lost its own New task button for the same reason.
+- **Removed.** The backdrop colours, the time-of-day setting, the frame, and the tokens only they used. A saved backdrop choice is ignored.
+- **Tests that moved.** Four checks pressed New task on the Tasks screen and now press it in the sidebar. One canvas check drew where the Layers panel now is, so it draws further right.
+- **Found by looking.** At 1024 px the project title broke inside a word and the People cards lost their first line. A finished review was too faint in dark mode; the accessibility check caught that one.

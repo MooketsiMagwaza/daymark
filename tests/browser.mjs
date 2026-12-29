@@ -172,14 +172,14 @@ const checks = [
     await page.keyboard.press('c');
     await page.fill('[name="title"]', 'Unfinished');
     await page.keyboard.press('Escape');
-    await page.click('.page-header [data-action="new"]');
+    await page.click('.sidebar-actions [data-action="new"]');
     assert.equal(await page.inputValue('[name="title"]'), 'Unfinished');
     await page.click('#dialog >> text=Cancel');
-    await page.click('.page-header [data-action="new"]');
+    await page.click('.sidebar-actions [data-action="new"]');
     assert.equal(await page.inputValue('[name="title"]'), '');
   }],
   ['a double-click opens one dialog and leaves it open', '/tasks/', async page => {
-    await page.dblclick('.page-header [data-action="new"]');
+    await page.dblclick('.sidebar-actions [data-action="new"]');
     await page.waitForTimeout(350);
     assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), true);
   }],
@@ -237,7 +237,7 @@ const checks = [
   }],
   ['dialogs, screens, and card buttons say what they are to a screen reader', '/tasks/', async page => {
     const named = () => page.getAttribute('#dialog', 'aria-label');
-    await page.click('.page-header [data-action="new"]');
+    await page.click('.sidebar-actions [data-action="new"]');
     assert.equal(await named(), 'New task');
     await page.keyboard.press('Escape');
     await page.keyboard.press('Control+k');
@@ -304,7 +304,7 @@ const checks = [
     assert.equal(await blocks.count(), count);
   }],
   ['Escape closes search and gives focus back', '/tasks/', async page => {
-    await page.focus('.page-header [data-action="new"]');
+    await page.focus('.sidebar-actions [data-action="new"]');
     await page.keyboard.press('Control+k');
     await page.keyboard.type('wire');
     await page.keyboard.press('Escape');
@@ -468,7 +468,7 @@ const checks = [
     assert.ok(titles.length >= 2 && titles.length <= 3);
     assert.equal(await page.locator('.next-up').count(), 1);
     // What comes after it is beside it, and nothing is on the screen twice.
-    const after = await page.locator('.agenda .slip .card-title').allTextContents();
+    const after = await page.locator('.agenda .slip .row-text strong').allTextContents();
     assert.deepEqual(after.filter(title => titles.includes(title)), []);
   }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {

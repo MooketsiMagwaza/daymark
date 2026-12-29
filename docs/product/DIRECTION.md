@@ -13,9 +13,14 @@ Daymark is a **portfolio project**. It is not for sale. It has to show three thi
 | **Solution** | Open Daymark and it answers with **one thing**, shows the real object, and lets you do it there. The week is made of things you recognise, with the faces of the people on them |
 | **We know it works when** | Someone new can say what is next, who is on it, and what is late within ten seconds of opening it |
 
-## The look: Frame
+## The look
 
-Chosen by the owner on 2026-12-28 from six in the [design lab](../../lab/index.html). A black frame around one sheet, soft coloured cards, and dotted lines that lead from one thing to the next.
+The owner chose Frame on 2026-12-28 from six in the [design lab](../../lab/index.html), and on 2026-12-29 asked for it to be full screen, with a proper sidebar and less going on. What is left of it is the part that worked: soft coloured cards and real objects.
+
+- **The app fills the window.** No border, no backdrop, no drawn frame.
+- **One sidebar** with words: New task, Search, places, projects, you.
+- **White paper and thin lines.** Colour is for the work: what kind it is, and which project it belongs to.
+- **One loud thing per screen.** On Today it is the next task.
 
 ## What it brings together
 

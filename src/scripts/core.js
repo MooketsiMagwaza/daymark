@@ -116,12 +116,10 @@ const tones = [['yellow', 'Yellow'], ['peach', 'Pink'], ['mint', 'Mint'], ['lila
 const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
 
 const colorModes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
-const skies = [['auto', 'Follow the clock'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
 const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
-const defaults = { name: 'You', theme: 'light', palette: 'daymark', sky: 'auto', motion: true, artwork: true, compact: false, letters: true, guide: true };
+const defaults = { name: 'You', theme: 'light', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true };
 const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
 // Down the side: everything about projects.
-const sideNav = [['projects', 'All projects', 'grid'], ['log', 'Log', 'log']];
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), projects: 'Projects', log: 'Log', project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };
 
 // The person's own date. Everything in the product is relative to it.
@@ -192,11 +190,10 @@ function timelineSlotSize(state) {
 const icons = Object.keys(drawings);
 
 // What it looks like outside. The app stands in it.
-const skyAt = (hour = new Date().getHours()) => hour < 6 || hour >= 20 ? 'night' : hour >= 17 ? 'dusk' : 'day';
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export {
   addDays, artworks, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, icons, isWeekend, localDate, mainNav, minutes, mondayOf,
-  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, sideNav, skies, skyAt, sorted, timelineEnd, timelineSlotSize, timelineStart, timeSpan, today, tones, toTime, types,
+  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, sorted, timelineEnd, timelineSlotSize, timelineStart, timeSpan, today, tones, toTime, types,
 };

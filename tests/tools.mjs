@@ -76,14 +76,14 @@ check('canvas: words go on a sticky note and stay', '/canvas/', async page => {
 });
 check('canvas: an arrow joins two boxes and follows them', '/canvas/', async page => {
   await blank(page);
-  await page.keyboard.press('r'); await drag(page, [480, 300], [580, 380]);
-  await page.keyboard.press('r'); await drag(page, [800, 300], [900, 380]);
-  await page.keyboard.press('a'); await drag(page, [578, 340], [804, 340]);
+  await page.keyboard.press('r'); await drag(page, [560, 300], [660, 380]);
+  await page.keyboard.press('r'); await drag(page, [880, 300], [980, 380]);
+  await page.keyboard.press('a'); await drag(page, [658, 340], [884, 340]);
   const line = (await items(page)).find(item => item.kind === 'line');
   assert.ok(line.from?.id || line.from, JSON.stringify(line));
   const before = await page.locator(`#item-${line.id} path`).first().getAttribute('d');
   await page.keyboard.press('Escape');
-  await drag(page, [850, 340], [850, 500]);
+  await drag(page, [930, 340], [930, 500]);
   assert.notEqual(await page.locator(`#item-${line.id} path`).first().getAttribute('d'), before);
 });
 check('canvas: ink is drawn, and the eraser takes it away', '/canvas/', async page => {

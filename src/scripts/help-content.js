@@ -22,7 +22,7 @@ export const topics = [
   ] },
   { group: 'Working together', items: [
     { id: 'people', title: 'Put people on tasks', where: ['people'], text: 'Faces show who is on what: on cards, in lists, and on Today.', steps: ['On People, select “Add person”.', 'Open a task, select “Edit”, and choose who it is on.', 'People shows what each person is doing now.'], more: 'Without a team server these are only names. Nobody is told.' },
-    { id: 'team', title: 'Share it with your team', text: 'On a team server everyone sees the same work, and changes show at once.', steps: ['An owner selects “Invite” in Settings and sends the link.', 'Members add and change everything. Viewers look.', 'Faces in the top bar show who is here, and where.'], more: 'Two people can change different parts of the same task. If they change the same part, the later one stays. Undo takes back only what you did.' },
+    { id: 'team', title: 'Share it with your team', text: 'On a team server everyone sees the same work, and changes show at once.', steps: ['An owner selects “Invite” in Settings and sends the link.', 'Members add and change everything. Viewers look.', 'Faces at the top of the sidebar show who is here, and where.'], more: 'Two people can change different parts of the same task. If they change the same part, the later one stays. Undo takes back only what you did.' },
     { id: 'offline', title: 'Keep working offline', text: 'If the connection drops, your changes wait in this browser and are sent when it is back.', steps: ['A dashed ring around your picture means you are offline.', 'Keep working. Leave the window open if you can.', 'The ring goes away when everything is saved for everyone.'] },
   ] },
   { group: 'Inside a project', items: [
@@ -91,12 +91,12 @@ export const questions = [
 // The tour runs on whatever is in the workspace. `target` is what the step points at.
 // `corner: 'top'` moves the tour out of the way of something at the bottom.
 export const tour = [
-  { route: 'dashboard', target: '.flow', title: 'This is today', text: 'The big card is the one thing to do next. The lines lead to the rest of the day, and what comes after is on the right.', tryIt: 'Select “Start”, then tick off a step.' },
+  { route: 'dashboard', target: '.flow', title: 'This is today', text: 'The big card is the one thing to do next. The rest of the day is under it, and what is coming up is on the right.', tryIt: 'Select “Start”, then tick off a step.' },
   { route: 'projects', target: '.project-deck', title: 'One place per project', text: 'Each project holds its tasks, files, board, mind maps, pages, and log. The bar shows how much is finished.', tryIt: 'Open a project’s ⋯ menu to see what you can do with it.' },
   { route: 'library', target: '.shelf-main', title: 'Gather what you have', text: 'Every folder, page, canvas, and file is here. Linked files stay where they are on your computer.', tryIt: 'Double-click a project, then drag something into a folder.' },
   { route: 'notes', target: '.page', title: 'Write it down', text: 'A page takes writing, lists, pictures, and live things from Daymark. Two square brackets link it to another page.', tryIt: 'Select an empty line and type /.' },
   { route: 'canvas', target: '.studio-wall', title: 'Draw it', text: 'A canvas is for what is easier to draw than to write: a screen, a flow, a rough idea.', tryIt: 'Open one and drag something around.' },
-  { route: 'project', view: 'board', target: '.board-frame', title: 'Lay it out', text: 'Put anything from the project on the board and draw lines between what belongs together.', tryIt: 'Drag a card, then drop it on a day at the bottom.', corner: 'top' },
+  { route: 'project', view: 'board', target: '.board-frame', title: 'Lay it out', text: 'Put anything from the project on the board and draw lines between what belongs together.', tryIt: 'Drag a card, then drop it on a day at the side.', corner: 'top' },
   { route: 'timeline', target: '.calendar', title: 'Give it time', text: 'What you drop on a day lands here. Drag to move it, or select an empty hour to plan something new.', tryIt: 'Drag a task to another day, or open its menu to reschedule it.' },
   { route: 'tasks', target: '#main .list', title: 'Work through it', text: 'Every task from every project. Tick one off and its project moves forward.', tryIt: 'Tick a task, then select “Undo”.' },
   { route: 'log', target: '#log-form', title: 'Write down what happened', text: 'A sentence now saves an hour in three months. Finished tasks are added for you.', tryIt: 'Write one line and select “Add”.' },

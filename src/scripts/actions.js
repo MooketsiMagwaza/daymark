@@ -203,7 +203,6 @@ export const actions = {
     refreshTask(id);
   },
   'plan-today'(control, value, id) { const time = freeTime(today, get('tasks', id).duration, id); patchTask(id, { date: today, time }, `Moved to today at ${friendlyTime(time)}`); },
-  sky: (control, value) => setPreference('sky', value),
   'person-add': (control, value, id, source) => openPersonForm(source),
   'person-remove'(control, value, id) { const { name } = get('people', id); commit(`Removed ${name}`, db => removeRecord(db, 'people', id)); },
   start(control, value, id) { patchTask(id, { stage: 'progress' }, 'Started'); refreshTask(id); },

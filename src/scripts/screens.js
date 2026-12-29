@@ -1,5 +1,5 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
-import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, skies, sorted, today, types } from './core.js';
+import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, sorted, today, types } from './core.js';
 import { find, activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
 import { anyRow, contents, face, fileFacts, fileGlyph, more, nextUp, projectCard, projectDot, planCard, projectStats, slip, startFirst, tagList, taskCard, taskRow } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
@@ -40,15 +40,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   const scroller = body => `<div class="screen-scroll">${body}</div>`;
   const savedText = () => state.team ? 'Saved for everyone' : state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
 
-  const quickTools = () => [
-    { label: 'New task', glyph: 'task', tone: 'lilac', attrs: 'data-action="new"' },
-    { label: 'New page', glyph: 'doc', tone: 'yellow', attrs: 'data-action="new-note"' },
-    { label: 'Add a web link', glyph: 'globe', tone: 'sky', attrs: 'data-action="new-link"' },
-    { label: 'New meeting', glyph: 'video', tone: 'peach', attrs: 'data-action="new" data-type="meeting"' },
-    { label: 'New project', glyph: 'folder', tone: 'mint', attrs: 'data-action="new-project"' },
-  ];
-
-  // Today is a canvas with the day laid out on it, and the calendar beside it.
+  // Today: one thing to do now, the rest of the day under it, and the days after it beside.
   function dashboard() {
     const { db } = state;
     const isWeek = state.period === 'week';
@@ -58,7 +50,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const range = sorted(all.filter(task => days.includes(task.date)));
     const done = range.filter(task => task.status === 'done').length;
     const name = db.settings.name === defaults.name ? '' : `, ${safe(db.settings.name.split(/\s+/)[0])}`;
-    const head = (extra = '') => `<header class="page-header overview-header"><div><h1 class="greeting" tabindex="-1">${partOfDay()}${name}</h1><p>${friendlyDate(today, longDay)}</p></div>${extra}</header>`;
+    const head = (extra = '', counts = '') => `<header class="page-header overview-header"><div><h1 class="greeting" tabindex="-1">${partOfDay()}${name}</h1><div class="overview-counts"><span>${friendlyDate(today, longDay)}</span>${counts}</div></div>${extra}</header>`;
     if (!active.length) return `${head()}<div class="overview-start"><section aria-label="First steps">${db.projects.length ? card({ title: 'No open projects', surface: 'panel', size: 'md', heading: 'h2', html: `<p>Everything you made is finished or archived. It is all still there.</p><div class="actions">${primary('New project', 'new-project')}${button('See finished projects', { href: pathFor('projects'), attrs: 'data-route="projects"' })}</div>` }) : renderFirstSteps(db)}</section>
         <section aria-label="Ways to look around">${state.desktop ? '' : card({ title: 'See it filled in', note: 'Load three sample projects and take the tour. You can undo it.', surface: 'tone', tone: 'lilac', size: 'md', heading: 'h2', badge: 'spark', open: 'data-action="sample-tour"' })}
           ${card({ title: 'How a project goes', note: 'From the first idea to finished, in seven short steps.', surface: 'tone', tone: 'sky', size: 'md', heading: 'h2', badge: 'map', href: pathFor('help'), open: 'data-route="help"' })}</section></div>`;
@@ -68,21 +60,23 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const loose = all.filter(task => !task.date && task.status === 'open');
     const stuck = needsSomeone(db);
 
-    // What to do now, and the two things around it. The rest of the day is one click away in the calendar.
+    // What to do now, and the two after it. The rest of the day is one click away in the calendar.
     const others = (next ? range.filter(task => task !== next) : range).sort((left, right) => Number(left.status === 'done') - Number(right.status === 'done') || (left.date + left.time).localeCompare(right.date + right.time));
     const shown = others.slice(0, next ? 2 : 4);
     const hidden = others.length - shown.length;
-    const canvas = next || shown.length ? `<div class="flow" data-count="${shown.length}" ${next ? 'data-next' : ''}>${next ? `<div class="flow-spot">${nextUp(db, next, { note: nowLabel(next) })}</div>` : ''}${shown.map(task => `<div class="flow-spot">${planCard(db, task, { showDate: isWeek })}</div>`).join('')}${next && shown.length ? `<i class="flow-link" aria-hidden="true"></i>` : ''}</div>`
+    const canvas = next || shown.length ? `<div class="flow">${next ? nextUp(db, next, { note: nowLabel(next), base }) : ''}${shown.length ? `<div class="flow-rest">${shown.map(task => planCard(db, task, { showDate: isWeek })).join('')}</div>` : ''}</div>`
       : `<div class="flow-empty">${empty('Nothing planned', loose.length ? 'Give a day to something you already have, or add a new task.' : 'Add something you want to get done, and give it a day.', `${adding('New task', 'new')}${loose.length ? button(`Choose from ${loose.length} without a date`, { attrs: 'data-metric="loose"' }) : ''}`, 'calendar')}</div>`;
     const seen = new Set([next, ...others]);
-    const coming = [...sorted(all.filter(task => task.status === 'open' && task.date >= today && !seen.has(task))).map(task => ({ task, at: `${task.date} ${task.time}` })), ...eventsOn(db, Array.from({ length: 7 }, (_, index) => addDays(today, index))).map(event => ({ event, at: `${event.date} ${event.time || '00:00'}` }))].sort((left, right) => left.at.localeCompare(right.at)).slice(0, 4);
+    const coming = [...sorted(all.filter(task => task.status === 'open' && task.date >= today && !seen.has(task))).map(task => ({ task, at: `${task.date} ${task.time}` })), ...eventsOn(db, Array.from({ length: 7 }, (_, index) => addDays(today, index))).map(event => ({ event, at: `${event.date} ${event.time || '00:00'}` }))].sort((left, right) => left.at.localeCompare(right.at)).slice(0, 12);
+    const comingDays = [...new Set(coming.map(item => (item.task || item.event).date))];
 
+    const count = (number, label, metric) => button(`${number} ${label}`, { variant: 'ghost', size: 'sm', attrs: `data-metric="${metric}"` });
     return `<div class="overview"><section class="overview-canvas" aria-label="${isWeek ? 'The next 7 days' : 'Today'}">
-        ${head(`<div class="overview-side">${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown')}<div class="figures">${figure(range.length, 'Planned', { tone: 'sky', attrs: 'data-metric="planned"' })}${figure(done, 'Done', { tone: 'mint', attrs: 'data-metric="done"' })}${figure(stuck.length, 'To sort out', { attrs: 'data-metric="sort"' })}</div></div>`)}
+        ${head(segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown'), `${count(range.length, 'planned', 'planned')}${count(done, 'done', 'done')}${stuck.length ? count(stuck.length, 'to sort out', 'sort') : ''}`)}
         ${starting ? `<div class="overview-steps">${renderFirstSteps(db)}</div>` : ''}
         ${canvas}${hidden ? `<p class="flow-more">${textLink(`${hidden} more in the calendar`, pathFor('timeline'), 'data-route="timeline"')}</p>` : ''}</section>
-      <aside class="agenda" aria-labelledby="agenda-title">${sectionHeader('After that', iconButton('Open the calendar', 'upRight', { variant: 'secondary', attrs: 'data-action="open-day" data-value="' + today + '"' }), { id: 'agenda-title' })}
-        <div class="card-stack">${coming.map((item, index) => slip(db, item, { first: !index })).join('')}<button type="button" class="slip-slot" data-action="new">${icon('plus', 16)}<span>${coming.length ? 'Plan something else' : 'Nothing else planned. Add something'}</span></button></div></aside></div>${toolDock('Add something', quickTools())}`;
+      <aside class="agenda" aria-labelledby="agenda-title">${sectionHeader('Coming up', iconButton('Open the calendar', 'upRight', { attrs: `data-action="open-day" data-value="${today}"` }), { id: 'agenda-title' })}
+        <div class="agenda-list">${comingDays.map(day => `<h3>${day === today ? 'Later today' : day === addDays(today, 1) ? 'Tomorrow' : friendlyDate(day, longDay)}</h3>${coming.filter(item => (item.task || item.event).date === day).map(item => slip(db, item)).join('')}`).join('') || '<p class="quiet">Nothing else planned.</p>'}</div></aside></div>`;
   }
 
   // Who is here, what each is doing, and where the hours go.
@@ -100,9 +94,10 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const person = entry => {
       const task = doing(entry);
       const open = all.filter(item => item.status === 'open' && item.people.includes(entry.id));
+      const after = sorted(open.filter(item => item !== task && item.date >= today)).slice(0, 3);
       const time = soon.filter(item => item.people.includes(entry.id) && item.status === 'open').reduce((sum, item) => sum + item.duration, 0);
       return card({ title: `${safe(entry.name)}${here.has(entry.id) || meIn(db) === entry ? ` <small>${here.has(entry.id) ? 'Here now' : 'You'}</small>` : ''}`, size: 'md', surface: 'tone', tone: entry.tone, heading: 'h2', className: 'person-card', attrs: `id="who-${safe(entry.id)}"`, lead: avatar(initialsOf(entry.name), { size: 'xl', tone: entry.tone }),
-        note: task ? `${task.stage === 'progress' ? 'Now: ' : 'Next: '}${safe(task.title)}` : 'Nothing planned', open: task ? `data-task="${safe(task.id)}"` : '', footer: `<span class="time-pill">${icon('task', 16)}${plural(open.length, 'open task')}</span><small>${time ? `${formatDuration(time)} this week` : 'Free this week'}</small>` });
+        note: task ? `${task.stage === 'progress' ? 'Now: ' : 'Next: '}${safe(task.title)}` : 'Nothing planned', html: after.length ? `<ul class="person-next">${after.map(item => `<li><span>${safe(item.title)}</span><time datetime="${safe(item.date)}">${friendlyDate(item.date, dateFormat)}</time></li>`).join('')}</ul>` : '', open: task ? `data-task="${safe(task.id)}"` : '', footer: `<span class="time-pill">${icon('task', 16)}${plural(open.length, 'open task')}</span><small>${time ? `${formatDuration(time)} this week` : 'Free this week'}</small>` });
     };
     return `${pageHeader('People', { caption: 'What everyone is on, and where the week goes.', actions: state.team ? button('Manage the team', { attrs: 'data-route="settings"' }) : button('Add person', { variant: 'primary', glyph: 'plus', attrs: 'data-action="person-add"' }) })}
       <div class="crew-screen">${db.people.length ? `<section class="crew" aria-label="People">${db.people.map(person).join('')}</section>` : empty('Nobody here yet', 'Add the people you work with, so their faces are on the tasks they do.', adding('Add person', 'person-add'), 'people')}
@@ -195,7 +190,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   function tasks() {
     const { db } = state;
     const list = openFirst(activeTasks(db).filter(task => (!state.project || task.project === state.project) && byStatus(task)));
-    return `${pageHeader('Tasks', { caption: plural(list.length, 'task'), actions: mainAction('New task', 'new') })}
+    return `${pageHeader('Tasks', { caption: plural(list.length, 'task') })}
       ${!activeTasks(db).length ? '' : taskTools(`<label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(db).map(item => [item.id, item.name])], state.project, { id: 'project-filter', attrs: 'data-change="project"' })}</label>`)}
       ${scroller(taskCollection(list, { create: adding('New task', 'new') }))}`;
   }
@@ -232,7 +227,6 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       ${state.team ? people() : ''}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
         ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
-        ${setting('Backdrop', 'The colour around the app, in light mode.', segments(skies, preferences.sky, 'sky', 'Backdrop'))}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'The landscape, and objects on projects.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}
