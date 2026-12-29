@@ -2,7 +2,10 @@
 <h1 align="center">Daymark</h1>
 <p align="center"><strong>A calendar, a design canvas, pages, and a library in one window. It opens on the one thing to do next.</strong></p>
 
-![Today: a floating dock of places and projects beside a screen set into a thick round bezel, a large green card that says "Write the first case study" with a laptop beside it, two more tasks under it, and the coming days on the right](public/assets/screens/today.webp)
+<p align="center"><a href="public/assets/film/daymark.mp4"><img src="docs/images/film.webp" width="880" alt="A sticky note that says Print the cover becomes a task, is carried to Friday on a calendar, and is ticked off on a second laptop"></a></p>
+<p align="center"><sub>Filmed from the app itself. <a href="public/assets/film/daymark.mp4">Watch it with sound</a>, 25 seconds.</sub></p>
+
+<p align="center"><a href="#try-it">Try it</a> · <a href="docs/guide/README.md">Walkthrough</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="docs/decisions/README.md">Decisions</a> · <a href="DEVLOG.md">Dev log</a> · <a href="docs/build/FILM.md">How the film was made</a></p>
 
 ## Why
 
@@ -11,6 +14,8 @@ People making something together keep the plan in a calendar, the drawings in a 
 Daymark is a collaborative software calendar that holds all four. A sticky note on a canvas becomes a task. A page shows the live canvas it talks about. Every screen is one fixed window: what you need is on it, and it does not scroll away.
 
 ## What it looks like
+
+![Today: a floating dock of places and projects beside a screen set into a thick round bezel, a large green card that says "Write the first case study" with a laptop beside it, two more tasks under it, and the coming days on the right](public/assets/screens/today.webp)
 
 | | |
 | --- | --- |
@@ -86,7 +91,7 @@ The desktop app has been tried on Windows 11, Ubuntu, Fedora, and Arch Linux. It
 | --- | --- | --- |
 | [Walkthrough](docs/guide/README.md) | [Architecture](docs/ARCHITECTURE.md) | [Direction](docs/product/DIRECTION.md) |
 | [Help](docs/guide/HELP.md) | [Contributing](CONTRIBUTING.md) | [Dev log](DEVLOG.md) |
-| [Questions](docs/guide/FAQ.md) | [Building a screen](.claude/skills/daymark-design/SKILL.md) | [Changelog](CHANGELOG.md) |
+| [Questions](docs/guide/FAQ.md) | [Building a screen](.claude/skills/daymark-design/SKILL.md) | [Changelog](CHANGELOG.md), and what the [versions](docs/VERSIONS.md) are called |
 
 The same documents are on the site at `/docs/`, and the design system at `/design/`.
 

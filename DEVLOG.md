@@ -304,3 +304,14 @@ The owner still found it horrendous, and described what they wanted: a rounded f
 - **The pointer is a picture given to the system**, so it is never late. Only the ring around it is ours, and it hides over writing, dialogs, and canvases.
 - **Found by tests.** The closed lower dock covered 340 × 88 px of every screen without being seen, and took the clicks there. It also made the page 39 px too tall.
 - **Found by trying it.** After a click the dock stayed open, because the link still had focus. It now stays open for the keyboard only.
+
+## 2026-12-29 · One card in twenty-five seconds
+
+The owner asked for what Tandem, another project of theirs, has: a film, a roadmap with dates, versions with names. They added a recording of someone's reaction to that film: good to look at, but "my eyes are darting around just trying to figure out where I'm supposed to go".
+
+- **So the film has one subject.** A card. It is bright, everything else is one flat colour, and the words stand on top of it. A test follows the subject through every frame.
+- **The test found two real faults.** A line about both laptops stayed after the news had crossed to the second. And a card you pick up in the app flew in from the corner of the window: the lean I had added to cards eased its position too. That was in the product, not the film.
+- **The other screens are blue in the wide shot, not true to life.** The first version showed them dimmed. It was grey, and the eye went to the calendar instead of the card.
+- **The pointer is drawn by the film.** Browsers leave it out of pictures, and this way it stays bright over what is dimmed.
+- **Tasks was a table.** The calendar's large date is what people remember from Daymark, so Tasks and Log now use it too. It also took the date out of every row.
+- **The narrated walkthrough left the product home.** It ran for minutes and showed screens that no longer exist. The written one stays.

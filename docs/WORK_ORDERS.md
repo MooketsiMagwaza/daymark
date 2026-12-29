@@ -29,7 +29,8 @@ Updated 2026-12-29 for 0.7.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-44** | Demo and actual version apart, with `setup.sh`, HTTPS, and daily copies | `feat/real-files` | Done |
 | **DM-45** | The plan for the engine, with measurements | `feat/real-files` | Done |
 | **DM-62** | A dock, a bezel, a drop, cards that lean, and a pointer of its own | `feat/bezel` | Done |
-| **DM-41** | Film again with the new screens | `feat/full-screen` | Next |
+| **DM-41** | A film of one card, from the app itself | `feat/film` | Done |
+| **DM-63** | Tasks and Log by the day, canvases in their project's colour | `feat/film` | Done |
 
 ## Next: these need the owner
 

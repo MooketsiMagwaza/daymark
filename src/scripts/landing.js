@@ -86,9 +86,9 @@ export function renderLanding(state, { brand, pathFor, projectHref, base }) {
         ${sample.projects.map(project => { const { completed, tasks } = projectStats(sample, project.id); return `<article class="band ${project.tone}"><div class="band-text"><h2>${safe(project.name)}</h2><p>${lines[project.id]}</p><div class="band-foot">${chip(`${completed} of ${tasks.length} tasks done`)}${textLink('Look inside', projectHref(project.id), `data-route="project" data-record="${project.id}"`)}</div></div>${picture(...objects[project.id])}</article>`; }).join('')}
       </section>
 
-      <section class="landing-film" id="film" aria-labelledby="film-title"><h2 class="landing-title" id="film-title">One shed,<br><em>start to finish.</em></h2>
-        <video controls preload="none" playsinline width="1280" height="800" poster="${base}assets/film/walkthrough.webp" aria-label="Narrated walkthrough of Daymark"><source src="${base}assets/film/walkthrough.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="${base}assets/film/walkthrough.vtt"></video>
-        <p>The real app, from the first idea to the last entry. The voice is synthetic. ${textLink('Read it instead', `${base}docs/walkthrough/`, '')}</p></section>
+      <section class="landing-film" id="film" aria-labelledby="film-title"><h2 class="landing-title" id="film-title">One card,<br><em>start to finish.</em></h2>
+        <video controls preload="none" playsinline width="1920" height="1080" poster="${base}assets/film/daymark.webp" aria-label="The Daymark film, 25 seconds"><source src="${base}assets/film/daymark.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="${base}assets/film/daymark.vtt"></video>
+        <p>Filmed from the app itself, with two people on one server. ${textLink('See each step', `${base}docs/walkthrough/`, '')}</p></section>
 
       <section class="landing-screens" id="screens"><h2 class="landing-title">Then sit down<br><em>and do the work.</em></h2>
         ${screens.map(([name, height, title, text]) => `<figure data-screen="${name}"><img src="${base}assets/screens/${name}.webp" width="1440" height="${height}" alt="${title}, in the Daymark app" loading="lazy"><figcaption><h3>${title}</h3><p>${text}</p></figcaption></figure>`).join('')}</section>

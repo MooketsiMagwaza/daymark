@@ -98,7 +98,7 @@ export const tour = [
   { route: 'canvas', target: '.studio-wall', title: 'Draw it', text: 'A canvas is for what is easier to draw than to write: a screen, a flow, a rough idea.', tryIt: 'Open one and drag something around.' },
   { route: 'project', view: 'board', target: '.board-frame', title: 'Lay it out', text: 'Put anything from the project on the board and draw lines between what belongs together.', tryIt: 'Drag a card, then drop it on a day at the side.', corner: 'top' },
   { route: 'timeline', target: '.calendar', title: 'Give it time', text: 'What you drop on a day lands here. Drag to move it, or select an empty hour to plan something new.', tryIt: 'Drag a task to another day, or open its menu to reschedule it.' },
-  { route: 'tasks', target: '#main .list', title: 'Work through it', text: 'Every task from every project. Tick one off and its project moves forward.', tryIt: 'Tick a task, then select “Undo”.' },
+  { route: 'tasks', target: '#main .day-groups', title: 'Work through it', text: 'Every task from every project. Tick one off and its project moves forward.', tryIt: 'Tick a task, then select “Undo”.' },
   { route: 'log', target: '#log-form', title: 'Write down what happened', text: 'A sentence now saves an hour in three months. Finished tasks are added for you.', tryIt: 'Write one line and select “Add”.' },
   { route: 'projects', target: '.project-deck', title: 'Finish it', text: 'When the work is over, choose “Finish project” from the ⋯ menu and write a closing line. Everything stays, and you can reopen it.', tryIt: '' },
 ];

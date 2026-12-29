@@ -96,6 +96,7 @@
 .queue .section-header { padding-right: var(--space-2); }
 .queue .section-header h2 { font-size: var(--text-2xl); font-weight: var(--weight-medium); }
 .queue .card-stack { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 2px 0; scrollbar-width: none; }
+.card.drag-preview { transition: none; } /* it is held, so it is where the hand is */
 .drag-preview { position: fixed; z-index: var(--z-drag); top: 0; left: 0; pointer-events: none; rotate: 2deg; box-shadow: var(--shadow-3); }
 .drag-target { position: absolute; z-index: var(--z-raised); inset-inline: var(--space-0); border: 1px dashed var(--focus); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--focus) 16%, transparent); pointer-events: none; }
 .is-dragging, .is-dragging * { cursor: grabbing !important; user-select: none; }

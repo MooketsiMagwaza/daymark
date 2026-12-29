@@ -96,6 +96,20 @@ const checks = [
     for (const [route, took] of Object.entries(best)) assert.ok(took < 100, `${route} took ${took.toFixed(0)} ms`);
     assert.equal(await page.locator('.skeleton').count(), 0);
   }],
+  ['a card that is picked up is in the hand from the first moment', '/timeline/', async page => {
+    const grip = page.locator('.event .drag-handle').first();
+    await grip.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await grip.boundingBox();
+    const [left, top] = [x + width / 2, y + height / 2];
+    await page.mouse.move(left, top);
+    await page.mouse.down();
+    await page.mouse.move(left + 12, top + 6);
+    await page.waitForSelector('.drag-preview');
+    const far = await page.evaluate(([x, y]) => { const box = document.querySelector('.drag-preview').getBoundingClientRect(); return Math.max(box.left - x, x - box.right, box.top - y, y - box.bottom); }, [left + 12, top + 6]);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    assert.ok(far < 24, `it is ${Math.round(far)} px from the pointer`);
+  }],
   ['the sidebar element survives navigation', '/dashboard/', async page => {
     await page.evaluate(() => { document.querySelector('#sidebar').marker = 1; });
     await page.click('.sidebar [data-route="tasks"]');
@@ -418,7 +432,7 @@ const checks = [
     const files = await film.evaluate(video => [video.poster, video.querySelector('source').src, video.querySelector('track').src]);
     for (const file of files) assert.equal((await page.request.get(file)).status(), 200, file);
     const times = [...(await (await page.request.get(files[2])).text()).matchAll(/(\d+):(\d+):([\d.]+) --> (\d+):(\d+):([\d.]+)/g)].map(cue => [cue[1] * 3600 + cue[2] * 60 + +cue[3], cue[4] * 3600 + cue[5] * 60 + +cue[6]]);
-    assert.ok(times.length > 40);
+    assert.ok(times.length >= 8 && times.at(-1)[1] <= await film.evaluate(video => new Promise(done => { if (video.duration) done(video.duration); video.onloadedmetadata = () => done(video.duration); video.preload = 'metadata'; })), 'captions run past the film');
     times.forEach(([from, to], index) => assert.ok(from < to && (!index || from >= times[index - 1][1]), `caption ${index + 1} overlaps`));
   }],
   ['on a phone, each step’s words sit under its picture', '/', async page => {

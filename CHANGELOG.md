@@ -1,8 +1,15 @@
 # Changelog
 
-## 0.7.0 · 2026-12-29
+## 0.7.0 Gong · 2026-12-29
 
 A frame of its own, and three new places to work.
+
+- **A film.** One card, from an idea to done, in twenty-five seconds. It is filmed from the real app with two people on one server, and only one thing is lit at a time. [How it was made](docs/build/FILM.md). It replaces the narrated walkthrough on the product home.
+- **Tasks and Log read by the day.** A large date stands beside what is on it, as in the calendar, and today has its own ground.
+- **Canvases show their project's colour**, and are larger. The library and the lists reach the bottom of the screen and fade out there.
+- **A page that is not there** is drawn like every other screen.
+- **A [roadmap](ROADMAP.md) with dates, [names for versions](docs/VERSIONS.md), and [decisions](docs/decisions/README.md)** with what each one costs.
+- Fixed: a card you picked up flew in from the corner of the window instead of following the hand.
 
 - **A screen set into a bezel.** The app is one soft slab, and the screen is sunk into it behind a thick round edge, as on a phone. It fills the window.
 - **A floating dock.** At rest it shows symbols. Point at it and it glides open over the screen: New task, Search, every place by name, every project with its picture, and you. A button in it, or Ctrl+\, keeps it open. On a phone it is a drawer.

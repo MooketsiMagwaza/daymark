@@ -93,6 +93,8 @@ h1.greeting { font-size: var(--text-greeting); line-height: var(--leading-tight)
 .pages { flex: 1; display: grid; grid-template: minmax(0, 1fr) / var(--library-side) minmax(0, 1fr); min-height: 0; overflow: hidden; }
 .pages-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 .pages-list > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-5) var(--space-4) var(--space-3); }
+.pages-list h1 { white-space: nowrap; }
+@container workspace (max-width: 1140px) { .pages-list > header { padding-inline: var(--space-3); } .pages-list h1 { font-size: var(--text-xl); } }
 .pages-scroll { flex: 1; min-height: 0; padding: 0 var(--space-3) var(--space-4); overflow: hidden auto; scrollbar-width: thin; }
 .pages-list h2 { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-sm); margin-top: var(--space-3); padding-left: var(--space-2); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .pages-list h2 > span:nth-child(2) { flex: 1; }
@@ -200,7 +202,8 @@ h1.greeting { font-size: var(--text-greeting); line-height: var(--leading-tight)
 .shelf-bar { flex: none; display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
 .shelf-bar .crumbs { flex: 1; font-size: var(--text-lg); }
 .shelf-find { width: 200px; }
-.shelf-scroll { flex: 1; min-height: 0; padding: var(--space-1) var(--space-1) var(--space-4); overflow: hidden auto; scrollbar-width: thin; }
+.shelf-scroll { flex: 1; min-height: 0; padding: var(--space-1) var(--space-1) var(--space-8); overflow: hidden auto; scrollbar-width: thin; mask-image: linear-gradient(to top, transparent, var(--text) var(--space-8)); }
+@media not (max-width: 860px) { .screen > .shelf, .content > .shelf { margin-bottom: calc(-1 * var(--gutter)); } }
 .shelf-scroll .section-header { margin-top: var(--space-6); }
 .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--space-4); }
 .doc-tile .card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -296,12 +299,9 @@ h1.greeting { font-size: var(--text-greeting); line-height: var(--leading-tight)
 .letter { max-width: var(--measure); white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Log */
-.composer { display: flex; max-width: 720px; align-items: flex-end; gap: var(--space-2); margin-bottom: var(--space-4); }
+.composer { display: flex; align-items: flex-end; gap: var(--space-2); margin-bottom: var(--space-4); }
 .composer textarea { flex: 1; min-width: 0; min-height: var(--control-md); max-height: 40dvh; field-sizing: content; resize: none; }
 .composer .input { width: auto; }
-.log { display: grid; gap: var(--space-6); max-width: 720px; }
-.log-day { display: grid; gap: var(--space-1); }
-.log-day h2 { margin-bottom: var(--space-1); font-size: var(--text-md); }
 .log-entry { display: flex; gap: var(--space-3); padding: var(--space-2); border-radius: var(--radius-sm); }
 .log-entry > div { flex: 1; min-width: 0; }
 .log-entry p { white-space: pre-line; overflow-wrap: anywhere; }
@@ -357,3 +357,8 @@ h1.greeting { font-size: var(--text-greeting); line-height: var(--leading-tight)
   .setting:has(.segments) { flex-wrap: wrap; }
   .row-trail .chip { display: none; }
 }
+
+/* Not found: the same slab and screen as everywhere, with nothing on it but a way back. */
+.lost { display: grid; min-height: 100dvh; padding: var(--slab-gap); background: var(--slab); }
+.lost > main { display: grid; place-content: center; border: var(--bezel-width) solid var(--bezel); border-radius: var(--radius-bezel); background: var(--bg); box-shadow: var(--shadow-rim); }
+.lost strong { display: block; font-size: var(--text-giant); font-weight: var(--weight-medium); line-height: 1; letter-spacing: var(--track-heading); text-align: center; color: var(--faint); }

@@ -2,6 +2,12 @@
 
 Reads {"out": folder, "lines": {name: [sentence, ...]}} and writes one .wav for each name.
 Prints {name: [[start, end, sentence], ...]} in seconds, for the captions.
+
+Set it up once. It needs uv and about 700 MB:
+  mkdir -p ~/.cache/daymark-voice && cd ~/.cache/daymark-voice
+  uv venv --python 3.12 venv && uv pip install --python venv/bin/python kokoro-onnx soundfile
+  curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+  curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 """
 import json
 import os

@@ -132,13 +132,13 @@ export function slip(db, { task, event }) {
   });
 }
 
-export function taskRow(db, task, { check = false, scope = 'row', project = true } = {}) {
+export function taskRow(db, task, { check = false, scope = 'row', project = true, day = true } = {}) {
   const { icon: glyph, tone } = types[task.type];
   return row({
     title: safe(task.title), attrs: `data-task="${safe(task.id)}"`, caption: `${safe(taskKey(db, task))}${project ? ` · ${safe(projectOf(db, task.project)?.name || '')}` : ''}`,
     lead: emblem(glyph, { size: 'sm', tone }),
     before: check ? checkControl(`Mark ${task.title} ${task.status === 'done' ? 'open' : 'complete'}`, task.status === 'done', `data-action="status" data-id="${safe(task.id)}"`) : '',
-    trail: `${facesOf(db, task)}${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? highPriority : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${time(task)}</span>`,
+    trail: `${facesOf(db, task)}${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? highPriority : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${day || !task.date ? time(task) : `<time datetime="${safe(task.date)}T${safe(task.time)}">${timeSpan(task)}</time>`}</span>`,
     context: `id="${scope}-${safe(task.id)}" ${context('task', task.id)}`, after: check ? more('task', task.id, task.title) : '',
   });
 }

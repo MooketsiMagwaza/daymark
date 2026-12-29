@@ -1,10 +1,10 @@
 // Films tests/journey.mjs at a readable pace with a voice, and takes the pictures in docs/guide/.
 // Needs `npm run build`, Chromium, ffmpeg, and the voice from docs/build/FILM.md. Without the voice the film is silent.
-// demo/daymark-walkthrough.mp4 is the full size. public/assets/film/ gets the smaller one for the product home, with captions.
+// demo/daymark-walkthrough.mp4 is the full size. docs/guide/images/ gets the walkthrough's pictures.
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import playwright from 'playwright-core';
 import { journey } from '../tests/journey.mjs';
@@ -158,14 +158,9 @@ const voices = spoken.flatMap(([name]) => ['-i', `demo/voice/${name}.wav`]);
 const mix = spoken.length ? ['-filter_complex', `${spoken.map(([, time], index) => `[${index + 1}:a]adelay=${Math.max(0, Math.round((time - first) * 1000))}:all=1[a${index}]`).join(';')};${spoken.map((entry, index) => `[a${index}]`).join('')}amix=inputs=${spoken.length}:normalize=0,loudnorm=I=-17:TP=-1.5,aresample=48000[voice]`, '-map', '0:v', '-map', '[voice]', '-c:a', 'aac', '-b:a', '128k'] : [];
 run('-f', 'concat', '-safe', '0', '-i', 'demo/frames.txt', ...voices, ...mix, '-vf', `scale=${size.width}:${size.height},fps=30,format=yuv420p`, '-c:v', 'libx264', '-crf', '21', '-preset', 'veryfast', '-movflags', '+faststart', 'demo/daymark-walkthrough.mp4');
 for (const name of ['start-your-own', 'start', 'gather', 'plan', 'see-how-it-connects', 'finish', 'arrange', 'think-it-through']) run('-i', `demo/${name}.png`, '-vf', 'scale=1080:-1', '-quality', '82', `docs/guide/images/${name}.webp`);
-// The product home gets a smaller film, a picture to show before it plays, and captions.
 if (spoken.length) {
-  await mkdir('public/assets/film', { recursive: true });
-  run('-i', 'demo/daymark-walkthrough.mp4', '-vf', 'scale=1280:800,fps=24', '-c:v', 'libx264', '-profile:v', 'high', '-crf', '29', '-preset', 'slow', '-c:a', 'aac', '-ac', '1', '-b:a', '64k', '-movflags', '+faststart', 'public/assets/film/walkthrough.mp4');
-  run('-i', 'demo/think-it-through.png', '-vf', 'scale=1280:800', '-quality', '84', 'public/assets/film/walkthrough.webp');
   const stamp = seconds => new Date(Math.max(0, seconds) * 1000).toISOString().slice(11, 23);
-  await writeFile('public/assets/film/walkthrough.vtt', `WEBVTT\n\n${spoken.flatMap(([name, time]) => speech[name].map(([from, to, line]) => `${stamp(time - first + from)} --> ${stamp(time - first + to)}\n${line}\n`)).join('\n')}`);
-  await copyFile('public/assets/film/walkthrough.vtt', 'demo/daymark-walkthrough.vtt');
+  await writeFile('demo/daymark-walkthrough.vtt', `WEBVTT\n\n${spoken.flatMap(([name, time]) => speech[name].map(([from, to, line]) => `${stamp(time - first + from)} --> ${stamp(time - first + to)}\n${line}\n`)).join('\n')}`);
 }
 await rm('demo/voice', { recursive: true });
 await rm('demo/frames', { recursive: true });

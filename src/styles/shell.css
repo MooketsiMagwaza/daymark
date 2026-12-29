@@ -134,7 +134,7 @@
   .workspace, .content { min-height: 0; }
   .content { overflow: hidden; }
   .page-header, .project-bar, .content > :is(.banner, .toolbar) { flex: none; }
-  .screen-scroll { margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--gutter)); padding: 0 var(--gutter) var(--gutter); overflow: hidden auto; scrollbar-width: thin; scrollbar-gutter: stable; }
+  .screen-scroll { margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--gutter)); padding: 0 var(--gutter) var(--gutter); overflow: hidden auto; scrollbar-width: thin; scrollbar-gutter: stable; mask-image: linear-gradient(to top, transparent, var(--text) var(--space-8)); }
   .shell:is([data-view="board"], [data-view="mindmap"]) :is(.board-layout, .mind-frame) { min-height: 0; }
 }
 /* Teammates who have it open now. */

@@ -11,7 +11,7 @@ import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
 import { formatDuration, formatSize } from './parse.js';
 import { formatted, plain } from './markdown.js';
-import { avatar, banner, button, card, chip, empty, emblem, faces, field, figure, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, shares, textLink, toggle, toolbar, toolDock } from './ui.js';
+import { dayGroup, avatar, banner, button, card, chip, empty, emblem, faces, field, figure, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, shares, textLink, toggle, toolbar, toolDock } from './ui.js';
 
 const longDay = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
@@ -133,17 +133,30 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       return empty(title, copy, button('Show all tasks', { attrs: 'data-action="clear-filters"' }));
     }
     if (!tasks.length) return empty('No tasks yet', 'A task is a piece of work you can finish in one sitting.', create, 'task', { steps: ['Give it a title. A date is optional.', 'Give it a day when you know when.', 'Tick its box when it is done.'], topic: 'tasks' });
-    return state.taskMode === 'list' ? `<section class="list" aria-label="Tasks">${tasks.map(task => taskRow(state.db, task, { check: true, project })).join('')}</section>` : `<section class="card-grid" aria-label="Tasks">${tasks.map(task => taskCard(state.db, task, 'board')).join('')}</section>`;
+    return state.taskMode === 'list' ? `<section class="day-groups" aria-label="Tasks">${taskDays(tasks, project)}</section>` : `<section class="card-grid" aria-label="Tasks">${tasks.map(task => taskCard(state.db, task, 'board')).join('')}</section>`;
   }
+  // The list reads like the calendar turned on its side: a large date, then what is on it. Work without a day comes after, and finished work last.
+  function taskDays(tasks, project) {
+    const groups = new Map();
+    for (const task of tasks) { const key = task.status === 'done' ? 'done' : task.date || 'none'; groups.set(key, [...(groups.get(key) || []), task]); }
+    const late = groups.delete('none') ? tasks.filter(task => task.status !== 'done' && !task.date) : [];
+    if (late.length) { const done = groups.get('done'); groups.delete('done'); groups.set('none', late); if (done) groups.set('done', done); }
+    return [...groups].map(([key, list]) => {
+      const body = list.map(task => taskRow(state.db, task, { check: true, project, day: key === 'done' })).join('');
+      if (key === 'done') return dayGroup({ figure: list.length, label: 'done', name: 'Done', body });
+      if (key === 'none') return dayGroup({ figure: list.length, label: 'no day', name: 'No date', body });
+      return dayHead(key, body);
+    }).join('');
+  }
+  const dayHead = (date, body, attrs = '') => dayGroup({ figure: Number(date.slice(-2)), label: date === today ? 'Today' : friendlyDate(date, weekday), name: date === today ? 'Today' : friendlyDate(date, longDay), now: date === today, body, attrs });
   const taskTools = extra => toolbar(`${segments([['all', 'All'], ['open', 'Open'], ['done', 'Done']], state.filter, 'filter', 'Task status')}${extra}`, segments([['list', 'List'], ['cards', 'Cards']], state.taskMode, 'task-mode', 'Task layout'));
 
 
   function logEntries(entries, { project = true } = {}) {
     const days = new Map();
     for (const entry of [...entries].sort((left, right) => right.at.localeCompare(left.at))) { const day = localDay(entry.at); days.set(day, [...(days.get(day) || []), entry]); }
-    return [...days].map(([day, list]) => `<section class="log-day" id="log-${day}"><h2>${day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : friendlyDate(day, longDay)}</h2>
-      ${list.map(entry => `<article class="log-entry" id="entry-${safe(entry.id)}" data-kind="${entry.kind}" ${entry.kind === 'note' ? `data-context="entry" data-id="${safe(entry.id)}"` : ''}>${entry.kind === 'note' ? emblem('log', { size: 'sm' }) : `<span class="log-mark">${icon('check', 14)}</span>`}
-        <div><p>${safe(entry.text)}</p><small>${clock.format(new Date(entry.at))}${project ? ` · ${safe(projectOf(state.db, entry.project)?.name || '')}` : ''}${find(state.db, 'people', entry.by) ? ` · ${safe(find(state.db, 'people', entry.by).name)}` : ''}</small></div>${entry.kind === 'note' ? more('entry', entry.id, 'log entry') : ''}</article>`).join('')}</section>`).join('');
+    return [...days].map(([day, list]) => dayHead(day, `${list.map(entry => `<article class="log-entry" id="entry-${safe(entry.id)}" data-kind="${entry.kind}" ${entry.kind === 'note' ? `data-context="entry" data-id="${safe(entry.id)}"` : ''}>${entry.kind === 'note' ? emblem('log', { size: 'sm' }) : `<span class="log-mark">${icon('check', 14)}</span>`}
+        <div><p>${safe(entry.text)}</p><small>${clock.format(new Date(entry.at))}${project ? ` · ${safe(projectOf(state.db, entry.project)?.name || '')}` : ''}${find(state.db, 'people', entry.by) ? ` · ${safe(find(state.db, 'people', entry.by).name)}` : ''}</small></div>${entry.kind === 'note' ? more('entry', entry.id, 'log entry') : ''}</article>`).join('')}`, `id="log-${day}"`)).join('');
   }
   function logView(entries, options, target) {
     const { db } = state;
@@ -153,7 +166,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     return `<form id="log-form" class="composer" data-id="${safe(target || '')}"><textarea class="input" id="log-text-${safe(target || 'all')}" name="text" rows="1" maxlength="2000" aria-label="Write in the log" placeholder="What happened? What did you decide?">${safe(draft.text || '')}</textarea>
         ${target ? '' : `<label><span class="sr-only">Project</span>${select('project', activeProjects(db).map(project => [project.id, project.name]), draft.project || state.project, { id: 'log-project' })}</label>`}${button('Add', { variant: 'primary', type: 'submit' })}</form>
       ${toolbar(segments([['all', 'All'], ['note', 'Your entries'], ['change', 'Changes']], state.logKind, 'log-kind', 'Log entries'))}
-      ${shown.length ? `<div class="log">${logEntries(shown, options)}</div>` : empty(...{ note: ['No entries of yours yet', 'Write one above: what you did, or what you decided and why.'], change: ['No changes yet', 'Finished tasks and added files appear here by themselves.'], all: ['Nothing here yet', 'Write one sentence above when something happens. Finished tasks appear by themselves.'] }[state.logKind], '', 'log', { topic: 'log' })}`;
+      ${shown.length ? `<div class="day-groups">${logEntries(shown, options)}</div>` : empty(...{ note: ['No entries of yours yet', 'Write one above: what you did, or what you decided and why.'], change: ['No changes yet', 'Finished tasks and added files appear here by themselves.'], all: ['Nothing here yet', 'Write one sentence above when something happens. Finished tasks appear by themselves.'] }[state.logKind], '', 'log', { topic: 'log' })}`;
   }
 
   function project() {

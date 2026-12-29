@@ -149,7 +149,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await click('.guide >> text=Open the log');
   await type('#log-form textarea', 'The corner is 12 cm shorter than I thought. The door moves to the long side.');
   await click('#log-form [type="submit"]');
-  assert.match(await text('.log'), /12 cm shorter/);
+  assert.match(await text('.day-groups'), /12 cm shorter/);
   await go('dashboard');
   assert.equal(await page.locator('.guide').count(), 0, 'the first steps leave when they are done');
 
@@ -167,7 +167,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await type('#dialog [name="closing"]', 'It stands, it is dry, and the barrow fits.');
   await click('#dialog [type="submit"]');
   assert.match(await text('.banner'), /Finished/);
-  assert.match(await text('.log'), /barrow fits[\s\S]*Finished the project|Finished the project[\s\S]*barrow fits/);
+  assert.match(await text('.day-groups'), /barrow fits[\s\S]*Finished the project|Finished the project[\s\S]*barrow fits/);
   await go('projects');
   assert.match(await text('#main'), /Finished [A-Z]/);
   assert.equal(await page.locator('.sidebar .rail-project').count(), 0);

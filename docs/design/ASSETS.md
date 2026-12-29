@@ -11,7 +11,7 @@ All paths are inside `public/assets/`.
 | `daylight-hills.webp` | Today |
 | `hills.webp` | The same landscape without its sky, for the product home |
 | `hills-dusk.webp`, `hills-night.webp` | The same hills at sunset and at night, for the end of the product home |
-| `film/` | The narrated walkthrough, its first picture, and captions. Made by `npm run demo`, see [the film](../build/FILM.md) |
+| `film/` | The film, its first picture, and its words as captions. Made in `video/`, see [the film](../build/FILM.md). Its sounds are public-domain recordings, listed in [`video/foley/`](../../video/foley/README.md) |
 | `toolbox.webp` | The build docs home |
 | `project-*.webp` | Project card objects, also on the product home |
 | `screens/*.webp` | Photographs of the app with its sample projects. `npm run build && npm run shots` makes them again |

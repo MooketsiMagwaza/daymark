@@ -254,3 +254,6 @@ export function skeleton(shape = 'text', count = 1) {
 export function skeletonList(count = 5) {
   return `<div class="list" role="status" aria-label="Loading">${`<div class="row"><div class="row-main"><span class="row-lead">${skeleton('avatar')}</span><span class="row-text">${skeleton('text')}${skeleton('caption')}</span></div></div>`.repeat(count)}</div>`;
 }
+
+/* A day and what is on it. The number is as large as in the calendar, so a list can be read by its dates. `body` is rows or entries. */
+export const dayGroup = ({ figure, label, name, body, now = false, attrs = '' }) => `<section class="day-group ${now ? 'is-today' : ''}" ${attrs}><h2><span class="sr-only">${name}</span><strong aria-hidden="true">${figure}</strong><span aria-hidden="true">${label}</span></h2><div class="day-group-body list list-plain">${body}</div></section>`;
