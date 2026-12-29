@@ -32,7 +32,9 @@ For the desktop app, also install [Rust and the Tauri system packages](https://v
 
 - Linked files are never moved, renamed, or deleted.
 - The app writes only inside the chosen folder, and keeps a copy of anything it replaces or removes.
-- Nothing is sent anywhere. The one use of the network is reading a calendar address someone entered.
+- Nothing is sent anywhere except a team's own server. The desktop app uses the network only to read a calendar address someone entered.
+- The server has no packages.
+- Changes are sent as the fields that differ, so nobody overwrites a teammate.
 - A folder written by an older version still opens.
 
 ## Licence

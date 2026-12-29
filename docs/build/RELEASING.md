@@ -18,7 +18,7 @@ They end up in `src-tauri/target/box/`. The Linux packages are built on Ubuntu 2
 
 ## On GitHub
 
-Pushing a tag such as `v0.6.0` builds all three systems and attaches the installers to a draft release. Nothing is public until someone publishes the draft. This has never run, because the project has no public repository yet.
+Pushing a tag such as `v0.6.0` builds the installers for all three systems and attaches them to a draft release, and puts the team server's container in the repository's packages. The draft is public only when someone publishes it.
 
 ## The website
 

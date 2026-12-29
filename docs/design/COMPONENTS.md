@@ -38,7 +38,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `empty` | icon, action, up to three steps, help topic | Nothing here yet, no match, error, 404. A place with nothing in it gets steps and a topic; no match only gets a way back | |
 | `banner` | icon, tone, actions | Something true of the whole screen, with what to do about it | |
 | `disclosure` | open | A question or help topic that opens in place | |
-| `renderTour`, `renderFirstSteps` (`help.js`) | | The tour, and the first steps on Overview. One of each exists | Any other onboarding |
+| `renderTour`, `renderFirstSteps` (`help.js`) | | The tour, and the first steps on Today. One of each exists | Any other onboarding |
 | `skeleton`, `skeletonList` | text, block, row count | Real waits only | A full-screen fake loader |
 | `kbd`, `textLink`, `icon` | | Shortcut, inline navigation, symbol | |
 
@@ -60,7 +60,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | Screen | Parts |
 | --- | --- |
 | Product home | `card` paper/md, `taskCard` agenda, `projectCard`, `row`, `button` |
-| Overview | `taskCard` agenda, `card` tone and glass, `row`, `segments` |
+| Today | `taskCard` agenda, `card` tone and glass, `row`, `segments` |
 | Projects | `projectCard` |
 | Tasks | `taskRow` or `taskCard` board, `segments`, `select` |
 | Project | `pageHeader` parts, `segments`, then one of Tasks, Files, Board, Notes, Log |

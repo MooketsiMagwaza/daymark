@@ -218,7 +218,7 @@
 }
 /* Paper: where content is written or scheduled. */
 .on-paper { --bg: #fbfaf8; --panel: #fffefb; --sidebar: #f7f5f2; --raised: #f5f2ef; --hover: #eeeae8; --line: #e6e1e1; color: var(--text); background: var(--bg); }
-/* Daylight: the sky and hills behind Overview and the product home. */
+/* Daylight: the sky and hills behind Today and the product home. */
 .on-daylight {
   --bg: #c0e5f9; --panel: #f8fcff; --sidebar: #f8fbfe; --raised: #ecf8fd; --hover: #ddecf5; --line: #8fbbd083;
   --text: #101a20; --muted: #385465; --quiet: #3d5a6b; --link: #284d65; --focus: #174f70;

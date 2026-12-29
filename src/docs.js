@@ -3,7 +3,8 @@ import { posix } from 'node:path';
 import { getCollection } from 'astro:content';
 import { docsPages } from './docs-nav.js';
 
-const pictures = import.meta.glob('../docs/guide/images/*.webp', { query: '?url', import: 'default', eager: true });
+const pictures = import.meta.glob(['../docs/guide/images/*.webp', '../docs/images/*.svg'], { query: '?url&no-inline', import: 'default', eager: true });
+const drawings = import.meta.glob('../docs/images/*.svg', { query: '?raw', import: 'default', eager: true });
 const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(?:39|x27);/g, '’').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 // Links between documents become links between pages. A file that has no page here is shown as its name.
@@ -15,11 +16,12 @@ function link(html, file, base) {
       return page ? `<a href="${base}docs/${page.slug}/${hash}">${label}</a>` : target === 'docs/README.md' ? `<a href="${base}docs/">${label}</a>` : `<span title="${target}">${label}</span>`;
     })
     .replace(/<img [^>]*>/g, image => {
-      const name = image.match(/images\/([\w-]+\.webp)/)?.[1];
+      const name = image.match(/images\/([\w-]+\.(?:webp|svg))/)?.[1];
       const alt = image.match(/alt=(?:"([^"]*)"|&quot;(.*?)&quot;)/)?.[1] ?? image.match(/alt(?:&quot;|"):(?:&quot;|")(.*?)(?:&quot;|")/)?.[1] ?? '';
       const source = Object.entries(pictures).find(([path]) => path.endsWith(`/${name}`))?.[1];
       if (!source) throw new Error(`${file}: no picture for ${image}`);
-      return `<img src="${source}" alt="${alt}" width="1080" height="675" loading="lazy">`;
+      const height = Object.entries(drawings).find(([path]) => path.endsWith(`/${name}`))?.[1].match(/height="(\d+)"/)[1] || 675;
+      return `<img src="${source}" alt="${alt}" width="1080" height="${height}" loading="lazy">`;
     })
     .replace(/<table>/g, '<div class="docs-table"><table class="table">').replace(/<\/table>/g, '</table></div>');
 }

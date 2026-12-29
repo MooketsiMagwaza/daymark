@@ -18,7 +18,7 @@ const chapters = [
   ['Bring it in.', 'Link the files, pages, and notes you already have. The originals stay exactly where they are.'],
   ['Connect it.', 'Lay everything on a board. Draw a line between the things that belong together.'],
   ['Give it a day.', 'Drop the task on Wednesday. It has a time now, and it is on your timeline.'],
-  ['Finish it.', 'Tick it off. The project moves forward, and the log remembers why.'],
+  ['Finish it.', 'Tick it off. Everyone sees it move, and the log remembers why.'],
 ];
 
 const lines = {
@@ -28,7 +28,8 @@ const lines = {
 };
 
 const screens = [
-  ['timeline', 900, 'Your week, with room to breathe', 'Drag a task to move it. Late work, progress, and planned hours are counted for you, and every number opens what is behind it.'],
+  ['today', 900, 'It opens on one thing', 'What to do next, and the place to do it. Below it: the rest of the day, what needs someone, and who is on what.'],
+  ['timeline', 900, 'A week of things you recognise', 'A call shows its people, a design its picture, a task its steps. Drag one to move it, and your team sees it move.'],
   ['board', 900, 'A board for each project', 'You arrange it. Tasks, notes, files, and loose thoughts, with lines between them.'],
   ['mindmap', 900, 'Ideas that arrange themselves', 'Type what comes to mind. Turn the branches worth keeping into tasks.'],
 ];
@@ -39,7 +40,7 @@ const files = [
 ];
 
 const without = [
-  ['account', 'Open it and start.'], ['server', 'It runs on your computer.'], ['tracking', 'Nothing you write is sent anywhere.'],
+  ['account to try it', 'The demo stays in your browser.'], ['company in between', 'Your team runs its own server.'], ['tracking', 'Nobody counts what you do.'],
   ['AI', 'It does not read, sort, or write for you.'], ['reminders', 'Late work is listed, quietly.'],
 ];
 
@@ -55,11 +56,11 @@ export function renderLanding(state, { brand, pathFor, projectHref, base }) {
   const piece = (name, label, options) => `<div class="piece" data-piece="${name}"><span class="piece-from">${label}</span>${card({ size: 'sm', surface: 'paper', ...options })}</div>`;
 
   return `<div class="landing on-daylight" data-landing>
-    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#film">Film</a><a class="nav-link" href="#screens">Screens</a><a class="nav-link" href="#files">Your files</a><a class="nav-link" href="#questions">Questions</a></nav><time class="landing-clock" aria-hidden="true">6:40 AM</time>${enter('md')}</header>
+    <header class="landing-header">${brand()}<nav aria-label="Product"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#film">Film</a><a class="nav-link" href="#screens">Screens</a><a class="nav-link" href="#files">Your files</a><a class="nav-link" href="#questions">Questions</a></nav>${state.served ? `<a class="nav-link landing-signin" href="${pathFor('signin')}">Sign in</a>` : ''}<time class="landing-clock" aria-hidden="true">6:40 AM</time>${enter('md')}</header>
     <main id="main" tabindex="-1">
       <section class="landing-hero" data-progress>
         <h1 tabindex="-1"><span>Give work a</span> <em>place to land.</em></h1>
-        <div class="landing-intro"><p>A home for the things you make after work. Files, notes, a board, and a plan for each project, on your own computer.</p><div class="landing-actions">${enter()}${tour}</div></div>
+        <div class="landing-intro"><p>A home for the things you make together. Open it, and it shows the one thing to do next.</p><div class="landing-actions">${enter()}${tour}</div></div>
         <div class="landing-field" aria-hidden="true"><i class="landing-sun"></i>${['zine', 'portfolio', 'timer'].map(id => `<div class="landing-object" data-object="${id}">${object(id)}</div>`).join('')}</div>
       </section>
 
@@ -89,7 +90,7 @@ export function renderLanding(state, { brand, pathFor, projectHref, base }) {
       <section class="landing-screens" id="screens"><h2 class="landing-title">Then sit down<br><em>and do the work.</em></h2>
         ${screens.map(([name, height, title, text]) => `<figure data-screen="${name}"><img src="${base}assets/screens/${name}.webp" width="1440" height="${height}" alt="${title}, in the Daymark app" loading="lazy"><figcaption><h3>${title}</h3><p>${text}</p></figcaption></figure>`).join('')}</section>
 
-      <section class="landing-files on-paper" id="files"><div><h2 class="landing-title">Your files<br><em>stay yours.</em></h2><p>The desktop app writes ordinary files in a folder you choose. Read them without Daymark. Copy the folder and you have a backup. What you link is never moved, renamed, or deleted.</p></div>
+      <section class="landing-files on-paper" id="files"><div><h2 class="landing-title">Your files<br><em>stay yours.</em></h2><p>The desktop app writes ordinary files in a folder you choose. Read them without Daymark. Copy the folder and you have a backup. A team keeps everything in one file on its own server. What you link is never moved, renamed, or deleted.</p></div>
         <ul class="file-tree" aria-label="What Daymark keeps in your folder">${files.map(([name, note, level]) => `<li style="--level:${level}">${icon(name.endsWith('/') ? 'folder' : 'file', 20)}<code>${name}</code>${note ? `<span>${note}</span>` : ''}</li>`).join('')}</ul></section>
 
       <section class="landing-without" aria-label="What Daymark leaves out"><ul>${without.map(([thing, note]) => `<li><strong>No ${thing}</strong><span>${note}</span></li>`).join('')}</ul></section>
@@ -98,7 +99,7 @@ export function renderLanding(state, { brand, pathFor, projectHref, base }) {
         <section class="landing-questions" id="questions"><div><h2 class="landing-title">Before<br><em>you start.</em></h2>${textLink('All questions and guides', pathFor('help'), 'data-route="help"')}</div>${renderQuestions(front)}</section>
         <section class="landing-close" data-progress><h2>Good night.<br><em>It will be here in the morning.</em></h2><div class="landing-actions">${button('Open the demo', { variant: 'primary', size: 'lg', trailing: 'right', href: pathFor('dashboard'), attrs: toDemo })}${tour}</div>
           <div class="landing-field" aria-hidden="true"><i class="landing-moon"></i>${['zine', 'portfolio', 'timer'].map(id => `<div class="landing-object" data-object="${id}">${picture(...objects[id])}</div>`).join('')}</div></section>
-        <footer class="landing-footer"><p>Daymark is free and open source. Made for one person at a time.</p>
+        <footer class="landing-footer"><p>Daymark is a portfolio project. Free and open source.</p>
           <nav aria-label="Product pages"><strong>Use it</strong><a href="${pathFor('dashboard')}" ${toDemo}>Demo</a><a href="${pathFor('help')}" data-route="help">Help</a><a href="${pathFor('help')}#questions" data-route="help">Questions</a></nav>
           <nav aria-label="How it is built"><strong>See how it is built</strong><a href="${base}docs/">Build docs</a><a href="${base}design/">Design system</a><a href="${base}docs/changelog/">Changelog</a></nav></footer>
       </div>

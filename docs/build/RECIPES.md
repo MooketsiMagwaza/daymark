@@ -23,7 +23,7 @@ The usual changes, and every place each one touches. Follow [the design skill](.
 
 ## Add a screen
 
-1. Name the route in `src/scripts/core.js`: `routeLabels`, and `mainNav` if it belongs in the sidebar.
+1. Name the route in `src/scripts/core.js`: `routeLabels`, and `mainNav` if it belongs in the bar of places.
 2. Add the address to `getStaticPaths()` in `src/pages/[...page].astro`.
 3. Draw it in `src/scripts/screens.js`, starting with `pageHeader()`.
 4. Write its empty state with `empty()`: what belongs there, how to begin, and a help topic.

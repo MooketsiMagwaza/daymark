@@ -2,6 +2,8 @@
 
 Astro builds static HTML. The same functions render that HTML and every later update in the page. There is no framework. The same build runs three ways: as a demo that saves in the browser, on a [team server](build/SERVER.md) in Node, and in a desktop app with a short list of commands written in Rust.
 
+![One interface, three ways to save](images/system.svg)
+
 ## Code map
 
 | File in `src/scripts/` | Owns |
@@ -38,6 +40,8 @@ The build docs at `/docs/` are the project's own Markdown. `src/docs-nav.js` lis
 `src-tauri/src/main.rs` lists the commands; `workspace.rs` does the file work. `src/styles/tokens.css` holds every visual value.
 
 ## A change
+
+![The path of one change on a team server](images/change.svg)
 
 1. A click finds its `data-action` and runs the function of that name in `actions.js`.
 2. `commit(message, change)` runs the change and compares before and after, record by record.

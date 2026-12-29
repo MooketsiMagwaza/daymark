@@ -2,15 +2,7 @@
 
 One Node process, one SQLite file, no packages. It serves the same site as the demo and adds accounts, roles, and live changes.
 
-```mermaid
-flowchart LR
-  A["Ada's browser"] -- "POST /api/changes<br/>only the fields that changed" --> S["server/app.js<br/>who is this, may they?"]
-  S --> W["server/store.js<br/>clean, check, save"]
-  W --> D[("daymark.db")]
-  W -- "revision 42" --> S
-  S -- "live stream" --> A
-  S -- "live stream" --> B["Mo's browser"]
-```
+![The path of one change: Ada drags a card, only what differs is sent, the server checks and saves it, and Mo sees it move](../images/change.svg)
 
 ## Run it
 

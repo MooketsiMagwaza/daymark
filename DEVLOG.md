@@ -237,3 +237,11 @@
 - An open form now saves only what was changed in it. Before, it would have put back a title a teammate had just improved.
 - Checked: 86 unit tests, 19 of them the server over HTTP; two people in two browsers; the container with a read-only disk and no rights, restarted, backed up, and reset.
 - A Chromium page crashed twice in a board test while a container was being built or pictures were being taken. The same tests then passed 24 times out of 24. No memory kill and no crash report were found, so the cause is not known.
+
+## 2026-12-28 · A front door
+
+- The diagrams are drawn by a script from the work orders, the changelog, the tests, and the colour tokens. The design check fails when one is old, so the build board cannot claim something the work orders do not.
+- SVG files instead of Mermaid: the same picture works on GitHub, on the build docs, and offline, in the project's own colours.
+- Signing out now empties the window. Before, the Back button could show the team's work from memory. Found by reading the code again, then covered by a test.
+- Filmed again, because every screen changed. The film is the full journey test with a voice, so it also proves the journey works.
+- Checked for 0.6.0: 87 unit and 10 Rust tests; the site in Chromium (79), Firefox (75), and WebKit (75); two people on one server in all three.

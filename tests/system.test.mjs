@@ -142,3 +142,9 @@ test('every line on a sample board joins two cards that are there', () => {
     for (const edge of board.edges) assert.ok(ids.has(edge.from) && ids.has(edge.to), `${board.id}: ${edge.id}`);
   }
 });
+test('the list of packages names every package in use', () => {
+  const list = readFileSync('docs/build/PACKAGES.md', 'utf8');
+  const { dependencies, devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const crates = [...readFileSync('src-tauri/Cargo.toml', 'utf8').split('[build-dependencies]')[1].matchAll(/^([\w-]+) = (?:"\d|\{)/gm)].map(([, name]) => name);
+  for (const name of [...Object.keys(dependencies), ...Object.keys(devDependencies), ...crates]) assert.match(list, new RegExp(`\\b${name.replace('@', '')}\\b`), name);
+});

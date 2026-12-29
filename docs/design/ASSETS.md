@@ -8,7 +8,7 @@ All paths are inside `public/assets/`.
 | `brand/lockup-*.svg`, `wordmark-*.svg`, `mark-mono-*.svg` | Brand files. `light` is for light backgrounds, `dark` for dark ones |
 | `brand/icon-180.png`, `icon-512.png` | App icons |
 | `brand/share.png` | Link preview, 1200 × 630. Made by `npm run shots` |
-| `daylight-hills.webp` | Overview |
+| `daylight-hills.webp` | Today |
 | `hills.webp` | The same landscape without its sky, for the product home |
 | `hills-dusk.webp`, `hills-night.webp` | The same hills at sunset and at night, for the end of the product home |
 | `film/` | The narrated walkthrough, its first picture, and captions. Made by `npm run demo`, see [the film](../build/FILM.md) |

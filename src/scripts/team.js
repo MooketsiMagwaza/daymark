@@ -1,6 +1,7 @@
 // The bridge to a team server. On the demo and in the desktop app `available` is false and nothing here runs.
 import { newId } from './core.js';
 import { createTeamStore } from './data/team-store.js';
+import { emptyWorkspace } from './data/workspace.js';
 import { announce, closeDialog, isDialogOpen, popoverAnchor, toast } from './overlays.js';
 import { app, base, forgetUndo, navigate, render, showRoute, state, store, useStore } from './runtime.js';
 
@@ -34,7 +35,8 @@ function signedOut(message) {
   live = null;
   store.stop?.();
   forgetUndo();
-  Object.assign(state, { team: null, drafts: {} });
+  // Nothing of the team's stays in this window, not even for the Back button.
+  Object.assign(state, { team: null, drafts: {}, db: emptyWorkspace(), projectId: '', noteId: '', opened: null });
   if (isDialogOpen()) closeDialog({ returnFocus: false });
   show('sign-in');
   if (message) toast(message);
@@ -138,7 +140,9 @@ export const team = {
     try { await doors[state.door.mode](values); await enterAndShow(); }
     catch (error) { button.disabled = false; const box = form.querySelector('#door-problem'); box.textContent = error.message; box.hidden = false; announce(error.message); }
   },
-  tryDemo() { try { sessionStorage.setItem(demoKey, '1'); } catch { /* It opens for this page only. */ } location.href = `${base}dashboard/`; },
+  tryDemo() { team.stayInDemo(); location.href = `${base}dashboard/`; },
+  // Someone who goes on from the product home without an account is in the demo, also after a reload.
+  stayInDemo() { try { sessionStorage.setItem(demoKey, '1'); } catch { /* It lasts until a reload. */ } },
   leaveDemo() { try { sessionStorage.removeItem(demoKey); } catch { /* nothing to remove */ } location.href = `${base}signin/`; },
   async signOut() { await store.flush?.(); await ask('POST', '/api/sign-out', {}).catch(() => {}); unsent.write([]); signedOut('Signed out'); },
   // Says where this person is, so the others can see it.

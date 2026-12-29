@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 · 2026-12-28
+
+From a planner for one person to a place for a small team.
 
 ### Work as a team
 
@@ -14,6 +16,12 @@
 - Settings uses the width of the window.
 - Web addresses on tasks and files are kept only if they are ordinary links.
 
+### A front door
+
+- The README, the build docs, and the product home show the app as it is now, with diagrams drawn from the project's own files.
+- A [build board](docs/images/build.svg) shows what is done and what is next.
+- [Packages](docs/build/PACKAGES.md) lists everything Daymark is built with, and why.
+
 ### The app is a place now
 
 - **A window in a landscape.** Places sit in one bar on top, and projects down the side as their own objects, each with a ring for how far it has come. Behind them is the hill from the product home. It follows the clock: day, dusk, night. Settings can fix it.
@@ -25,7 +33,7 @@
 - "Move to today" and "Give it a day" beside anything that is stuck, and "Tick it off" for a step, without opening the task.
 - Fixed: a menu could close at once if the page was still settling after a scroll.
 
-## 0.5.0
+## 0.5.0 · 2026-12-27
 
 ### Added
 
@@ -86,7 +94,7 @@
 - A long button label is shortened instead of running out of its space.
 - Screen readers now hear the right dialog name, the heading of each screen, and which task a card's button is for.
 
-## 0.5.0 · 2026-12-26
+### The first build of 0.5.0, a day earlier
 
 ### Added
 

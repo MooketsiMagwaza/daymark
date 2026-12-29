@@ -1,13 +1,13 @@
 {
   "name": "daymark-dashboard",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check:design": "node scripts/check-design.mjs && node scripts/tokens-doc.mjs --check && node scripts/guide-doc.mjs --check",
+    "check:design": "node scripts/check-design.mjs && node scripts/tokens-doc.mjs --check && node scripts/guide-doc.mjs --check && node scripts/diagrams.mjs --check",
     "test": "node --test 'tests/*.test.mjs'",
     "server": "node server/main.js",
     "test:team": "node tests/team.mjs",
@@ -16,6 +16,7 @@
     "prebuild": "npm run check:design",
     "docs:tokens": "node scripts/tokens-doc.mjs",
     "docs:guide": "node scripts/guide-doc.mjs",
+    "docs:diagrams": "node scripts/diagrams.mjs",
     "shots": "node scripts/shots.mjs",
     "demo": "node scripts/demo.mjs",
     "desktop": "tauri dev",

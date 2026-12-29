@@ -47,12 +47,43 @@ On a touch screen, open the task’s menu and choose “Edit or reschedule”.
 
 ### See what today holds
 
-Today gathers every project: what is planned, what is late, and what has no day yet.
+Today opens on one next thing: work you have begun, or what is planned next for you.
 
-1. Select any number to see the tasks behind it.
-2. Switch to “Next 7 days” to look further ahead.
+1. Do the step in the dashed box, then select “Tick it off”.
+2. Under “Needs someone”, give late and loose tasks a day.
+3. Switch to “Next 7 days” to look further ahead.
 
-Every number is counted from your tasks. Finished means the day you marked a task done.
+The landscape follows the time of day. Settings can fix it. Every number is counted from your tasks.
+
+## Working together
+
+### Put people on tasks
+
+Faces show who is on what: on cards, in lists, and on Today.
+
+1. In Settings, add someone under People.
+2. Open a task, select “Edit”, and choose who it is on.
+3. Today lists what each person is doing now.
+
+Without a team server these are only names. Nobody is told.
+
+### Share it with your team
+
+On a team server everyone sees the same work, and changes show at once.
+
+1. An owner selects “Invite” in Settings and sends the link.
+2. Members add and change everything. Viewers look.
+3. Faces in the top bar show who is here, and where.
+
+Two people can change different parts of the same task. If they change the same part, the later one stays. Undo takes back only what you did.
+
+### Keep working offline
+
+If the connection drops, your changes wait in this browser and are sent when it is back.
+
+1. A dashed ring around your picture means you are offline.
+2. Keep working. Leave the window open if you can.
+3. The ring goes away when everything is saved for everyone.
 
 ## Inside a project
 
@@ -175,7 +206,7 @@ Your work is yours to copy.
 2. Browser: in Settings, select “Export” to save everything in one file.
 3. To restore, choose the folder again, or select “Import” in the browser.
 
-Clearing the browser’s site data deletes the demo. Export first if you want to keep it.
+Clearing the browser’s site data deletes the demo. Export first if you want to keep it. On a team server, whoever runs it makes the backups.
 
 ### What is in the Daymark folder
 

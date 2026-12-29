@@ -45,7 +45,7 @@ export function render() {
   closePopover(false);
   applyPreferences();
   const name = state.route === 'project' ? projectOf(state.db, state.projectId)?.name || 'Project' : routeLabels[state.route];
-  document.title = state.route === 'home' ? 'Daymark · A home for personal projects' : `${name} · Daymark`;
+  document.title = state.route === 'home' ? 'Daymark · A place for work to land' : `${name} · Daymark`;
   const focused = document.activeElement;
   // The option skips everything inside the focused element, so it is only for a field being typed in.
   Idiomorph.morph(app, renderPage(), { morphStyle: 'innerHTML', ignoreActiveValue: Boolean(focused?.matches('input, textarea, select')) });
@@ -92,6 +92,8 @@ let onShow = () => {};
 export const whenShown = callback => { onShow = callback; };
 
 export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}) {
+  // Nobody is signed in: every screen of the team is the front door.
+  if (state.door && route !== 'home') route = 'signin';
   const before = `${state.route}|${state.projectId}|${state.view}`;
   if (isDialogOpen()) closeDialog({ returnFocus: false, dismissed: true });
   Object.assign(state, { route, mobileNav: false });
