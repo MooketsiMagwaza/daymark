@@ -292,3 +292,15 @@ The owner looked at the finished Frame version and called it ugly: the sidebar w
 - **Measured before planning.** 25 people hear a change in about 2 ms, also with 50,000 pages. Opening sends everything, 24 MB at that size. So the plan puts loading before search, and keeps SQLite.
 - **Checked in containers** (Podman, with Compose): set up from nothing in 54 seconds, account made, sample added, a file uploaded, container restarted, file still there, copy made, updated with the answers kept. The same through Caddy over HTTPS with its own local certificate. The demo container answers 404 to every question about accounts. Not checked: a real domain with a public certificate, and Docker itself, which was not running on this machine.
 
+
+## 2026-12-29 · The dock and the bezel
+
+The owner still found it horrendous, and described what they wanted: a rounded floating bar whose mark moves like a raindrop, a screen recessed in a thick bezel like a phone's, docks that open on hover, tilted cards that follow the pointer, and a pointer of its own.
+
+- **One idea holds it together.** Everything is one soft material. What stands on it is lit from above; what is pressed into it has its shadow inside. So the drop and the screen use the same kind of hollow, and the dock and the cards the same kind of height.
+- **The dock lies over the screen instead of pushing it.** Pushing would lay out every screen again on each pass of the pointer. Words have a fixed width, so they do not move while it opens.
+- **It opened too fast.** The first curve covered 70 px in one 45 ms step. The new one starts gently and takes 620 ms, and the places can be pressed from the first moment.
+- **The drop** is one element with a top and a bottom that move at different speeds. That stretches it without drawing a new shape for every frame.
+- **The pointer is a picture given to the system**, so it is never late. Only the ring around it is ours, and it hides over writing, dialogs, and canvases.
+- **Found by tests.** The closed lower dock covered 340 × 88 px of every screen without being seen, and took the clicks there. It also made the page 39 px too tall.
+- **Found by trying it.** After a click the dock stayed open, because the link still had focus. It now stays open for the keyboard only.

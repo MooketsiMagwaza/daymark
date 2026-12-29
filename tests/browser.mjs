@@ -101,17 +101,58 @@ const checks = [
     await page.click('.sidebar [data-route="tasks"]');
     assert.equal(await page.evaluate(() => document.querySelector('#sidebar').marker), 1);
   }],
-  ['the sidebar can be made small, and stays that way', '/dashboard/', async page => {
-    const width = () => page.evaluate(() => document.querySelector('#sidebar').offsetWidth);
-    const full = await width();
+  ['the dock opens under the pointer, over the screen, and can be kept open', '/dashboard/', async page => {
+    const wide = () => page.evaluate(() => document.querySelector('#sidebar').offsetWidth);
+    const screen = () => page.evaluate(() => Math.round(document.querySelector('.workspace').getBoundingClientRect().left));
+    const until = (test, what) => page.waitForFunction(test, null, { timeout: 2000 }).catch(() => assert.fail(what));
+    await page.mouse.move(700, 400);
+    await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'it is small at rest');
+    const before = await screen();
+    await page.mouse.move(40, 400);
+    await until(() => document.querySelector('#sidebar').offsetWidth > 240, 'it opens under the pointer');
+    assert.equal(await screen(), before, 'the screen does not move');
+    await page.click('.sidebar [data-route="people"]');
+    await page.mouse.move(700, 400);
+    await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'it closes after a choice');
+    await page.mouse.move(40, 400);
     await page.click('.sidebar-toggle');
-    assert.ok(await width() < 80, 'it is small');
-    assert.equal(await page.getAttribute('.sidebar-toggle', 'aria-expanded'), 'false');
-    await page.click('.sidebar [data-route="timeline"]');
+    await page.mouse.move(700, 400);
+    await page.waitForTimeout(900);
+    assert.ok(await wide() > 240 && await screen() > before, 'kept open, it has its own room');
     await page.reload();
-    assert.ok(await width() < 80, 'still small after a reload');
+    await until(() => document.querySelector('#sidebar').offsetWidth > 240, 'also after a reload');
     await page.keyboard.press('Control+\\');
-    assert.equal(await width(), full);
+    await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'and it lets go again');
+  }],
+  ['the drop is on the place that is open', '/dashboard/', async page => {
+    const off = () => page.evaluate(() => { const [drop, link] = ['.nav-drop', '.sidebar .nav-link[aria-current="page"]'].map(name => document.querySelector(name).getBoundingClientRect()); return Math.abs(drop.top - link.top) + Math.abs(drop.bottom - link.bottom); });
+    for (const route of ['people', 'timeline', 'help', 'settings']) { await page.click(`.sidebar [data-route="${route}"]`); await page.waitForTimeout(750); assert.ok(await off() <= 2, route); }
+  }],
+  ['the lower dock opens by pointer and by keyboard', '/dashboard/', async page => {
+    assert.equal(await page.locator('.deck-bar').isVisible(), false);
+    await page.focus('.deck-handle');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.deck-bar')).visibility === 'visible');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'new');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#dialog[open]');
+  }],
+  ['with motion off, cards lie straight and no ring follows', '/settings/', async page => {
+    await page.click('input[name="motion"]');
+    await page.goto(new URL('/projects/', page.url()).href);
+    const card = page.locator('.project-deck .card').first();
+    await page.mouse.move(500, 300); await page.mouse.move(520, 310);
+    assert.equal(await card.evaluate(element => getComputedStyle(element).transform), 'none');
+    assert.equal(await page.locator('.pointer-ring:visible').count(), 0);
+  }],
+  ['a card turns toward the pointer and settles when it leaves', '/projects/', async page => {
+    const card = page.locator('.project-deck .card').first();
+    const box = await card.boundingBox();
+    await page.mouse.move(box.x + box.width * .8, box.y + 60);
+    await page.mouse.move(box.x + box.width * .85, box.y + 70);
+    assert.ok(await card.evaluate(element => element.hasAttribute('data-leaning') && parseFloat(element.style.getPropertyValue('--lean-y')) > 0));
+    await page.mouse.move(box.x + 40, box.y - 60);
+    assert.equal(await card.evaluate(element => element.hasAttribute('data-leaning')), false);
   }],
   ['a log draft survives leaving, and an entry is kept', '/log/', async page => {
     await page.fill('.composer textarea', 'half a thought');

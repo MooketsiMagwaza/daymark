@@ -15,10 +15,12 @@ Daymark is a **portfolio project**. It is not for sale. It has to show three thi
 
 ## The look
 
-The owner chose Frame on 2026-12-28 from six in the [design lab](../../lab/index.html), and on 2026-12-29 asked for it to be full screen, with a proper sidebar and less going on. What is left of it is the part that worked: soft coloured cards and real objects.
+The owner chose Frame on 2026-12-28 from six in the [design lab](../../lab/index.html), and on 2026-12-29 asked for it to be full screen, with a proper sidebar and less going on. What is left of it is the part that worked: soft coloured cards and real objects. Later that day the owner asked for something of its own: a floating dock, a screen set into a thick bezel, and cards that move with the pointer.
 
-- **The app fills the window.** No border, no backdrop, no drawn frame.
-- **One sidebar** with words: New task, Search, places, projects, you.
+- **One soft slab.** The app fills the window as an object does: a dock stands on it, and the screen is sunk into it behind a thick round bezel, as on a phone.
+- **Two docks that open when you reach for them.** On the left: New task, Search, places, projects, you. In the lower bezel: things to make. They glide open over the screen, and the screen does not move.
+- **A drop marks where you are.** It falls to the next place, stretches on the way, and settles in a hollow.
+- **A few cards rest a little askew** and turn toward the pointer: the next task, today's plan, projects, people, and project folders. Never a list, a calendar, or anything that is dragged.
 - **White paper and thin lines.** Colour is for the work: what kind it is, and which project it belongs to.
 - **One loud thing per screen.** On Today it is the next task.
 

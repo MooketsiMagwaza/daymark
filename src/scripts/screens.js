@@ -96,7 +96,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       const open = all.filter(item => item.status === 'open' && item.people.includes(entry.id));
       const after = sorted(open.filter(item => item !== task && item.date >= today)).slice(0, 3);
       const time = soon.filter(item => item.people.includes(entry.id) && item.status === 'open').reduce((sum, item) => sum + item.duration, 0);
-      return card({ title: `${safe(entry.name)}${here.has(entry.id) || meIn(db) === entry ? ` <small>${here.has(entry.id) ? 'Here now' : 'You'}</small>` : ''}`, size: 'md', surface: 'tone', tone: entry.tone, heading: 'h2', className: 'person-card', attrs: `id="who-${safe(entry.id)}"`, lead: avatar(initialsOf(entry.name), { size: 'xl', tone: entry.tone }),
+      return card({ lean: true, title: `${safe(entry.name)}${here.has(entry.id) || meIn(db) === entry ? ` <small>${here.has(entry.id) ? 'Here now' : 'You'}</small>` : ''}`, size: 'md', surface: 'tone', tone: entry.tone, heading: 'h2', className: 'person-card', attrs: `id="who-${safe(entry.id)}"`, lead: avatar(initialsOf(entry.name), { size: 'xl', tone: entry.tone }),
         note: task ? `${task.stage === 'progress' ? 'Now: ' : 'Next: '}${safe(task.title)}` : 'Nothing planned', html: after.length ? `<ul class="person-next">${after.map(item => `<li><span>${safe(item.title)}</span><time datetime="${safe(item.date)}">${friendlyDate(item.date, dateFormat)}</time></li>`).join('')}</ul>` : '', open: task ? `data-task="${safe(task.id)}"` : '', footer: `<span class="time-pill">${icon('task', 16)}${plural(open.length, 'open task')}</span><small>${time ? `${formatDuration(time)} this week` : 'Free this week'}</small>` });
     };
     return `${pageHeader('People', { caption: 'What everyone is on, and where the week goes.', actions: state.team ? button('Manage the team', { attrs: 'data-route="settings"' }) : button('Add person', { variant: 'primary', glyph: 'plus', attrs: 'data-action="person-add"' }) })}
@@ -229,6 +229,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'The landscape, and objects on projects.', preferences.artwork)}
+        ${toggle('pointer', 'Daymark pointer', 'A drop in place of the arrow, with a ring that follows it.', preferences.pointer)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}
         ${toggle('letters', 'Single-letter shortcuts', 'C, G, and ? without Ctrl. Turn this off if you use a screen reader or dictation.', preferences.letters)}`)}
       ${state.team ? '' : people()}

@@ -118,7 +118,7 @@ const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'T
 
 const colorModes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
 const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
-const defaults = { name: 'You', theme: 'light', palette: 'daymark', motion: true, artwork: true, compact: false, slim: false, letters: true, guide: true };
+const defaults = { name: 'You', theme: 'light', palette: 'daymark', motion: true, artwork: true, compact: false, pinned: false, pointer: true, letters: true, guide: true };
 const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
 // Down the side: everything about projects.
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), projects: 'Projects', log: 'Log', project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };

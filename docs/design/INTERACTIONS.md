@@ -8,7 +8,10 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | --- | --- |
 | Click a card or row | Opens the record in the side panel |
 | Click a checkbox | Completes or reopens. Toast with Undo |
-| Click navigation | Shows the screen in the same frame ✓ |
+| Click navigation | Shows the screen in the same frame. The drop falls to it ✓ |
+| Point at the dock on the left | It opens over the screen, and closes when the pointer leaves ✓ |
+| Point at the bar in the lower bezel | The lower dock opens: task, page, canvas, link, search. Not on a canvas, a board, or a mind map, which have tools there ✓ |
+| Point at a tilted card | It straightens and turns toward the pointer ✓ |
 | Click a segment or chip | Changes the view in place |
 | Click a number | Opens the records behind it |
 | Click outside | Closes the top layer. An edited form keeps a draft |
@@ -46,7 +49,7 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 | C | New task ✓ |
 | G, then a letter | Go to a screen ✓ |
 | ? | Shortcut list |
-| Ctrl/Cmd+\ | Makes the sidebar small, or opens it. It stays that way ✓ |
+| Ctrl/Cmd+\ | Keeps the dock open, or lets it close by itself. It stays that way ✓ |
 | Ctrl/Cmd+Enter | Submit the form ✓ |
 | Ctrl/Cmd+Z outside a text field | Undo the last change ✓ |
 | Shift+F10 | Item menu |
@@ -71,8 +74,10 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 | Press | 98% scale, 100 ms |
 | Page, dialog, menu, toast enters | Fade and 8 px, 160 ms |
 | Side panel, drawer enters | Fade and slide, 240 ms |
+| Dock opens or closes | Starts gently and settles, 620 ms, after 90 ms of rest. Its places can be pressed from the start ✓ |
+| The drop moves | Its front arrives in 300 ms and its end in 520 ms ✓ |
 | Anything leaves | Immediately |
-| Reduced motion, or motion off in Settings | No animation ✓ |
+| Reduced motion, or motion off in Settings | No animation. Cards lie straight, the ring is gone, and the docks open at once ✓ |
 | Invalid field | Message in a reserved line; the form does not change size ✓ |
 | Browser storage blocked or full, or a file cannot be written | A message that changes will not be kept |
 

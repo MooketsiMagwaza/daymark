@@ -6,7 +6,7 @@
   border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--panel); color: var(--text);
   transition: transform var(--dur-enter) var(--ease), box-shadow var(--dur-enter) var(--ease), background var(--dur-feedback);
 }
-.card[data-surface="panel"] { border-color: var(--line); }
+.card[data-surface="panel"] { border-color: var(--line); box-shadow: var(--shadow-clay); }
 .card[data-surface="paper"] { border-color: transparent; box-shadow: var(--shadow-1); }
 .card[data-surface="glass"] { border-color: transparent; background: var(--raised); }
 .card[data-surface="tone"] { --muted: var(--tone-ink); --quiet: var(--tone-ink); --focus: var(--tone-ink); --control-line: var(--tone-ink); border-color: transparent; background: var(--tone); color: var(--tone-ink); }
@@ -100,6 +100,18 @@
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-3); }
 .card-stack { display: grid; gap: var(--space-3); align-content: start; }
 
+/* Cards that lean: each rests a little askew, straightens when the pointer comes, and turns toward it. feel.js gives the angles. */
+.card[data-lean] { --rest: -1.1deg; transform: rotate(var(--rest)); box-shadow: var(--shadow-clay); transition: transform var(--dur-drop-tail) var(--ease), box-shadow var(--dur-drop-tail) var(--ease); }
+:nth-child(3n + 2) > .card[data-lean], .card[data-lean]:nth-child(3n + 2) { --rest: .9deg; }
+.card[data-lean]:nth-child(3n) { --rest: -.5deg; }
+.card.next-up[data-lean] { --rest: -.5deg; }
+.card[data-lean]:is(:hover, :focus-within) { z-index: var(--z-raised); transform: perspective(900px) translateY(calc(2 * var(--lift))) rotateX(var(--lean-x)) rotateY(var(--lean-y)); box-shadow: var(--shadow-lifted); }
+.card[data-lean][data-leaning] { transition-duration: var(--dur-enter), var(--dur-drop-tail); }
+.card[data-lean]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle at var(--shine-x) var(--shine-y), var(--sheen), transparent 55%); opacity: 0; transition: opacity var(--dur-sheet); pointer-events: none; }
+.card[data-leaning]::before { opacity: 1; }
+:root[data-motion="off"] .card[data-lean] { transform: none; }
+@media (prefers-reduced-motion: reduce) { .card.card[data-lean] { transform: none; } }
+
 /* A round symbol set into the corner. The canvas shows through around it. */
 .card-badge { position: absolute; z-index: var(--z-raised); top: calc(-1 * var(--space-2)); right: calc(-1 * var(--space-2)); display: grid; place-items: center; width: 44px; height: 44px; border: 4px solid var(--canvas-edge, var(--bg)); border-radius: var(--radius-full); background: var(--tone, var(--raised)); color: var(--tone-ink, var(--text)); pointer-events: none; }
 .card:has(> .card-badge) > :is(.card-open, .card-title) { padding-right: var(--space-6); }
@@ -123,7 +135,7 @@
 .time-pill { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--raised); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 
 /* The next thing: the one large coloured card on Today, with the thing it belongs to beside the words. */
-.card.next-up { gap: var(--space-2); min-height: 260px; padding: var(--space-6); overflow: hidden; }
+.card.next-up { gap: var(--space-2); min-height: max(260px, 36cqh); padding: var(--space-6); overflow: hidden; }
 .card.next-up .card-title { font-size: var(--text-2xl); line-height: var(--leading-tight); }
 .card.next-up > :is(.card-top, .card-open, .card-note, .next-step) { width: auto; max-width: 62%; }
 .card.next-up .card-media { right: var(--space-6); top: 50%; width: 30%; height: 80%; translate: 0 -50%; }

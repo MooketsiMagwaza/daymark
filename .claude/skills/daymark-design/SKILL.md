@@ -41,6 +41,7 @@ Read the problem and solution in `docs/product/DIRECTION.md`. Then ask of the sc
 | How is progress shown? | `stageChip(task)`: outline to do, filled in progress, a tick when done. |
 | Panel, dialog, menu, or toast? | Read in a side panel. Create in a dialog. Act from a menu. Confirm with a toast that has Undo. |
 | Ask before deleting? | No. Do it and offer Undo. |
+| Should a card lean? | `lean: true` on `card()`, for a few large cards that are a screen's main objects. Never in lists, on the calendar, or for anything that is dragged. |
 | How does it move? | Fade in over a short distance with `--ease`. 100 ms feedback, 160 ms entering, 240 ms panels. Leaving is immediate. |
 | Loading state? | None for local data. For real waits: nothing until 150 ms, then a skeleton the size of the content; past 1 s name the step; past 10 s show progress and a way out. Never fake a wait. |
 | Form field? | `field()` with `input()`. Fill in the likely answer. Accept loose input, tidy on blur, put the message in the reserved line. |

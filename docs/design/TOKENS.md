@@ -62,6 +62,9 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--radius-xl` | `24px` |
 | `--radius-band` | `clamp(28px, 5vw, 72px)` |
 | `--radius-full` | `999px` |
+| `--radius-screen` | `32px` |
+| `--radius-bezel` | `48px` |
+| `--radius-dock` | `34px` |
 | `--radius-blob` | `46% 54% 52% 48% / 52% 46% 54% 48%` |
 | `--radius-event` | `16px` |
 | `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
@@ -83,6 +86,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--control-sm` | `28px` |
 | `--control-md` | `36px` |
 | `--control-lg` | `44px` |
+| `--control-nav` | `40px` |
 | `--control-xl` | `56px` |
 | `--row` | `48px` |
 | `--row-compact` | `36px` |
@@ -90,7 +94,11 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
-| `--sidebar-width` | `236px` |
+| `--dock-width` | `68px` |
+| `--dock-open` | `248px` |
+| `--dock-inset` | `18px` |
+| `--slab-gap` | `14px` |
+| `--bezel-width` | `16px` |
 | `--side-width` | `224px` |
 | `--topbar-height` | `64px` |
 | `--mobilebar-height` | `56px` |
@@ -147,10 +155,23 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--dur-feedback` | `100ms` |
 | `--dur-enter` | `160ms` |
 | `--dur-sheet` | `240ms` |
+| `--dur-drawer` | `620ms` |
+| `--dur-drop` | `300ms` |
+| `--dur-drop-tail` | `520ms` |
+| `--dur-rest` | `90ms` |
+| `--drawer` | `cubic-bezier(.45, .05, .15, 1)` |
 | `--dur-scene` | `700ms` |
 | `--enter-distance` | `8px` |
 | `--lift` | `-2px` |
 | `--press` | `.98` |
+| `--drop-top` | `0px` |
+| `--drop-end` | `0px` |
+| `--lean-x` | `0deg` |
+| `--lean-y` | `0deg` |
+| `--shine-x` | `50%` |
+| `--shine-y` | `0%` |
+| `--pointer-rest` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z' fill='%2317161b' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, default` |
+| `--pointer-press` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z' fill='%236a4fc4' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, pointer` |
 | `--z-raised` | `1` |
 | `--z-sticky` | `10` |
 | `--z-scrim` | `20` |
@@ -167,7 +188,10 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | Token | Value |
 | --- | --- |
 | `--bg` | `#ffffff` |
-| `--sidebar` | `#f6f6f8` |
+| `--sidebar` | `#f7f5fc` |
+| `--slab` | `#d8cff0` |
+| `--bezel` | `#f1edfb` |
+| `--well` | `#ece8f6` |
 | `--panel` | `#ffffff` |
 | `--raised` | `#f5f5f7` |
 | `--hover` | `#ececef` |
@@ -193,13 +217,22 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | `--shadow-1` | `0 1px 2px #17161b0a, 0 6px 20px #17161b0a` |
 | `--shadow-2` | `0 10px 30px #17161b1f` |
 | `--shadow-3` | `0 20px 60px #17161b33` |
+| `--shadow-dock` | `inset 0 1px 0 #ffffff, inset 0 -3px 8px #5a41ae14, 0 1px 2px #2a1c5714, 0 14px 32px #2a1c5729` |
+| `--shadow-rim` | `inset 0 0 0 1px #ffffffc0, 0 0 0 1px #2a1c570d, 0 18px 40px #2a1c5726` |
+| `--shadow-well` | `inset 0 2px 5px #2a1c5733, inset 0 0 0 1px #2a1c570f, inset 0 -1px 0 #ffffffb0` |
+| `--shadow-sunk` | `inset 0 5px 14px #2a1c5738, inset 0 0 0 1px #2a1c5724, inset 0 -2px 6px #2a1c5714` |
+| `--shadow-clay` | `inset 0 1px 0 #ffffffb0, inset 0 -4px 10px #2a1c570a, 0 1px 2px #2a1c5712, 0 8px 22px #2a1c5714` |
+| `--shadow-lifted` | `inset 0 1px 0 #ffffffb0, 0 24px 44px #2a1c5733` |
 
 ## `:root[data-theme="dark"]`
 
 | Token | Value |
 | --- | --- |
 | `--bg` | `#1f1e25` |
-| `--sidebar` | `#19181e` |
+| `--sidebar` | `#26242f` |
+| `--slab` | `#100f15` |
+| `--bezel` | `#2c2a36` |
+| `--well` | `#1b1a22` |
 | `--panel` | `#2b2a33` |
 | `--raised` | `#34323e` |
 | `--hover` | `#3c3a47` |
@@ -226,6 +259,12 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | `--shadow-1` | `0 1px 2px #0003, 0 6px 20px #0002` |
 | `--shadow-2` | `0 10px 30px #0006` |
 | `--shadow-3` | `0 20px 60px #0008` |
+| `--shadow-dock` | `inset 0 1px 0 #ffffff14, 0 14px 32px #0007` |
+| `--shadow-rim` | `inset 0 0 0 1px #ffffff12, 0 18px 40px #0007` |
+| `--shadow-well` | `inset 0 2px 6px #0009, inset 0 -1px 0 #ffffff12` |
+| `--shadow-sunk` | `inset 0 5px 16px #000a, inset 0 0 0 1px #0006` |
+| `--shadow-clay` | `inset 0 1px 0 #ffffff12, 0 8px 22px #0004` |
+| `--shadow-lifted` | `inset 0 1px 0 #ffffff1a, 0 24px 44px #0008` |
 
 ## `.shell`
 
@@ -294,6 +333,22 @@ Accent palettes: where you are, and what is switched on.
 | `--chart-2` | `#93bce8` |
 | `--chart-1-paper` | `#2a7f52` |
 | `--chart-2-paper` | `#3d72ab` |
+
+## `:root:not([data-theme="dark"])[data-palette="orchid"]`
+
+The slab takes the accent's colour.
+
+| Token | Value |
+| --- | --- |
+| `--slab` | `#f1c6da` |
+| `--bezel` | `#fceef5` |
+
+## `:root:not([data-theme="dark"])[data-palette="lagoon"]`
+
+| Token | Value |
+| --- | --- |
+| `--slab` | `#b9e2c8` |
+| `--bezel` | `#ecf9f0` |
 
 ## `.lilac`
 
