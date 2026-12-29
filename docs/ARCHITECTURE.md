@@ -1,6 +1,6 @@
 # Architecture
 
-Astro builds static HTML. The same functions render that HTML and every later update in the page. There is no server and no framework. The desktop app is a window around the same build, plus a short list of commands written in Rust.
+Astro builds static HTML. The same functions render that HTML and every later update in the page. There is no framework. The same build runs three ways: as a demo that saves in the browser, on a [team server](build/SERVER.md) in Node, and in a desktop app with a short list of commands written in Rust.
 
 ## Code map
 
@@ -12,17 +12,19 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/format.js` | How a workspace looks as files |
 | `data/mindmap.js` | A mind map's branches, layout, and Markdown |
 | `data/calendar.js` | Reads a calendar file into plain events. Loaded only when one is read |
-| `data/browser-store.js`, `data/desktop-store.js` | Saving, in a browser or through the shell |
+| `data/patch.js` | The difference between two versions of a record. Undo, the browser, and the server share it |
+| `data/browser-store.js`, `data/desktop-store.js`, `data/team-store.js` | Saving: in a browser, as files, or on a team server |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
 | `screens.js`, `timeline.js`, `board.js`, `mindmap.js`, `map.js`, `landing.js` | Screens |
 | `landing-motion.js` | Tells the product home how far it has scrolled. The movement itself is CSS |
 | `help-content.js` | Every word of help: topics, questions, the tour. The app, the landing page, and `docs/guide/` read it |
-| `help.js` | The Help screen, the tour, and the first steps on Overview |
+| `help.js` | The Help screen, the tour, and the first steps on Today |
 | `frame.js` | View state, sidebar, choice of screen |
 | `runtime.js` | The running state, drawing, undo, navigation |
 | `dialogs.js` | Panels, forms, menus, search |
 | `actions.js` | What each `data-action` and form does |
 | `desktop.js` | Bridge to the shell |
+| `team.js` | Bridge to the team server: signing in, who is here, roles |
 | `mind-edit.js` | Keys, writing, and dragging in a mind map |
 | `drag.js`, `board-drag.js`, `drop.js` | Pointer work on the calendar and the board; files dropped from outside |
 | `markdown.js` | Bold, links, and lists inside a note |
@@ -39,20 +41,20 @@ The build docs at `/docs/` are the project's own Markdown. `src/docs-nav.js` lis
 
 1. A click finds its `data-action` and runs the function of that name in `actions.js`.
 2. `commit(message, change)` runs the change and compares before and after, record by record.
-3. Only the records that differ are kept for Undo, so undoing never disturbs later work elsewhere.
+3. Only the fields that differ are kept for Undo, so undoing never disturbs later work, yours or a teammate's.
 4. The store saves. Idiomorph changes only the parts of the page that differ.
 
 View state (filters, zoom, open folders) lives beside the data in `state` and is not saved.
 
 ## Data
 
-`projects`, `tasks`, `notes`, `files`, `boards`, `mindmaps`, `log`, `calendars`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
+`projects`, `tasks`, `notes`, `files`, `boards`, `mindmaps`, `log`, `calendars`, `people`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
 
-| Where | Browser | Desktop |
-| --- | --- | --- |
-| Saved in | `localStorage`, key `daymark.workspace` | The chosen folder |
-| When | At once | 400 ms after the last change, and on closing |
-| Changed elsewhere | Other tabs follow | The folder is watched. The change waits while someone is typing, dragging, or in a dialog |
+| Where | Demo | Team | Desktop |
+| --- | --- | --- | --- |
+| Saved in | `localStorage`, key `daymark.workspace` | SQLite, on the server | The chosen folder |
+| When | At once | 150 ms after the last change | 400 ms after the last change, and on closing |
+| Changed elsewhere | Other tabs follow | Shown at once. It waits while someone is writing a note, dragging, or in a menu | The folder is watched. The change waits while someone is typing, dragging, or in a dialog |
 
 - `finishedOn` is the day a project was finished. A finished project is also `archived`; reopening clears both.
 - The first steps are worked out from the records, so nothing about them is saved except hiding them.
@@ -83,6 +85,7 @@ Every total is counted from tasks. Finished means the day a task was marked done
 | --- | --- |
 | `npm run check:design` | Raw values, stray component markup, out-of-date token reference and help pages |
 | `npm test` | Data, file format, storage, parsers, contrast, escaping, empty data |
+| `npm run test:team` | Two people in two browsers on one real server, offline included |
 | `npm run test:browser` | The built site, and an accessibility audit. `ENGINE` is `chromium`, `firefox`, or `webkit`; `CHROMIUM` is its path if it is not `/usr/bin/chromium`; `FULL=1` prints long failures; `WORKERS` is how many run at once |
 | `npm run test:desktop` | Reading, writing, refusing, and keeping files |
 
@@ -90,6 +93,6 @@ Every total is counted from tasks. Finished means the day a task was marked done
 
 - Two devices editing one synced folder at the same moment: the last save wins, and the other version goes to `.daymark/trash/`.
 - Notes show bold, italic, code, links, and lists. Other Markdown, such as tables, is kept and shown as typed.
-- Calendars are read-only. Mail, calls, and invitations are out of scope.
+- Calendars are read-only. Mail, chat, and calls are out of scope; a call is a link.
 - A moved file is looked for in nearby and linked folders, not on the whole disk.
 - Text files over 8 MB are refused, and folders show their first 1,000 items.

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Work as a team
+
+- **A server you run with one command**: `docker compose up -d`. Node and SQLite, no packages to install. See [Team server](docs/build/SERVER.md).
+- **Accounts and roles.** Owners invite with a link that works once. Members change everything, viewers look.
+- **Live.** A teammate's change appears without a reload. Faces in the top bar show who is here and where.
+- **Changes meet instead of colliding.** Two people can edit different parts of one task, board, or mind map. Undo takes back only what you did.
+- **Offline**, writing goes on. It is sent when the connection is back.
+- The demo needs no account and still stays in the browser.
+- The log says who.
+- Settings uses the width of the window.
+- Web addresses on tasks and files are kept only if they are ordinary links.
+
 ### The app is a place now
 
 - **A window in a landscape.** Places sit in one bar on top, and projects down the side as their own objects, each with a ring for how far it has come. Behind them is the hill from the product home. It follows the clock: day, dusk, night. Settings can fix it.

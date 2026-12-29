@@ -224,3 +224,16 @@
 - Pictures are drawn from the task's id, so a task keeps its picture and nothing is stored or downloaded.
 - The dock replaced a filter bar above the calendar, which gave the hours one more row.
 - The full journey failed now and then at a menu. A scroll event that was still pending closed the menu that had just opened. Menus now close only when the thing they hang from has moved.
+
+## 2026-12-28 · A team server
+
+- No packages. Node has an HTTP server, SQLite, and scrypt built in. A server for six people does not need more, and there is nothing to keep up to date except Node.
+- Field-level patches instead of a library for merging text (CRDT). People on a small team rarely write the same paragraph at the same moment. They do rename and move the same card. The text of one note is still "last save wins", and the docs say so.
+- `patch.js` is shared by three parts. Undo needed the same thing as sync: put back these fields and leave the rest alone.
+- The browser keeps a copy of what the server knows and sends the difference. The rest of the app did not change: it still edits `state.db` and calls `save`.
+- A browser believes a change is in when it hears its own echo, not when the request ends. The order of the echoes is the order of the database.
+- Found by the tests: a write to a stream that had just closed could have stopped the server; "Saved" was shown for 150 ms before anything was sent; and someone whose role changed while they were offline was never told. All three are fixed.
+- Found by reading: the first version passed changes on to others before cleaning them, and one shared limit for invitations would have let one person block everyone.
+- An open form now saves only what was changed in it. Before, it would have put back a title a teammate had just improved.
+- Checked: 86 unit tests, 19 of them the server over HTTP; two people in two browsers; the container with a read-only disk and no rights, restarted, backed up, and reset.
+- A Chromium page crashed twice in a board test while a container was being built or pictures were being taken. The same tests then passed 24 times out of 24. No memory kill and no crash report were found, so the cause is not known.

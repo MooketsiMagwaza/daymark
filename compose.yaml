@@ -1,0 +1,19 @@
+# docker compose up -d      then read the setup code:  docker compose logs daymark
+services:
+  daymark:
+    build: .
+    image: daymark
+    restart: unless-stopped
+    ports: ["${DAYMARK_PORT:-4330}:4330"]
+    environment:
+      # The address people open, such as https://daymark.example.com. Set it as soon as there is one: it turns on secure cookies.
+      DAYMARK_URL: ${DAYMARK_URL:-}
+      # Set to 1 when a proxy such as Caddy or nginx stands in front.
+      DAYMARK_PROXY: ${DAYMARK_PROXY:-}
+    volumes: ["daymark:/data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  daymark:

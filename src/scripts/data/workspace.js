@@ -1,6 +1,7 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
 import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, skies, today, tones, types } from '../core.js';
 import { tidy } from './mindmap.js';
+import { apply, diff, same } from './patch.js';
 
 export const SCHEMA = 2;
 export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log', 'calendars', 'people'];
@@ -13,6 +14,8 @@ const oneOf = (options, value, fallback) => options.some(([key]) => key === valu
 const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 const isTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const strings = value => list(value).filter(item => typeof item === 'string' && item);
+// An address can come from someone else, and it becomes a link. Only addresses that open a page or a message are kept.
+const webAddress = value => /^(https?:|mailto:)/i.test(text(value).trim()) ? value.trim() : '';
 const number = (value, fallback) => Number.isFinite(value) ? value : fallback;
 
 export const cleanTags = value => [...new Set((Array.isArray(value) ? value : String(value || '').split(/[,\s]+/)).map(tag => String(tag).trim().replace(/^#+/, '').toLowerCase()).filter(Boolean))].slice(0, 12);
@@ -26,12 +29,12 @@ const shape = {
     ...item, title: text(item.title, 'Untitled task'), project: text(item.project), number: number(item.number, 0), type: types[item.type] ? item.type : 'task',
     date: isDate(item.date) ? item.date : '', time: isTime(item.time) ? item.time : '09:00', duration: Math.min(600, Math.max(15, number(item.duration, 60))),
     status: item.status === 'done' ? 'done' : 'open', stage: item.status === 'done' ? 'done' : item.stage === 'progress' ? 'progress' : 'todo', doneOn: isDate(item.doneOn) ? item.doneOn : '',
-    priority: item.priority === 'high' ? 'high' : 'normal', description: text(item.description), url: text(item.url), archived: Boolean(item.archived),
+    priority: item.priority === 'high' ? 'high' : 'normal', description: text(item.description), url: webAddress(item.url), archived: Boolean(item.archived),
     checklist: list(item.checklist).filter(step => step?.label).map(step => ({ label: String(step.label), done: Boolean(step.done) })), links: strings(item.links), tags: cleanTags(item.tags), people: [...new Set(strings(item.people))],
     repeat: isDate(item.date) ? oneOf(repeats, item.repeat, '') : '', repeatDay: Math.min(31, Math.max(0, number(item.repeatDay, 0))),
   }),
   notes: item => ({ ...item, title: text(item.title), project: text(item.project), tags: cleanTags(item.tags), blocks: list(item.blocks).filter(block => ['text', 'heading', 'check'].includes(block?.type)).map(block => ({ type: block.type, text: text(block.text), ...(block.type === 'check' ? { done: Boolean(block.done) } : {}) })) }),
-  files: item => ({ ...item, name: text(item.name, 'Untitled'), project: text(item.project), parent: text(item.parent), kind: ['file', 'folder', 'link'].includes(item.kind) ? item.kind : 'file', path: text(item.path), url: text(item.url), size: number(item.size, null), modified: text(item.modified), mode: item.mode === 'kept' ? 'kept' : 'linked', tags: cleanTags(item.tags), note: text(item.note) }),
+  files: item => ({ ...item, name: text(item.name, 'Untitled'), project: text(item.project), parent: text(item.parent), kind: ['file', 'folder', 'link'].includes(item.kind) ? item.kind : 'file', path: text(item.path), url: webAddress(item.url), size: number(item.size, null), modified: text(item.modified), mode: item.mode === 'kept' ? 'kept' : 'linked', tags: cleanTags(item.tags), note: text(item.note) }),
   boards: item => {
     const nodes = list(item.nodes).filter(node => node?.id && ['text', 'task', 'note', 'file', 'group'].includes(node.kind)).map(node => ({ ...node, ...sizes(node), x: Math.max(0, number(node.x, 32)), y: Math.max(0, number(node.y, 32)), text: text(node.text), ref: text(node.ref) }));
     const ids = new Set(nodes.map(node => node.id));
@@ -39,15 +42,18 @@ const shape = {
   },
   mindmaps: item => {
     const seen = new Set();
-    return { ...item, project: text(item.project), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(entry.tone ? { tone: entry.tone } : {}) }))) };
+    return { ...item, project: text(item.project), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(tones.some(([key]) => key === entry.tone) ? { tone: entry.tone } : {}) }))) };
   },
   people: item => ({ ...item, name: text(item.name, 'Someone').slice(0, 42), tone: oneOf(tones, item.tone, 'lilac') }),
-  log: item => ({ ...item, project: text(item.project), at: Number.isNaN(Date.parse(item.at)) ? new Date(0).toISOString() : item.at, kind: item.kind === 'change' ? 'change' : 'note', text: text(item.text) }),
+  log: item => ({ ...item, project: text(item.project), at: Number.isNaN(Date.parse(item.at)) ? new Date(0).toISOString() : new Date(item.at).toISOString(), kind: item.kind === 'change' ? 'change' : 'note', text: text(item.text), by: text(item.by) }),
   calendars: item => ({
     ...item, name: text(item.name, 'Calendar'), url: text(item.url), updated: text(item.updated), hidden: Boolean(item.hidden),
     events: list(item.events).filter(event => event && isDate(event.date)).slice(0, 5000).map(event => ({ title: text(event.title, 'Busy'), date: event.date, time: isTime(event.time) ? event.time : '', duration: Math.max(0, number(event.duration, 0)), place: text(event.place) })),
   }),
 };
+
+// One record, with every field in the form the app expects.
+export const cleanRecord = (table, item) => shape[table](item);
 
 // Repairs what it can and drops only what has no identity. Records whose project is gone are kept in "Recovered".
 export function repair(raw) {
@@ -173,11 +179,10 @@ export function finishTask(db, id) {
 
 /* ---------- Changes ---------- */
 
-const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 // A calendar can hold thousands of events. They are only ever replaced as a whole, so the list itself is never copied.
 const sameCalendar = (left, right) => left.events === right.events && same({ ...left, events: 0 }, { ...right, events: 0 });
 
-// Runs `change`, then returns exactly which records it touched, so undo never disturbs later work elsewhere.
+// Runs `change`, then returns exactly which records and which of their fields it touched, so undo never disturbs other work.
 export function transact(db, change) {
   const before = { ...structuredClone(Object.fromEntries([...tables, 'settings'].filter(name => name !== 'calendars').map(name => [name, db[name]]))), calendars: db.calendars.map(calendar => ({ ...calendar })) };
   change(db);
@@ -187,22 +192,22 @@ export function transact(db, change) {
     for (const item of db[table]) {
       const previous = old.get(item.id);
       if (!previous) changes.push({ table, id: item.id });
-      else if (!(table === 'calendars' ? sameCalendar : same)(previous.item, item)) changes.push({ table, id: item.id, item: previous.item, index: previous.index });
+      else if (!(table === 'calendars' ? sameCalendar : same)(previous.item, item)) changes.push({ table, id: item.id, back: diff(item, previous.item) });
       old.delete(item.id);
     }
     for (const [id, { item, index }] of old) changes.push({ table, id, item, index });
   }
-  if (!same(before.settings, db.settings)) changes.push({ table: 'settings', item: before.settings });
+  if (!same(before.settings, db.settings)) changes.push({ table: 'settings', back: diff(db.settings, before.settings) });
   return changes;
 }
 
 export function revert(db, changes) {
-  for (const { table, id, item, index } of [...changes].sort((left, right) => (left.index ?? -1) - (right.index ?? -1))) {
-    if (table === 'settings') { db.settings = item; continue; }
+  for (const { table, id, item, index, back } of [...changes].sort((left, right) => (left.index ?? -1) - (right.index ?? -1))) {
+    if (table === 'settings') { db.settings = apply(db.settings, back); continue; }
     const at = db[table].findIndex(entry => entry.id === id);
-    if (!item) { if (at >= 0) db[table].splice(at, 1); }
-    else if (at >= 0) db[table][at] = item;
-    else db[table].splice(Math.min(index, db[table].length), 0, item);
+    if (back) { if (at >= 0) db[table][at] = apply(db[table][at], back); }
+    else if (!item) { if (at >= 0) db[table].splice(at, 1); }
+    else if (at < 0) db[table].splice(Math.min(index, db[table].length), 0, item);
   }
 }
 
@@ -250,7 +255,7 @@ export function mergeWorkspace(db, copy) {
 }
 
 export function logChange(db, project, message) {
-  db.log.push({ id: newId(), project, at: new Date().toISOString(), kind: 'change', text: message });
+  db.log.push({ id: newId(), project, at: new Date().toISOString(), kind: 'change', text: message, by: meIn(db)?.id || '' });
   // Notes are kept for good; only old automatic entries are trimmed.
   const changes = db.log.filter(entry => entry.kind === 'change');
   if (changes.length > 400) { const drop = new Set(changes.slice(0, changes.length - 400).map(entry => entry.id)); db.log = db.log.filter(entry => !drop.has(entry.id)); }

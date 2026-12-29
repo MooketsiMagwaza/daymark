@@ -11,10 +11,11 @@ import { finishBoardDrag, isBoardDragging, setupBoardDrag } from './board-drag.j
 import { grid } from './board.js';
 import { sizeOf } from './data/format.js';
 import { announce, closeDialog, closePopover, dialogOpener, isDialogOpen, popoverAnchor } from './overlays.js';
-import { app, base, navigate, openAddress, openFile, persist, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
+import { app, base, currentRoute, navigate, openAddress, openFile, persist, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
 import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
 import { actions, addBlock, addFiles, connect, currentBoard, moveNode, moveTask, patchTask, place, preference, previewBlock, saveNote, schedule, submit, toggleMark, typeText } from './actions.js';
 import { desktop } from './desktop.js';
+import { team } from './team.js';
 import { centerMap, mindKey, setupMindmap } from './mind-edit.js';
 import { tourSteps } from './help.js';
 import { moveLanding } from './landing-motion.js';
@@ -106,6 +107,7 @@ document.addEventListener('change', event => {
   if (target.form?.id === 'task-form' && target.name === 'date') checkField(target.form.elements.time);
   if (target.dataset.change === 'project') setView({ project: target.value });
   if (target.dataset.change === 'mindmap') { setView({ mindId: target.value, branch: '', folded: {} }); centerMap(); }
+  if (target.dataset.change === 'role') team.act('POST', '/api/members/role', { id: target.dataset.id, role: target.value }, 'Role changed').then(render);
   if (target.dataset.change === 'setting') preference(target.name, target.checked);
   if (target.dataset.change === 'checklist') {
     const checklist = structuredClone(task(target.dataset.id).checklist);
@@ -210,7 +212,7 @@ document.addEventListener('keydown', event => {
     rows[rows.indexOf(branch.querySelector('.row-main')) + ({ ArrowDown: 1, ArrowUp: -1 }[key] || 0)]?.focus();
     return;
   }
-  if (!state.db.settings.letters || typing || command || event.altKey || isDialogOpen() || popoverAnchor() || ['home', 'welcome'].includes(state.route)) return;
+  if (!state.db.settings.letters || typing || command || event.altKey || isDialogOpen() || popoverAnchor() || ['home', 'welcome', 'signin'].includes(state.route)) return;
   if (performance.now() < goUntil && goTo[key]) { event.preventDefault(); goUntil = 0; navigate(goTo[key]); }
   else if (key === 'g') goUntil = performance.now() + 1200;
   else if (key === 'c') { event.preventDefault(); openTaskForm(null, document.activeElement); }
@@ -222,10 +224,12 @@ document.addEventListener('keydown', event => {
 
 setupDrag({ findTask: task, onMove: moveTask });
 setupMindmap();
+state.served = team.served;
 setupBoardDrag(currentBoard, { move: moveNode, connect, schedule, place, cancel: render });
 whenShown(({ route, record }) => {
   if (route === 'home') moveLanding();
   if (state.view === 'mindmap') centerMap();
+  team.here();
   if (route === 'tasks' && record && task(record)) openTask(task(record)); });
 matchMedia('(max-width: 860px)').addEventListener('change', () => { if (state.mobileNav) setView({ mobileNav: false }); });
 document.addEventListener('visibilitychange', () => {
@@ -249,10 +253,14 @@ if (desktop.available) {
     else openAddress({ focus: false });
   }).finally(ready);
   addEventListener('focus', () => desktop.refresh());
+} else if (team.available && currentRoute() !== 'home') {
+  for (const type of ['focusout', 'pointerup', 'close']) document.addEventListener(type, () => setTimeout(team.catchUp), true);
+  addEventListener('online', () => store.retry?.());
+  team.start(currentRoute()).then(inside => { if (!inside) return; if (['welcome', 'signin'].includes(currentRoute())) navigate('dashboard'); else openAddress({ focus: false }); }).finally(ready);
 } else {
   state.db = store.load();
   openAddress({ focus: false });
-  if (state.route === 'welcome') navigate('dashboard');
+  if (['welcome', 'signin'].includes(state.route)) navigate('dashboard');
   // The landing page links straight into the tour.
   if (new URLSearchParams(location.search).has('tour')) { history.replaceState({}, '', location.pathname); actions[tourSteps(state.db).length ? 'tour' : 'sample-tour'](null, 'start'); }
   ready();

@@ -8,10 +8,12 @@ import { readCalendar } from './data/calendar.js';
 import { canvasColor, canvasTone, groupSize, sizeOf } from './data/format.js';
 import { changeSpan } from './timeline.js';
 import { calendarUrl } from './forms.js';
+import { same } from './data/patch.js';
+import { linkFor, team } from './team.js';
 import { parseDuration, parseTime, parseUrl } from './parse.js';
 import { closeDialog, isDialogOpen, toast } from './overlays.js';
 import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
-import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openPersonForm, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
+import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openInviteForm, openLink, openPasswordForm, openPersonForm, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
 import { desktop } from './desktop.js';
 import { under } from './data/mindmap.js';
 import { addBranch, centerMap, change as changeMap, current as currentMap, editBranch, focusBranch, foldBranch, removeBranch, shiftBranch } from './mind-edit.js';
@@ -411,7 +413,21 @@ export const actions = {
     app.querySelector('#tour-title')?.focus({ preventScroll: true });
   },
   'tour-end'() { setView({ tour: -1 }); app.querySelector('h1')?.focus({ preventScroll: true }); toast('Help has the tour whenever you want it again.'); },
-  'sample-tour'() { replaceWorkspace('Sample projects loaded', createSample()); actions.tour(null, 'start'); },
+  'sample-tour'() { if (state.team) actions['add-sample'](); else replaceWorkspace('Sample projects loaded', createSample()); actions.tour(null, 'start'); },
+  'add-sample'() { const sample = createSample(); if (sample.projects.every(project => projectOf(state.db, project.id))) toast('The sample is already here.'); else commit('Sample projects added', db => mergeWorkspace(db, sample)); },
+
+  'try-demo': () => team.tryDemo(),
+  'leave-demo': () => team.leaveDemo(),
+  'sign-out': () => team.signOut(),
+  password: (control, value, id, source) => openPasswordForm(source),
+  invite: (control, value, id, source) => openInviteForm(source),
+  'copy-link': (control, value) => copy(value, 'Link copied'),
+  'invite-cancel': (control, value, id) => team.act('DELETE', '/api/invites', { id }, 'That link no longer works'),
+  async 'member-reset'(control, value, id, source) {
+    const answer = await team.act('POST', '/api/members/reset', { id });
+    if (answer) openLink({ title: 'Send them this link', note: `For ${get('people', id).name} to choose a new password. It works once, for a day.`, link: linkFor('reset', answer.token) }, source);
+  },
+  'member-remove': (control, value, id) => team.act('DELETE', '/api/members', { id }, `${get('people', id).name} can no longer sign in. Their name stays on their tasks.`),
   'start-own'() { state.tour = -1; startEmpty('Sample cleared. This is yours now.'); navigate('dashboard'); },
 
   'choose-root': () => desktop.chooseRoot(),
@@ -484,11 +500,14 @@ export const submit = {
     if (task) {
       const finishing = done && task.status !== 'done';
       const next = finishing && nextDate(record);
+      // What was left as it was in the form may have been changed by someone else since it opened.
+      const opened = state.opened?.id === task.id ? state.opened : null;
+      if (opened) for (const key of Object.keys(record)) if (key !== 'project' && same(record[key], opened[key])) delete record[key];
       commit(next ? `Task done. Next one: ${friendlyDate(next)}` : 'Task saved', db => {
         const number = task.project === record.project ? task.number : nextNumber(db, record.project);
         Object.assign(find(db, 'tasks', task.id), record, { number });
         if (finishing) finishTask(db, task.id);
-      }, finishing ? { log: `Completed “${record.title}”`, project: record.project } : {});
+      }, finishing ? { log: `Completed “${values.title.trim()}”`, project: record.project } : {});
       return;
     }
     const links = form.dataset.links.split(' ').filter(Boolean);
@@ -519,7 +538,7 @@ export const submit = {
     commit(`Finished ${projectOf(state.db, id).name}`, db => {
       closeProject(db, id, today);
       logChange(db, id, 'Finished the project');
-      if (text) db.log.push({ id: newId(), project: id, at: new Date().toISOString(), kind: 'note', text });
+      if (text) db.log.push({ id: newId(), project: id, at: new Date().toISOString(), kind: 'note', text, by: db.settings.me || '' });
     });
     navigate('project', { record: id, view: 'log' });
   },
@@ -573,7 +592,7 @@ export const submit = {
     if (!text) { form.elements.text.focus(); return; }
     const project = form.dataset.id || values.project || activeProjects(state.db)[0].id;
     form.elements.text.value = '';
-    commit('Added to the log', db => db.log.push({ id: newId(), project, at: new Date().toISOString(), kind: 'note', text }));
+    commit('Added to the log', db => db.log.push({ id: newId(), project, at: new Date().toISOString(), kind: 'note', text, by: db.settings.me || '' }));
     app.querySelector('#log-form textarea')?.focus({ preventScroll: true });
   },
   'person-form'(form, values) {
@@ -581,6 +600,12 @@ export const submit = {
     closeDialog();
     commit(`Added ${name}`, db => db.people.push({ id: newId(), name, tone: tones[db.people.length % tones.length][0] }));
   },
-  'profile-form': (form, values) => commit('Name saved', db => { db.settings = { ...db.settings, name: values.name.trim() }; }),
+  'profile-form': (form, values) => commit('Name saved', db => { db.settings = { ...db.settings, name: values.name.trim() }; const me = state.team && find(db, 'people', db.settings.me); if (me) me.name = values.name.trim(); }),
+  'door-form': (form, values) => team.open(form, values),
+  async 'invite-form'(form, { role }) {
+    const answer = await team.act('POST', '/api/invites', { role });
+    if (answer) openLink({ title: 'Send them this link', note: 'It works once, for a week.', link: linkFor('join', answer.token) });
+  },
+  async 'password-form'(form, values) { if (await team.act('POST', '/api/password', values, 'Password changed')) closeDialog(); },
   'note-form': () => {},
 };

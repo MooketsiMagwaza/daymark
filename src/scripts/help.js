@@ -40,7 +40,7 @@ export function renderTour(state) {
   const last = state.tour === steps.length - 1;
   return `<section class="tour" id="tour" data-corner="${step.corner || 'bottom'}" aria-labelledby="tour-title"><p class="tour-count">Tour · ${state.tour + 1} of ${steps.length}</p>${iconButton('End the tour', 'close', { size: 'sm', attrs: 'data-action="tour-end"' })}
     <h2 id="tour-title" tabindex="-1">${step.title}</h2><p>${step.text}</p>${step.tryIt ? `<p class="tour-try"><strong>Try it.</strong> ${step.tryIt}</p>` : ''}
-    <div class="tour-actions">${state.tour ? button('Back', { attrs: 'data-action="tour" data-value="-1"' }) : ''}${last && !state.desktop ? button('Start my own', { attrs: 'data-action="start-own"' }) : ''}${last ? button('Finish the tour', { variant: 'primary', attrs: 'data-action="tour-end"' }) : button('Next', { variant: 'primary', trailing: 'right', attrs: 'data-action="tour" data-value="1"' })}</div></section>`;
+    <div class="tour-actions">${state.tour ? button('Back', { attrs: 'data-action="tour" data-value="-1"' }) : ''}${last && !state.desktop && !state.team ? button('Start my own', { attrs: 'data-action="start-own"' }) : ''}${last ? button('Finish the tour', { variant: 'primary', attrs: 'data-action="tour-end"' }) : button('Next', { variant: 'primary', trailing: 'right', attrs: 'data-action="tour" data-value="1"' })}</div></section>`;
 }
 
 /* ---------- Help ---------- */

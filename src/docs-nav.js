@@ -3,6 +3,7 @@ export const docsNav = [
   { group: 'Start', pages: [
     { slug: 'setup', title: 'Set up', file: 'docs/build/SETUP.md', about: 'Run it, and the commands worth knowing' },
     { slug: 'architecture', title: 'Architecture', file: 'docs/ARCHITECTURE.md', about: 'Which file owns what, and how data moves' },
+    { slug: 'server', title: 'Team server', file: 'docs/build/SERVER.md', about: 'Run it, put it online, and how changes meet' },
     { slug: 'recipes', title: 'Recipes', file: 'docs/build/RECIPES.md', about: 'Add an action, a field, a screen, or a component' },
     { slug: 'contributing', title: 'Contributing', file: 'CONTRIBUTING.md', about: 'The promises every change keeps' },
   ] },

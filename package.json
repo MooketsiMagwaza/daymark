@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "check:design": "node scripts/check-design.mjs && node scripts/tokens-doc.mjs --check && node scripts/guide-doc.mjs --check",
     "test": "node --test 'tests/*.test.mjs'",
+    "server": "node server/main.js",
+    "test:team": "node tests/team.mjs",
     "test:browser": "node tests/browser.mjs",
     "check": "npm run check:design && npm test",
     "prebuild": "npm run check:design",
