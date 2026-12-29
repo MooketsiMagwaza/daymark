@@ -22,6 +22,10 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `segments` | 2 to 4 options | Exclusive view or filter | Tab strips and toggles |
 | `filterChip` | pressed, tone | Filters that combine | |
 | `chip` | neutral, any tone, icon | Status or type. Not pressable | Badges, tags, pills |
+| `faces`, `ring`, `track` | sm, md, lg · any tone; a picture, initials, or a percent in the middle | Who is on it, and how far it has come | |
+| `nextUp` | with or without steps | The one next thing on Today: the task, itself as a card, and the place to act | |
+| Calendar card (`eventBody`) | meeting: faces and a call badge · design, focus: `poster` · review: file · task: steps | What a card holds is decided by its kind and its height | |
+| `poster` | shapes, rings | A picture for work that has none. The same task always draws the same one | |
 | `emblem` | sm, md · tone | Icon tile | |
 | `avatar` | sm, md, lg | The person using Daymark | Three treatments of the same user |
 | `progress`, `steps` | any percent; up to six steps as pills | Completion. Stripes always mean finished | |

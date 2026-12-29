@@ -2,7 +2,7 @@ import { addDays, dateFormat, friendlyDate, friendlyTime, icon, minutes, mondayO
 import { activeProjects, activeTasks, eventsOn, projectOf } from './data/workspace.js';
 import { formatDuration } from './parse.js';
 import { eventCard, eventTime, stageChip, startFirst, taskCard } from './records.js';
-import { bubbles, button, empty, gauge, filterChip, iconButton, pageHeader, panel, sectionHeader, segments, select, toolbar } from './ui.js';
+import { bubbles, button, empty, gauge, filterChip, iconButton, pageHeader, panel, sectionHeader, segments, select } from './ui.js';
 
 const total = list => list.reduce((sum, task) => sum + task.duration, 0);
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
@@ -20,21 +20,21 @@ function calendar(db, tasks, dates, slot, mode) {
     <p class="sr-only" id="timeline-keys">Left and right arrows change the day. Up and down arrows change the time by thirty minutes.</p>
     <div class="calendar-grid" style="--slot:${slot}px;--days:${dates.length};--hours:${hours}" data-mode="${mode}">
       <div class="calendar-corner"></div>
-      ${dates.map(date => `<div class="day-head ${date === today ? 'is-today' : ''}"><strong>${Number(date.slice(-2))}</strong>${friendlyDate(date, weekday)}</div>`).join('')}
+      ${dates.map(date => `<div class="day-head ${date === today ? 'is-today' : ''}"><strong>${Number(date.slice(-2))}</strong><span>${friendlyDate(date, weekday)}</span></div>`).join('')}
       ${strip.length ? `<div class="all-day-label">All day</div>${dates.map(date => `<div class="all-day">${strip.filter(event => event.date === date).map(event => button(event.time ? `${eventTime(event)} ${event.title}` : event.title, { size: 'sm', attrs: `data-event="${safe(event.id)}" id="outside-${safe(event.id)}"` })).join('')}</div>`).join('')}` : ''}
-      <div class="time-rail">${Array.from({ length: hours }, (_, index) => `<div>${friendlyTime(toTime(timelineStart + index * 60)).replace(':00', '')}</div>`).join('')}</div>
+      <div class="time-rail">${dates.includes(today) && nowTop >= 0 && nowTop <= hours * slot ? `<b class="now-label" style="--top:${nowTop}px">${friendlyTime(toTime(clock.getHours() * 60 + clock.getMinutes())).replace(/ [AP]M/, '')}</b>` : ''}${Array.from({ length: hours }, (_, index) => `<div>${friendlyTime(toTime(timelineStart + index * 60)).replace(':00', '')}</div>`).join('')}</div>
       ${dates.map(date => {
         const ends = [];
         return `<div class="day-column ${date === today ? 'is-today' : ''}" data-date="${date}" id="day-${date}">${[...tasks.filter(task => task.date === date), ...events.filter(event => event.date === date && inHours(event)).map(event => ({ ...event, outside: true }))].sort((left, right) => left.time.localeCompare(right.time)).map(task => {
           const from = Math.max(timelineStart, minutes(task.time));
           const top = (from - timelineStart) * slot / 60;
-          const height = Math.min(hours * slot - top, Math.max(32, (task.duration - (from - minutes(task.time))) * slot / 60));
+          const height = Math.min(hours * slot - top, Math.max(32, (task.duration - (from - minutes(task.time))) * slot / 60 - 4));
           const clear = ends.findIndex(end => end <= top);
           const layer = clear < 0 ? ends.length : clear;
           ends[layer] = top + height;
           const style = `--top:${top}px;--height:${height}px;--offset:${Math.min(3, layer) * 12}px;--layer:${layer + 1}`;
           return task.outside ? eventCard(task, { height, style }) : taskCard(db, task, 'event', { height, style });
-        }).join('')}${date === today && nowTop >= 0 && nowTop <= hours * slot ? `<div class="now-line" style="--top:${nowTop}px" aria-hidden="true"></div>` : ''}</div>`;
+        }).join('')}${date === today && nowTop >= 0 && nowTop <= hours * slot ? `<div class="now-stem" style="--top:${nowTop}px" aria-hidden="true"></div>` : ''}</div>`;
       }).join('')}
     </div></div>`;
 }
@@ -97,14 +97,20 @@ export function renderTimeline(state) {
   const nothingNext = !activeProjects(state.db).length ? startFirst('Tasks', 'calendar')
     : filtered ? empty('Nothing matches', `No open task this ${unit} fits these filters.`, button('Clear filters', { attrs: 'data-action="timeline-reset"' }), 'calendar')
       : empty('Nothing up next', `Open tasks for this ${unit} appear here.`, `${button('New task', { glyph: 'plus', attrs: 'data-action="new"' })}${loose ? button(`Choose from ${loose} without a date`, { attrs: 'data-metric="loose"' }) : ''}`, 'calendar', { steps: ['Select an empty hour to plan something there.', 'Drag a task to move it.'], topic: 'plan' });
-  return `<div class="timeline"><section class="timeline-main" aria-label="Schedule">
-      ${pageHeader(state.timelineArchive ? 'Archive' : friendlyDate(dates[0], monthFormat), { caption: state.timelineArchive ? plural(archive.length, 'task') : tasks.length ? `${plural(tasks.length, 'task')}, ${formatDuration(total(tasks))} planned` : 'Nothing planned', actions: `${iconButton(`Previous ${unit}`, 'left', { attrs: 'data-action="week" data-value="-1"' })}${button(range, { attrs: 'data-action="week" data-value="0" title="Return to today"' })}${iconButton(`Next ${unit}`, 'chevron', { attrs: 'data-action="week" data-value="1"' })}${iconButton('View options', 'settings', { attrs: 'data-popover="timeline-settings" aria-expanded="false"' })}` })}
-      ${toolbar(`<label class="search-box">${icon('search', 16)}<input type="search" id="timeline-search" spellcheck="false" autocomplete="off" maxlength="80" placeholder="Filter tasks" aria-label="Filter tasks" value="${safe(state.timelineQuery)}"></label>${kinds.map(([key, kind]) => filterChip(kind.label, { tone: kind.tone, pressed: state.timelineType === key, attrs: `data-action="timeline-type" data-value="${key}"` })).join('')}<label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>`,
-        segments([['cards', 'Cards'], ['blocks', 'Blocks'], ['table', 'Table']], state.timelineMode, 'timeline-mode', 'Timeline layout'))}
+  const [month, year] = friendlyDate(dates[0], monthFormat).split(' ');
+  const archived = archive.length;
+  return `<div class="timeline"><section class="timeline-main on-paper" aria-label="Schedule">
+      ${pageHeader(state.timelineArchive ? 'Archive' : `${month}, <span class="year">${year}</span>`, { caption: state.timelineArchive ? plural(archived, 'task') : tasks.length ? `${plural(tasks.length, 'task')}, ${formatDuration(total(tasks))} planned` : 'Nothing planned', actions: `${iconButton(`Previous ${unit}`, 'left', { variant: 'secondary', attrs: 'data-action="week" data-value="-1"' })}${button(range, { attrs: 'data-action="week" data-value="0" title="Return to today"' })}${iconButton(`Next ${unit}`, 'chevron', { variant: 'secondary', attrs: 'data-action="week" data-value="1"' })}` }).replace('<div class="page-actions">', `${segments([['cards', 'Cards'], ['blocks', 'Blocks'], ['table', 'Table']], state.timelineMode, 'timeline-mode', 'Timeline layout')}<div class="page-actions">`)}
       ${isDay && !state.timelineArchive ? `<div class="day-picker">${segments(weekOf(state).map(date => [date, `${friendlyDate(date, weekday)} ${Number(date.slice(-2))}`]), dates[0], 'timeline-day', 'Day shown')}</div>` : ''}
-      ${body}${stats(tasks, dates)}
+      ${body}
+      <div class="dock" role="group" aria-label="What is shown">${button('View', { variant: 'ghost', glyph: 'settings', attrs: 'data-popover="timeline-settings" aria-label="View options" aria-expanded="false"' })}
+        <span class="dock-kinds">${kinds.map(([key, kind]) => filterChip(kind.label, { tone: kind.tone, pressed: state.timelineType === key, attrs: `data-action="timeline-type" data-value="${key}"` })).join('')}</span>
+        <label class="search-box">${icon('search', 16)}<input type="search" id="timeline-search" spellcheck="false" autocomplete="off" maxlength="80" placeholder="Filter" aria-label="Filter tasks" value="${safe(state.timelineQuery)}"></label>
+        <label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>
+        ${button(`Archived ${archived}`, { variant: 'ghost', glyph: 'archive', attrs: `data-action="timeline-archive" aria-pressed="${state.timelineArchive}"` })}</div>
     </section>
-    <aside class="queue" aria-labelledby="queue-title">${sectionHeader('Up next', filterChip('High priority', { pressed: state.priorityOnly, attrs: 'data-action="timeline-priority"' }), { id: 'queue-title', caption: plural(queue.length, 'open task') })}
+    ${stats(tasks, dates)}
+    <aside class="queue" aria-labelledby="queue-title">${sectionHeader(`Up next <span class="year">${queue.length}</span>`, filterChip('High priority', { pressed: state.priorityOnly, attrs: 'data-action="timeline-priority"' }), { id: 'queue-title' })}
       <div class="card-stack" id="queue-list">${queue.length ? queue.map(task => taskCard(state.db, task, 'queue')).join('') : nothingNext}</div></aside>
   </div>`;
 }

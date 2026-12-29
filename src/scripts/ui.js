@@ -37,6 +37,19 @@ export function avatar(initials, { size = 'md', tone = '' } = {}) {
   return `<span class="avatar ${tone}" data-size="${size}" data-person="${safe(initials)}" aria-hidden="true">${safe(initials)}</span>`;
 }
 
+// A picture for work that has none yet. The same `seed` always draws the same one, in the card's own tone.
+export function poster(seed, kind = 'shapes') {
+  let state = [...String(seed)].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7);
+  const roll = (low, high) => { state = (state * 1103515245 + 12345) >>> 0; return low + (state >>> 8) % (high - low + 1); };
+  const rings = () => { const [x, y] = [roll(60, 140), roll(50, 80)]; return [96, 74, 54, 36, 18].map((r, index) => `<circle cx="${x}" cy="${y}" r="${r}" data-ink="${index % 2 ? 2 : 1}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="7" data-ink="4"/>`; };
+  const shapes = () => {
+    const [x, y, turn] = [roll(70, 100), roll(66, 84), roll(12, 40)];
+    const bars = Array.from({ length: 13 }, (_, index) => `<rect x="${x + 26 + index * 8}" y="${roll(6, 46)}" width="${roll(2, 6)}" height="${roll(40, 120)}" data-ink="${index % 3 ? 3 : 1}"/>`).join('');
+    return `<rect x="${x - 58}" y="${y - 66}" width="60" height="60" transform="rotate(${turn} ${x - 28} ${y - 36})" data-ink="3"/><circle cx="${x}" cy="${y + 8}" r="48" data-ink="4"/>${bars}`;
+  };
+  return `<svg class="poster" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${kind === 'rings' ? rings() : shapes()}</svg>`;
+}
+
 // The people on something, overlapping. `list` is [{ name, initials, tone }]. The names are read out.
 export function faces(list, { size = 'sm', max = 4 } = {}) {
   if (!list.length) return '';
@@ -55,7 +68,7 @@ export function track(done, total) {
 }
 
 export function progress(percent, label = 'Progress') {
-  return `<span class="progress" role="img" aria-label="${safe(label)}: ${percent}%"><i style="--value:${percent}%"></i><small>${percent}%</small></span>`;
+  return `<span class="progress" role="img" aria-label="${safe(label || 'Progress')}: ${percent}%"><i style="--value:${percent}%"></i>${label === false ? '' : `<small>${percent}%</small>`}</span>`;
 }
 
 // Steps as pills: finished ones are filled and ticked. Past six, a bar says it better.
@@ -90,20 +103,23 @@ export function kbd(keys) {
 /* One card.
    surface: panel | paper | tone | glass     size: xs | sm | md | lg
    Reading order is fixed: overline, title, note, facts, inset, checks, caption, progress, footer.
+   `lead` is a picture or faces above the title, `when` a quiet line under it, `below` what follows that line.
    `inline` puts the symbol, title, and tags on one line.
    `inset` is a dark pill for one linked thing. `tab` is the dark corner of a project card.
    The title is the control; its hit area covers the card, and `controls` sit above it. */
 export function card({
   title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, caption,
   percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
-  inset, checks, tab, inline = false,
+  inset, checks, tab, inline = false, lead = '', when = '', below = '',
 }) {
   const label = `<${heading} class="card-title">${title}</${heading}>`;
   const target = href ? `<a class="card-open" href="${href}" ${open}>${label}</a>` : open ? `<button type="button" class="card-open" ${open}>${label}</button>` : label;
   return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${style ? `style="${style}"` : ''} ${attrs}>
+    ${lead}
     ${inline ? `<div class="card-head">${icon(glyph, 20)}${target}<span class="card-tags">${tag}</span></div>` : ''}
     ${!inline && (glyph || tag || overline) ? `<div class="card-top">${glyph ? (size === 'xs' || (size === 'sm' && overline) ? icon(glyph, 14) : emblem(glyph, { size: size === 'lg' ? 'md' : 'sm' })) : ''}${overline ? `<span class="card-overline">${overline}</span>` : ''}${tag || ''}</div>` : ''}
     ${inline ? '' : target}
+    ${when ? `<small class="card-when">${when}</small>` : ''}${below}
     ${note ? `<p class="card-note">${note}</p>` : ''}
     ${facts ? `<dl class="card-facts">${facts.map(([term, value]) => `<div><dt>${safe(term)}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
     ${inset ? `<span class="card-inset">${icon(inset.glyph, 14)}<span>${safe(inset.text)}</span></span>` : ''}

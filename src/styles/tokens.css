@@ -66,6 +66,7 @@
   --radius-xl: 24px;
   --radius-band: clamp(28px, 5vw, 72px); /* product home only */
   --radius-full: 999px;
+  --radius-event: 18px; /* cards on the calendar */
 
   /* Hatching marks what is finished, in bars, gauges, and charts. */
   --hatch: repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px);
@@ -76,6 +77,12 @@
   --inset: #1b1a21;
   --inset-text: #f7f5fa;
   --inset-muted: #b4afc1;
+  --inset-hover: #34323d;
+  --inset-line: #4b4855;
+  --inset-glass: #1b1a21e8; /* the dock on the calendar */
+  --card-paper: #ffffff; /* white things lying on a coloured card */
+  --today: #f3efff; /* today on the calendar */
+  --faint: #8e8998; /* days that are not today; the date is also said in words */
   --card-arrow: 36px;
   --ring-sm: 40px;
   --ring-md: 48px;
@@ -88,7 +95,7 @@
   --control-xl: 56px; /* product home only */
   --row: 48px;
   --row-compact: 36px;
-  --day-head: 60px;
+  --day-head: 64px;
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 20px;

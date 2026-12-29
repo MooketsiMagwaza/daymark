@@ -6,10 +6,12 @@
 
 - **A window in a landscape.** Places sit in one bar on top, and projects down the side as their own objects, each with a ring for how far it has come. Behind them is the hill from the product home. It follows the clock: day, dusk, night. Settings can fix it.
 - **Today** replaces Overview. It opens on one next thing: what it is, the task itself, and the place to do its next step. Below are the rest of the day, what needs someone, and who is on what.
+- **The calendar matches its reference.** One white sheet with large pale day numbers, today in lilac with a stem that grows to this minute, and a dark dock for what is shown. Each kind of card looks like itself: a call shows its people and how to join, design and focus have a picture, a review shows its file, and a task its steps. A card shows as much as its length has room for.
 - **People.** Put faces on tasks. They show on cards, rows, project banners, and Today.
 - **Project banners** in the project's own colour, with its object, progress, days left, and people.
 - **Review** is a new kind of task, in blue. A review waiting for you is listed on Today.
 - "Move to today" and "Give it a day" beside anything that is stuck, and "Tick it off" for a step, without opening the task.
+- Fixed: a menu could close at once if the page was still settling after a scroll.
 
 ## 0.5.0
 

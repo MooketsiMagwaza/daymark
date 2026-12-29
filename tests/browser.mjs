@@ -425,7 +425,7 @@ const checks = [
   }],
   ['every screen starts at the same place, with one main action', '/tasks/', async page => {
     const seen = {};
-    for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'mindmap', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
+    for (const path of ['/projects/', '/tasks/', '/notes/', '/map/', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'mindmap', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)]) {
       await page.goto(origin + path);
       await settled(page);
       seen[path] = await page.evaluate(() => {

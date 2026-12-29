@@ -216,3 +216,11 @@
 - The board and the mind map now fill the window exactly. With the taller project banner, the strip of days had slipped below the edge.
 - Browser tests can be split: `SHARD=1/2` and `SHARD=2/2` in two processes. `TIMES=1` lists the slowest.
 - Checked: 52 unit and 79 Chromium tests; 1440, 1024, and 390 px; all three skies.
+
+## 2026-12-28 · Calendar cards with something in them
+
+- The old cards were one layout in five colours. In the reference, colour is the last difference, not the only one: a call, a poster, and a checklist are told apart by shape before anything is read.
+- `eventBody()` spends the height of a card like a budget: title and time first, then the thing that makes the kind recognisable, then steps, then faces. Nothing is cut in half; what does not fit is left out.
+- Pictures are drawn from the task's id, so a task keeps its picture and nothing is stored or downloaded.
+- The dock replaced a filter bar above the calendar, which gave the hours one more row.
+- The full journey failed now and then at a menu. A scroll event that was still pending closed the menu that had just opened. Menus now close only when the thing they hang from has moved.

@@ -62,6 +62,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--radius-xl` | `24px` |
 | `--radius-band` | `clamp(28px, 5vw, 72px)` |
 | `--radius-full` | `999px` |
+| `--radius-event` | `18px` |
 | `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
 | `--gauge` | `var(--success)` |
 | `--state-late` | `#ffd43f` |
@@ -69,6 +70,12 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--inset` | `#1b1a21` |
 | `--inset-text` | `#f7f5fa` |
 | `--inset-muted` | `#b4afc1` |
+| `--inset-hover` | `#34323d` |
+| `--inset-line` | `#4b4855` |
+| `--inset-glass` | `#1b1a21e8` |
+| `--card-paper` | `#ffffff` |
+| `--today` | `#f3efff` |
+| `--faint` | `#8e8998` |
 | `--card-arrow` | `36px` |
 | `--ring-sm` | `40px` |
 | `--ring-md` | `48px` |
@@ -79,7 +86,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--control-xl` | `56px` |
 | `--row` | `48px` |
 | `--row-compact` | `36px` |
-| `--day-head` | `60px` |
+| `--day-head` | `64px` |
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
