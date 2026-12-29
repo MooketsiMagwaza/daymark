@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 · 2026-12-28
+## 0.7.0 · 2026-12-29
 
 A full-screen app with one sidebar, and three new places to work.
 
@@ -11,10 +11,19 @@ A full-screen app with one sidebar, and three new places to work.
 - **Canvas.** An endless sheet with frames, shapes, text, sticky notes, pen, pencil, highlighter, pictures, and connectors that follow what they join. Snapping, layers, groups, align and tidy, ten ready-made pieces, slides, and export as PNG, SVG, or PDF. Live tasks, pages, and files can lie on it, and a sticky note can become a task.
 - **Pages** replace notes. Blocks for headings, lists, to-dos, toggles, quotes, callouts, code, pictures, and things from Daymark. `/` opens the menu, `[[` links pages, blocks drag by their handle, and a page has a symbol and a cover. Older notes open as they were.
 - **Library.** Every folder, page, canvas, mind map, and file, with a tree, a grid or a list, and drag to move.
+- **Real documents in the sample.** Eighteen files that open: wireframes, a homepage specification, a circuit, a timer data sheet, a paper data sheet, a print quote, a zine proof, a map, a scan, tables, and a program. The library shows their first page, their table, or their words.
+- **Add files in the browser.** Drag them in, or choose “Files from this computer”. A team shares them through its server; the demo keeps them in the browser.
+- **The demo and the actual version are apart.** A team server opens on the team, starts empty, and no longer offers the demo at its door. `./setup.sh --demo` runs only the demo.
+- **Set up with one script.** `./setup.sh` asks who may open it, starts it, gets a certificate if you have a domain, and gives a link to make the first account. Running it again updates.
+- **A copy every day** of everything, files included, and the last seven are kept. `backup` now makes a folder instead of one file.
+- **A plan for the engine**, with measurements: [the engine](docs/product/ENGINE.md).
 - **People** has its own screen: who is on what, and where the week goes.
 - On a team, pointers of others show live on a canvas.
 - The map shows canvases and links between pages.
 - The three number panels under the calendar are gone. The calendar has their room.
+- Fixed: the container did not start, because files the server needs were missing from the image. A test now follows every import.
+- Fixed: a double-click on a project in the library also opened the folder that appeared under the pointer.
+- Fixed: rows under “Connected to” in the library hid the name of the task.
 - Fixed: people were saved in a desktop folder but never read back.
 
 - **Design lab** (`lab/index.html`, opens without a build): six complete looks for Daymark on the same sample week, each a set of fixed screens that fit the window, nine parts to compare, and a mix you can put together.

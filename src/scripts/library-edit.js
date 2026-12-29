@@ -79,11 +79,15 @@ export const shelfCommands = {
 };
 
 // One click selects, two open, as in the file manager of a computer. A key opens at once.
+// What the first click changed may have put something else under the pointer, so the second one opens what the first one was on.
+let pressed = '';
 document.addEventListener('click', event => {
   const control = event.target.closest?.('[data-shelf]');
+  if (event.detail < 2) pressed = control?.dataset.shelf || '';
   if (!control) return;
-  if (event.detail === 0 || event.detail === 2 || matchMedia('(pointer: coarse)').matches) openEntry(control);
-  else if (event.detail === 1) selectFile(control.dataset.shelf);
+  if (event.detail === 0 || matchMedia('(pointer: coarse)').matches) openEntry(control);
+  else if (event.detail === 1) selectFile(pressed);
+  else if (event.detail === 2 && pressed) { const first = document.querySelector(`[data-shelf="${CSS.escape(pressed)}"]`); if (first) openEntry(first); }
 });
 document.addEventListener('input', event => { if (event.target.id === 'shelf-find') { state.shelf.query = event.target.value; render(); } });
 

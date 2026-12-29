@@ -32,6 +32,8 @@ git config core.hooksPath .githooks       # run the quick check before each comm
 | `npm run test:browser` | Drives the built site |
 | `npm run test:desktop` | Tests file handling in Rust |
 | `npm run docs:tokens`, `npm run docs:guide` | Rewrites the token list and the help pages |
+| `npm run samples` | Makes the sample documents again. Needs Chromium, `pdftoppm`, and `ffmpeg` |
+| `npm run measure` | How the team server behaves with a large workspace and 25 people |
 | `npm run shots` | Photographs the app for the landing page |
 | `npm run demo` | Films one project from start to finish |
 

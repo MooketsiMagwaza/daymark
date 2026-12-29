@@ -1,0 +1,6 @@
+{$DAYMARK_DOMAIN} {
+	# Live changes are one long answer, so they are not held back to be compressed.
+	@pages not path /api/events
+	encode @pages zstd gzip
+	reverse_proxy daymark:4330
+}

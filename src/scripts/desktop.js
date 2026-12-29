@@ -66,7 +66,7 @@ export const desktop = {
 
   async preview(id) {
     const file = id.startsWith('disk:') ? { path: id.slice(5), kind: Object.values(state.folders).flatMap(list => list || []).find(item => item.path === id.slice(5))?.kind } : find(state.db, 'files', id);
-    if (!file || state.preview?.path === file.path) return;
+    if (!file || file.store || state.preview?.path === file.path) return;
     if (state.preview?.url) URL.revokeObjectURL(state.preview.url);
     state.preview = null;
     if (!desktop.available || file.kind !== 'file' || !file.path) return;

@@ -812,7 +812,7 @@ const checks = [
     const left = id => page.locator(`#tree-${id} .row-lead`).evaluate(element => element.getBoundingClientRect().left);
     assert.ok(await left('f-wireframes') > await left('d-design'), 'what is inside a folder is indented');
     await page.click('#tree-f-wireframes .row-main');
-    assert.match(await page.textContent('.shelf-detail'), /design\/wireframes\.pdf[\s\S]*Settle the homepage layout/);
+    assert.match(await page.textContent('.shelf-detail'), /wireframes\.pdf[\s\S]*Settle the homepage layout/);
     await page.click('.page-header [data-popover="add-doc"]');
     await page.click('.menu >> text=Web link');
     await page.fill('[name="url"]', 'not a link');
@@ -963,6 +963,34 @@ const checks = [
     assert.equal(await page.locator('.day-column').count(), 1);
     assert.ok((await page.locator('#event-wire').boundingBox()).width > 200);
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
+  ['sample documents show their first page, their table, or their words, and open', '/library/', async page => {
+    await page.dblclick('#shelf-timer [data-action="shelf-open"]');
+    await page.waitForFunction(() => document.querySelector('[data-shelf="f-sheet"]')?.closest('.card').querySelector('img')?.naturalWidth > 0);
+    await page.click('[data-shelf="f-sheet"]');
+    await page.waitForFunction(() => document.querySelector('.preview img')?.naturalWidth > 0);
+    const address = await page.getAttribute('.shelf-detail .actions a', 'href');
+    const answer = await page.request.get(new URL(address, page.url()).href);
+    assert.equal((await answer.body()).subarray(0, 5).toString(), '%PDF-');
+    await page.click('[data-shelf="f-drift"]');
+    await page.waitForSelector('.preview-table');
+    assert.deepEqual(await page.locator('.preview-table th').allTextContents(), ['Hour', 'Phone', 'Timer', 'Behind (s)', 'Room (C)']);
+    await page.dblclick('[data-shelf="f-firmware"]');
+    await page.click('[data-shelf="f-ino"]');
+    await page.waitForFunction(() => document.querySelector('.preview pre')?.textContent.includes('void loop()'));
+  }],
+  ['a file added to the demo is still there after a reload', '/library/', async page => {
+    await page.dblclick('#shelf-zine [data-action="shelf-open"]');
+    assert.equal(await page.locator('.crumbs button').count(), 2, 'the second click does not fall through to a folder inside');
+    await page.click('.page-header [data-popover="add-doc"]');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#popover [data-action="upload-files"]')]);
+    await chooser.setFiles({ name: 'costs.csv', mimeType: 'text/csv', buffer: Buffer.from('What,Euro\n"Paper, 120 g",38\n') });
+    await page.waitForSelector('.preview-table');
+    await stored(page);
+    await page.goto(`${origin}/project/?id=zine&view=files`);
+    await page.click('.card:has-text("costs.csv") [data-shelf]');
+    await page.waitForSelector('.preview-table');
+    assert.deepEqual(await page.locator('.preview-table td').allTextContents(), ['Paper, 120 g', '38']);
+  }],
   ['files dropped on a project are added; anywhere else says where to drop them', '/dashboard/', async page => {
     const drop = (selector, name) => page.evaluate(([to, label]) => {
       const dataTransfer = new DataTransfer();
@@ -974,10 +1002,12 @@ const checks = [
     await drop('#main', 'lost.txt');
     assert.match(await page.textContent('#toast'), /on a project/);
     await drop('#nav-timer', 'photo.jpg');
+    await page.waitForFunction(() => /Added photo/.test(document.querySelector('#toast')?.textContent));
     let { files } = await stored(page);
     assert.deepEqual([files.at(-1).name, files.at(-1).project, files.at(-1).size], ['photo.jpg', 'timer', 5]);
     await page.goto(`${origin}/project/?id=timer&view=board`);
     await drop('#board', 'on-board.txt');
+    await page.waitForFunction(() => /Added on-board/.test(document.querySelector('#toast')?.textContent));
     const db = await stored(page);
     ({ files } = db);
     assert.ok(db.boards.find(board => board.id === 'timer').nodes.some(node => node.ref === files.at(-1).id));

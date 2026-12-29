@@ -14,6 +14,7 @@ import { parseDuration, parseTime, parseUrl } from './parse.js';
 import { announce, closeDialog, isDialogOpen, toast } from './overlays.js';
 import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
 import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openInviteForm, openLink, openPasswordForm, openPersonForm, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
+import { keepAll, openStored } from './keep.js';
 import { desktop } from './desktop.js';
 import { under } from './data/mindmap.js';
 import { addBranch, centerMap, change as changeMap, current as currentMap, editBranch, focusBranch, foldBranch, removeBranch, shiftBranch } from './mind-edit.js';
@@ -98,7 +99,7 @@ export const blankTask = () => ({ type: 'task', people: [], date: '', time: '09:
 
 /* ---------- Files ---------- */
 
-export const fileRecord = (entry, project, extra = {}) => ({ id: newId(), project, parent: '', kind: 'file', name: '', path: '', url: '', size: null, modified: '', mode: 'linked', tags: [], note: '', ...entry, ...extra });
+export const fileRecord = (entry, project, extra = {}) => ({ id: newId(), project, parent: '', kind: 'file', name: '', path: '', store: '', url: '', size: null, modified: '', mode: 'linked', tags: [], note: '', ...entry, ...extra });
 // The closest saved folder that holds this path, so a file shows up where it really is.
 const folderOf = (path, project) => path && state.db.files.filter(file => file.project === project && file.kind === 'folder' && file.path && path.startsWith(file.path) && /[\\/]/.test(path[file.path.length] || '')).sort((left, right) => right.path.length - left.path.length)[0]?.id || '';
 // Something seen inside a linked folder becomes a record the first time it is used.
@@ -149,10 +150,10 @@ const replaceWorkspace = (message, next, also = () => {}) => {
   commit(message, db => { for (const table of tables) db[table] = next[table]; also(db); });
 };
 
-function chooseFile(accept, use) {
+function chooseFile(accept, use, multiple = false) {
   const picker = document.createElement('input');
-  Object.assign(picker, { type: 'file', accept });
-  picker.addEventListener('change', () => use(picker.files[0]));
+  Object.assign(picker, { type: 'file', accept, multiple });
+  picker.addEventListener('change', () => use(multiple ? [...picker.files] : picker.files[0]));
   picker.click();
 }
 
@@ -308,6 +309,7 @@ export const actions = {
   'new-link': (control, value, id, source) => openFileForm(null, 'link', source),
   'new-folder': (control, value, id, source) => openFileForm(null, 'folder', source),
   'edit-file': (control, value, id, source) => openFileForm(get('files', id), '', source),
+  'upload-files'() { const project = shelfProject(); chooseFile('', async files => { const kept = await keepAll(files); if (kept.length) addFiles(kept, project); }, true); },
   'pick-files': async () => addFiles(await desktop.pick('files')),
   'pick-folder': async () => addFiles(await desktop.pick('folder')),
   async 'copy-files'() { const project = projectOf(state.db, shelfProject()); addFiles(await desktop.keep(project.dir), project.id, { mode: 'kept' }); },
@@ -328,13 +330,14 @@ export const actions = {
   'open-file'(control, value, id) {
     const file = get('files', id);
     if (file?.kind === 'link') { if (state.desktop) desktop.openUrl(file.url); else window.open(file.url, '_blank', 'noreferrer'); return; }
+    if (file?.store && !state.desktop) { openStored(file); return; }
     desktop.open(file?.path || control.dataset.path);
   },
   'reveal-file': (control, value, id) => desktop.reveal(get('files', id).path),
   'copy-path': (control, value, id) => copy(get('files', id).url || get('files', id).path || get('files', id).name, 'Copied'),
   'file-task'(control, value, id, source) { const known = adopt(id, control.dataset.path); if (known) taskFor(known, get('files', known).name, source); },
   'file-to-board'(control, value, id) { const known = adopt(id, control.dataset.path); if (known) place('file', known, null, get('files', known).project); },
-  'delete-file'(control, value, id) { if (state.fileId === id) state.fileId = ''; commit('Removed from Daymark. The file itself is untouched.', db => removeRecord(db, 'files', id)); },
+  'delete-file'(control, value, id) { if (state.fileId === id) state.fileId = ''; commit(get('files', id).store ? 'Deleted' : 'Removed from Daymark. The file itself is untouched.', db => removeRecord(db, 'files', id)); },
 
   zoom(control, value) { state.zoom = zooms[Math.max(0, Math.min(zooms.length - 1, zooms.indexOf(state.zoom) + Number(value)))]; render(); },
   'add-card': (control, value, id, source) => openCardForm(null, source),
@@ -427,7 +430,6 @@ export const actions = {
   'sample-tour'() { if (state.team) actions['add-sample'](); else replaceWorkspace('Sample projects loaded', createSample()); actions.tour(null, 'start'); },
   'add-sample'() { const sample = createSample(); if (sample.projects.every(project => projectOf(state.db, project.id))) toast('The sample is already here.'); else commit('Sample projects added', db => mergeWorkspace(db, sample)); },
 
-  'try-demo': () => team.tryDemo(),
   'leave-demo': () => team.leaveDemo(),
   'sign-out': () => team.signOut(),
   password: (control, value, id, source) => openPasswordForm(source),

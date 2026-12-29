@@ -1,4 +1,5 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
+import { cleanStore } from './stored.js';
 import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, today, tones, types } from '../core.js';
 import { cleanDesign } from '../studio/model.js';
 import { cleanBlocks, wikiLink } from './blocks.js';
@@ -38,7 +39,7 @@ const shape = {
     repeat: isDate(item.date) ? oneOf(repeats, item.repeat, '') : '', repeatDay: Math.min(31, Math.max(0, number(item.repeatDay, 0))),
   }),
   notes: item => ({ ...item, title: text(item.title), project: text(item.project), folder: text(item.folder), icon: text(item.icon).slice(0, 8), cover: oneOf(tones, item.cover, ''), edited: text(item.edited), tags: cleanTags(item.tags), blocks: cleanBlocks(item.blocks) }),
-  files: item => ({ ...item, name: text(item.name, 'Untitled'), project: text(item.project), parent: text(item.parent), kind: ['file', 'folder', 'link'].includes(item.kind) ? item.kind : 'file', path: text(item.path), url: webAddress(item.url), size: number(item.size, null), modified: text(item.modified), mode: item.mode === 'kept' ? 'kept' : 'linked', tags: cleanTags(item.tags), note: text(item.note) }),
+  files: item => ({ ...item, name: text(item.name, 'Untitled'), project: text(item.project), parent: text(item.parent), kind: ['file', 'folder', 'link'].includes(item.kind) ? item.kind : 'file', path: text(item.path), store: cleanStore(item.store), url: webAddress(item.url), size: number(item.size, null), modified: text(item.modified), mode: item.mode === 'kept' ? 'kept' : 'linked', tags: cleanTags(item.tags), note: text(item.note) }),
   boards: item => {
     const nodes = list(item.nodes).filter(node => node?.id && ['text', 'task', 'note', 'file', 'group'].includes(node.kind)).map(node => ({ ...node, ...sizes(node), x: Math.max(0, number(node.x, 32)), y: Math.max(0, number(node.y, 32)), text: text(node.text), ref: text(node.ref) }));
     const ids = new Set(nodes.map(node => node.id));

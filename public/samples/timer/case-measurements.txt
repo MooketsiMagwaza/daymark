@@ -1,0 +1,13 @@
+Original case, measured with calipers. All in mm.
+
+Outside            182 x 96 x 70
+Wall               2.4
+Inside, usable     176 x 90 x 61
+Window             76 x 25, starts 18 from the left, 18 from the top
+Dial hole          7.2, centre 148 from the left, 39 from the top
+Start button hole  16.0, centre 65 from the left, 76 from the top
+Screw posts        4, M3, 6 deep
+
+The board is 70 x 50. It fits with 4 mm of air on the side of the posts.
+The relay module goes on the other wall, as far from the board as possible.
+The original screws are in the small tin.

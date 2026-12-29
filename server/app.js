@@ -3,14 +3,18 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { checkPassword, createLimiter, fingerprint, hashPassword, newToken, sameToken } from './auth.js';
 import { Refused, roles } from './store.js';
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.csv': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.ino': 'text/plain; charset=utf-8' };
+// What a person added may open in the browser only if it cannot run anything there. The rest is saved to their computer.
+const harmless = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.txt', '.csv', '.md', '.ino'];
 const minute = 60e3;
 
 // The site is read once at the start: it is small, and it does not change while the server runs.
-export async function readSite(folder) {
+// `demo` leaves out the mark, so the pages never look for a server.
+export async function readSite(folder, { demo = false } = {}) {
   const files = new Map();
   const scripts = new Set();
   for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {
@@ -19,7 +23,7 @@ export async function readSite(folder) {
     let body = await readFile(path);
     if (extname(path) === '.html') {
       // This one mark tells the page there is a server to talk to. Without it the same page is the demo.
-      const page = body.toString().replace('<body', '<body data-server');
+      const page = demo ? body.toString() : body.toString().replace('<body', '<body data-server');
       for (const [, source] of page.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) scripts.add(`'sha256-${createHash('sha256').update(source).digest('base64')}'`);
       body = Buffer.from(page);
     }
@@ -28,7 +32,8 @@ export async function readSite(folder) {
   return { files, scripts: [...scripts] };
 }
 
-export function createApp({ store, site, address = '', proxy = false, setupCode = newToken().slice(0, 12), log = () => {} }) {
+// `files` keeps what people add; without it the server refuses files. `demo` serves the pages and nothing else.
+export function createApp({ store, site, files = null, demo = false, address = '', proxy = false, setupCode = newToken().slice(0, 12), log = () => {} }) {
   const allowed = address ? new URL(address) : null;
   const secure = allowed?.protocol === 'https:';
   const cookieName = secure ? '__Host-daymark' : 'daymark';
@@ -135,7 +140,7 @@ export function createApp({ store, site, address = '', proxy = false, setupCode 
     }),
   };
   const signedIn = {
-    'GET /api/workspace': ({ user }) => ({ rev: store.rev(), team: store.team(), user: person(user), records: store.workspace(), personal: store.personal(user.id), members: membersNow(), here: presence() }),
+    'GET /api/workspace': ({ user }) => ({ rev: store.rev(), team: store.team(), user: person(user), records: store.workspace(), personal: store.personal(user.id), members: membersNow(), here: presence(), storage: files ? { used: files.used(), ...files.limits } : { used: 0, each: 0, all: 0 } }),
     'PUT /api/personal': ({ user, body }) => { store.savePersonal(user.id, { settings: body.settings, calendars: body.calendars }); return { ok: true }; },
     'POST /api/here': ({ user, body, token }) => {
       const place = String(body.place || '').slice(0, 120);
@@ -162,6 +167,7 @@ export function createApp({ store, site, address = '', proxy = false, setupCode 
     }),
   };
   const members = { // owners and members
+    'POST /api/files': receive,
     'POST /api/changes': ({ user, body }) => {
       if (!Array.isArray(body.patches) || body.patches.length > 5000 || body.patches.some(patch => !patch || typeof patch !== 'object')) throw new Refused('That change could not be read.');
       const batch = typeof body.batch === 'string' ? body.batch.slice(0, 80) : '';
@@ -181,6 +187,37 @@ export function createApp({ store, site, address = '', proxy = false, setupCode 
     'POST /api/members/reset': ({ body }) => ({ token: store.createReset(String(body.id)) }),
     'DELETE /api/members': ({ body }) => { store.removeUser(String(body.id)); closeStreams(String(body.id)); tellMembers(); return { ok: true }; },
   };
+  // The body is the file itself. It becomes part of the team's work when a change refers to it.
+  async function receive(request) {
+    if (!files) throw new Refused('This server does not keep files.', 404);
+    if (!/^application\/octet-stream\b/.test(request.headers['content-type'] || '')) throw new Refused('Send the file itself.', 415);
+    if (Number(request.headers['content-length']) > files.limits.each) throw new Refused(`Files can be up to ${Math.floor(files.limits.each / 1e6)} MB here.`, 413);
+    return files.add(request);
+  }
+  async function deliver({ request, response, url }) {
+    const id = url.pathname.slice('/api/files/'.length);
+    const name = String(url.searchParams.get('name') || 'file').replace(/[\u0000-\u001f\u007f"\\/]/g, '_').slice(0, 200);
+    const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+    const whole = await files?.read(id);
+    if (!whole) throw new Refused('This file is not on the server.', 404);
+    const from = range ? Number(range[1]) : 0;
+    const to = range && range[2] ? Math.min(Number(range[2]), whole.size - 1) : whole.size - 1;
+    if (from > to) { response.writeHead(416, { ...headers, 'content-range': `bytes */${whole.size}` }).end(); return; }
+    const ending = extname(name).toLowerCase();
+    const shown = harmless.includes(ending);
+    const about = {
+      ...headers, 'content-type': shown ? types[ending] : 'application/octet-stream', 'content-length': to - from + 1, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=31536000, immutable',
+      'content-disposition': `${shown ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, sign => `%${sign.charCodeAt(0).toString(16)}`)}`,
+      // A PDF viewer does not work inside a sandbox, and a PDF cannot reach this site from its viewer.
+      'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'${ending === '.pdf' ? '' : '; sandbox'}`,
+      ...(range ? { 'content-range': `bytes ${from}-${to}/${whole.size}` } : {}),
+    };
+    response.writeHead(range ? 206 : 200, about);
+    if (request.method === 'HEAD') { response.end(); return; }
+    const { open: start } = await files.read(id, { from, to });
+    // A reader who leaves halfway closes the file too.
+    await pipeline(start(), response).catch(() => response.destroy());
+  }
   const levels = [[open, []], [signedIn, roles], [members, ['owner', 'member']], [owners, ['owner']]];
 
   function events({ request, response, user, token }, client) {
@@ -198,12 +235,18 @@ export function createApp({ store, site, address = '', proxy = false, setupCode 
     const user = store.session(token);
     if (user?.extend) response.setHeader('set-cookie', cookie(token));
     if (request.method === 'GET' && url.pathname === '/api/events') { if (!user) throw new Refused('Sign in first.', 401); events({ request, response, user, token }, String(url.searchParams.get('client') || '').slice(0, 80)); return; }
+    if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/api/files/')) { if (!user) throw new Refused('Sign in first.', 401); await deliver({ request, response, url }); return; }
     const name = `${request.method} ${url.pathname}`;
     const [found, allowedRoles] = levels.find(([group]) => Object.hasOwn(group, name)) || [];
     if (!found) throw new Refused('There is nothing here.', 404);
     if (request.method !== 'GET') checkOrigin(request);
     if (allowedRoles.length && !user) throw new Refused('Sign in first.', 401);
     if (allowedRoles.length && !allowedRoles.includes(user.role)) throw new Refused(user.role === 'viewer' ? 'You can look at everything, but not change it.' : 'Only an owner can do this.', 403);
+    if (name === 'POST /api/files') {
+      const kept = await receive(request);
+      response.writeHead(200, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(kept));
+      return;
+    }
     const large = ['POST /api/changes', 'PUT /api/personal'].includes(name);
     const body = request.method === 'GET' ? {} : await bodyOf(request, large ? 8 * 1024 * 1024 : 16 * 1024);
     const result = await found[name]({ request, response, body, user, token });
@@ -237,14 +280,18 @@ export function createApp({ store, site, address = '', proxy = false, setupCode 
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://local');
+      if (demo && url.pathname.startsWith('/api/')) throw new Refused('This is the demo. It has no server.', 404);
+      // People come to a team server to work, not to read about Daymark.
+      if (!demo && url.pathname === '/') { response.writeHead(302, { ...headers, location: '/dashboard/' }).end(); return; }
       if (url.pathname.startsWith('/api/')) await answer(request, response, url); else page(request, response, url);
     } catch (error) {
       const status = error instanceof Refused ? error.status : 500;
       if (status === 500) log(`${request.method} ${String(request.url).split('?')[0]}: ${error.stack}`);
       if (response.headersSent) { response.destroy(); return; }
-      response.writeHead(status, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store', ...(status === 413 ? { connection: 'close' } : {}) }).end(JSON.stringify({ error: status === 500 ? 'Something went wrong on the server. Nothing was saved.' : error.message }));
+      response.writeHead(status, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store', ...([413, 507].includes(status) ? { connection: 'close' } : {}) }).end(JSON.stringify({ error: status === 500 ? 'Something went wrong on the server. Nothing was saved.' : error.message }));
     }
   });
-  server.requestTimeout = 30e3;
+  // Long enough for a large file over a slow connection.
+  server.requestTimeout = 10 * minute;
   return { server, setupCode, async stop() { clearInterval(beat); for (const { response } of streams) response.end(); await new Promise(done => { server.close(done); server.closeIdleConnections(); }); } };
 }

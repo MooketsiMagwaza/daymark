@@ -182,10 +182,10 @@ test('guessing a password is stopped, and does not lock out the owner of the acc
   assert.equal((await ask('POST', '/api/sign-in', { email: 'ada@example.com', password })).status, 200);
 });
 test('pages are served with a strict policy, and nothing outside the site is', async () => {
-  const home = await ask('GET', '/');
+  const home = await ask('GET', '/dashboard/');
   assert.match(home.headers.get('content-security-policy'), /script-src 'self' 'sha256-x';/);
   assert.equal((await ask('GET', '/dashboard')).headers.get('location'), '/dashboard/');
-  assert.equal((await ask('GET', '/', null, { headers: { 'if-none-match': '"a"' } })).status, 304);
+  assert.equal((await ask('GET', '/dashboard/', null, { headers: { 'if-none-match': '"b"' } })).status, 304);
   for (const path of ['/..%2f..%2fpackage.json', '/%2e%2e/package.json', '/%zz', '/server/app.js']) assert.equal((await ask('GET', path)).status, 404, path);
 });
 test('a whole workspace can be brought in at once', async () => {

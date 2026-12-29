@@ -1,7 +1,8 @@
 // Files dragged in from the file manager. The desktop app hears about them from the shell, with real paths;
-// a browser only learns their names and sizes, so the demo keeps those.
+// a browser hands over the files themselves, which keep.js puts on the team server or in this browser.
 import { projectOf } from './data/workspace.js';
 import { toast } from './overlays.js';
+import { keepAll } from './keep.js';
 import { state } from './runtime.js';
 import { addPicture, toCanvas } from './studio/edit.js';
 
@@ -41,10 +42,18 @@ export function setupDrop({ add, listen }) {
     event.preventDefault();
     const onCanvas = event.target.closest?.('#studio-stage');
     if (onCanvas) { mark(null); [...event.dataTransfer.files].forEach((file, index) => addPicture(file, (({ x, y }) => ({ x: x + index * 24, y: y + index * 24 }))(toCanvas(event.clientX, event.clientY)))); return; }
-    const entries = [...event.dataTransfer.items].filter(item => item.kind === 'file').map(item => {
-      const file = item.getAsFile();
-      return item.webkitGetAsEntry?.()?.isDirectory ? { name: file?.name || 'Folder', kind: 'folder' } : file && { name: file.name, kind: 'file', size: file.size, modified: new Date(file.lastModified).toISOString() };
-    }).filter(Boolean);
-    drop(entries, event.clientX, event.clientY);
+    const { clientX: x, clientY: y } = event;
+    const target = targetAt(x, y);
+    // The list is empty again after the first wait, so it is read at once.
+    const folders = [];
+    const files = [];
+    for (const item of event.dataTransfer.items) {
+      const folder = item.webkitGetAsEntry?.()?.isDirectory;
+      const file = item.kind === 'file' && item.getAsFile();
+      if (folder) folders.push({ name: file?.name || 'Folder', kind: 'folder' }); else if (file) files.push(file);
+    }
+    if (!target.project) { drop(folders.length ? folders : [{}], x, y); return; }
+    mark(null);
+    keepAll(files).then(kept => { if (kept.length || folders.length) add([...folders, ...kept], target.project, target.onBoard ? { x, y } : null); });
   });
 }

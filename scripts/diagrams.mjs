@@ -23,7 +23,7 @@ ${body}
 const block = (x, y, w, h, fill, title, lines = []) => box(x, y, w, h, fill) + text(x + 20, y + 34, title, { size: 18, weight: 600 }) + lines.map((value, index) => text(x + 20, y + 58 + index * 20, value, { size: 14 })).join('');
 
 function system() {
-  const stores = [['sky', 'Demo', ['Saves in this browser.', 'No account.'], 'browser-store.js'], ['yellow', 'Team', ['Accounts, roles, live changes.', 'Node and one SQLite file.'], 'team-store.js + server/'], ['mint', 'Desktop', ['Ordinary files in your folder.', 'Works offline. Tauri and Rust.'], 'desktop-store.js + src-tauri/']];
+  const stores = [['sky', 'Demo', ['Saves in this browser.', 'No account.'], 'browser-store.js'], ['yellow', 'Team', ['Accounts, roles, files, live changes.', 'Node, SQLite, and a folder.'], 'team-store.js + server/'], ['mint', 'Desktop', ['Ordinary files in your folder.', 'Works offline. Tauri and Rust.'], 'desktop-store.js + src-tauri/']];
   return page(1080, 470, 'One interface, three ways to save: demo, team, and desktop', `${text(40, 52, 'One interface, three ways to save', { size: 24, weight: 600 })}
 ${box(40, 84, 1000, 132, ink)}${text(68, 122, 'The app', { size: 20, weight: 600, fill: paper })}${text(68, 148, 'Plain JavaScript that draws HTML. Every change goes through commit(), so every change can be undone.', { size: 14, fill: '#c9c5d3' })}
 ${['Today', 'Projects', 'Calendar', 'Board', 'Mind map', 'Notes', 'Map', 'Log'].map((name, index) => `${box(68 + index * 118, 166, 108, 32, '#34323d', { radius: 16 })}${text(122 + index * 118, 187, name, { size: 13, weight: 500, fill: paper, anchor: 'middle' })}`).join('')}
@@ -35,6 +35,22 @@ function change() {
   return page(1080, 300, 'The path of one change, from one person’s screen to another’s', `${text(40, 52, 'The path of one change', { size: 24, weight: 600 })}
 ${steps.map(([name, title, file], index) => { const x = 40 + index * 204; return `${box(x, 90, 184, 118, tone[name])}${text(x + 18, 122, index + 1, { size: 14, weight: 600 })}${wrap(title, 18).map((value, row) => text(x + 18, 148 + row * 20, value, { size: 16, weight: 600 })).join('')}${text(x + 18, 192, file, { size: 13 })}${index < 4 ? arrow(`M${x + 185} 149H${x + 201}`) : ''}`; }).join('')}
 ${arrow('M744 208V244H132V212')}${text(438, 268, 'The same news tells Ada’s own screen that the change is in', { size: 14, fill: quiet, anchor: 'middle' })}`);
+}
+
+// What runs today is filled. What docs/product/ENGINE.md still plans has a dashed edge.
+function engine() {
+  const part = (x, y, w, title, note, fill) => `${box(x, y, w, 76, fill || paper, { radius: 14, ...(fill ? {} : { stroke: ink, dash: '5 5' }) })}${text(x + 16, y + 31, title, { size: 15, weight: 600 })}${text(x + 16, y + 54, note, { size: 13, fill: fill ? ink : quiet })}`;
+  const row = (y, name, parts) => `${text(40, y - 12, name, { size: 14, weight: 600, fill: quiet })}${parts.map(([title, note, fill], index) => { const w = (1000 - 16 * (parts.length - 1)) / parts.length; return part(40 + index * (w + 16), y, w, title, note, fill); }).join('')}`;
+  return page(1080, 678, 'The parts of the engine. Built: accounts, one door for changes, live news, files, daily copies. Planned: history, loading in parts, search, jobs, copies elsewhere, and connections', `${text(40, 52, 'The engine', { size: 24, weight: 600 })}
+${box(752, 34, 24, 24, tone.mint, { radius: 7 })}${text(786, 51, 'Built', { size: 14 })}${box(856, 34, 24, 24, paper, { radius: 7, stroke: ink, dash: '5 5' })}${text(890, 51, 'Planned, in five phases', { size: 14 })}
+${row(104, 'Who asks', [['Browser', 'Keeps changes when offline', tone.sky], ['Desktop app', 'Alone today, on a team later'], ['Guests', 'One page, read only'], ['Other programs', 'Access keys, calendar address']])}
+${arrow('M540 180V226')}
+${box(40, 234, 1000, 92, ink)}${text(68, 272, 'One door: who are you, may you, is it clean, what is its number', { size: 18, weight: 600, fill: paper })}${text(68, 298, 'server/app.js and write() in server/store.js. Nothing else changes the data.', { size: 14, fill: '#c9c5d3' })}
+${arrow('M540 326V356')}
+${row(388, 'What it does', [['Live news', 'About 2 ms to 25 people', tone.yellow], ['Merging', 'By field, card, and block', tone.yellow], ['History', 'Who changed what'], ['Search', 'Also inside documents'], ['Jobs', 'Survive a restart']])}
+${arrow('M540 464V494')}
+${row(526, 'Where it is kept', [['Records', 'One SQLite file', tone.mint], ['Files', 'Named after their contents', tone.mint], ['Daily copies', 'The last seven, same disk', tone.mint], ['Copies elsewhere', 'Another disk, or S3-style']])}
+${text(40, 646, 'One process on one machine. No other service is needed.', { size: 14, fill: quiet })}`);
 }
 
 // Every row of the tables in WORK_ORDERS.md becomes a card.
@@ -69,14 +85,14 @@ function tests() {
   const count = (file, pattern) => [...read(file).matchAll(pattern)].length;
   const units = readdirSync('tests').filter(name => name.endsWith('.test.mjs'));
   const unit = names => names.reduce((sum, name) => sum + count(`tests/${name}`, /^test\(/gm), 0);
-  const server = ['server.test.mjs', 'team-store.test.mjs', 'patch.test.mjs'];
+  const server = ['server.test.mjs', 'files.test.mjs', 'team-store.test.mjs', 'patch.test.mjs'];
   const rows = [['yellow', 'Data, files, drawing', unit(units.filter(name => !server.includes(name))), 'npm test'], ['lilac', 'Server and merging', unit(server), 'npm test'], ['sky', 'The built site, in three browsers', count('tests/browser.mjs', /^ {2}\['/gm), 'npm run test:browser'], ['peach', 'Two people on one server', count('tests/team.mjs', /^ {2}await step\(/gm), 'npm run test:team'], ['mint', 'Files on disk', readdirSync('src-tauri/src').reduce((sum, name) => sum + count(`src-tauri/src/${name}`, /#\[test\]/g), 0), 'npm run test:desktop']];
   const most = Math.max(...rows.map(row => row[2]));
   return page(1080, 108 + rows.length * 46, 'How many tests are written for each part', `${text(40, 52, 'Tests written for each part', { size: 24, weight: 600 })}
 ${rows.map(([name, title, total, command], index) => { const y = 84 + index * 46; const width = 400 * total / most; return `${text(40, y + 21, title, { size: 15, weight: 500 })}${box(320, y, width, 30, tone[name], { radius: 8 })}${text(332 + width, y + 21, total, { size: 15, weight: 600 })}${text(1040, y + 21, command, { size: 13, fill: quiet, anchor: 'end' })}`; }).join('')}`);
 }
 
-const pictures = { system, change, build, tests };
+const pictures = { system, change, engine, build, tests };
 mkdirSync('docs/images', { recursive: true });
 for (const [name, draw] of Object.entries(pictures)) {
   const file = `docs/images/${name}.svg`;

@@ -28,7 +28,7 @@ You can. Daymark is for when the files, the plan, the drawings, and the writing 
 
 **What can the demo do?**
 
-Everything except linking files and folders on your computer. Browsers do not allow that reliably, so it needs the desktop app.
+Everything one person can do, with real sample documents to open. Files you add are kept in this browser, up to 25 MB each. Working together needs a team server, and linking folders on your computer needs the desktop app.
 
 **Where does the demo save?**
 

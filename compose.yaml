@@ -1,19 +1,39 @@
-# docker compose up -d      then read the setup code:  docker compose logs daymark
+# ./setup.sh asks what is needed, writes .env, and starts this. By hand: docker compose up -d --build
 services:
   daymark:
     build: .
     image: daymark
     restart: unless-stopped
-    ports: ["${DAYMARK_PORT:-4330}:4330"]
+    ports: ["${DAYMARK_BIND:-0.0.0.0}:${DAYMARK_PORT:-4330}:4330"]
     environment:
-      # The address people open, such as https://daymark.example.com. Set it as soon as there is one: it turns on secure cookies.
+      # The address people open, such as https://daymark.example.com. With https it turns on secure cookies.
       DAYMARK_URL: ${DAYMARK_URL:-}
-      # Set to 1 when a proxy such as Caddy or nginx stands in front.
+      # Only for the address written in the log.
+      DAYMARK_PORT: ${DAYMARK_PORT:-4330}
+      # Set to 1 when a proxy such as the one below stands in front.
       DAYMARK_PROXY: ${DAYMARK_PROXY:-}
+      DAYMARK_SETUP_CODE: ${DAYMARK_SETUP_CODE:-}
+      # Set to 1 to serve only the demo: no accounts, and nothing saved on this server.
+      DAYMARK_DEMO: ${DAYMARK_DEMO:-}
+      DAYMARK_FILE_MB: ${DAYMARK_FILE_MB:-50}
+      DAYMARK_STORAGE_GB: ${DAYMARK_STORAGE_GB:-5}
+      DAYMARK_BACKUPS: ${DAYMARK_BACKUPS:-7}
     volumes: ["daymark:/data"]
     read_only: true
     tmpfs: ["/tmp"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+
+  # Gets and renews the certificate. Starts only with the https profile.
+  https:
+    image: docker.io/library/caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DAYMARK_DOMAIN: ${DAYMARK_DOMAIN:-localhost}
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: { daymark: { condition: service_healthy } }
 volumes:
   daymark:
+  caddy:

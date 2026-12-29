@@ -4,6 +4,7 @@ import { find } from './data/workspace.js';
 import { timelineRecords } from './timeline.js';
 import { boardPoint } from './board-drag.js';
 import { setupDrop } from './drop.js';
+import { readStored, tidyKept } from './keep.js';
 import { checkField, checkForm, tidyField } from './forms.js';
 import { finishDrag, isDragging, keyboardSlot, setupDrag } from './drag.js';
 import { finishBoardDrag, isBoardDragging, setupBoardDrag } from './board-drag.js';
@@ -229,7 +230,7 @@ addEventListener('pagehide', () => store.flush?.());
 
 // A phone has room for one day at a time.
 if (matchMedia('(max-width: 560px)').matches) state.scheduleView = 'day';
-whenSelected(id => desktop.preview(id));
+whenSelected(id => { desktop.preview(id); readStored(id); });
 setupDrop({ add: (entries, project, point) => addFiles(entries, project, { spot: point && boardPoint(point.x, point.y) }), listen: desktop.available ? desktop.onDrop : null });
 // Changes on disk wait until nobody is in the middle of something.
 if (desktop.available) for (const type of ['focusout', 'pointerup', 'close']) document.addEventListener(type, () => setTimeout(desktop.catchUp), true);
@@ -253,5 +254,6 @@ if (desktop.available) {
   if (new URLSearchParams(location.search).has('tour')) { history.replaceState({}, '', location.pathname); actions[tourSteps(state.db).length ? 'tour' : 'sample-tour'](null, 'start'); }
   ready();
   // Another tab saved: take its version unless this one is mid-edit.
+  tidyKept(state.db);
   store.watch(db => { if (isDialogOpen() || document.activeElement?.closest('textarea, input')) return; state.db = db; render(); });
 }

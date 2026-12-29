@@ -124,6 +124,7 @@ export function openStore(path, { now = Date.now } = {}) {
     isNew: () => !one('SELECT id FROM users LIMIT 1'),
     team: () => meta('team') || 'Daymark',
     workspace: () => Object.fromEntries(sharedTables.map(kind => [kind, all('SELECT data FROM records WHERE kind = ? AND data IS NOT NULL ORDER BY seq', kind).map(item => JSON.parse(item.data))])),
+    filesInUse: () => new Set(all("SELECT data ->> '$.store' AS store FROM records WHERE kind = 'files' AND data IS NOT NULL").map(item => item.store)),
     members: () => all('SELECT id, email, role FROM users ORDER BY created, id'),
     user,
     userByEmail: email => one('SELECT * FROM users WHERE email = ?', email),

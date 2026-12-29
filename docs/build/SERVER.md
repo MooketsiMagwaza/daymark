@@ -1,45 +1,61 @@
 # Team server
 
-One Node process, one SQLite file, no packages. It serves the same site as the demo and adds accounts, roles, and live changes.
+One Node process, one SQLite file, one folder of files, no packages. It serves the same pages as the demo and adds accounts, roles, shared files, and live changes. What comes next is in [the engine](../product/ENGINE.md).
 
 ![The path of one change: Ada drags a card, only what differs is sent, the server checks and saves it, and Mo sees it move](../images/change.svg)
 
-## Run it
+## Set it up
+
+You need Docker or Podman, with Compose. Then:
 
 ```sh
-docker compose up -d
-docker compose logs daymark     # shows the setup code
+./setup.sh
 ```
 
-Open `http://localhost:4330/signin/`, enter the setup code, and name your team. Then invite people from Settings.
+It asks who should be able to open it, starts it, and gives you a link to name the team and make your account. Then invite people from Settings. Run it again to update: your answers (in `.env`) and your data stay.
 
-Without a container: `npm ci && npm run build && npm run server`.
+| Without questions | For |
+| --- | --- |
+| `./setup.sh --local` | This computer and the network around it |
+| `./setup.sh --domain daymark.example.com` | The internet. Point the domain at the machine and open ports 80 and 443 first; [Caddy](https://caddyserver.com) gets the certificate and renews it |
+| `./setup.sh --demo` | Only the demo: no accounts, and nothing saved on the server |
 
-## Put it online
+A new team starts empty. The sample projects can be added from Today or Settings, and undone.
 
-Put it behind something that adds HTTPS, and say what the address is. With [Caddy](https://caddyserver.com) that is one line, `daymark.example.com { reverse_proxy localhost:4330 }`, and:
+Without a container: `npm ci && npm run build && npm run server`. Behind a proxy of your own: set `DAYMARK_URL` and `DAYMARK_PROXY=1`, and let the proxy pass answers on as they come.
 
-```sh
-DAYMARK_URL=https://daymark.example.com DAYMARK_PROXY=1 docker compose up -d
-```
+The demo alone needs no server. `npm run build` writes it to `dist/`, for any static host.
 
-| Setting | Default | Meaning |
+## Settings
+
+In `.env`, or in the environment.
+
+| Setting | Usual | Meaning |
 | --- | --- | --- |
-| `PORT`, `HOST` | `4330`, `127.0.0.1` (`0.0.0.0` in the container) | Where it listens |
-| `DAYMARK_DATA` | `data` (`/data`) | The folder with the database |
+| `DAYMARK_PORT`, `DAYMARK_BIND` | `4330`, `0.0.0.0` | Where the container can be reached. `127.0.0.1` means only from this machine |
 | `DAYMARK_URL` | | The address people open. With `https:` it turns on secure cookies |
-| `DAYMARK_PROXY` | | Set to `1` behind a proxy, so limits count people and not the proxy. Leave it out otherwise: without a proxy anyone could fake their address |
-| `DAYMARK_SETUP_CODE` | made at each start | The code that makes the first owner |
+| `DAYMARK_PROXY` | | `1` behind a proxy, so limits count people and not the proxy. Leave it out otherwise: without a proxy anyone could fake their address |
+| `DAYMARK_DOMAIN` | | The name Caddy gets a certificate for |
+| `DAYMARK_DEMO` | | `1` serves only the demo |
+| `DAYMARK_SETUP_CODE` | made by `setup.sh`, or at each start | The code that makes the first owner. It does nothing after that |
+| `DAYMARK_FILE_MB`, `DAYMARK_STORAGE_GB` | `50`, `5` | The largest file, and all files together |
+| `DAYMARK_BACKUPS` | `7` | How many daily copies to keep. `0` turns them off |
+| `PORT`, `HOST`, `DAYMARK_DATA` | `4330`, `127.0.0.1`, `data` | Without a container: where it listens, and the folder with the data |
 
 ## Look after it
 
 ```sh
-docker compose exec daymark node server/main.js backup /data/copy.db    # safe while it runs
-docker compose exec daymark node server/main.js reset ada@example.com   # a link for a new password
+docker compose exec daymark node server/main.js backup /data/before-moving  # safe while it runs
+docker compose cp daymark:/data/before-moving ./before-moving               # and off this machine
+docker compose exec daymark node server/main.js reset ada@example.com       # a link for a new password
 curl localhost:4330/api/health
 ```
 
-A copy of the database is a full backup. To restore, stop the server, put the copy in place as `daymark.db`, remove `daymark.db-wal` and `daymark.db-shm`, and start it.
+Use `podman` in place of `docker` if that is what you have.
+
+A copy of everything is made each day in `/data/backups`, and the last seven are kept. They are on the same disk, so they help after a mistake and not after a broken disk: **take one to another machine now and then.**
+
+A copy is a folder with `daymark.db` and `files/`, and a server can start on it as it is. To restore, stop the server, empty the data folder, put the contents of the copy in it, and start again.
 
 ## Who can do what
 
@@ -55,7 +71,7 @@ A team always has at least one owner. Someone who is removed is signed out at on
 
 - A change is sent as the fields that differ, never as the whole record. Ada renames a task while Mo moves it: both stay.
 - Cards on a board and branches of a mind map are compared one by one, so two people can work on the same board.
-- The same field at the same moment: the later save wins. The text of one note is one field.
+- The same field at the same moment: the later save wins. The text of one block on a page is one field.
 - Each change is saved whole or not at all, and gets the next revision number. A browser that missed one asks for everything again.
 - Offline, changes wait in the browser and are sent later. Each has an id, so a repeated one is done once.
 - Undo puts back only the fields you changed.
@@ -68,15 +84,17 @@ A team always has at least one owner. Someone who is removed is signed out at on
 - After 8 wrong tries, that address waits 15 minutes for that account.
 - Links in the address use the part after `#`, which browsers never send, so they are in no log.
 - Pages run only the scripts they were built with. Records are cleaned on the server before anyone else gets them.
+- Files people add open in the browser only if they are pictures, PDFs, or plain text. Anything else, web pages and SVG included, is downloaded.
 - The container runs without root, on a read-only disk, with no extra rights.
 
 ## Files
 
 | File | Owns |
 | --- | --- |
-| `server/main.js` | Settings, starting, `backup`, `reset` |
+| `server/main.js` | Settings, starting, the demo, daily copies, `backup`, `reset` |
 | `server/app.js` | Requests, roles, live streams, pages |
 | `server/store.js` | Everything in the database |
+| `server/files.js` | The files people add: storing, reading, limits, copies |
 | `server/auth.js` | Passwords, tokens, limits |
 | `src/scripts/data/patch.js` | The difference between two versions. The server, the browser, and Undo share it |
 | `src/scripts/data/team-store.js` | The browser's half: outbox, echo, offline |
@@ -84,4 +102,4 @@ A team always has at least one owner. Someone who is removed is signed out at on
 
 ## Limits
 
-One team per server. No email is sent: you pass on invitation and reset links yourself. Real files stay in the desktop app; a team shares web links.
+One team per server. No email is sent: you pass on invitation and reset links yourself. “Export” saves what was written, not the files people added; those are in the backup. A file is removed from the server a week after the last record that used it is gone. Everyone who opens Daymark gets the whole workspace, which is felt from about 50,000 pages; see [the engine](../product/ENGINE.md).

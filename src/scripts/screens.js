@@ -9,7 +9,7 @@ import { noPages, pageRow, renderPages } from './pages.js';
 import { renderMindmaps } from './mindmap.js';
 import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
-import { formatDuration } from './parse.js';
+import { formatDuration, formatSize } from './parse.js';
 import { formatted, plain } from './markdown.js';
 import { avatar, banner, button, card, chip, empty, emblem, faces, field, figure, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, shares, textLink, toggle, toolbar, toolDock } from './ui.js';
 
@@ -238,8 +238,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${setting('Use a different folder', 'Nothing is moved. Daymark reads the folder you choose.', button('Choose folder', { attrs: 'data-action="choose-root"' }))}
         ${setting('Bring in work from the demo', 'Adds the projects from an exported copy to this folder.', button('Choose copy', { attrs: 'data-action="merge"' }))}`)
         : state.team ? `${panel('Your account', `${setting('Signed in', safe(state.team.user.email), button('Sign out', { attrs: 'data-action="sign-out"' }))}${setting('Password', 'Changing it signs you out everywhere else.', button('Change password', { attrs: 'data-action="password"' }))}`)}
-        ${panel('The team’s work', `${setting('Save a copy', 'Everything in one file, readable without Daymark.', button('Export', { attrs: 'data-action="export"' }))}${state.team.user.role === 'viewer' ? '' : `${setting('Bring in a copy', 'Adds the projects from an exported file. What is here stays.', button('Choose copy', { attrs: 'data-action="merge"' }))}${setting('Add the sample', 'Three projects with a week of work. You can undo it.', button('Add sample', { attrs: 'data-action="add-sample"' }))}`}`)}`
-        : panel('This demo', `${state.served ? setting('Work with your team', 'Leaves the demo. What you did here stays in this browser.', button('Sign in', { variant: 'primary', attrs: 'data-action="leave-demo"' })) : ''}${setting('Save a copy', 'Everything in one file.', button('Export', { attrs: 'data-action="export"' }))}
+        ${panel('The team’s work', `${state.team.storage?.all ? setting('Files', `${formatSize(state.team.storage.used) || 'Nothing'} of ${formatSize(state.team.storage.all)} used. One file can be up to ${formatSize(state.team.storage.each)}.`, '') : ''}${setting('Save a copy', 'Everything written here, in one file. Files people added stay on the server.', button('Export', { attrs: 'data-action="export"' }))}${state.team.user.role === 'viewer' ? '' : `${setting('Bring in a copy', 'Adds the projects from an exported file. What is here stays.', button('Choose copy', { attrs: 'data-action="merge"' }))}${setting('Add the sample', 'Three projects with a week of work. You can undo it.', button('Add sample', { attrs: 'data-action="add-sample"' }))}`}`)}`
+        : panel('This demo', `${state.served ? setting('Work with your team', 'Leaves the demo. What you did here stays in this browser.', button('Sign in', { variant: 'primary', attrs: 'data-action="leave-demo"' })) : ''}${setting('Save a copy', 'Everything you wrote, in one file. Files you added stay in this browser.', button('Export', { attrs: 'data-action="export"' }))}
         ${setting('Open a copy', 'Replaces what is here. You can undo it.', button('Import', { attrs: 'data-action="import"' }))}
         ${setting('Start empty', 'Removes the sample projects. You can undo it.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
         ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
@@ -251,19 +251,18 @@ export function createScreens(state, { pathFor, projectHref, base }) {
 
   // The front door of a team server: set it up, join, sign in, or choose a new password.
   function signin() {
-    const { mode = 'sign-in', team, email = '', problem = '', role } = state.door || {};
+    const { mode = 'sign-in', team, code = '', email = '', problem = '', role } = state.door || {};
     const text = (label, name, options = {}) => field(label, input(name, { ...options, attrs: `required ${options.attrs || ''}` }), { name, help: options.help });
     const mail = () => text('Email', 'email', { type: 'email', value: email, attrs: `autocomplete="username" maxlength="200" ${mode === 'reset' ? 'readonly' : ''}` });
     const fresh = () => text(mode === 'reset' ? 'New password' : 'Password', 'password', { type: 'password', help: 'At least 10 characters.', attrs: 'autocomplete="new-password" maxlength="200"' });
     const name = () => text('Your name', 'name', { attrs: 'autocomplete="name" maxlength="42"' });
     const [title, note, fields, action] = {
       'sign-in': [team ? `Welcome back to ${safe(team)}.` : 'Welcome back.', 'Everything is where your team left it.', () => mail() + text('Password', 'password', { type: 'password', attrs: 'autocomplete="current-password" maxlength="200"' }), 'Sign in'],
-      setup: ['Give your team a home.', 'Nobody owns this server yet. The setup code is in its log.', () => text('Setup code', 'code', { attrs: 'autocomplete="off" spellcheck="false"' }) + text('Team name', 'team', { attrs: 'maxlength="42" autocomplete="organization"' }) + name() + mail() + fresh(), 'Create the team'],
+      setup: ['Give your team a home.', 'Nobody owns this server yet. The setup code was shown when it started.', () => text('Setup code', 'code', { value: code, attrs: 'autocomplete="off" spellcheck="false"' }) + text('Team name', 'team', { attrs: 'maxlength="42" autocomplete="organization"' }) + name() + mail() + fresh(), 'Create the team'],
       join: [`Join ${safe(team)}.`, role === 'viewer' ? 'You can look at everything, and an owner can give you more.' : 'Your name and face go on the tasks you do.', () => name() + mail() + fresh(), 'Join the team'],
       reset: ['Choose a new password.', 'You will be signed out everywhere else.', () => mail() + fresh(), 'Save and sign in'],
     }[mode];
-    return `<div class="door"><div class="door-words"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting" tabindex="-1">${title}</h1><p>${note}</p>
-        <div class="door-try">${button('Look around with sample data', { glyph: 'spark', attrs: 'data-action="try-demo"' })}<small>No account. It stays in this browser.</small></div></div>
+    return `<div class="door"><div class="door-words"><img src="${base}assets/mark.svg" width="56" height="56" alt=""><h1 class="greeting" tabindex="-1">${title}</h1><p>${note}</p></div>
       ${card({ title: action, surface: 'paper', size: 'md', heading: 'h2', html: `<form id="door-form" class="form" novalidate>${fields()}<p id="door-problem" class="door-problem peach" role="alert" ${problem ? '' : 'hidden'}>${safe(problem)}</p>${button(action, { variant: 'primary', type: 'submit' })}${mode === 'sign-in' ? '<small>Forgot it? An owner of your team can make you a new link.</small>' : ''}</form>` })}</div>`;
   }
 

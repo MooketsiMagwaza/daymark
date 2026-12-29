@@ -1,0 +1,12 @@
+Ref,Part,Value,Count,Price each,Have
+U1,Microcontroller board,"Nano, ATmega328P",1,6.40,yes
+DS1,Display,"4 digits, red, common cathode",1,2.10,yes
+R1-R8,Resistor,330 ohm 1/4 W,8,0.02,6
+R9-R12,Resistor,4.7k 1/4 W,4,0.02,yes
+Q1-Q4,Transistor,2N3904,4,0.06,yes
+C1,Capacitor,100 uF 16 V,1,0.12,yes
+SW1,Dial,"Rotary encoder, 24 steps",1,1.80,yes
+SW2,Button,"Panel, 16 mm",1,1.20,yes
+K1,Relay module,"5 V, closed, with fuse",1,7.90,yes
+J1,Socket,USB-C power,1,0.95,yes
+PCB1,Board,Hole board 50 x 70 mm,1,0.60,yes

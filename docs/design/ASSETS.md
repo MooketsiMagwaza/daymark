@@ -17,6 +17,8 @@ All paths are inside `public/assets/`.
 | `screens/*.webp` | Photographs of the app with its sample projects. `npm run build && npm run shots` makes them again |
 | `team-portraits.webp` | The sample person in the profile |
 
+The sample documents in `public/samples/` (PDFs, tables, pictures, and a small program) are made by `npm run samples` from `scripts/samples/`. They are original, and every person, shop, and price in them is made up. The program was written for the sample and has not run on a real board.
+
 The landscape, project objects, and portraits are AI-generated, as confirmed by the owner on 2026-12-26. The people are not real. They were made with OpenAI's image generation through Codex, on 2026-12-22 and 23. The prompts are in [../brief/PROMPTS.md](../brief/PROMPTS.md). The sunset, the night, and the toolbox were made the same way on 2026-12-27, from the landscape and the project objects.
 
 What that means, as far as could be checked; this is not legal advice:
