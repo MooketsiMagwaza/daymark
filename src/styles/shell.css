@@ -14,6 +14,8 @@
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: inherit; }
 .brand img { display: block; width: 28px; height: 28px; }
 .brand span { font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: 1; letter-spacing: var(--track-display); }
+.sidebar-brand .here { margin-left: auto; }
+.sidebar-toggle { color: var(--muted); }
 .sidebar-actions { display: grid; gap: var(--space-2); }
 .sidebar-actions .button { justify-content: flex-start; width: 100%; padding-inline: var(--space-3); border-radius: var(--radius-sm); }
 .sidebar-actions .button > span:not(.keys) { flex: 1; text-align: left; }
@@ -52,17 +54,19 @@
 .side .nav-link[aria-current="page"] { background: var(--current); color: var(--current-text); }
 .side .sidebar-end { justify-items: stretch; }
 
-/* A narrow window keeps the symbols and gives the words to the page. Hovering says the name. */
-@media (max-width: 1140px) and (not (max-width: 860px)) {
-  .shell { --sidebar-width: 60px; }
-  .sidebar { padding-inline: var(--space-2); }
-  .sidebar-brand { padding: 0; justify-content: center; }
-  .sidebar :is(.brand span, .here, .keys, .sidebar-projects h2, .count, .profile > .icon), .sidebar :is(.sidebar-actions .button, .nav-link) > span:not(.avatar) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sidebar :is(.sidebar-actions .button, .nav-link) { justify-content: center; padding-inline: 0; }
-  .sidebar .nav-face { margin: 0; }
-  .sidebar-projects { padding-top: var(--space-3); border-top: 1px solid var(--line); }
-  .sidebar-projects header { justify-content: center; padding: 0; }
+/* Made small, by choice or in a narrow window: symbols only, and hovering says the name. */
+@media not (max-width: 860px) {
+  :root[data-sidebar="small"] .shell { --sidebar-width: 60px; }
+  :root[data-sidebar="small"] .sidebar { padding-inline: var(--space-2); }
+  :root[data-sidebar="small"] .sidebar-brand { flex-direction: column; justify-content: center; gap: var(--space-3); padding: 0; }
+  :root[data-sidebar="small"] .sidebar :is(.brand span, .here, .keys, .sidebar-projects h2, .count, .profile > .icon), :root[data-sidebar="small"] .sidebar :is(.sidebar-actions .button, .nav-link) > span:not(.avatar) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root[data-sidebar="small"] .sidebar :is(.sidebar-actions .button, .nav-link) { justify-content: center; padding-inline: 0; }
+  :root[data-sidebar="small"] .sidebar .nav-face { margin: 0; }
+  :root[data-sidebar="small"] .sidebar-projects { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  :root[data-sidebar="small"] .sidebar-projects header { justify-content: center; padding: 0; }
 }
+/* Too narrow for the full sidebar, so there is nothing to open. */
+@media (max-width: 1140px) { .sidebar-toggle { display: none; } }
 @media (max-width: 860px) {
   .shell { display: block; }
   .workspace { min-height: 100dvh; }

@@ -11,7 +11,7 @@ import { calendarUrl } from './forms.js';
 import { same } from './data/patch.js';
 import { linkFor, team } from './team.js';
 import { parseDuration, parseTime, parseUrl } from './parse.js';
-import { closeDialog, isDialogOpen, toast } from './overlays.js';
+import { announce, closeDialog, isDialogOpen, toast } from './overlays.js';
 import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
 import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openInviteForm, openLink, openPasswordForm, openPersonForm, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
 import { desktop } from './desktop.js';
@@ -181,6 +181,7 @@ export const actions = {
   'timeline-priority': () => setView({ priorityOnly: !state.priorityOnly }),
   'timeline-reset': () => setView({ project: '', timelineQuery: '', timelineType: 'all', priorityOnly: false, timelineMode: 'cards', timelineArchive: false, timelineDensity: 'regular' }),
   theme: (control, value) => setPreference('theme', value),
+  sidebar: () => { setPreference('slim', !state.db.settings.slim); announce(state.db.settings.slim ? 'Sidebar made small' : 'Sidebar opened'); },
   palette: (control, value) => setPreference('palette', value),
 
   new: (control, value, id, source) => openTaskForm(null, source, { ...(control.dataset.project && { project: control.dataset.project }), ...(control.dataset.type && { type: control.dataset.type }) }),

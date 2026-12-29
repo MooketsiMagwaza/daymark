@@ -101,6 +101,18 @@ const checks = [
     await page.click('.sidebar [data-route="tasks"]');
     assert.equal(await page.evaluate(() => document.querySelector('#sidebar').marker), 1);
   }],
+  ['the sidebar can be made small, and stays that way', '/dashboard/', async page => {
+    const width = () => page.evaluate(() => document.querySelector('#sidebar').offsetWidth);
+    const full = await width();
+    await page.click('.sidebar-toggle');
+    assert.ok(await width() < 80, 'it is small');
+    assert.equal(await page.getAttribute('.sidebar-toggle', 'aria-expanded'), 'false');
+    await page.click('.sidebar [data-route="timeline"]');
+    await page.reload();
+    assert.ok(await width() < 80, 'still small after a reload');
+    await page.keyboard.press('Control+\\');
+    assert.equal(await width(), full);
+  }],
   ['a log draft survives leaving, and an entry is kept', '/log/', async page => {
     await page.fill('.composer textarea', 'half a thought');
     await page.click('.sidebar [data-route="notes"]');

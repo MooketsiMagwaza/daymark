@@ -138,6 +138,7 @@ document.addEventListener('keydown', event => {
   const command = event.metaKey || event.ctrlKey;
   const typing = target.closest('input:not([type="checkbox"]), textarea, select');
   if (command && key.toLowerCase() === 'k') { event.preventDefault(); openSearch(document.activeElement); return; }
+  if (command && key === '\\') { event.preventDefault(); if (!isDialogOpen() && document.querySelector('#sidebar')) actions.sidebar(); return; }
   if (pageKey(event)) return;
   if (command && key === 'Enter' && target.form) { event.preventDefault(); target.form.requestSubmit(); return; }
   if (command && key.toLowerCase() === 'z' && !event.shiftKey && !typing) { event.preventDefault(); undoLast(); return; }

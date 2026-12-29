@@ -11,6 +11,7 @@ import { announce, closeDialog, closePopover, hideToast, isDialogOpen, toast } f
 export const base = document.body.dataset.base;
 export const app = document.querySelector('#app');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+const narrow = matchMedia('(max-width: 1140px)');
 const undoStack = [];
 let saveFailed = false;
 
@@ -32,13 +33,13 @@ export function persist() {
 export const isViewer = () => state.team?.user.role === 'viewer';
 
 export function applyPreferences() {
-  const { theme, palette, motion, artwork, compact } = state.db.settings;
+  const { theme, palette, motion, artwork, compact, slim } = state.db.settings;
   Object.assign(document.documentElement.dataset, {
     theme: theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme, palette,
-    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off',
+    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off', sidebar: slim || narrow.matches ? 'small' : 'full',
   });
 }
-systemTheme.addEventListener('change', applyPreferences);
+for (const query of [systemTheme, narrow]) query.addEventListener('change', applyPreferences);
 
 // Patch the page in place. Focus, scroll, caret, and running transitions survive because their elements do.
 export function render() {

@@ -46,7 +46,7 @@ export function createViews(state, base) {
     };
     const saved = state.team ? { saved: 'Saved for everyone', saving: 'Saving', offline: 'Offline. Changes are kept here' }[state.team.status] : state.desktop ? safe(state.desktop.label) : 'Demo in this browser';
     return `<aside class="sidebar" id="sidebar" aria-label="Navigation" ${state.mobileNav ? 'data-open' : ''}>
-      <div class="sidebar-brand">${brand()}${present()}</div>
+      <div class="sidebar-brand">${brand()}${present()}${iconButton(db.settings.slim ? 'Open the sidebar' : 'Make the sidebar small', 'sidebar', { size: 'sm', className: 'sidebar-toggle', attrs: `data-action="sidebar" aria-expanded="${!db.settings.slim}" aria-controls="sidebar" aria-keyshortcuts="Control+\\ Meta+\\"` })}</div>
       <div class="sidebar-actions">
         ${button('New task', { variant: 'inverse', glyph: 'plus', attrs: 'data-action="new" title="New task" aria-keyshortcuts="c"' })}
         <button class="button workspace-search" data-variant="secondary" data-size="md" type="button" data-action="search" title="Search" aria-keyshortcuts="Control+k Meta+k">${icon('search', 16)}<span>Search</span>${kbd(['Ctrl', 'K'])}</button></div>

@@ -32,6 +32,7 @@ const drawings = {
   layers: '<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
   link: '<path d="m10 13 4-4m-5 6-1.5 1.5a3 3 0 0 1-4-4L7 9m10-1 1.5-1.5a3 3 0 0 0-4-4L11 6m6 2-2.5 2.5"/>',
   flag: '<path d="M5 21V4m0 1c4-4 8 4 13 0v10c-5 4-9-4-13 0"/>',
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   grip: '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.2"/>',
@@ -117,7 +118,7 @@ const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'T
 
 const colorModes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
 const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
-const defaults = { name: 'You', theme: 'light', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true };
+const defaults = { name: 'You', theme: 'light', palette: 'daymark', motion: true, artwork: true, compact: false, slim: false, letters: true, guide: true };
 const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
 // Down the side: everything about projects.
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), projects: 'Projects', log: 'Log', project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };

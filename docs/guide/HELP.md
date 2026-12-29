@@ -193,8 +193,9 @@ Daymark remembers the last 50 changes until you close it. Typing on a page has i
 Everything works without a mouse. Press ? to see every shortcut.
 
 1. C starts a task. Ctrl+K searches.
-2. G and then a letter goes to a screen: G T opens Calendar.
-3. Shift+F10 opens the menu of whatever is focused.
+2. Ctrl+\ makes the sidebar small, or opens it again.
+3. G and then a letter goes to a screen: G T opens Calendar.
+4. Shift+F10 opens the menu of whatever is focused.
 
 Single-letter shortcuts can be turned off in Settings if you use dictation or a screen reader.
 

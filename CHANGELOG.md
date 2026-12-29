@@ -5,7 +5,7 @@
 A full-screen app with one sidebar, and three new places to work.
 
 - **Full screen.** The app fills the window. The coloured backdrop and the black frame around it are gone, and so is the Backdrop setting.
-- **One sidebar.** New task, Search, every place by name, every project with its picture, and you. In a narrow window it keeps the symbols; on a phone it is a drawer with New task beside Search at the top.
+- **One sidebar.** New task, Search, every place by name, every project with its picture, and you. A button beside the name, or Ctrl+\, makes it small, and it stays that way. In a narrow window it is always small; on a phone it is a drawer with New task beside Search at the top.
 - **Quieter screens.** Today has one large card, two more tasks, and a plain list of what is coming up. The calendar's black bar is light, and its queue shows less. People show their next tasks. Side lists are divided by a thin line.
 - **One fixed screen.** Every screen fits the window and never scrolls as a whole. Today, People, and the calendar were laid out again so nothing is on two screens.
 - **Canvas.** An endless sheet with frames, shapes, text, sticky notes, pen, pencil, highlighter, pictures, and connectors that follow what they join. Snapping, layers, groups, align and tidy, ten ready-made pieces, slides, and export as PNG, SVG, or PDF. Live tasks, pages, and files can lie on it, and a sticky note can become a task.
