@@ -16,7 +16,7 @@ Generated from `src/scripts/help-content.js` by `npm run docs:guide`. Do not edi
 
 ### Start a project
 
-A project is one thing you are making. It holds its own tasks, files, board, mind maps, notes, and log.
+A project is one thing you are making. It holds its own tasks, files, board, mind maps, canvases, pages, and log.
 
 1. Select “New project” and name it.
 2. Say what it is for. Add a due date if there is one.
@@ -37,7 +37,7 @@ A repeating task makes its next one when you finish it. If you finish late, the 
 
 ### Plan your time
 
-The timeline shows a week or a day, from 7 AM to 11 PM.
+The calendar shows a week or a day, from 7 AM to 11 PM.
 
 1. Select an empty hour to plan something there.
 2. Drag a task to move it. With the keyboard, focus its grip and use the arrow keys.
@@ -50,7 +50,7 @@ On a touch screen, open the task’s menu and choose “Edit or reschedule”.
 Today opens on one next thing: work you have begun, or what is planned next for you.
 
 1. Do the step in the dashed box, then select “Tick it off”.
-2. Under “Needs someone”, give late and loose tasks a day.
+2. Select “To sort out” to give late and loose tasks a day.
 3. Switch to “Next 7 days” to look further ahead.
 
 The landscape follows the time of day. Settings can fix it. Every number is counted from your tasks.
@@ -61,9 +61,9 @@ The landscape follows the time of day. Settings can fix it. Every number is coun
 
 Faces show who is on what: on cards, in lists, and on Today.
 
-1. In Settings, add someone under People.
+1. On People, select “Add person”.
 2. Open a task, select “Edit”, and choose who it is on.
-3. Today lists what each person is doing now.
+3. People shows what each person is doing now.
 
 Without a team server these are only names. Nobody is told.
 
@@ -87,19 +87,19 @@ If the connection drops, your changes wait in this browser and are sent when it 
 
 ## Inside a project
 
-### Bring in files
+### Find it in the library
 
-Files shows what the project is made of. A linked file stays where it is.
+The library holds every folder, page, canvas, mind map, and file, as the file manager on your computer does.
 
-1. Open a project and choose “Files”.
-2. Select “Add files”. In the desktop app you can also drag files in from your file manager.
-3. Select a file to see where it is, preview it, and plan time for it.
+1. Double-click a project or a folder to open it. One click shows what something is.
+2. Select “New” for a page, a canvas, a folder, or a web link. In the desktop app you can also drag files in.
+3. Drag anything onto a folder to move it, or choose “Move to…” from its menu.
 
-Daymark never moves, renames, or deletes a linked file. Removing it from Daymark leaves the file alone. In the browser you can add web links and folders; linking real files needs the desktop app.
+Daymark never moves, renames, or deletes a linked file. Moving it here changes only where Daymark lists it. In the browser you can add web links and folders; linking real files needs the desktop app.
 
 ### Lay it out on the board
 
-The board is a surface for arranging a project: tasks, notes, files, and loose cards.
+The board is a surface for arranging a project: tasks, pages, files, and loose cards.
 
 1. Drag something in from “Not on the board”, or add a card and write on it.
 2. Drag the link button on a card onto another card to connect them.
@@ -114,19 +114,31 @@ A mind map is for getting ideas out before they have a place. It arranges itself
 1. Open a project, choose “Mind map”, and name the idea in the middle.
 2. Press Tab for a branch under the chosen one, and Enter for one beside it.
 3. Press Space to fold a branch. Drag it, or use Alt and the arrow keys, to move it.
-4. From a branch’s ⋯ menu, make it a task or a note. The branches under a task become its steps.
+4. From a branch’s ⋯ menu, make it a task or a page. The branches under a task become its steps.
 
 Press Escape to stop writing, and Shift+Tab to leave the map with the keyboard. The desktop app keeps each map as a Markdown list, so any editor can open it.
 
-### Write notes
+### Write a page
 
-Notes are plain writing with headings, lists, and checklists.
+A page is made of blocks: writing, headings, lists, to-dos, toggles, pictures, and things from Daymark.
 
-1. Select “New note”. The first line is the title.
-2. Press Enter for a new paragraph.
-3. Use Ctrl+B and Ctrl+I, or type \*\*bold\*\*, \*italic\*, and “- ” for a list.
+1. Select “New page” and give it a title.
+2. Type / for every kind of block, or type “# ”, “- ”, or “[] ” at the start of a line.
+3. Type [[ to link to another page. The other page shows the link too.
+4. Drag a block by the dots beside it, or press Alt with the up and down arrows.
 
-Notes save as you type. The desktop app keeps each one as a Markdown file.
+Tab puts a block under the one above. Ctrl+B and Ctrl+I make words bold and italic. The desktop app keeps each page as a Markdown file.
+
+### Draw on a canvas
+
+A canvas is an endless sheet for screens, flows, and rough ideas.
+
+1. Start blank, or from a phone, a web page, a flow, or a person.
+2. Press R for a box, T for text, S for a sticky note, A for an arrow, P for a pen, and F for a frame.
+3. Draw an arrow from one thing to another. It follows them when they move.
+4. Select “Something from Daymark” to put a live task or page on it.
+
+Hold Space to move around and Ctrl while scrolling to zoom. Frames become slides when you select “Present”, and pages when you export a PDF. A sticky note can become a task from its menu.
 
 ### Keep a log
 
@@ -161,7 +173,7 @@ The map draws itself from your links, tags, and boards.
 
 ### Search
 
-Search covers projects, tasks, notes, files, your log, and this help.
+Search covers projects, tasks, pages, canvases, files, your log, and this help.
 
 1. Press Ctrl+K, or ⌘K on a Mac.
 2. Type a word, a tag such as #print, or a task number such as PS-4.
@@ -174,14 +186,14 @@ Nothing asks “are you sure?”. Deleting happens at once, and you can take it 
 1. Select “Undo” in the message, or press Ctrl+Z.
 2. Press it again to go further back.
 
-Daymark remembers the last 50 changes until you close it. Typing in a note has its own undo.
+Daymark remembers the last 50 changes until you close it. Typing on a page has its own undo.
 
 ### Use the keyboard
 
 Everything works without a mouse. Press ? to see every shortcut.
 
 1. C starts a task. Ctrl+K searches.
-2. G and then a letter goes to a screen: G T opens Timeline.
+2. G and then a letter goes to a screen: G T opens Calendar.
 3. Shift+F10 opens the menu of whatever is focused.
 
 Single-letter shortcuts can be turned off in Settings if you use dictation or a screen reader.
@@ -213,7 +225,7 @@ Clearing the browser’s site data deletes the demo. Export first if you want to
 One ordinary folder for each project, readable without Daymark.
 
 1. project.json has the details, tasks, and links to files.
-2. notes/ and mindmaps/ have one Markdown file for each note and map.
+2. notes/ and mindmaps/ have one Markdown file for each page and map. canvases/ has one file for each canvas.
 3. board.canvas opens in other JSON Canvas apps. log.json has the log.
 4. .daymark/trash/ keeps earlier versions of anything replaced or removed.
 
@@ -242,7 +254,7 @@ In the browser, storage is full or blocked, often by a private window. On the de
 It is usually hidden or recoverable.
 
 1. Check that the filters say “All” and “All projects”.
-2. Look under Finished and Archived on Projects, and in the archive in the timeline’s options.
+2. Look under Finished and Archived on Projects, and in the archive in the calendar’s options.
 3. Select “Undo” if it just happened.
 4. Desktop: look in .daymark/trash/ inside your folder.
 

@@ -96,12 +96,28 @@ try {
     const task = store.workspace().tasks.find(item => item.id === id);
     assert.deepEqual([task.title, task.description], [`${title} again`, 'Measured twice.']);
   });
+  await step('two people on one canvas see each other’s pointer and work', async () => {
+    const { id } = store.workspace().designs[0];
+    for (const page of [ada, mo]) { await page.goto(`${origin}/canvas/?id=${id}`); await page.waitForSelector('#studio-stage'); }
+    await ada.waitForTimeout(500);
+    await mo.mouse.move(700, 420);
+    await mo.mouse.move(720, 440, { steps: 4 });
+    await ada.waitForSelector('.studio-cursor');
+    assert.equal(await ada.textContent('.studio-cursor b'), 'Mo');
+    await mo.keyboard.press('s');
+    await mo.mouse.click(720, 640);
+    await mo.keyboard.type('From Mo');
+    await mo.keyboard.press('Escape');
+    await saved(mo);
+    await ada.waitForFunction(() => document.querySelector('#studio-stage').textContent.includes('From Mo'));
+    await shot(ada, 'canvas');
+  });
   await step('writing goes on while the server is away, and is saved when it is back', async () => {
     await mo.goto(`${origin}/notes/`);
     await mo.waitForSelector('#note-form');
     await app.stop();
     app.server.closeAllConnections();
-    await mo.fill('#note-form [data-block="0"]', 'Written on a train.');
+    await mo.fill('#note-form [data-block]', 'Written on a train.');
     await mo.waitForFunction(() => document.querySelector('#save-state').dataset.status === 'offline');
     await start(port);
     await saved(mo);

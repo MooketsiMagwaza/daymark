@@ -1,28 +1,25 @@
 <p align="center"><img src="public/assets/mark.svg" width="72" height="72" alt=""></p>
 <h1 align="center">Daymark</h1>
-<p align="center"><strong>A place for a small team's work to land. It opens on the one thing to do next.</strong></p>
+<p align="center"><strong>A calendar, a design canvas, pages, and a library in one window. It opens on the one thing to do next.</strong></p>
 
-![Today: a landscape behind a window that says "Write the first case study", with the task and its next step beside it](public/assets/screens/today.webp)
+![Today: a black frame around a dotted canvas. A green card says "Write the first case study", and dotted lines join it to the next two tasks](public/assets/screens/today.webp)
 
 ## Why
 
-Two to six people are making something together. The plan is in a calendar, the files are in a drive, and who is doing what is in a chat. Everyone opens three apps and still asks *what should I do now?*
+People making something together keep the plan in a calendar, the drawings in a design tool, the writing in a notes app, and the files in a drive. The parts never see each other.
 
-Daymark answers with **one next thing**, shows the real object, and lets you do it there.
+Daymark is a collaborative software calendar that holds all four. A sticky note on a canvas becomes a task. A page shows the live canvas it talks about. Every screen is one fixed window: what you need is on it, and it does not scroll away.
 
 ## What it looks like
 
 | | |
 | --- | --- |
 | ![The week, with a different card for each kind of work](public/assets/screens/timeline.webp) | **A week of things you recognise.** A call shows its people. A design shows its picture. A review shows its file, and a task its steps. |
+| ![A canvas with a web page, a phone screen, sticky notes, and live tasks joined by arrows](public/assets/screens/canvas.webp) | **A canvas.** Frames, shapes, ink, connectors that follow, ready-made pieces, slides, and PNG, SVG, or PDF. Teammates' pointers move on it live. |
+| ![A page with a cover, a callout, to-dos, and a link to another page](public/assets/screens/page.webp) | **Pages made of blocks.** `/` for anything, `[[links]]` that go both ways, and live tasks and canvases inside the text. |
+| ![Folders, pages, canvases, and files as tiles, with a tree beside them](public/assets/screens/library.webp) | **A library.** Everything in folders, with a tree, a grid or list, and drag to move. |
 | ![A project's banner in its own colour, with its tasks](public/assets/screens/project.webp) | **Projects are objects.** Each keeps its own colour and thing, with a ring for how far it has come. |
 | ![A board with connected cards](public/assets/screens/board.webp) | **A board and a mind map** in every project. Drop a card on a day and it is planned. |
-
-The light outside follows the clock.
-
-| Day | Dusk | Night |
-| --- | --- | --- |
-| ![Today by day](public/assets/screens/today.webp) | ![Today at dusk](public/assets/screens/dusk.webp) | ![Today at night](public/assets/screens/night.webp) |
 
 ## Try it
 
@@ -58,6 +55,7 @@ A few choices worth a look:
 - **Changes merge by field.** Ada renames a task while Mo moves it: both stay. Undo uses the same code, so it never takes back a teammate's work. [`patch.js`](src/scripts/data/patch.js)
 - **The server has no packages.** Accounts, roles, live changes, and offline catch-up in Node and SQLite. [`server/`](server), [how it works](docs/build/SERVER.md)
 - **The design system is enforced.** A check fails on a colour, size, or shadow that is not a token, and on a card drawn by hand. [`check-design.mjs`](scripts/check-design.mjs), [the language](DESIGN.md)
+- **The canvas has no library.** Geometry, ink, snapping, connectors, and a PDF writer in about 1,500 lines, grown from my own Obsidian plugin, Pathfinder Draw. [`studio/`](src/scripts/studio)
 - **Your files stay yours.** The desktop app writes Markdown, JSON, and JSON Canvas. It never moves or deletes a file you linked.
 
 ## Built with

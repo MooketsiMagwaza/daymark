@@ -143,6 +143,14 @@ export function createApp({ store, site, address = '', proxy = false, setupCode 
       tellPresence();
       return { ok: true };
     },
+    // A pointer on a canvas goes only to the windows that have the same canvas open, and is not kept.
+    'POST /api/cursor': ({ user, body }) => {
+      const place = String(body.place || '').slice(0, 120);
+      const [x, y] = [Number(body.x), Number(body.y)];
+      if (!/^canvas:./.test(place) || !Number.isFinite(x) || !Number.isFinite(y)) throw new Refused('That is not a place on a canvas.');
+      for (const stream of streams) if (stream.user !== user.id && stream.place === place) send(stream, 'cursor', { id: user.id, place, x, y });
+      return { ok: true };
+    },
     'POST /api/sign-out': ({ response, token }) => { store.endSession(token); for (const stream of streams) if (stream.token === token) stream.response.end(); response.setHeader('set-cookie', cookie('', 0)); return { ok: true }; },
     'POST /api/password': ({ user, body, request, response }) => limited(request, user.email, async () => {
       const next = passwordOf(body.password);

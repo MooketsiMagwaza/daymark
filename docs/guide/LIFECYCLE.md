@@ -5,7 +5,7 @@ Every change can be undone with Ctrl+Z, up to 50 steps back, until Daymark close
 | | Make | Change | Close or put away | Bring back | Remove |
 | --- | --- | --- | --- | --- | --- |
 | **Project** | New project | Edit project | Finish, or Archive | Reopen, or Restore | Delete. Takes its tasks, notes, links, board, and log with it |
-| **Task** | New task, C, an empty hour, a board card, a note, a file, or an event | Edit, drag, tick steps, Start | Mark done, or Archive | Reopen, or Restore from the timeline's archive | Delete |
+| **Task** | New task, C, an empty hour, a board card, a note, a file, or an event | Edit, drag, tick steps, Start | Mark done, or Archive | Reopen, or Restore from the calendar's archive | Delete |
 | **Repeating task** | A task with a date and a repeat | As a task | Mark done. The next one is made | Reopen, or Undo, which also removes the next one | Delete stops the repeat |
 | **Note** | New note | Type. It saves itself | | | Delete note |
 | **File or folder** | Link it, drag it in, or keep a copy | Edit details, Find it, Choose it | | | Remove from Daymark. The file itself stays |

@@ -3,7 +3,7 @@
 .sheet-main { min-width: 0; max-width: calc(var(--content-width) + 2 * var(--gutter)); padding: var(--space-10) var(--gutter) var(--space-24); }
 .sheet-main > section { padding-block: var(--space-10); border-top: 1px solid var(--line); scroll-margin-top: var(--space-4); }
 .sheet-main > header { padding-bottom: var(--space-10); }
-.sheet-main > header h1 { max-width: 16ch; font: var(--weight-body) var(--text-display)/1 var(--font-display); letter-spacing: var(--track-display); }
+.sheet-main > header h1 { max-width: 16ch; font: var(--weight-medium) var(--text-display)/1 var(--font-ui); letter-spacing: var(--track-display); }
 .sheet-main > header p { max-width: var(--measure); margin-top: var(--space-4); color: var(--muted); font-size: var(--text-lg); }
 .sheet h2 { font-size: var(--text-2xl); }
 .sheet h3 { margin: var(--space-6) 0 var(--space-3); font-size: var(--text-lg); }
@@ -44,7 +44,7 @@
 /* Component lab */
 .lab-frame { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-4); align-items: stretch; }
 .lab-stage { display: grid; place-items: center; min-height: 460px; padding: var(--space-6); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-xl); background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / var(--space-4) var(--space-4) var(--sidebar); }
-.lab-stage > div { position: relative; width: var(--lab-width); max-width: 100%; }
+.lab-stage > div { position: relative; padding: var(--space-3); width: var(--lab-width); max-width: 100%; }
 .lab-stage .event { position: relative; top: auto; left: auto; right: auto; }
 .lab-controls { display: grid; gap: var(--space-2); align-content: start; }
 .lab-controls .setting { min-height: var(--row); padding: var(--space-1) 0; }

@@ -45,7 +45,7 @@ Open **Board**. Drag the plans and "Order the timber" in from **Not on the board
 
 ## 4. Plan
 
-Drag "Order the timber" onto tomorrow, at the bottom of the board. It gets the first free time that day. Open **Timeline** to see it, and use the arrows if tomorrow is in the next week. Drag it there to change the time.
+Drag "Order the timber" onto tomorrow, at the bottom of the board. It gets the first free time that day. Open **Calendar** to see it, and use the arrows if tomorrow is in the next week. Drag it there to change the time.
 
 ![The week on the timeline](images/plan.webp)
 

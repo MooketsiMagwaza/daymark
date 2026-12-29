@@ -10,13 +10,15 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `projectCard` | project tone and artwork | A project | A project card plus a separate landing tile |
 | `row` | link or button · lead · trailing facts · current · context menu | A record in a list | Separate issue, note, channel, mail, search, and quick-action rows |
 | `taskRow` | with or without checkbox | A task in a list | Three issue rows |
-| `anyRow` | task, note, file | Something connected to this record | |
+| `anyRow` | task, page, canvas, file | Something connected to this record | |
 | Board card (`board.js`) | panel for text, notes, files; tone for tasks | A `card` with a place on the board | |
 | Board group (`board.js`) | none or any tone | A titled area that carries the cards inside it | |
 | `branch` | middle, main (filled with its tone), other (outlined) · done, folded, being written | One idea on a mind map. A tree item, not a card, so arrows move between them | |
 | `eventCard`, `eventRow` | with or without a time | Something from an added calendar. Read-only, so it has an outline and no grip | |
 | Note text (`markdown.js`) | bold, italic, code, link, list | A paragraph while it is not being edited | |
 | `tagList` | | Tags on a note, task, or file | |
+| `toolDock` | tools in tones, gaps, extra parts | The dark dock at the foot of a surface: Today, a board, a canvas | |
+| `swatches`, `measure`, `glyphs` | none, own colour; a letter and a number; icons that exclude each other | The settings of what is selected on a canvas | |
 | `button` | primary, secondary, ghost, inverse, danger · sm, md, lg · icon either side | Actions | Per-screen buttons |
 | `iconButton` | same sizes and variants; the label is required | Actions with a familiar icon | |
 | `segments` | 2 to 4 options | Exclusive view or filter | Tab strips and toggles |

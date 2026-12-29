@@ -13,7 +13,7 @@ const rules = {
       if (!form.elements.date.value) return '';
       const time = parseTime(value);
       if (!time) return 'Enter a time, such as 9:30 or 2pm.';
-      if (minutes(time) < timelineStart) return 'The timeline starts at 7:00 AM.';
+      if (minutes(time) < timelineStart) return 'The calendar starts at 7:00 AM.';
       const length = parseDuration(form.elements.duration.value) || 0;
       return minutes(time) + length > timelineEnd ? 'This must end by 11:00 PM.' : '';
     },

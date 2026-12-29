@@ -44,7 +44,7 @@ systemTheme.addEventListener('change', applyPreferences);
 export function render() {
   closePopover(false);
   applyPreferences();
-  const name = state.route === 'project' ? projectOf(state.db, state.projectId)?.name || 'Project' : routeLabels[state.route];
+  const name = state.route === 'project' ? projectOf(state.db, state.projectId)?.name || 'Project' : state.route === 'canvas' && state.studio.id ? find(state.db, 'designs', state.studio.id)?.title || 'Untitled canvas' : routeLabels[state.route];
   document.title = state.route === 'home' ? 'Daymark · A place for work to land' : `${name} · Daymark`;
   const focused = document.activeElement;
   // The option skips everything inside the focused element, so it is only for a field being typed in.
@@ -94,16 +94,26 @@ export const whenShown = callback => { onShow = callback; };
 export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}) {
   // Nobody is signed in: every screen of the team is the front door.
   if (state.door && route !== 'home') route = 'signin';
-  const before = `${state.route}|${state.projectId}|${state.view}`;
+  const placeNow = () => `${state.route}|${state.projectId}|${state.view}|${state.route === 'canvas' ? state.studio.id : ''}`;
+  const before = placeNow();
   if (isDialogOpen()) closeDialog({ returnFocus: false, dismissed: true });
   Object.assign(state, { route, mobileNav: false });
   if (route === 'notes' && record) state.noteId = record;
+  if (route === 'canvas') { if ((record || '') !== state.studio.id) Object.assign(state.studio, { picked: [], inside: '', tool: 'select', placed: '' }); Object.assign(state.studio, { id: record || '', editing: '', show: -1 }); }
+  if (route === 'library') {
+    const folder = find(state.db, 'files', record);
+    const project = folder?.project || (projectOf(state.db, record) ? record : '');
+    // A folder on the disk has no address of its own, so it stays open when its project is asked for.
+    if (!(state.shelf.project === project && !folder && state.shelf.folder.startsWith('disk:'))) { if (state.shelf.project !== project || state.shelf.folder !== (folder?.id || '')) state.fileId = ''; Object.assign(state.shelf, { project, folder: folder?.id || '' }); }
+  }
+  if (route === 'project' && record && state.shelf.project !== record) Object.assign(state.shelf, { project: record, folder: '', query: '' });
   if (route === 'help') state.topic = record || '';
   if (route === 'project') { if (record !== state.projectId) Object.assign(state, { fileId: '', branch: '', mindId: '' }); state.mindEdit = null; Object.assign(state, { projectId: record || state.projectId, view: views.includes(view) ? view : 'tasks' }); }
   render();
   const main = app.querySelector('#main');
-  if (before !== `${state.route}|${state.projectId}|${state.view}`) {
-    scrollTo(0, scroll);
+  if (before !== placeNow()) {
+    const list = main.querySelector('.screen-scroll');
+    if (list && getComputedStyle(list).overflowY === 'auto') { list.scrollTop = scroll; scrollTo(0, 0); } else scrollTo(0, scroll);
     main.classList.remove('page-enter');
     void main.offsetWidth;
     main.classList.add('page-enter');
@@ -116,7 +126,7 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
 }
 export function navigate(route, { record, view, focus } = {}) {
   const url = route === 'project' ? projectHref(record || state.projectId, view) : pathFor(route) + (record ? `?id=${encodeURIComponent(record)}` : '');
-  history.replaceState({ scroll: scrollY }, '');
+  history.replaceState({ scroll: app.querySelector('.screen-scroll')?.scrollTop || scrollY }, '');
   if (location.pathname + location.search !== url) history.pushState({ scroll: 0 }, '', url);
   showRoute(route, { record: route === 'project' ? record || state.projectId : record, view, focus });
 }
@@ -134,5 +144,6 @@ export function openFile(id) {
   if (!file) return;
   for (let parent = file.parent; parent; parent = find(state.db, 'files', parent)?.parent) state.openFolders[parent] = true;
   navigate('project', { record: file.project, view: 'files' });
+  Object.assign(state.shelf, { folder: find(state.db, 'files', file.parent) ? file.parent : '', query: '' });
   selectFile(id);
 }

@@ -2,13 +2,12 @@
 import { DatabaseSync } from 'node:sqlite';
 import { newId, tones } from '../src/scripts/core.js';
 import { apply, diff } from '../src/scripts/data/patch.js';
-import { cleanRecord } from '../src/scripts/data/workspace.js';
+import { cleanRecord, inProject } from '../src/scripts/data/workspace.js';
 import { fingerprint, newToken } from './auth.js';
 
 // Calendars and settings belong to one person, so they are kept with the account.
-export const sharedTables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log', 'people'];
+export const sharedTables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'designs', 'log', 'people'];
 export const roles = ['owner', 'member', 'viewer'];
-const inProject = ['tasks', 'notes', 'files', 'mindmaps', 'log'];
 const month = 30 * 864e5;
 const isId = value => typeof value === 'string' && /^[\w:.-]{1,80}$/.test(value);
 
@@ -84,7 +83,7 @@ export function openStore(path, { now = Date.now } = {}) {
         }
         if (!before && !isNew) { fixes.push({ table, id, gone: true }); continue; }
         const item = cleanRecord(table, { ...apply(before || {}, change), id });
-        if (![...(item.nodes || []), ...(item.edges || []), ...(item.items || [])].every(part => isId(part.id))) throw new Refused('That change could not be read.');
+        if (![...(item.nodes || []), ...(item.edges || []), ...(item.items || []), ...(item.blocks || [])].every(part => isId(part.id))) throw new Refused('That change could not be read.');
         if (inProject.includes(table) && !record('projects', item.project)) {
           // Its project was deleted meanwhile. A new record goes; an old one stays where it was.
           if (!before || !record('projects', before.project)) { fixes.push({ table, id, gone: true }); continue; }

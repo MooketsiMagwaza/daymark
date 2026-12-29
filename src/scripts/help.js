@@ -11,7 +11,7 @@ export function firstSteps(db) {
   return [
     { done: db.projects.length > 0, title: 'Start a project', caption: 'One thing you want to make.', label: 'New project', attrs: 'data-action="new-project"' },
     { done: db.tasks.length > 0, title: 'Add a first task', caption: 'Something you could finish in one sitting.', label: 'New task', attrs: 'data-action="new"' },
-    { done: db.files.length + db.notes.length > 0, title: 'Bring in a file, a link, or a note', caption: 'What you already have for it.', label: 'Open Files', attrs: open('files') },
+    { done: db.files.length + db.notes.length > 0, title: 'Bring in a file, a link, or a page', caption: 'What you already have for it.', label: 'Open Files', attrs: open('files') },
     { done: db.boards.some(board => board.nodes.length), title: 'Put something on the board', caption: 'See the parts next to each other.', label: 'Open the board', attrs: open('board') },
     { done: db.tasks.some(task => task.status === 'done'), title: 'Finish a task', caption: 'Tick its box. Progress moves forward.', label: 'Open Tasks', attrs: open('tasks') },
     { done: db.log.some(entry => entry.kind === 'note'), title: 'Write what happened', caption: 'One sentence in the log.', label: 'Open the log', attrs: open('log') },
@@ -60,11 +60,11 @@ export function renderHelp(state, { pathFor, projectHref }) {
   const topic = item => disclosure(item.title, `<p>${item.text}</p><ol class="steps-list">${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>${item.more ? `<p>${item.more}</p>` : ''}${link(item)}`, { id: `help-${item.id}`, open: state.topic === item.id });
   const stage = (item, index) => row({ title: `${index + 1}. ${item.title}`, caption: item.text, className: 'row-wrap', lead: emblem(item.glyph, { size: 'sm' }), attrs: `data-action="help" data-value="${item.topic}"` });
   return `${pageHeader('Help', { caption: `${plural(allTopics.length, 'topic')} and ${plural(questions.flatMap(group => group.items).length, 'question')}. Search finds them too.`, actions: tourSteps(state.db).length ? button('Take the tour', { variant: 'primary', glyph: 'spark', attrs: 'data-action="tour" data-value="start"' }) : button('New project', { variant: 'primary', glyph: 'plus', attrs: 'data-action="new-project"' }) })}
-    <div class="settings help">
+    <div class="screen-scroll"><div class="settings help">
       ${panel('A project, start to finish', `<div class="list list-plain">${lifecycle.map(stage).join('')}</div>`)}
       ${topics.map(group => panel(group.group, `<div class="faq">${group.items.map(topic).join('')}</div>`)).join('')}
       ${sectionHeader('Questions', '', { id: 'questions' })}
       ${questions.map(group => panel(group.group, renderQuestions(group.items))).join('')}
       ${panel('Keyboard', row({ title: 'See every shortcut', caption: 'Or press ? on any screen', lead: emblem('keyboard', { size: 'sm' }), attrs: 'data-action="shortcuts"' }))}
-    </div>`;
+    </div></div>`;
 }

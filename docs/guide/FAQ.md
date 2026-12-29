@@ -22,7 +22,7 @@ No. Nothing you write is sent anywhere. The artwork was made with an AI image to
 
 **Why not use a notes app or a task app?**
 
-You can. Daymark is for when the files, the plan, and the notes for one thing are in three places and you want to see them together.
+You can. Daymark is for when the files, the plan, the drawings, and the writing for one thing are in three places and you want to see them together.
 
 ## The demo and the desktop app
 

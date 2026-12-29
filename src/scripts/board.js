@@ -2,8 +2,8 @@
 import { addDays, friendlyDate, plural, safe, today, types } from './core.js';
 import { boardOf, find } from './data/workspace.js';
 import { canvasTone, nodeHeight, nodeWidth, sizeOf } from './data/format.js';
-import { fileGlyph, more } from './records.js';
-import { button, card, empty, emblem, iconButton, row, sectionHeader } from './ui.js';
+import { facesOf, fileGlyph, more } from './records.js';
+import { button, card, empty, emblem, iconButton, row, sectionHeader, toolDock } from './ui.js';
 
 export const grid = 16;
 export const zooms = [.5, .75, 1, 1.25];
@@ -18,8 +18,8 @@ export function resolveNode(db, node) {
   if (node.kind === 'text') return { title: node.text || 'Empty card', glyph: { file: 'file', link: 'globe' }[node.source?.type] || 'doc', label: { file: 'File', link: 'Web link' }[node.source?.type] || 'Card', open: edit, tone, surface: tone ? 'tone' : 'panel' };
   const item = find(db, { task: 'tasks', note: 'notes', file: 'files' }[node.kind], node.ref);
   if (!item) return null;
-  if (node.kind === 'task') return { title: item.title, glyph: types[item.type].icon, tone: types[item.type].tone, surface: 'tone', label: item.date ? friendlyDate(item.date) : 'No date', open: `data-task="${safe(item.id)}"`, done: item.status === 'done' };
-  if (node.kind === 'note') return { title: item.title || 'Untitled', glyph: 'doc', label: 'Note', tone, surface: tone ? 'tone' : 'panel', open: `data-route="notes" data-record="${safe(item.id)}"` };
+  if (node.kind === 'task') return { title: item.title, glyph: types[item.type].icon, tone: types[item.type].tone, surface: 'tone', label: item.date ? friendlyDate(item.date) : 'No date', open: `data-task="${safe(item.id)}"`, done: item.status === 'done', faces: facesOf(db, item) };
+  if (node.kind === 'note') return { title: item.title || 'Untitled', glyph: 'doc', label: 'Page', tone, surface: tone ? 'tone' : 'panel', open: `data-route="notes" data-record="${safe(item.id)}"` };
   return { title: item.name, glyph: fileGlyph(item), label: { folder: 'Folder', link: 'Web link' }[item.kind] || 'File', tone, surface: tone ? 'tone' : 'panel', open: `data-file="${safe(item.id)}"` };
 }
 
@@ -73,7 +73,7 @@ export function renderBoard(db, project, state) {
   const place = node => { const { w, h } = sizeOf(node); return `--x:${node.x}px;--y:${node.y}px${node.w || node.kind === 'group' ? `;--node-width:${w}px;--node-height:${h}px;--lines:${Math.max(1, Math.floor((h - 48) / 20))}` : ''}`; };
   const draw = ({ node, view }) => card({
     title: safe(view.title), size: 'sm', surface: view.surface, tone: view.tone, glyph: view.glyph, overline: safe(view.label), className: node.kind === 'group' ? 'board-node board-group' : 'board-node', open: view.open,
-    style: place(node), html: `<span class="resize" data-resize="${safe(node.id)}" aria-hidden="true"></span>`, attrs: `id="node-${safe(node.id)}" data-node="${safe(node.id)}" data-context="node" data-id="${safe(node.id)}" ${view.done ? 'data-done' : ''}`,
+    style: place(node), html: `${view.faces ? `<span class="event-corner">${view.faces}</span>` : ''}<span class="resize" data-resize="${safe(node.id)}" aria-hidden="true"></span>`, attrs: `id="node-${safe(node.id)}" data-node="${safe(node.id)}" data-context="node" data-id="${safe(node.id)}" ${view.done ? 'data-done' : ''}`,
     controls: `${more('node', node.id, view.title)}${iconButton(`Connect ${view.title}`, 'link', { size: 'sm', className: 'connect', attrs: `data-action="connect" data-connect="${safe(node.id)}" data-id="${safe(node.id)}"` })}`,
   });
   const isGroup = ({ node }) => node.kind === 'group';
@@ -84,7 +84,7 @@ export function renderBoard(db, project, state) {
     return `<g id="edge-${safe(edge.id)}" data-edge="${safe(edge.id)}"><path class="edge-hit" d="${path}"/><path class="edge" d="${path}"/></g>`;
   }).join('');
   return `<div class="board-layout">
-    <section class="board-frame on-paper" aria-label="Board">
+    <section class="board-frame" aria-label="Board">
       <div class="board-scroll" id="board" tabindex="0" role="region" aria-label="Board surface. Arrow keys move the focused card; with Shift, they resize it.">
         <div class="board-surface" style="--w:${size.width}px;--h:${size.height}px;--zoom:${zoom}">
           ${groups}<svg class="board-lines" width="${size.width}" height="${size.height}" aria-hidden="true">${lines}<path class="edge edge-draft" id="edge-draft" d=""/></svg>
@@ -92,18 +92,26 @@ export function renderBoard(db, project, state) {
         </div>
         ${nodes.length ? '' : empty('Start with one thing', 'The board shows how the parts of this project belong together.', button('Add a card', { variant: 'primary', glyph: 'plus', attrs: 'data-action="add-card"' }), 'board', { steps: [tray.length ? 'Drag something in from “Not on the board”, or add a card.' : 'Add a card and write on it.', 'Drag its link button onto another card to connect them.', 'Drop it on a day below to plan it.'], topic: 'board' })}
       </div>
-      <div class="board-tools">${button('Card', { size: 'sm', glyph: 'plus', attrs: 'data-action="add-card"' })}${button('Group', { size: 'sm', glyph: 'layers', attrs: 'data-action="add-group"' })}
-        <span class="zoom">${iconButton('Zoom out', 'minus', { size: 'sm', attrs: `data-action="zoom" data-value="-1" ${zoom === zooms[0] ? 'disabled' : ''}` })}<small>${Math.round(zoom * 100)}%</small>${iconButton('Zoom in', 'plus', { size: 'sm', attrs: `data-action="zoom" data-value="1" ${zoom === zooms.at(-1) ? 'disabled' : ''}` })}</span></div>
-      <div class="day-strip" role="group" aria-label="Drop a card on a day to schedule it">${days.map((date, index) => {
-        const planned = db.tasks.filter(task => task.date === date && !task.archived && task.status !== 'done').length;
-        return `<div class="day-drop" data-day="${date}"><strong>${index ? friendlyDate(date, weekday) : 'Today'}</strong><small>${planned ? plural(planned, 'task') : 'Free'}</small></div>`;
-      }).join('')}</div>
+      ${toolDock('Put something on the board', [
+        { label: 'Card', glyph: 'doc', tone: 'yellow', attrs: 'data-action="add-card"' },
+        { label: 'Task', glyph: 'task', tone: 'lilac', attrs: `data-action="new" data-project="${safe(project.id)}"` },
+        { label: 'Meeting', glyph: 'video', tone: 'peach', attrs: `data-action="new" data-project="${safe(project.id)}" data-type="meeting"` },
+        { label: 'Web link', glyph: 'globe', tone: 'sky', attrs: 'data-action="new-link"' },
+        { label: 'Group', glyph: 'layers', tone: 'mint', attrs: 'data-action="add-group"' },
+      ])}
+      <div class="zoom">${iconButton('Zoom in', 'plus', { attrs: `data-action="zoom" data-value="1" ${zoom === zooms.at(-1) ? 'disabled' : ''}` })}<small>${Math.round(zoom * 100)}%</small>${iconButton('Zoom out', 'minus', { attrs: `data-action="zoom" data-value="-1" ${zoom === zooms[0] ? 'disabled' : ''}` })}</div>
     </section>
-    <aside class="tray" aria-labelledby="tray-title">${sectionHeader('Not on the board', '', { id: 'tray-title', caption: 'Drag in, or select to add.' })}
+    <aside class="tray" aria-label="Plan and add">
+      <section aria-labelledby="days-title">${sectionHeader('Give it a day', '', { id: 'days-title', caption: 'Drop a card here to plan it.' })}
+        <div class="day-strip" role="group" aria-label="Drop a card on a day to schedule it">${days.map((date, index) => {
+          const planned = db.tasks.filter(task => task.date === date && !task.archived && task.status !== 'done').length;
+          return `<div class="day-drop" data-day="${date}" ${index ? '' : 'data-today'}><small>${friendlyDate(date, weekday)}</small><strong>${Number(date.slice(-2))}</strong><i>${planned || ''}</i><span class="sr-only">${planned ? plural(planned, 'task') : 'Free'}</span></div>`;
+        }).join('')}</div></section>
+      <section class="tray-rest" aria-labelledby="tray-title">${sectionHeader('Not on the board', '', { id: 'tray-title', caption: 'Drag in, or select to add.' })}
       ${tray.length ? `<div class="list list-plain">${tray.map(({ kind, item }) => row({
-        title: safe(item.title || item.name || 'Untitled'), caption: kind === 'task' ? 'Task' : kind === 'note' ? 'Note' : { folder: 'Folder', link: 'Web link' }[item.kind] || 'File',
+        title: safe(item.title || item.name || 'Untitled'), caption: kind === 'task' ? 'Task' : kind === 'note' ? 'Page' : { folder: 'Folder', link: 'Web link' }[item.kind] || 'File',
         lead: kind === 'task' ? emblem(types[item.type].icon, { size: 'sm', tone: types[item.type].tone }) : emblem(kind === 'note' ? 'doc' : fileGlyph(item), { size: 'sm', tone: kind === 'file' ? 'sky' : '' }),
         attrs: `data-action="place" data-value="${kind}" data-id="${safe(item.id)}"`, context: `id="tray-${safe(item.id)}" data-tray="${kind}" data-id="${safe(item.id)}"`,
-      })).join('')}</div>` : `<p class="tray-empty">${nodes.length ? 'Everything in this project is on the board.' : 'Tasks, files, and notes you add to this project appear here.'}</p>`}</aside>
+      })).join('')}</div>` : `<p class="tray-empty">${nodes.length ? 'Everything in this project is on the board.' : 'Tasks, files, and pages you add to this project appear here.'}</p>`}</section></aside>
   </div>`;
 }

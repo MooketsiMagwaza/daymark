@@ -1,6 +1,6 @@
 # Work orders
 
-Updated 2026-12-28 for 0.6.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
+Updated 2026-12-28 for 0.7.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
 
 ![The build board](images/build.svg)
 
@@ -13,6 +13,18 @@ Updated 2026-12-28 for 0.6.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-32** | Calendar cards that match the reference | `feat/calendar-objects` | Done |
 | **DM-33** | Team server: accounts, roles, invitations, live changes, one-command deploy | `feat/team-server` | Done |
 | **DM-34** | Front door: README, diagrams, build board, release, packages | `docs/front-door` | Done |
+
+## 0.7.0
+
+| # | Work | Branch | State |
+| --- | --- | --- | --- |
+| **DM-35** | Design lab: six looks to choose from. Frame was chosen | `design/lab` | Done |
+| **DM-36** | Frame: one fixed screen everywhere, Today, People, and the calendar laid out again | `feat/frame-system` | Done |
+| **DM-37** | Canvas, with tools from Pathfinder Draw and more | `feat/frame-system` | Done |
+| **DM-38** | Pages made of blocks, with links that go both ways | `feat/frame-system` | Done |
+| **DM-39** | Library | `feat/frame-system` | Done |
+| **DM-40** | Live pointers on a canvas | `feat/frame-system` | Done |
+| **DM-41** | Film again with the new screens | `feat/frame-system` | Next |
 
 ## Next: these need the owner
 

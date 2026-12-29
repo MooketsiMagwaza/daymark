@@ -7,7 +7,7 @@ export const narration = {
   'Add a first task': 'A task is something you can finish in one sitting. Give it steps, if that helps.',
   'Think it through': 'Not sure what comes next? Open a mind map, and type. Tab goes deeper. Enter adds another. When an idea is worth doing, turn it into a task.',
   '2. Gather': 'Bring in what you already have. Link a page, or in the desktop app, a file or a whole folder. The originals stay exactly where they are.',
-  'Write a note': 'Write down what it needs. It saves as you type.',
+  'Write a page': 'Write down what it needs. It saves as you type.',
   '3. Arrange': 'On the board, put things side by side, and draw a line between the ones that belong together.',
   '4. Plan': 'Then drop a card on a day. It finds a free hour, and there it is, in your week.',
   '5. Work': 'When the day comes, it is the first thing you see. Press start. Tick off the steps, and mark it done.',

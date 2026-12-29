@@ -96,6 +96,39 @@ export function bubbles(parts) {
   return `<svg class="bubbles" viewBox="0 0 ${Math.ceil(right)} 92" aria-hidden="true">${shown.map((part, index) => `<g class="${part.tone}"><circle cx="${places[index][0].toFixed(1)}" cy="${places[index][1].toFixed(1)}" r="${radii[index].toFixed(1)}"/><text x="${places[index][0].toFixed(1)}" y="${(places[index][1] + 4).toFixed(1)}" text-anchor="middle">${Math.round(part.count * 100 / total)}%</text></g>`).join('')}</svg>`;
 }
 
+// One number, said large. `tone` fills it; without one it is an outline waiting to be filled.
+export function figure(value, label, { tone = '', attrs = '' } = {}) {
+  const body = `<strong>${safe(value)}</strong><small>${safe(label)}</small>`;
+  return attrs ? `<button type="button" class="figure ${tone}" ${attrs}>${body}</button>` : `<span class="figure ${tone}">${body}</span>`;
+}
+
+// How a total divides, as a line of rounded bars with the shares under it. `parts` is [{ label, value, share, tone }].
+export function shares(parts) {
+  return `<ul class="shares">${parts.map(part => `<li class="${part.tone}" style="--share:${part.share}"><small>${safe(part.value)}</small><i></i><span>${safe(part.label)}</span></li>`).join('')}</ul>`;
+}
+
+// The black tab along the bottom of a canvas, with one coloured circle for each thing you can put on it. '|' is a gap.
+export function toolDock(label, tools, end = '') {
+  return `<div class="tool-dock on-frame" role="toolbar" aria-label="${safe(label)}">${tools.map(tool => tool === '|' ? '<hr>' : tool).map(tool => typeof tool === 'string' ? tool : (({ label: name, glyph, tone = '', attrs }) => `<button type="button" class="tool ${tone}" aria-label="${safe(name)}" title="${safe(name)}" ${attrs}>${icon(glyph, 20)}</button>`)(tool)).join('')}${end}</div>`;
+}
+
+// A set of colours to choose from. `options` is [name, label]; the colour is the token `--paint-name`. `custom` adds any other.
+export function swatches(label, options, value, key, { none = '', custom = false, action = 'studio-set' } = {}) {
+  const dot = ([name, text]) => `<button type="button" class="swatch" aria-label="${safe(text)}" title="${safe(text)}" aria-pressed="${name === value}" data-action="${action}" data-value="${key}:${name}" ${name ? `style="--swatch:var(--paint-${name})"` : 'data-none'}></button>`;
+  const own = /^#/.test(value || '');
+  return `<div class="swatches" role="group" aria-label="${safe(label)}">${none ? dot(['', none]) : ''}${options.map(dot).join('')}${custom ? `<label class="swatch swatch-custom" title="Another colour" ${own ? `data-on style="--swatch:${safe(value)}"` : ''}><span class="sr-only">Another colour</span><input type="color" name="${key}" value="${own ? safe(value) : '\u0023dccffa'}" data-change="studio"></label>` : ''}</div>`;
+}
+
+// A small box for one number, with its letter in front.
+export function measure(letter, label, name, value, { attrs = '', unit = '' } = {}) {
+  return `<label class="measure"><span aria-hidden="true">${letter}</span><input type="number" name="${name}" aria-label="${safe(label)}" value="${value}" data-change="studio" ${attrs}>${unit ? `<i aria-hidden="true">${unit}</i>` : ''}</label>`;
+}
+
+// A row of small symbols that belong together: choose one, or press one. `options` is [value, label, glyph].
+export function glyphs(label, options, value, key, { action = 'studio-set' } = {}) {
+  return `<div class="glyphs" role="group" aria-label="${safe(label)}">${options.map(([name, text, glyph]) => `<button type="button" aria-label="${safe(text)}" title="${safe(text)}" ${value === undefined ? '' : `aria-pressed="${name === value}"`} data-action="${action}" data-value="${key ? `${key}:` : ''}${name}">${icon(glyph, 16)}</button>`).join('')}</div>`;
+}
+
 export function kbd(keys) {
   return `<span class="keys">${keys.map(key => `<kbd>${safe(key)}</kbd>`).join('')}</span>`;
 }
@@ -105,12 +138,13 @@ export function kbd(keys) {
    Reading order is fixed: overline, title, note, facts, inset, checks, caption, progress, footer.
    `lead` is a picture or faces above the title, `when` a quiet line under it, `below` what follows that line.
    `inline` puts the symbol, title, and tags on one line.
+   `badge` is a round symbol set into the top right corner.
    `inset` is a dark pill for one linked thing. `tab` is the dark corner of a project card.
    The title is the control; its hit area covers the card, and `controls` sit above it. */
 export function card({
   title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, caption,
   percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
-  inset, checks, tab, inline = false, lead = '', when = '', below = '',
+  inset, checks, tab, inline = false, lead = '', when = '', below = '', badge = '',
 }) {
   const label = `<${heading} class="card-title">${title}</${heading}>`;
   const target = href ? `<a class="card-open" href="${href}" ${open}>${label}</a>` : open ? `<button type="button" class="card-open" ${open}>${label}</button>` : label;
@@ -129,6 +163,7 @@ export function card({
     ${html}${media}
     ${tab ? `<div class="card-tab"><span><small>${safe(tab.label)}</small><strong>${safe(tab.value)}</strong></span><i>${icon('right', 20)}</i></div>` : ''}
     ${footer ? `<div class="card-footer">${footer}</div>` : ''}
+    ${badge ? `<span class="card-badge ${tone}" aria-hidden="true">${icon(badge, 20)}</span>` : ''}
     ${arrow ? `<span class="card-arrow" aria-hidden="true">${icon('upRight', 16)}</span>` : ''}
     ${controls ? `<div class="card-controls">${controls}</div>` : ''}
   </article>`;

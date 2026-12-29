@@ -2,16 +2,19 @@
 import { safe } from './core.js';
 import { parseUrl } from './parse.js';
 
-const inlineMarks = /`([^`\n]+)`|\[([^\]\n]+)\]\(([^\s)]+)\)|(https?:\/\/[^\s<>]*[^\s<>.,;:!?'")\]])|\*\*(?=\S)([^\n]+?)(?<=\S)\*\*|(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])|(?<!\w)_(?=\S)([^_\n]+?)(?<=\S)_(?!\w)/g;
+// Who turns a [[name]] into a link. The page sets it; without one the words are shown as they are.
+let linkName = (name, label) => safe(label);
+export const useNames = callback => { linkName = callback; };
+const inlineMarks = /\[\[([^\]\n|]{1,120})(?:\|([^\]\n]{1,120}))?\]\]|`([^`\n]+)`|\[([^\]\n]+)\]\(([^\s)]+)\)|(https?:\/\/[^\s<>]*[^\s<>.,;:!?'")\]])|\*\*(?=\S)([^\n]+?)(?<=\S)\*\*|(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])|(?<!\w)_(?=\S)([^_\n]+?)(?<=\S)_(?!\w)/g;
 const anchor = (address, html) => { const url = parseUrl(address); return url ? `<a class="text-link" href="${safe(url)}" target="_blank" rel="noreferrer">${html}</a>` : html; };
 
 export function inline(text) {
   let html = '';
   let from = 0;
   for (const match of text.matchAll(inlineMarks)) {
-    const [whole, code, label, address, bare, bold, star, under] = match;
+    const [whole, name, shown, code, label, address, bare, bold, star, under] = match;
     html += safe(text.slice(from, match.index));
-    html += code ? `<code>${safe(code)}</code>` : label ? anchor(address, inline(label)) : bare ? anchor(bare, safe(bare)) : bold ? `<strong>${inline(bold)}</strong>` : `<em>${inline(star || under)}</em>`;
+    html += name ? linkName(name, shown || name) : code ? `<code>${safe(code)}</code>` : label ? anchor(address, inline(label)) : bare ? anchor(bare, safe(bare)) : bold ? `<strong>${inline(bold)}</strong>` : `<em>${inline(star || under)}</em>`;
     from = match.index + whole.length;
   }
   return html + safe(text.slice(from));
@@ -38,7 +41,7 @@ export function formatted(text) {
 }
 
 // The words alone, for captions and search results.
-export const plain = text => text.replace(/^```.*$/gm, '').replace(inlineMarks, (whole, code, label, address, bare, bold, star, under) => code || label || bare || bold || star || under).replace(/^\s*[-*+]\s+/gm, '').trim();
+export const plain = text => text.replace(/^```.*$/gm, '').replace(inlineMarks, (whole, name, shown, code, label, address, bare, bold, star, under) => shown || name || code || label || bare || bold || star || under).replace(/^\s*[-*+]\s+/gm, '').trim();
 
 // What Enter does inside a list: continue it, or leave it when the line is empty. Null means "not in a list".
 export function continueList(text, caret) {

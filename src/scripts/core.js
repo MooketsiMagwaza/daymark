@@ -54,6 +54,54 @@ const drawings = {
   people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-5.500 6.500-5.500s6.500 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400m2.500 4c1.900.8 3 2.400 3 4.800"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4.500 4"/>',
   minus: '<path d="M5 12h14"/>',
+  cursor: '<path d="m5 3 14 8-6 2-3 6Z"/>',
+  hand: '<path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11m0-1V4a1.500 1.500 0 0 1 3 0v7m0-5.500a1.500 1.500 0 0 1 3 0V12m0-3a1.500 1.500 0 0 1 3 0v5a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4l-2.700-4.300a1.500 1.500 0 0 1 2.600-1.500L8 13"/>',
+  frame: '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>',
+  square: '<rect x="4" y="4" width="16" height="16" rx="3"/>',
+  circle: '<circle cx="12" cy="12" r="8.500"/>',
+  diamond: '<path d="m12 3 9 9-9 9-9-9Z"/>',
+  triangle: '<path d="m12 4 9 16H3Z"/>',
+  slant: '<path d="M8 6h13l-5 12H3Z"/>',
+  database: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6"/>',
+  blockArrow: '<path d="M3 9h10V5l8 7-8 7v-4H3Z"/>',
+  star: '<path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8Z"/>',
+  text: '<path d="M5 7V4h14v3M12 4v16M9 20h6"/>',
+  sticky: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8l-6 6H6a2 2 0 0 1-2-2Z"/><path d="M20 14h-4a2 2 0 0 0-2 2v4"/>',
+  pen: '<path d="m4 20 1.500-5L16 4.500a2 2 0 0 1 3 0l.5.500a2 2 0 0 1 0 3L9 18.500Zm10-13 3.500 3.500"/>',
+  pencil: '<path d="m4 20 1-5L17 3l4 4L9 19Zm11-15 4 4M5 15l4 4"/>',
+  marker: '<path d="m9 11 6 6 5.500-7.500L14 3.500ZM9 11l-3 5 4 4 5-3M3 21h5l2-2"/>',
+  eraser: '<path d="m8 20-4.500-4.500a2 2 0 0 1 0-2.800l9-9a2 2 0 0 1 2.800 0l5 5a2 2 0 0 1 0 2.800L11 20Zm0 0h13M8.500 8 16 15.500"/>',
+  lasso: '<path d="M7 15.500C4.500 14.500 3 12.800 3 10.500 3 6.900 7 4 12 4s9 2.900 9 6.500S17 17 12 17c-1 0-2-.1-2.900-.3"/><circle cx="7.500" cy="17" r="2"/><path d="M7 19c0 1.500-.8 2.500-2.500 3"/>',
+  arrow: '<path d="M5 19 19 5M9 5h10v10"/>',
+  line: '<path d="M5 19 19 5"/>',
+  elbow: '<path d="M4 6h6a2 2 0 0 1 2 2v8a2 2 0 0 0 2 2h6"/>',
+  curve: '<path d="M4 18C12 18 12 6 20 6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.500-2"/>',
+  eyeOff: '<path d="M4 4l16 16M9.500 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-3 3.700M6 7.500A17 17 0 0 0 2.500 12S6 18.500 12 18.500c1.300 0 2.500-.3 3.600-.8"/>',
+  alignLeft: '<path d="M4 3v18"/><rect x="7" y="6" width="13" height="4" rx="1"/><rect x="7" y="14" width="8" height="4" rx="1"/>',
+  alignCenter: '<path d="M12 3v3m0 4v4m0 4v3"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',
+  alignRight: '<path d="M20 3v18"/><rect x="4" y="6" width="13" height="4" rx="1"/><rect x="9" y="14" width="8" height="4" rx="1"/>',
+  alignTop: '<path d="M3 4h18"/><rect x="6" y="7" width="4" height="13" rx="1"/><rect x="14" y="7" width="4" height="8" rx="1"/>',
+  alignMiddle: '<path d="M3 12h3m4 0h4m4 0h3"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',
+  alignBottom: '<path d="M3 20h18"/><rect x="6" y="4" width="4" height="13" rx="1"/><rect x="14" y="9" width="4" height="8" rx="1"/>',
+  spaceAcross: '<path d="M4 4v16M20 4v16"/><rect x="9.500" y="7" width="5" height="10" rx="1"/>',
+  spaceDown: '<path d="M4 4h16M4 20h16"/><rect x="7" y="9.500" width="10" height="5" rx="1"/>',
+  textLeft: '<path d="M4 6h16M4 12h9M4 18h13"/>',
+  textCenter: '<path d="M4 6h16M8 12h8M6 18h12"/>',
+  textRight: '<path d="M4 6h16M11 12h9M7 18h13"/>',
+  toFront: '<rect x="8" y="8" width="12" height="12" rx="2" fill="currentColor"/><path d="M4 14V6a2 2 0 0 1 2-2h8"/>',
+  toBack: '<path d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/><rect x="10" y="10" width="10" height="10" rx="2" stroke-dasharray="2 3"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>',
+  download: '<path d="M12 4v11m-5-4 5 5 5-5M4 20h16"/>',
+  heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
+  quote: '<path d="M10 7H5v6h5V7Zm0 6c0 3-1.500 4-4 4m13-10h-5v6h5V7Zm0 6c0 3-1.500 4-4 4"/>',
+  code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',
+  numbers: '<path d="M10 6h10M10 12h10M10 18h10M4 4.500 5.500 4v5M4 14.500c0-1.500 2.500-1.500 2.500 0 0 1-2.500 2-2.500 3.500h2.500"/>',
+  canvas: '<path d="M4 20 14 10m-2-4 6 6M15 3l6 6-3 3-6-6ZM4 20l1-4 3 3Z"/>',
+  book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Zm0 13a3 3 0 0 1 3-3h11M9 8h6"/>',
+  drawer: '<path d="M3 13h5l1.500 3h5L16 13h5M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z"/>',
+  play: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>',
   spark: '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>',
 };
 
@@ -64,15 +112,17 @@ const types = {
   meeting: { label: 'Meeting', tone: 'yellow', icon: 'video' },
   review: { label: 'Review', tone: 'sky', icon: 'eye' },
 };
-const tones = [['yellow', 'Yellow'], ['peach', 'Coral'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
+const tones = [['yellow', 'Yellow'], ['peach', 'Pink'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
 const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
 
-const colorModes = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
+const colorModes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
 const skies = [['auto', 'Follow the clock'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
-const palettes = [['daymark', 'Daymark'], ['orchid', 'Orchid'], ['lagoon', 'Lagoon']];
-const defaults = { name: 'You', theme: 'dark', palette: 'daymark', sky: 'auto', motion: true, artwork: true, compact: false, letters: true, guide: true };
-const mainNav = [['dashboard', 'Today', 'home'], ['projects', 'Projects', 'folder'], ['timeline', 'Timeline', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Notes', 'doc'], ['map', 'Map', 'map'], ['log', 'Log', 'log']];
-const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };
+const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
+const defaults = { name: 'You', theme: 'light', palette: 'daymark', sky: 'auto', motion: true, artwork: true, compact: false, letters: true, guide: true };
+const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
+// Down the side: everything about projects.
+const sideNav = [['projects', 'All projects', 'grid'], ['log', 'Log', 'log']];
+const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), projects: 'Projects', log: 'Log', project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };
 
 // The person's own date. Everything in the product is relative to it.
 const localDate = (value = new Date()) => [value.getFullYear(), value.getMonth() + 1, value.getDate()].map(part => String(part).padStart(2, '0')).join('-');
@@ -148,5 +198,5 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export {
   addDays, artworks, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, icons, isWeekend, localDate, mainNav, minutes, mondayOf,
-  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, skies, skyAt, sorted, timelineEnd, timelineSlotSize, timelineStart, timeSpan, today, tones, toTime, types,
+  monthFormat, newId, palettes, plural, routeLabels, safe, scheduleLabel, sideNav, skies, skyAt, sorted, timelineEnd, timelineSlotSize, timelineStart, timeSpan, today, tones, toTime, types,
 };

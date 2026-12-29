@@ -12,12 +12,18 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/workspace.js` | What a record contains, repair, lookups, changes and undo |
 | `data/seed.js` | Sample projects, dated from today |
 | `data/format.js` | How a workspace looks as files |
+| `data/blocks.js` | A page's blocks, and their Markdown |
 | `data/mindmap.js` | A mind map's branches, layout, and Markdown |
 | `data/calendar.js` | Reads a calendar file into plain events. Loaded only when one is read |
 | `data/patch.js` | The difference between two versions of a record. Undo, the browser, and the server share it |
 | `data/browser-store.js`, `data/desktop-store.js`, `data/team-store.js` | Saving: in a browser, as files, or on a team server |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
 | `screens.js`, `timeline.js`, `board.js`, `mindmap.js`, `map.js`, `landing.js` | Screens |
+| `pages.js`, `page-edit.js` | The Pages screen; writing, the `/` and `[[` menus, dragging blocks |
+| `library.js`, `library-edit.js` | The Library screen; opening, moving, dragging |
+| `studio/geometry.js`, `studio/model.js` | A canvas as numbers: bounds, connectors, ink, snapping; what an item holds and every change to a selection. No page needed |
+| `studio/render.js`, `studio/overlay.js`, `studio/studio.js` | Drawing it, the handles over it, and the panels around it |
+| `studio/edit.js`, `studio/actions.js`, `studio/export.js` | Pointer and keys, commands and menus, and PNG, SVG, and PDF |
 | `landing-motion.js` | Tells the product home how far it has scrolled. The movement itself is CSS |
 | `help-content.js` | Every word of help: topics, questions, the tour. The app, the landing page, and `docs/guide/` read it |
 | `help.js` | The Help screen, the tour, and the first steps on Today |
@@ -29,7 +35,7 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `team.js` | Bridge to the team server: signing in, who is here, roles |
 | `mind-edit.js` | Keys, writing, and dragging in a mind map |
 | `drag.js`, `board-drag.js`, `drop.js` | Pointer work on the calendar and the board; files dropped from outside |
-| `markdown.js` | Bold, links, and lists inside a note |
+| `markdown.js` | Bold, links, and `[[names]]` inside a block |
 | `parse.js`, `forms.js`, `overlays.js` | Loose input, validation, dialog mechanics |
 | `app.js` | Start-up and events |
 
@@ -52,7 +58,7 @@ View state (filters, zoom, open folders) lives beside the data in `state` and is
 
 ## Data
 
-`projects`, `tasks`, `notes`, `files`, `boards`, `mindmaps`, `log`, `calendars`, `people`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
+`projects`, `tasks`, `notes`, `files`, `boards`, `mindmaps`, `designs` (canvases), `log`, `calendars`, `people`, and `settings`. Records refer to each other by id. `repair()` runs on everything loaded: bad values become defaults, broken references are dropped, and records whose project is missing go to a project called "Recovered".
 
 | Where | Demo | Team | Desktop |
 | --- | --- | --- | --- |

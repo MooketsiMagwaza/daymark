@@ -2,7 +2,7 @@ import { addDays, dateFormat, friendlyDate, friendlyTime, icon, minutes, mondayO
 import { activeProjects, activeTasks, eventsOn, projectOf } from './data/workspace.js';
 import { formatDuration } from './parse.js';
 import { eventCard, eventTime, stageChip, startFirst, taskCard } from './records.js';
-import { bubbles, button, empty, gauge, filterChip, iconButton, pageHeader, panel, sectionHeader, segments, select } from './ui.js';
+import { button, empty, filterChip, iconButton, pageHeader, sectionHeader, segments, select } from './ui.js';
 
 const total = list => list.reduce((sum, task) => sum + task.duration, 0);
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
@@ -44,22 +44,6 @@ function table(db, tasks, archived) {
   return `<div class="calendar"><table class="table"><thead><tr><th>Task</th><th>Project</th><th>Scheduled</th><th class="number">Duration</th><th>${archived ? '<span class="sr-only">Action</span>' : 'Status'}</th></tr></thead><tbody>
     ${tasks.map(task => `<tr data-context="task" data-id="${safe(task.id)}"><td><button type="button" class="table-title" data-task="${safe(task.id)}"><span class="dot ${types[task.type].tone}"></span>${safe(task.title)}</button></td><td>${safe(projectOf(db, task.project)?.name || '')}</td><td>${task.date ? `${friendlyDate(task.date, dateFormat)} · ${friendlyTime(task.time)}` : 'No date'}</td><td class="number">${formatDuration(task.duration)}</td>
       <td>${archived ? button('Restore', { size: 'sm', attrs: `data-action="archive-task" data-id="${safe(task.id)}"` }) : stageChip(task)}</td></tr>`).join('')}</tbody></table></div>`;
-}
-
-function stats(tasks, dates) {
-  const done = tasks.filter(task => task.status === 'done').length;
-  const percent = tasks.length ? Math.round(done * 100 / tasks.length) : 0;
-  const plan = dates.map(date => {
-    const list = tasks.filter(task => task.date === date);
-    return { date, planned: total(list), done: total(list.filter(task => task.status === 'done')) };
-  });
-  const longest = Math.max(60, ...plan.map(day => day.planned));
-  const source = metric => button('Details', { size: 'sm', variant: 'ghost', attrs: `data-metric="${metric}"` });
-  return `<div class="timeline-stats" aria-label="Schedule totals">
-    ${panel('Progress', `<div class="stat-chart">${gauge(percent, 'Tasks done')}<dl class="stat-side"><div><dt>Done</dt><dd>${done}</dd></div><div><dt>Left</dt><dd>${tasks.length - done}</dd></div></dl></div>`, { action: source('schedule-progress') })}
-    ${panel('Work mix', `<div class="stat-chart">${bubbles(kinds.map(([key, kind]) => ({ tone: kind.tone, count: tasks.filter(task => task.type === key).length })))}<dl class="mix-legend">${kinds.map(([key, kind]) => `<div><dt><span class="dot ${kind.tone}"></span>${kind.label}</dt><dd>${tasks.filter(task => task.type === key).length}</dd></div>`).join('')}</dl></div>`, { action: source('schedule-mix') })}
-    ${panel(`Planned ${formatDuration(total(tasks))}`, `<div class="plan">${plan.map(day => `<button type="button" data-popover="plan" data-date="${day.date}" data-planned="${formatDuration(day.planned)}" data-done="${formatDuration(day.done)}" aria-expanded="false" aria-label="${friendlyDate(day.date)}, ${formatDuration(day.planned)} planned, ${formatDuration(day.done)} complete"><span class="plan-bar"><i style="--planned:${day.planned * 100 / longest}%;--done:${day.planned ? day.done * 100 / day.planned : 0}%"></i></span>${friendlyDate(day.date, weekday)}</button>`).join('')}</div>`, { action: source('schedule-plan') })}
-  </div>`;
 }
 
 // The seven days around what is shown. In day view, `state.day` counts from today; otherwise `state.week` counts weeks.
@@ -106,10 +90,8 @@ export function renderTimeline(state) {
       <div class="dock" role="group" aria-label="What is shown">${button('View', { variant: 'ghost', glyph: 'settings', attrs: 'data-popover="timeline-settings" aria-label="View options" aria-expanded="false"' })}
         <span class="dock-kinds">${kinds.map(([key, kind]) => filterChip(kind.label, { tone: kind.tone, pressed: state.timelineType === key, attrs: `data-action="timeline-type" data-value="${key}"` })).join('')}</span>
         <label class="search-box">${icon('search', 16)}<input type="search" id="timeline-search" spellcheck="false" autocomplete="off" maxlength="80" placeholder="Filter" aria-label="Filter tasks" value="${safe(state.timelineQuery)}"></label>
-        <label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>
-        ${button(`Archived ${archived}`, { variant: 'ghost', glyph: 'archive', attrs: `data-action="timeline-archive" aria-pressed="${state.timelineArchive}"` })}</div>
+        <label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>${state.timelineArchive ? button('Close the archive', { variant: 'ghost', glyph: 'archive', attrs: 'data-action="timeline-archive"' }) : ''}</div>
     </section>
-    ${stats(tasks, dates)}
     <aside class="queue" aria-labelledby="queue-title">${sectionHeader(`Up next <span class="year">${queue.length}</span>`, filterChip('High priority', { pressed: state.priorityOnly, attrs: 'data-action="timeline-priority"' }), { id: 'queue-title' })}
       <div class="card-stack" id="queue-list">${queue.length ? queue.map(task => taskCard(state.db, task, 'queue')).join('') : nothingNext}</div></aside>
   </div>`;

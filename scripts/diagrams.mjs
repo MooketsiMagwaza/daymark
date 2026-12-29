@@ -13,7 +13,7 @@ const text = (x, y, value, { size = 15, weight = 400, fill = ink, anchor = 'star
 const box = (x, y, w, h, fill, { radius = 18, stroke = '', dash = '' } = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1.5"${dash ? ` stroke-dasharray="${dash}"` : ''}` : ''}/>`;
 const wrap = (value, letters) => value.split(' ').reduce((lines, word) => { if ((lines.at(-1) + word).length > letters) lines.push(''); lines[lines.length - 1] += `${word} `; return lines; }, ['']).map(part => part.trim()).filter(Boolean);
 const arrow = (path, label, x, y) => `<path d="${path}" fill="none" stroke="${ink}" stroke-width="2" marker-end="url(#tip)"/>${label ? text(x, y, label, { size: 13, fill: quiet, anchor: 'middle' }) : ''}`;
-const page = (width, height, title, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${safe(title)}" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+const page = (width, height, title, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${safe(title)}" font-family="Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
 <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${ink}"/></marker><pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 0V7" stroke="${ink}" stroke-width="3.5"/></pattern></defs>
 ${box(0, 0, width, height, paper, { radius: 28 })}
 ${body}
@@ -26,7 +26,7 @@ function system() {
   const stores = [['sky', 'Demo', ['Saves in this browser.', 'No account.'], 'browser-store.js'], ['yellow', 'Team', ['Accounts, roles, live changes.', 'Node and one SQLite file.'], 'team-store.js + server/'], ['mint', 'Desktop', ['Ordinary files in your folder.', 'Works offline. Tauri and Rust.'], 'desktop-store.js + src-tauri/']];
   return page(1080, 470, 'One interface, three ways to save: demo, team, and desktop', `${text(40, 52, 'One interface, three ways to save', { size: 24, weight: 600 })}
 ${box(40, 84, 1000, 132, ink)}${text(68, 122, 'The app', { size: 20, weight: 600, fill: paper })}${text(68, 148, 'Plain JavaScript that draws HTML. Every change goes through commit(), so every change can be undone.', { size: 14, fill: '#c9c5d3' })}
-${['Today', 'Projects', 'Timeline', 'Board', 'Mind map', 'Notes', 'Map', 'Log'].map((name, index) => `${box(68 + index * 118, 166, 108, 32, '#34323d', { radius: 16 })}${text(122 + index * 118, 187, name, { size: 13, weight: 500, fill: paper, anchor: 'middle' })}`).join('')}
+${['Today', 'Projects', 'Calendar', 'Board', 'Mind map', 'Notes', 'Map', 'Log'].map((name, index) => `${box(68 + index * 118, 166, 108, 32, '#34323d', { radius: 16 })}${text(122 + index * 118, 187, name, { size: 13, weight: 500, fill: paper, anchor: 'middle' })}`).join('')}
 ${stores.map(([name, title, lines, file], index) => { const x = 40 + index * 340; return `${arrow(`M${x + 160} 216V270`)}${block(x, 278, 320, 152, tone[name], title, lines)}${text(x + 20, 408, file, { size: 13, weight: 500 })}`; }).join('')}`);
 }
 

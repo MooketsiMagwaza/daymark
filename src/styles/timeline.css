@@ -1,5 +1,5 @@
 /* Timeline layout: calendar, queue, analytics. Cards, chips and buttons come from the system. */
-.timeline { flex: none; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 328px; gap: var(--space-3); height: calc(100dvh - var(--topbar-height) - 3 * var(--window-gap) - 2 * var(--space-3)); min-height: 760px; }
+.timeline { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 328px; gap: var(--space-3); min-height: 0; }
 .shell[data-page="timeline"] .content { padding: var(--space-3); }
 /* One white sheet: the month, the days, and a dark dock along the bottom. */
 .timeline-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: var(--space-4) var(--space-4) 0; border-radius: var(--radius-lg); background: var(--panel); }
@@ -32,7 +32,9 @@
 .event-place > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-picker { margin-bottom: var(--space-3); }
 .day-picker .segments { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); height: var(--control-lg); white-space: normal; word-spacing: 100vw; }
+.day-picker .segments button { min-width: 0; padding-inline: var(--space-0); height: var(--control-xl); line-height: var(--leading-snug); text-align: center; white-space: normal; word-spacing: 100vw; }
+.day-picker .segments { background: var(--raised); border-radius: var(--radius-lg); }
+.day-picker .segments button { border-radius: var(--radius-md); }
 .time-rail { position: sticky; left: 0; z-index: calc(var(--z-sticky) - 1); background: var(--panel); color: var(--muted); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
 .time-rail div { height: var(--slot); }
 .time-rail div, .now-label { translate: 0 calc(-1 * var(--space-2)); }
@@ -63,7 +65,7 @@
 .card.event-tight .card-title.card-title { -webkit-line-clamp: 1; }
 .card.event-tight[data-size="xs"] { padding-block: var(--space-2); }
 .event-corner { position: absolute; right: var(--space-3); bottom: var(--space-2); }
-.event[data-done] { opacity: 1; background: color-mix(in srgb, var(--tone) 45%, var(--panel)); }
+.event[data-done] { opacity: 1; background: color-mix(in srgb, var(--tone) 60%, var(--panel)); }
 .event-badge { display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; border-radius: var(--radius-full); background: var(--card-paper); color: var(--inset); }
 .event-art { position: relative; flex: none; display: block; height: var(--art); margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-3); overflow: hidden; }
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -93,24 +95,7 @@
 .dock .search-box { flex: 0 1 220px; margin-left: auto; min-width: 104px; height: var(--control-sm); border-radius: var(--radius-full); }
 .dock .search-box input { width: 100%; }
 .dock .input { width: 128px; height: var(--control-sm); padding-inline: var(--space-2); border-radius: var(--radius-full); font-size: var(--text-xs); }
-.timeline-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); min-width: 0; }
-.timeline-stats .panel { padding: var(--space-3) var(--space-4); }
-.timeline-stats h2 { font-size: var(--text-lg); white-space: nowrap; }
-.timeline-stats .section-header { margin-bottom: var(--space-2); }
-.stat-chart { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: var(--space-4); }
-.stat-side { display: grid; gap: var(--space-2); }
-.stat-side dt { color: var(--muted); font-size: var(--text-xs); }
-.stat-side dd { font-size: var(--text-xl); font-weight: var(--weight-strong); line-height: var(--leading-snug); }
-.mix-legend { display: grid; gap: var(--space-1); font-size: var(--text-xs); }
-.mix-legend :is(div, dt) { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
-.mix-legend dd { margin-left: auto; font-variant-numeric: tabular-nums; }
-.plan { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.plan button { display: grid; justify-items: center; gap: var(--space-1); border-radius: var(--radius-sm); color: var(--muted); font-size: var(--text-2xs); }
-.plan button:hover { background: var(--hover); }
-.plan-bar { position: relative; width: 28px; height: 72px; overflow: hidden; border-radius: var(--radius-sm); background: var(--raised); }
-.plan-bar i { position: absolute; inset: auto 0 0; height: var(--planned); background: var(--chart-1); }
-.plan-bar i::after { content: ""; position: absolute; inset: auto 0 0; height: var(--done); background: var(--hatch); color: var(--panel); }
-.queue { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--space-3) 0 0 var(--space-2); }
+.queue {  display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--space-3) 0 0 var(--space-2); }
 .queue .section-header { padding-right: var(--space-2); }
 .queue .section-header h2 { font-size: var(--text-2xl); font-weight: var(--weight-medium); }
 .queue .card-stack { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 2px 0; scrollbar-width: none; border-radius: var(--radius-xl); }
@@ -123,7 +108,8 @@
   
   .event .drag-handle { display: none; }
 }
-@container workspace (max-width: 1140px) {
+@container workspace (max-width: 1140px) { .timeline { grid-template-columns: minmax(0, 1fr) 264px; } .dock { justify-content: flex-start; } .timeline .page-header { grid-template-columns: 1fr auto; gap: var(--space-2); } .timeline .page-header .segments { grid-row: 2; } .timeline .page-header > :first-child { grid-area: 1 / 1; } .timeline .page-header .segments { justify-self: start; } .timeline .page-actions { grid-area: 1 / 2; } }
+@container workspace (max-width: 860px) {
   .timeline { display: flex; flex-direction: column; height: auto; min-height: 0; }
   .timeline > * { flex: none; }
   .calendar { flex: none; height: 64dvh; }
@@ -131,7 +117,6 @@
   .queue .card-stack { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 }
 @container workspace (max-width: 560px) {
-  .timeline-stats { grid-template-columns: minmax(0, 1fr); }
   .timeline .page-header { grid-template-columns: 1fr auto; gap: var(--space-2); }
   .timeline .page-header .segments { grid-row: 2; }
   .timeline .page-header .segments button { padding-inline: var(--space-3); }
