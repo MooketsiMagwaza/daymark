@@ -1,6 +1,6 @@
 # Contributing
 
-Daymark is a home for one person's projects. Before starting something large, open an issue so we can agree on it. These will not be added: accounts, teams, a server, mail, and calls. [The direction](docs/product/DIRECTION.md) says why.
+Daymark is a place for the things a small team is making. It is a portfolio project. Before starting something large, open an issue so we can agree on it. These will not be added: billing, mail, chat, and calls. [The direction](docs/product/DIRECTION.md) says why.
 
 ## Set up
 

@@ -1,6 +1,16 @@
 # Work orders
 
-Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.md). Earlier lists are in git: `git show 92dfbb0:docs/WORK_ORDERS.md`. **P1** before a public release, **P2** makes it better, **P3** when people ask.
+Updated 2026-12-28 for 0.6.0, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
+
+## 0.6.0
+
+| # | Work | Branch | State |
+| --- | --- | --- | --- |
+| **DM-30** | Direction: problem, solution, what to optimise for | `docs/direction-0.6` | Done |
+| **DM-31** | People on tasks. A window in a landscape, places on top, projects in a rail. Today opens on one next thing | `feat/frame-and-today` | Next |
+| **DM-32** | Calendar cards that match the reference | `feat/calendar-objects` | Next |
+| **DM-33** | Team server: accounts, roles, invitations, live changes, one-command deploy | `feat/team-server` | Next |
+| **DM-34** | Front door: README, diagrams, build board, release, packages | `docs/front-door` | Next |
 
 ## Next: these need the owner
 
@@ -19,7 +29,7 @@ Updated 2026-12-26 for 0.5.0, around the accepted [direction](product/DIRECTION.
 | **DM-23** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
 | **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
 
-Not planned: accounts, teams, a server, mail, calls.
+Not planned: billing, mail, chat, calls.
 
 ## Done since 0.5.0
 
