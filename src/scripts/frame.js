@@ -1,10 +1,11 @@
 // The app frame: state, sidebar, mobile bar, and the screen for the current route.
-import { defaults, icon, isWeekend, mainNav, routeLabels, safe, today } from './core.js';
-import { activeProjects, projectOf } from './data/workspace.js';
+import { defaults, icon, isWeekend, mainNav, plural, routeLabels, safe, skyAt, today } from './core.js';
+import { activeProjects, activeTasks, meIn, needsSomeone, projectOf } from './data/workspace.js';
+import { projectStats } from './records.js';
 import { createScreens } from './screens.js';
 import { renderLanding } from './landing.js';
 import { renderHelp, renderTour } from './help.js';
-import { avatar, button, iconButton, kbd } from './ui.js';
+import { avatar, button, iconButton, kbd, ring } from './ui.js';
 
 // `db` is saved. Everything else is how the person is looking at it right now.
 export const createState = (db, route = 'dashboard') => ({
@@ -24,20 +25,29 @@ export function createViews(state, base) {
   const links = { pathFor, projectHref, base };
   const screens = { ...createScreens(state, links), help: () => renderHelp(state, links) };
 
+  // Places on top, projects down the side. On a phone both are in one drawer.
   function sidebar() {
     const { db } = state;
-    const link = ([route, label, glyph]) => `<a href="${pathFor(route)}" data-route="${route}" class="nav-link" ${state.route === route ? 'aria-current="page"' : ''}>${icon(glyph, 16)}<span>${label}</span></a>`;
+    const waiting = needsSomeone(db).length;
+    const now = activeTasks(db).filter(task => task.status === 'open' && task.date === today).length;
+    const counts = { dashboard: now, tasks: waiting };
+    const says = { dashboard: `${plural(now, 'task')} today`, tasks: `${waiting} to sort out` };
+    const link = ([route, label, glyph]) => `<a href="${pathFor(route)}" data-route="${route}" class="nav-link" ${state.route === route ? 'aria-current="page"' : ''}>${icon(glyph, 16)}<span>${label}</span>${counts[route] ? `<b class="count" ${route === 'tasks' ? 'data-warn' : ''}>${counts[route]}<span class="sr-only"> (${says[route]})</span></b>` : ''}</a>`;
     const current = state.route === 'project' ? state.projectId : '';
+    const project = item => {
+      const { percent } = projectStats(db, item.id);
+      const picture = item.art && db.settings.artwork ? `<img src="${base}assets/project-${item.art}.webp" alt="" width="40" height="40">` : safe(item.key);
+      return `<a href="${projectHref(item.id)}" class="rail-project ${item.tone}" id="nav-${safe(item.id)}" data-route="project" data-record="${safe(item.id)}" data-context="project" data-id="${safe(item.id)}" title="${safe(item.name)}, ${percent}% done" ${current === item.id ? 'aria-current="page"' : ''}>${ring(percent, picture)}<span>${safe(item.name)}</span><span class="sr-only">, ${percent}% done</span></a>`;
+    };
     return `<aside class="sidebar" id="sidebar" ${state.mobileNav ? 'data-open' : ''}>
-      <div class="sidebar-brand">${brand()}</div>
-      <div class="sidebar-actions">
-        <button class="button workspace-search" data-variant="secondary" data-size="md" type="button" data-action="search" aria-keyshortcuts="Control+k Meta+k">${icon('search', 16)}<span>Search</span>${kbd(['Ctrl', 'K'])}</button>
-        ${button('New task', { glyph: 'plus', attrs: 'data-action="new" aria-keyshortcuts="c"' })}</div>
-      <nav aria-label="Workspace">${mainNav.map(link).join('')}
-        <div class="nav-heading"><h2>Projects</h2>${iconButton('New project', 'plus', { size: 'sm', attrs: 'data-action="new-project"' })}</div>
-        ${activeProjects(db).map(project => `<a href="${projectHref(project.id)}" class="nav-link" id="nav-${safe(project.id)}" data-route="project" data-record="${safe(project.id)}" data-context="project" data-id="${safe(project.id)}" ${current === project.id ? 'aria-current="page"' : ''}><span class="dot ${project.tone}"></span><span>${safe(project.name)}</span></a>`).join('')}</nav>
-      <div class="sidebar-end">${link(['help', 'Help', 'help'])}${link(['settings', 'Settings', 'settings'])}
-        <a class="profile" href="${pathFor('settings')}" data-route="settings">${avatar(initials())}<span><span class="sr-only">Settings for</span> <strong>${safe(db.settings.name)}</strong><small id="save-state">${state.desktop ? safe(state.desktop.label) : 'Demo in this browser'}</small></span></a></div>
+      <div class="topbar"><div class="sidebar-brand">${brand()}</div>
+        <nav class="places" aria-label="Places">${mainNav.map(link).join('')}</nav>
+        <div class="sidebar-actions">
+          <button class="button workspace-search" data-variant="secondary" data-size="md" type="button" data-action="search" aria-keyshortcuts="Control+k Meta+k">${icon('search', 16)}<span>Search</span>${kbd(['Ctrl', 'K'])}</button>
+          ${button('New task', { variant: 'inverse', glyph: 'plus', attrs: 'data-action="new" aria-keyshortcuts="c"' })}</div></div>
+      <div class="rail"><a class="profile" href="${pathFor('settings')}" data-route="settings" title="${safe(db.settings.name)}">${avatar(initials(), { size: 'lg', tone: meIn(db)?.tone })}<span><span class="sr-only">Settings for</span> <strong>${safe(db.settings.name)}</strong><small id="save-state">${state.desktop ? safe(state.desktop.label) : 'Demo in this browser'}</small></span></a>
+        <nav class="rail-projects" aria-label="Projects"><h2 class="sr-only">Projects</h2>${activeProjects(db).map(project).join('')}${iconButton('New project', 'plus', { className: 'rail-add', attrs: 'data-action="new-project"' })}</nav>
+        <div class="sidebar-end">${link(['help', 'Help', 'help'])}${link(['settings', 'Settings', 'settings'])}</div></div>
     </aside>`;
   }
 
@@ -46,11 +56,11 @@ export function createViews(state, base) {
     if (route === 'home') return renderLanding(state, { brand, daylightScene, ...links });
     if (route === 'welcome') return `<div class="welcome on-daylight daylight">${daylightScene()}<main id="main" tabindex="-1">${screens.welcome()}</main></div>`;
     const daylight = route === 'dashboard';
+    const sky = state.db.settings.sky === 'auto' ? skyAt() : state.db.settings.sky;
     const title = route === 'project' ? safe(projectOf(state.db, state.projectId)?.name || 'Project') : routeLabels[route];
-    return `<div class="shell" data-page="${route}" data-view="${route === 'project' ? state.view : ''}">${sidebar()}${mobileNav ? '<button class="nav-scrim" type="button" data-action="menu" aria-label="Close navigation"></button>' : ''}
-      <div class="workspace ${daylight ? 'on-daylight daylight' : ''}" ${mobileNav ? 'inert' : ''}>
+    return `<div class="shell" data-sky="${sky}" data-page="${route}" data-view="${route === 'project' ? state.view : ''}">${daylightScene()}${sidebar()}${mobileNav ? '<button class="nav-scrim" type="button" data-action="menu" aria-label="Close navigation"></button>' : ''}
+      <div class="workspace ${daylight ? 'on-sky on-daylight' : ''}" ${mobileNav ? 'inert' : ''}>
         <header class="mobile-bar">${iconButton('Open navigation', 'menu', { className: 'mobile-toggle', attrs: `data-action="menu" aria-controls="sidebar" aria-expanded="${mobileNav}"` })}<strong>${title}</strong>${iconButton('Search', 'search', { className: 'mobile-search', attrs: 'data-action="search"' })}</header>
-        ${daylight ? daylightScene() : ''}
         <main id="main" tabindex="-1" class="content">${screens[route]()}</main>
       </div>${renderTour(state)}</div>`;
   }

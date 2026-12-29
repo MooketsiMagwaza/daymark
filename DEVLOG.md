@@ -205,3 +205,14 @@
 - One Linux build stopped with exit code 126 because its log filled the space allowed in `/tmp`. Send long build logs to disk.
 - "Every tab is ready in the click's own frame" failed while another project was compiling. Compared with the commit before, over 30 rounds each, the times are the same. The test now takes the best of up to three loads, with the same 100 ms limit.
 - Installers rebuilt. The `.deb` on Ubuntu 22.04, the `.rpm` on Fedora, and the AppImage on Arch each opened a real folder, found a mind map by search, and saved a new idea to its Markdown file. The Windows installer was built but not opened this time.
+
+## 2026-12-28 · A place, not a panel
+
+- Put the app beside the owner's other project and the three references. What made the others good was the same in each: they open on one object with something to do to it, in a scene of their own. Daymark opened on "25%" inside a dark admin sidebar.
+- The sidebar is still one element, so a phone gets one drawer, but on a wide screen it is `display: contents` and its two halves are placed separately. Nothing is drawn twice.
+- The bar of places stays white in both modes. It is the one object that has to read over a blue, an orange, and a violet sky.
+- Today's colours follow the sky, not the colour mode: `.on-daylight`, and two small sets of roles for dusk and night.
+- `nextFor()` picks what is begun, then what is planned for this person, then what matters most. It is a rule people can predict, not a score.
+- The board and the mind map now fill the window exactly. With the taller project banner, the strip of days had slipped below the edge.
+- Browser tests can be split: `SHARD=1/2` and `SHARD=2/2` in two processes. `TIMES=1` lists the slowest.
+- Checked: 52 unit and 79 Chromium tests; 1440, 1024, and 390 px; all three skies.

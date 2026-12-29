@@ -33,8 +33,25 @@ export function emblem(glyph, { tone = '', size = 'md', text = '' } = {}) {
   return `<span class="emblem ${tone}" data-size="${size}" aria-hidden="true">${text || icon(glyph, size === 'sm' ? 16 : 20)}</span>`;
 }
 
-export function avatar(initials, { size = 'md' } = {}) {
-  return `<span class="avatar" data-size="${size}" data-person="${safe(initials)}" aria-hidden="true">${safe(initials)}</span>`;
+export function avatar(initials, { size = 'md', tone = '' } = {}) {
+  return `<span class="avatar ${tone}" data-size="${size}" data-person="${safe(initials)}" aria-hidden="true">${safe(initials)}</span>`;
+}
+
+// The people on something, overlapping. `list` is [{ name, initials, tone }]. The names are read out.
+export function faces(list, { size = 'sm', max = 4 } = {}) {
+  if (!list.length) return '';
+  const rest = list.length - max;
+  return `<span class="people" role="img" aria-label="${safe(list.map(person => person.name).join(', '))}" title="${safe(list.map(person => person.name).join(', '))}">${list.slice(0, max).map(person => avatar(person.initials, { size, tone: person.tone })).join('')}${rest > 0 ? `<span class="avatar" data-size="${size}" aria-hidden="true">+${rest}</span>` : ''}</span>`;
+}
+
+// How far something has come, drawn around what it is about.
+export function ring(percent, inside = '', { tone = '', size = 'md', label = '' } = {}) {
+  return `<span class="ring ${tone}" data-size="${size}" ${label ? `role="img" aria-label="${safe(label)}: ${percent}%"` : 'aria-hidden="true"'}><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/><circle cx="20" cy="20" r="18" pathLength="100" data-on stroke-dasharray="${percent} 100"/></svg><span>${inside}</span></span>`;
+}
+
+// Steps as a line of bars: how many there are and how many are done, at a glance.
+export function track(done, total) {
+  return `<span class="track" role="img" aria-label="${done} of ${total} steps done">${Array.from({ length: Math.min(total, 12) }, (_, index) => `<i ${index < Math.round(done * Math.min(total, 12) / total) ? 'data-done' : ''}></i>`).join('')}</span>`;
 }
 
 export function progress(percent, label = 'Progress') {
@@ -58,9 +75,10 @@ export function bubbles(parts) {
   const total = parts.reduce((sum, part) => sum + part.count, 0) || 1;
   const shown = parts.filter(part => part.count).sort((left, right) => right.count - left.count);
   const radii = shown.map(part => Math.max(14, 46 * Math.sqrt(part.count / total)));
-  const [a = 0, b = 0, c = 0, d = 0] = radii;
+  const [a = 0, b = 0, c = 0, d = 0, e = 0] = radii;
   // The largest on the left, the next two stacked beside it, the smallest at the end.
-  const places = [[a, 46], [2 * a + b - 6, b + 1], [2 * a + c - 4, 91 - c], [2 * a + Math.max(2 * b - 6, 2 * c - 4) + d - 5, 46]];
+  const fourth = 2 * a + Math.max(2 * b - 6, 2 * c - 4) + d - 5;
+  const places = [[a, 46], [2 * a + b - 6, b + 1], [2 * a + c - 4, 91 - c], [fourth, 46], [fourth + d + e - 4, 46]];
   const right = Math.max(...radii.map((r, index) => places[index][0] + r), 60);
   return `<svg class="bubbles" viewBox="0 0 ${Math.ceil(right)} 92" aria-hidden="true">${shown.map((part, index) => `<g class="${part.tone}"><circle cx="${places[index][0].toFixed(1)}" cy="${places[index][1].toFixed(1)}" r="${radii[index].toFixed(1)}"/><text x="${places[index][0].toFixed(1)}" y="${(places[index][1] + 4).toFixed(1)}" text-anchor="middle">${Math.round(part.count * 100 / total)}%</text></g>`).join('')}</svg>`;
 }
@@ -162,6 +180,11 @@ export function textarea(name, value = '', { rows = 3, attrs = '' } = {}) {
 
 export function toggle(name, label, caption, checked) {
   return `<label class="setting"><span><strong>${safe(label)}</strong><small>${safe(caption)}</small></span><input class="switch" type="checkbox" role="switch" data-change="setting" name="${name}" ${checked ? 'checked' : ''}></label>`;
+}
+
+// Something you can choose along with others: a face or a symbol, and its name.
+export function pick(name, label, checked, lead = '') {
+  return `<label class="pick"><input class="sr-only" type="checkbox" name="${name}" ${checked ? 'checked' : ''}>${lead}<span>${safe(label)}</span></label>`;
 }
 
 export function checkControl(label, checked, attrs = '') {

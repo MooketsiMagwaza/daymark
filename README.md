@@ -46,7 +46,7 @@ To back up, copy the folder. To sync, keep it in a folder that already syncs.
 
 ## Calendars
 
-Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop app. Its events appear on the timeline and Overview beside your tasks. Daymark only reads them. Reading an address is the one time the app uses the network. A private calendar address is saved in `.daymark/calendars.json`, so share that folder with care.
+Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop app. Its events appear on the timeline and Today beside your tasks. Daymark only reads them. Reading an address is the one time the app uses the network. A private calendar address is saved in `.daymark/calendars.json`, so share that folder with care.
 
 ## Screens
 
@@ -54,7 +54,7 @@ Add a calendar file (`.ics`) in Settings, or a calendar address in the desktop a
 | --- | --- |
 | `/` | Product home |
 | `/docs/` | How Daymark is built |
-| `/dashboard/` | Overview: today, across projects |
+| `/dashboard/` | Today: today, across projects |
 | `/projects/`, `/project/?id=…` | Projects; one project's tasks, files, board, mind maps, notes, and log |
 | `/timeline/` | A week or a day, 7 AM to 11 PM. Drag to reschedule |
 | `/tasks/`, `/notes/`, `/log/` | The same records from every project |

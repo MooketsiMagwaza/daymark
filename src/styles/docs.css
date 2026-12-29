@@ -2,7 +2,7 @@
 .docs { display: grid; grid-template-columns: 256px minmax(0, 1fr) 224px; min-height: 100dvh; }
 .docs[data-wide] { grid-template-columns: 256px minmax(0, 1fr); }
 .docs > .mobile-bar { display: none; }
-.docs .sidebar { overflow-y: auto; }
+.docs .side { overflow-y: auto; }
 .docs-nav { display: grid; }
 .docs-nav h2 { padding: var(--space-4) var(--space-2) var(--space-1); }
 .docs > main { min-width: 0; padding: var(--space-12) var(--gutter) var(--space-24); }

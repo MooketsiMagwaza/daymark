@@ -31,6 +31,7 @@ async function check(name, path, run, { before, only, ...options } = {}) {
   if (only && !only.includes(engine)) return;
   // Firefox has no phone mode in Playwright; the size and touch are what matter here.
   if (engine === 'firefox') delete options.isMobile;
+  const began = performance.now();
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   const page = await context.newPage();
   page.setDefaultTimeout(4000);
@@ -41,7 +42,7 @@ async function check(name, path, run, { before, only, ...options } = {}) {
     await page.goto(origin + path);
     await run(page, context);
     assert.deepEqual(errors, []);
-    results.push([true, name]);
+    results.push([true, name, '', performance.now() - began]);
   } catch (error) { results.push([false, name, String(error.message).split("\n").slice(0, process.env.FULL ? 80 : 6).join(' | ')]); }
   await context.close();
 }
@@ -241,7 +242,7 @@ const checks = [
     assert.equal(await named(), 'Search');
     await page.keyboard.press('Escape');
     await page.click('.sidebar [data-route="dashboard"]');
-    assert.equal(await page.textContent('#announcement'), 'Overview');
+    assert.equal(await page.textContent('#announcement'), 'Today');
     assert.equal(await page.getAttribute('#agenda-wire [data-action="start"]', 'aria-label'), 'Start: Settle the homepage layout');
     assert.equal(await page.locator('#announcement').count(), 1);
   }],
@@ -430,11 +431,13 @@ const checks = [
       seen[path] = await page.evaluate(() => {
         const header = document.querySelector('#main .page-header');
         const top = element => Math.round(element.getBoundingClientRect().top);
-        return [top(header.querySelector('h1')), top(header.nextElementSibling), Math.round(header.querySelector('h1').getBoundingClientRect().height)].join();
+        return [top(header), top(header.nextElementSibling), Math.round(header.querySelector('h1').getBoundingClientRect().height)].join();
       });
       assert.ok(await page.locator('.page-header .button[data-variant="primary"], .sidebar .button[data-variant="primary"]').count() <= 1, `${path} has two main actions`);
     }
-    assert.equal(new Set(Object.values(seen)).size, 1, JSON.stringify(seen));
+    // A project has its own banner, the same on each of its views. Every other screen shares one header.
+    const [own, shared] = [true, false].map(mine => Object.entries(seen).filter(([path]) => path.startsWith('/project/') === mine).map(([, place]) => place));
+    assert.deepEqual([new Set(own).size, new Set(shared).size], [1, 1], JSON.stringify(seen));
   }],
   ['empty screens offer one main action and no odd numbers', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
@@ -456,7 +459,7 @@ const checks = [
     }
   }],
   ['text over the hills sits on a card', '/dashboard/', async page => {
-    const loose = await page.locator('.overview > section:last-child h2').evaluateAll(list => list.filter(item => !item.closest('.card')).map(item => item.textContent));
+    const loose = await page.locator('.overview h2').evaluateAll(list => list.filter(item => !item.closest('.card')).map(item => item.textContent));
     assert.deepEqual(loose, []);
   }, { viewport: { width: 820, height: 900 } }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {
@@ -503,10 +506,10 @@ const checks = [
     };
     await give(createSample());
     await page.waitForFunction(() => window.shell.disk.has('Portfolio site/project.json') && window.shell.disk.has('Darkroom timer/project.json'));
-    assert.equal(await page.locator('.sidebar .dot').count(), 3);
+    assert.equal(await page.locator('.sidebar .rail-project').count(), 3);
     await give(createSample());
     await page.waitForSelector('#toast >> text=already here');
-    assert.equal(await page.locator('.sidebar .dot').count(), 3);
+    assert.equal(await page.locator('.sidebar .rail-project').count(), 3);
   }, { before: shell({}) }],
   ['a task: made, changed, archived, restored, deleted, and brought back', '/tasks/', async page => {
     await page.keyboard.press('c');
@@ -1039,10 +1042,13 @@ const checks = [
 ];
 
 try {
-  const queue = [...checks];
+  // SHARD=1/2 runs every other check, so two processes can share the work.
+  const [shard, shards] = (process.env.SHARD || '1/1').split('/').map(Number);
+  const queue = checks.filter((check, index) => index % shards === shard - 1);
   await Promise.all(Array.from({ length: Number(process.env.WORKERS) || 4 }, async () => { while (queue.length) await check(...queue.shift()); }));
 } finally { await browser.close(); server.close(); }
 for (const [passed, name, detail] of results) console.log(`${passed ? '✔' : '✖'} ${name}${detail ? `\n    ${detail}` : ''}`);
 const failed = results.filter(([passed]) => !passed).length;
+if (process.env.TIMES) for (const [, name, , took] of [...results].sort((left, right) => (right[3] || 0) - (left[3] || 0)).slice(0, 8)) console.log(`${(took / 1000).toFixed(1)} s  ${name}`);
 console.log(`${results.length - failed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

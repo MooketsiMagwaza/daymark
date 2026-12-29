@@ -1,7 +1,7 @@
 // How a record looks. Each has one definition here, so it reads the same on every screen.
 import { dateFormat, friendlyDate, friendlyTime, localDate, plural, safe, scheduleLabel, sorted, today, types } from './core.js';
-import { boardOf, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
-import { button, card, checkControl, chip, emblem, empty, icon, iconButton, row, steps } from './ui.js';
+import { boardOf, initialsOf, peopleOn, projectOf, repeats, stageLabel, taskKey } from './data/workspace.js';
+import { button, card, checkControl, chip, emblem, empty, faces, icon, iconButton, row, steps, track } from './ui.js';
 import { formatDuration, formatSize } from './parse.js';
 
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
@@ -28,6 +28,10 @@ export const isLate = task => Boolean(task.date) && task.date < today && task.st
 const roomy = height => height >= 40;
 const shortTitle = (title, when) => `${safe(title)}<span class="sr-only">, ${when}</span>`;
 
+// Who is on it, as faces.
+export const face = person => ({ name: person.name, initials: initialsOf(person.name), tone: person.tone });
+export const facesOf = (db, task, options) => faces(peopleOn(db, task).map(face), options);
+
 export const stageChip = task => { const stage = task.status === 'done' ? 'done' : task.stage || 'todo'; return chip(stageLabel(task), { stage, glyph: stage === 'done' ? 'check' : undefined }); };
 
 // When a checklist has to be cut, keep the next open step in view.
@@ -52,11 +56,11 @@ export function taskCard(db, task, density, extra = {}) {
   const variants = {
     agenda: () => ({ surface: 'paper', size: 'md', inline: true, tag: `${task.priority === 'high' ? chip('High priority', { glyph: 'flag', tone: 'peach' }) : ''}${chip(label, { tone })}`,
       facts: [['When', extra.showDate ? time(task) : friendlyTime(task.time)], ['Project', project], ['Duration', formatDuration(task.duration)]],
-      footer: `${total ? `<span class="card-steps">${steps(done, total)}<small>${done} of ${plural(total, 'step')}</small></span>` : `<small>${stageLabel(task)}</small>`}${move}` }),
+      footer: `<span class="card-steps">${facesOf(db, task)}${total ? `${steps(done, total)}<small>${done} of ${plural(total, 'step')}</small>` : `<small>${stageLabel(task)}</small>`}</span>${move}` }),
     queue: () => ({ surface: 'tone', size: 'sm', className: 'card-task', arrow: true, overline: `${time(task)}${task.priority === 'high' ? ` ${highPriority}` : ''}`, note: safe(task.description), inset, percent: progress, controls: more('task', task.id, task.title),
       footer: `<span><small>Project</small>${project}</span>${move}` }),
     board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
-      footer: `<span>${time(task)}</span>${stageChip(task)}` }),
+      footer: `<span class="card-steps">${facesOf(db, task)}<span>${time(task)}</span></span>${stageChip(task)}` }),
     event: () => ({ surface: 'tone', size: 'xs', className: 'event', style: extra.style,
       ...(roomy(extra.height) ? { overline: friendlyTime(task.time) } : { glyph: '', className: 'event event-short', title: shortTitle(task.title, friendlyTime(task.time)) }),
       ...(extra.height < 72 && roomy(extra.height) ? { className: 'event event-short' } : {}), caption: extra.height >= 88 && !(total && extra.height >= 144) ? project : '', percent: extra.height >= 108 ? progress : undefined,
@@ -66,13 +70,36 @@ export function taskCard(db, task, density, extra = {}) {
   return card({ ...base, ...variants[density]() });
 }
 
+/* The one thing to do now: a sentence, the task itself, and the place to do its next step. */
+export function nextUp(db, task, { note = '' } = {}) {
+  const { total, done } = stepsOf(task);
+  const step = task.checklist.find(item => !item.done);
+  const { label, tone, icon: glyph } = types[task.type];
+  const project = projectOf(db, task.project);
+  const linked = db.files.find(file => task.links.includes(file.id));
+  const id = `data-id="${safe(task.id)}"`;
+  const act = (word, action, extra) => button(word, { ...extra, attrs: `${id} data-action="${action}" aria-label="${word}: ${safe(task.title)}"` });
+  const begun = task.stage === 'progress';
+  return `<article class="next-up" id="agenda-${safe(task.id)}" ${context('task', task.id)}>
+    <div class="next-say">${chip(note || label, { tone, glyph: begun ? 'refresh' : 'clock' })}<h2>${safe(task.title)}.</h2>
+      <p>${safe(task.description || project?.summary || '')}</p>
+      ${linked ? `<button type="button" class="next-file" data-file="${safe(linked.id)}">${icon(fileGlyph(linked), 16)}<span>${safe(linked.name)}</span></button>` : ''}
+      ${total ? `<div class="next-steps">${track(done, total)}<small>${done} of ${plural(total, 'step')} done</small></div>` : ''}</div>
+    ${card({ title: `<span class="sr-only">${safe(task.title)}, </span>${safe(friendlyTime(task.time))}`, surface: 'tone', size: 'sm', tone, className: 'card-task next-slip', heading: 'strong', overline: `${label} · ${safe(taskKey(db, task))}`, glyph, open: `data-task="${safe(task.id)}"`,
+      html: `<dl class="slip-facts"><div><dt>Project</dt><dd>${safe(project?.name || '')}</dd></div><div><dt>Takes</dt><dd>${formatDuration(task.duration)}</dd></div></dl>`, footer: `${facesOf(db, task, { size: 'md' }) || '<small>Nobody yet</small>'}${task.priority === 'high' ? chip('High priority', { glyph: 'flag' }) : ''}` })}
+    <div class="next-slot"><small>${step ? 'Next step' : begun ? 'Last thing' : 'Ready when you are'}</small><strong>${safe(step?.label || (begun ? 'Call it finished' : 'Start it'))}</strong>
+      ${begun ? step ? act('Tick it off', 'step', { variant: 'inverse', size: 'lg', glyph: 'check' }) : '' : act('Start', 'start', { variant: 'inverse', size: 'lg', trailing: 'right' })}
+      ${begun ? act('Finish', 'status', { variant: step ? 'ghost' : 'inverse', size: step ? 'md' : 'lg', glyph: step ? undefined : 'check' }) : task.url ? button('Open the link', { variant: 'ghost', glyph: 'link', href: safe(task.url), attrs: 'target="_blank" rel="noreferrer"' }) : act('Another day', 'edit', { variant: 'ghost' })}</div>
+  </article>`;
+}
+
 export function taskRow(db, task, { check = false, scope = 'row', project = true } = {}) {
   const { icon: glyph, tone } = types[task.type];
   return row({
     title: safe(task.title), attrs: `data-task="${safe(task.id)}"`, caption: `${safe(taskKey(db, task))}${project ? ` · ${safe(projectOf(db, task.project)?.name || '')}` : ''}`,
     lead: emblem(glyph, { size: 'sm', tone }),
     before: check ? checkControl(`Mark ${task.title} ${task.status === 'done' ? 'open' : 'complete'}`, task.status === 'done', `data-action="status" data-id="${safe(task.id)}"`) : '',
-    trail: `${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? highPriority : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${time(task)}</span>`,
+    trail: `${facesOf(db, task)}${task.repeat ? `${icon('refresh', 14)}<span class="sr-only">Repeats ${repeatLabel(task).toLowerCase()}</span>` : ''}${task.priority === 'high' ? highPriority : ''}${isLate(task) ? chip('Late', { tone: 'peach' }) : stageChip(task)}<span class="text">${time(task)}</span>`,
     context: `id="${scope}-${safe(task.id)}" ${context('task', task.id)}`, after: check ? more('task', task.id, task.title) : '',
   });
 }
@@ -86,7 +113,7 @@ export function projectStats(db, id) {
 export const contents = (db, id) => [[db.files, 'file'], [db.notes, 'note']].map(([list, word]) => plural(list.filter(item => item.project === id).length, word)).concat(plural(boardOf(db, id).nodes.filter(node => node.kind !== 'group').length, 'board card')).join(' · ');
 
 // Shown wherever something needs a project and there is none.
-export const startFirst = (what, glyph) => empty('Start with a project', `${what} belong to a project: one thing you are making.`, button('New project', { glyph: 'plus', attrs: 'data-action="new-project"' }), glyph, { steps: ['Name the thing you want to make.', 'Add its files, notes, and tasks.', 'Give a task a day, and it shows up on Overview.'], topic: 'project' });
+export const startFirst = (what, glyph) => empty('Start with a project', `${what} belong to a project: one thing you are making.`, button('New project', { glyph: 'plus', attrs: 'data-action="new-project"' }), glyph, { steps: ['Name the thing you want to make.', 'Add its files, notes, and tasks.', 'Give a task a day, and it shows up on Today.'], topic: 'project' });
 
 export function projectCard(db, project, { base, href }) {
   const { tasks, completed, percent } = projectStats(db, project.id);

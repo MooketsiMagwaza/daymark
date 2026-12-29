@@ -1,5 +1,5 @@
 // What each data-action does. The name in the markup is the name here.
-import { artworks, defaults, friendlyDate, friendlyTime, newId, plural, today } from './core.js';
+import { artworks, defaults, friendlyDate, friendlyTime, newId, plural, today, tones } from './core.js';
 import { activeProjects, boardOf, cleanTags, closeProject, emptyWorkspace, find, finishTask, logChange, mergeWorkspace, newKey, nextDate, nextNumber, projectOf, removeProject, removeRecord, reopenProject, repair, tables } from './data/workspace.js';
 import { tourSteps } from './help.js';
 import { createSample, sampleName } from './data/seed.js';
@@ -11,7 +11,7 @@ import { calendarUrl } from './forms.js';
 import { parseDuration, parseTime, parseUrl } from './parse.js';
 import { closeDialog, isDialogOpen, toast } from './overlays.js';
 import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
-import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
+import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openPersonForm, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
 import { desktop } from './desktop.js';
 import { under } from './data/mindmap.js';
 import { addBranch, centerMap, change as changeMap, current as currentMap, editBranch, focusBranch, foldBranch, removeBranch, shiftBranch } from './mind-edit.js';
@@ -81,7 +81,7 @@ export function schedule(source, date) {
     mine.edges.push({ id: newId(), from: node.id, to: card.id });
   });
 }
-export const blankTask = () => ({ type: 'task', date: '', time: '09:00', duration: 60, status: 'open', stage: 'todo', doneOn: '', priority: 'normal', description: '', url: '', archived: false, checklist: [], links: [], tags: [], repeat: '', repeatDay: 0 });
+export const blankTask = () => ({ type: 'task', people: [], date: '', time: '09:00', duration: 60, status: 'open', stage: 'todo', doneOn: '', priority: 'normal', description: '', url: '', archived: false, checklist: [], links: [], tags: [], repeat: '', repeatDay: 0 });
 
 /* ---------- Files ---------- */
 
@@ -179,6 +179,19 @@ export const actions = {
     else patchTask(id, { status: 'open', stage: 'todo', doneOn: '' }, 'Task reopened');
     refreshTask(id);
   },
+  // Ticks the next open step, without opening the task.
+  step(control, value, id) {
+    const checklist = structuredClone(get('tasks', id).checklist);
+    const next = checklist.find(item => !item.done);
+    if (!next) return;
+    next.done = true;
+    patchTask(id, { checklist }, `Done: ${next.label}`);
+    refreshTask(id);
+  },
+  'plan-today'(control, value, id) { const time = freeTime(today, get('tasks', id).duration, id); patchTask(id, { date: today, time }, `Moved to today at ${friendlyTime(time)}`); },
+  sky: (control, value) => setPreference('sky', value),
+  'person-add': (control, value, id, source) => openPersonForm(source),
+  'person-remove'(control, value, id) { const { name } = get('people', id); commit(`Removed ${name}`, db => removeRecord(db, 'people', id)); },
   start(control, value, id) { patchTask(id, { stage: 'progress' }, 'Started'); refreshTask(id); },
   priority(control, value, id) { const high = get('tasks', id).priority !== 'high'; patchTask(id, { priority: high ? 'high' : 'normal' }, high ? 'Marked as high priority' : 'High priority cleared'); refreshTask(id); },
   'archive-task'(control, value, id) { const archived = !get('tasks', id).archived; leaveDialog(); patchTask(id, { archived }, archived ? 'Task archived' : 'Task restored'); },
@@ -464,7 +477,7 @@ export const submit = {
     const done = values.stage === 'done';
     const record = {
       title: values.title.trim(), project: values.project, type: values.type, date: values.date, time: parseTime(values.time) || '09:00', duration: parseDuration(values.duration), priority: values.priority, stage: values.stage, status: done ? 'done' : 'open',
-      doneOn: done ? task?.doneOn || today : '', description: values.description.trim(), url: parseUrl(values.url) || '', tags: cleanTags(values.tags), repeat: values.repeat, repeatDay: task && task.date === values.date ? task.repeatDay : 0, checklist: values.steps.split('\n').map(label => label.trim()).filter(Boolean).map(label => ({ label, done: old.get(label) || false })),
+      doneOn: done ? task?.doneOn || today : '', description: values.description.trim(), url: parseUrl(values.url) || '', tags: cleanTags(values.tags), people: state.db.people.filter(person => `person-${person.id}` in values).map(person => person.id), repeat: values.repeat, repeatDay: task && task.date === values.date ? task.repeatDay : 0, checklist: values.steps.split('\n').map(label => label.trim()).filter(Boolean).map(label => ({ label, done: old.get(label) || false })),
     };
     state.lastProject = record.project;
     closeDialog();
@@ -562,6 +575,11 @@ export const submit = {
     form.elements.text.value = '';
     commit('Added to the log', db => db.log.push({ id: newId(), project, at: new Date().toISOString(), kind: 'note', text }));
     app.querySelector('#log-form textarea')?.focus({ preventScroll: true });
+  },
+  'person-form'(form, values) {
+    const name = values.name.trim();
+    closeDialog();
+    commit(`Added ${name}`, db => db.people.push({ id: newId(), name, tone: tones[db.people.length % tones.length][0] }));
   },
   'profile-form': (form, values) => commit('Name saved', db => { db.settings = { ...db.settings, name: values.name.trim() }; }),
   'note-form': () => {},

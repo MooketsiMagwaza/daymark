@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### The app is a place now
+
+- **A window in a landscape.** Places sit in one bar on top, and projects down the side as their own objects, each with a ring for how far it has come. Behind them is the hill from the product home. It follows the clock: day, dusk, night. Settings can fix it.
+- **Today** replaces Overview. It opens on one next thing: what it is, the task itself, and the place to do its next step. Below are the rest of the day, what needs someone, and who is on what.
+- **People.** Put faces on tasks. They show on cards, rows, project banners, and Today.
+- **Project banners** in the project's own colour, with its object, progress, days left, and people.
+- **Review** is a new kind of task, in blue. A review waiting for you is listed on Today.
+- "Move to today" and "Give it a day" beside anything that is stuck, and "Tick it off" for a step, without opening the task.
+
+## 0.5.0
+
 ### Added
 
 - A narrated film of one project from start to finish, on the product home, with captions.

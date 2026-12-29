@@ -8,7 +8,7 @@ A daymark is a landmark sailors steer by in daylight. Three materials follow fro
 
 | Material | Use | Context class |
 | --- | --- | --- |
-| Daylight | Arriving: Overview and the product home | `.on-daylight` |
+| Daylight | Arriving: Today and the product home | `.on-daylight` |
 | Ink | Working: lists, projects, files | default |
 | Paper | Writing and scheduling: notes, boards, and the calendar | `.on-paper` |
 

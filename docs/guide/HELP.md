@@ -8,7 +8,7 @@ Generated from `src/scripts/help-content.js` by `npm run docs:guide`. Do not edi
 2. **Gather.** Link the files, folders, and pages you already have. Nothing is moved.
 3. **Arrange.** Put them on the board and draw lines between what belongs together.
 4. **Plan.** Drop a card on a day. It becomes a task with a time.
-5. **Work.** Start, tick the steps, finish. Overview shows what today holds.
+5. **Work.** Start, tick the steps, finish. Today shows the one thing to do next.
 6. **Record.** Write down what happened and what you decided.
 7. **Finish.** Close the project with a few words. Everything stays, and you can reopen it.
 
@@ -47,7 +47,7 @@ On a touch screen, open the task’s menu and choose “Edit or reschedule”.
 
 ### See what today holds
 
-Overview shows today across every project: what is planned, what is late, and what has no day yet.
+Today gathers every project: what is planned, what is late, and what has no day yet.
 
 1. Select any number to see the tasks behind it.
 2. Switch to “Next 7 days” to look further ahead.

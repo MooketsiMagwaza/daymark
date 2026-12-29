@@ -17,6 +17,8 @@ They run against `dist/`, so build first. Chromium comes from the system. Firefo
 npx playwright-core install firefox webkit
 ENGINE=firefox WORKERS=3 npm run test:browser
 FULL=1 npm run test:browser      # full messages for failures
+TIMES=1 npm run test:browser     # the slowest checks
+SHARD=1/2 WORKERS=3 npm run test:browser & SHARD=2/2 WORKERS=3 npm run test:browser   # two halves at once
 ```
 
 - Run Firefox with `WORKERS=2` at most. With three pages at once, Playwright's Firefox sometimes closes itself partway through.

@@ -1,7 +1,7 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
-import { addDays, colorModes, dateFormat, defaults, friendlyDate, icon, localDate, palettes, plural, safe, sorted, today } from './core.js';
-import { activeProjects, activeTasks, connections, eventsOn, projectOf } from './data/workspace.js';
-import { anyRow, contents, eventRow, fileFacts, fileGlyph, isLate, more, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow } from './records.js';
+import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, skies, sorted, today, types } from './core.js';
+import { activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
+import { anyRow, contents, eventRow, face, fileFacts, fileGlyph, more, nextUp, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
 import { renderBoard } from './board.js';
 import { renderMindmaps } from './mindmap.js';
@@ -9,11 +9,21 @@ import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
 import { formatDuration } from './parse.js';
 import { formatted, plain } from './markdown.js';
-import { banner, button, card, empty, emblem, field, input, pageHeader, panel, row, sectionHeader, segments, select, textLink, toggle, toolbar } from './ui.js';
+import { avatar, banner, button, card, chip, empty, emblem, faces, field, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, textLink, toggle, toolbar } from './ui.js';
 
 const longDay = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const clock = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
 const localDay = at => { const date = new Date(at); return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-'); };
+
+const partOfDay = () => { const hour = new Date().getHours(); return hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'; };
+// Where a task stands against the clock.
+function nowLabel(task) {
+  if (task.stage === 'progress') return 'In progress';
+  if (task.date !== today) return `${friendlyDate(task.date)}, ${friendlyTime(task.time)}`;
+  const now = new Date();
+  const wait = minutes(task.time) - now.getHours() * 60 - now.getMinutes();
+  return wait > 90 ? `Today at ${friendlyTime(task.time)}` : wait > 0 ? `Starts in ${plural(wait, 'minute')}` : wait > -task.duration ? 'Now' : `Was planned for ${friendlyTime(task.time)}`;
+}
 
 export function createScreens(state, { pathFor, projectHref, base }) {
   const primary = (label, action, attrs = '') => button(label, { variant: 'primary', glyph: 'plus', attrs: `data-action="${action}" ${attrs}` });
@@ -32,43 +42,44 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const range = all.filter(task => task.date && task.date >= today && task.date <= (isWeek ? addDays(today, 6) : today));
     const open = sorted(range.filter(task => task.status === 'open'));
     const events = eventsOn(db, Array.from({ length: isWeek ? 7 : 1 }, (_, index) => addDays(today, index)));
-    const late = all.filter(isLate);
     const loose = all.filter(task => !task.date && task.status === 'open');
     const done = range.length - open.length;
     const planned = range.reduce((sum, task) => sum + task.duration, 0);
-    const next = activeProjects(db).filter(project => project.target >= today).sort((left, right) => left.target.localeCompare(right.target))[0];
-    const daysLeft = next && Math.round((Date.parse(next.target) - Date.parse(today)) / 864e5);
     const history = Array.from({ length: 7 }, (_, index) => all.filter(task => task.doneOn === addDays(today, index - 6)).length);
     const finished = history.reduce((sum, count) => sum + count, 0);
     const most = Math.max(1, ...history);
-    const stat = (metric, value, label) => `<button type="button" data-metric="${metric}"><strong class="stat-value">${value}</strong><span class="stat-label">${label}</span></button>`;
     const active = activeProjects(db);
     const suggestions = loose.length ? { action: button(`Choose from ${loose.length} without a date`, { attrs: 'data-metric="loose"' }), copy: 'Give a day to something you already have, or add a new task.' } : { action: '', copy: 'Add something you want to get done, and give it a day.' };
     const starting = showsFirstSteps(db);
-    const header = switcher => `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting" tabindex="-1">${db.settings.name === defaults.name ? 'Hello.' : `Hi, ${safe(db.settings.name.split(/\s+/)[0])}.`}</h1></div>
+    const header = switcher => `<header class="page-header overview-header"><div><p>${friendlyDate(today, longDay)}</p><h1 class="greeting" tabindex="-1">${partOfDay()}${db.settings.name === defaults.name ? '' : `, ${safe(db.settings.name.split(/\s+/)[0])}`}.</h1></div>
         ${switcher ? `<div class="page-actions">${switcher}</div>` : ''}</header>`;
     if (!active.length) return `${header('')}<div class="overview-start"><section aria-label="First steps">${db.projects.length ? card({ title: 'No open projects', surface: 'paper', size: 'md', heading: 'h2', html: `<p>Everything you made is finished or archived. It is all still there.</p><div class="actions">${primary('New project', 'new-project')}${button('See finished projects', { href: pathFor('projects'), attrs: 'data-route="projects"' })}</div>` }) : renderFirstSteps(db)}</section>
         <section aria-label="Ways to look around">${state.desktop ? '' : card({ title: 'See it filled in', note: 'Load three sample projects and take the tour. You can undo it.', surface: 'glass', size: 'md', heading: 'h2', glyph: 'spark', open: 'data-action="sample-tour"' })}
           ${card({ title: 'How a project goes', note: 'From the first idea to finished, in seven short steps.', surface: 'glass', size: 'md', heading: 'h2', glyph: 'map', href: pathFor('help'), open: 'data-route="help"' })}</section></div>`;
-    return `${header(segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Overview period'))}
+    const days = Array.from({ length: isWeek ? 7 : 1 }, (_, index) => addDays(today, index));
+    const next = nextFor(db, days);
+    const rest = open.filter(task => task !== next);
+    const stuck = needsSomeone(db);
+    const reviews = open.filter(task => task.type === 'review' && task !== next && task.people.includes(meIn(db)?.id));
+    const line = ({ task, why }) => row({ title: safe(task.title), caption: why === 'late' ? `Was planned for ${friendlyDate(task.date, dateFormat)}` : why === 'review' ? 'Waiting for you to look' : `${safe(projectOf(db, task.project)?.name || '')} · no day yet`, lead: `<span class="state" data-state="${why}"></span>`, attrs: `data-task="${safe(task.id)}"`, context: `id="stuck-${safe(task.id)}" data-context="task" data-id="${safe(task.id)}"`,
+      after: why === 'late' ? button('Move to today', { size: 'sm', attrs: `data-action="plan-today" data-id="${safe(task.id)}"` }) : why === 'review' ? button('Open', { size: 'sm', attrs: `data-task="${safe(task.id)}"` }) : button('Give it a day', { size: 'sm', attrs: `data-action="edit" data-id="${safe(task.id)}"` }) });
+    const lines = [...stuck.filter(item => item.why === 'late'), ...reviews.map(task => ({ task, why: 'review' })), ...stuck.filter(item => item.why === 'loose')];
+    const doing = person => { const own = sorted(all.filter(task => task.status === 'open' && task.people.includes(person.id) && task.date)); return own.find(task => task.stage === 'progress') || own.find(task => task.date >= today) || own[0]; };
+    const percentOf = person => { const own = all.filter(task => task.people.includes(person.id)); return own.length ? Math.round(own.filter(task => task.status === 'done').length * 100 / own.length) : 0; };
+    const percent = range.length ? Math.round(done * 100 / range.length) : 0;
+    const summary = `<button class="day-figure" type="button" data-metric="done">${ring(percent, `${done}/${range.length}`, { size: 'lg' })}<span><strong>${isWeek ? 'Next 7 days' : 'Today'}</strong><small>${range.length ? `${done} of ${plural(range.length, 'task')} done · ${formatDuration(planned)} planned` : 'Nothing planned'}</small></span></button>`;
+    return `${header(`${summary}${segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown')}`)}
+      ${starting ? `<section class="overview-steps" aria-label="First steps">${renderFirstSteps(db)}</section>` : ''}
+      ${next ? `<section class="overview-next" aria-label="Next">${nextUp(db, next, { note: nowLabel(next) })}</section>` : starting && !range.length ? '' : `<section class="overview-next" aria-label="Next">${card({ title: done ? 'All done' : 'Nothing planned', surface: 'paper', size: 'md', heading: 'h2', glyph: done ? 'check' : 'calendar', note: done ? `Everything for ${isWeek ? 'these days' : 'today'} is finished. ${loose.length ? 'You could look at what has no day yet.' : 'Enjoy the rest of it.'}` : suggestions.copy, html: `<div class="actions">${adding('New task', 'new')}${suggestions.action}</div>` })}</section>`}
       <div class="overview">
-        <section aria-label="Progress">
-          <button class="figure" type="button" data-metric="done"><strong>${range.length ? Math.round(done * 100 / range.length) : 0}%</strong><span>${isWeek ? 'of the next 7 days done' : 'of today done'}</span><small>${range.length ? `${done} of ${plural(range.length, 'task')}` : 'No tasks planned'}</small></button>
-          ${card({ title: isWeek ? 'Next 7 days' : 'Today', surface: 'tone', size: 'sm', tone: 'yellow', heading: 'h2', html: `<div class="stats">${stat('open', open.length, 'Open')}${stat('done', done, 'Done')}${stat('planned', formatDuration(planned), 'Planned')}</div>` })}
-          ${next ? card({ title: safe(next.name), surface: 'glass', size: 'sm', overline: daysLeft ? `Due in ${plural(daysLeft, 'day')}` : 'Due today', glyph: 'flag', href: projectHref(next.id), open: routeAttrs('project', next.id) }) : ''}
+        <section aria-label="The rest">${card({ title: next ? isWeek ? 'After that' : 'Then today' : isWeek ? 'Next 7 days' : 'Today', surface: 'paper', size: 'sm', heading: 'h2', className: 'sheet-card', controls: textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), html: `${rest.length ? `<div class="card-stack agenda-grid">${rest.slice(0, 4).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('')}</div>` : `<p class="quiet">${next ? 'That is the last one.' : 'The rest of the day is free.'}</p>`}
+          ${rest.length > 4 ? textLink(`${rest.length - 4} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
+          ${events.length ? `<h3>From your calendars</h3><div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` : ''}` })}
         </section>
-        <section ${starting && !range.length ? 'aria-label="First steps"' : 'aria-labelledby="agenda-title"'}>${starting ? renderFirstSteps(db) : ''}${starting && !range.length ? '' : `${sectionHeader(isWeek ? 'Next 7 days' : 'Today’s agenda', textLink('Timeline', pathFor('timeline'), 'data-route="timeline"'), { id: 'agenda-title' })}
-          <div class="card-stack">${open.length ? open.slice(0, 3).map(task => taskCard(db, task, 'agenda', { showDate: isWeek })).join('') : empty(done ? 'All done' : 'Nothing planned', done ? `Everything for ${isWeek ? 'these days' : 'today'} is finished. ${loose.length ? 'You could look at what has no day yet.' : 'Enjoy the rest of it.'}` : suggestions.copy, `${adding('New task', 'new')}${suggestions.action}`, done ? 'check' : 'calendar', { topic: done ? '' : 'plan' })}</div>`}
-          ${events.length ? card({ title: 'From your calendars', surface: 'paper', size: 'sm', heading: 'h3', html: `<div class="list list-plain">${events.slice(0, 4).map(event => eventRow(event, { showDate: isWeek })).join('')}</div>` }) : ''}
-          ${open.length > 3 ? textLink(`${open.length - 3} more on the timeline`, pathFor('timeline'), 'data-route="timeline"') : ''}
-        </section>
-        <section aria-label="Needs a decision">
-          ${card({ title: 'Needs a decision', surface: 'paper', size: 'sm', heading: 'h2', html: `<div class="list list-plain">
-            ${row({ title: late.length ? `${plural(late.length, 'late task')}` : 'Nothing late', caption: late.length ? 'Reschedule or finish' : 'You are up to date', lead: icon('clock', 16), attrs: 'data-metric="late"' })}
-            ${row({ title: loose.length ? `${loose.length} without a date` : 'Nothing without a date', caption: loose.length ? 'Give them a day, or leave them' : 'Every open task has a day', lead: icon('calendar', 16), attrs: 'data-metric="loose"' })}
-            ${row({ title: 'Write in the log', caption: 'What happened, what you decided', lead: icon('log', 16), href: pathFor('log'), attrs: 'data-route="log"' })}
-          </div>` })}
-          ${card({ title: `${finished} finished`, surface: 'glass', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map(count => `<i style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
+        <section aria-label="Needs someone, and who is on what">
+          ${card({ title: 'Needs someone', surface: 'paper', size: 'sm', heading: 'h2', tag: '', controls: lines.length ? chip(String(lines.length), { tone: 'yellow' }) : '', html: lines.length ? `<div class="list list-plain">${lines.slice(0, 4).map(line).join('')}</div>${lines.length > 4 ? button(`${lines.length - 4} more`, { size: 'sm', variant: 'ghost', attrs: 'data-metric="late"' }) : ''}` : `<p class="all-clear"><span class="state" data-state="clear">${icon('check', 14)}</span>Nothing is late, and everything has a day.</p>` })}
+          ${db.people.length ? card({ title: 'Who is on what', surface: 'paper', size: 'sm', heading: 'h2', html: `<div class="list list-plain">${db.people.slice(0, 6).map(person => { const task = doing(person); return row({ title: safe(person.name), caption: task ? `${task.stage === 'progress' ? 'Now: ' : 'Next: '}${safe(task.title)}` : 'Nothing planned', lead: ring(percentOf(person), avatar(initialsOf(person.name), { size: 'md', tone: person.tone }), { tone: person.tone }), trail: task ? chip(types[task.type].label, { tone: types[task.type].tone }) : '', attrs: task ? `data-task="${safe(task.id)}"` : '', context: `id="who-${safe(person.id)}"` }); }).join('')}</div>` }) : ''}
+          ${card({ title: `${finished} finished`, surface: 'paper', size: 'sm', overline: 'Last 7 days', open: 'data-metric="finished"', html: `<span class="mini-chart" aria-hidden="true">${history.map((count, index) => `<i ${index === 6 ? 'data-now' : ''} style="--bar:${Math.max(6, count * 100 / most)}%"></i>`).join('')}</span>` })}
         </section>
       </div>`;
   }
@@ -201,9 +212,14 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       notes: () => notes.length ? `<div class="list">${notes.map(note => noteRow(note, false)).join('')}</div>` : noNotes(),
       log: () => logView(db.log.filter(entry => entry.project === item.id), { project: false }, item.id),
     };
-    return `<header class="page-header project-header">${emblem('spark', { tone: item.tone })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div><div class="page-actions">${item.archived ? button(item.finishedOn ? 'Reopen' : 'Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : actions[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
-      <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['mindmap', 'Mind map'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}
-        <p>${tasks.length ? `${completed} of ${plural(tasks.length, 'task')} done · ${percent}%` : 'No tasks yet'}${item.target ? ` · Due ${friendlyDate(item.target, dateFormat)}` : ''}</p></div>
+    const crew = db.people.filter(person => tasks.some(task => task.people.includes(person.id)));
+    const left = item.target && Math.round((Date.parse(item.target) - Date.parse(today)) / 864e5);
+    const due = !item.target ? '' : item.archived ? friendlyDate(item.target, dateFormat) : left < 0 ? `${plural(-left, 'day')} late` : left ? plural(left, 'day') : 'Today';
+    return `<header class="page-header project-header ${item.tone}">${ring(percent, `${percent}%`, { size: 'lg', label: 'Done' })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div>
+        <dl class="project-facts"><div><dt>Tasks done</dt><dd>${tasks.length ? `${completed} of ${tasks.length}` : 'None yet'}</dd></div>${due ? `<div><dt>${left < 0 && !item.archived ? 'Due' : 'Due in'}</dt><dd>${due}</dd></div>` : ''}${crew.length ? `<div><dt>People</dt><dd>${faces(crew.map(face), { size: 'md' })}</dd></div>` : ''}</dl>
+        ${item.art ? `<img class="project-object" src="${base}assets/project-${item.art}.webp" width="560" height="500" alt="">` : ''}
+        <div class="page-actions">${item.archived ? button(item.finishedOn ? 'Reopen' : 'Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : actions[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
+      <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['mindmap', 'Mind map'], ['notes', 'Notes'], ['log', 'Log']], view, 'project-view', 'Project sections')}</div>
       ${status}${views[view]()}`;
   }
 
@@ -249,10 +265,12 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
       ${panel('Appearance', `${setting('Color mode', 'System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
         ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
+        ${setting('Sky', 'The landscape around the app.', segments(skies, preferences.sky, 'sky', 'Sky'))}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
-        ${toggle('artwork', 'Artwork', 'Hills on Overview and objects on project cards.', preferences.artwork)}
+        ${toggle('artwork', 'Artwork', 'The landscape, and objects on projects.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}
         ${toggle('letters', 'Single-letter shortcuts', 'C, G, and ? without Ctrl. Turn this off if you use a screen reader or dictation.', preferences.letters)}`)}
+      ${panel('People', `${state.db.people.length ? `<div class="list list-plain">${state.db.people.map(person => row({ title: safe(person.name), caption: plural(activeTasks(state.db).filter(task => task.status === 'open' && task.people.includes(person.id)).length, 'open task'), lead: avatar(initialsOf(person.name), { tone: person.tone }), context: `id="person-${safe(person.id)}"`, after: iconButton(`Remove ${person.name}`, 'close', { size: 'sm', attrs: `data-action="person-remove" data-id="${safe(person.id)}"` }) })).join('')}</div>` : ''}${setting('Add someone', 'So their face is on the tasks they do.', button('Add person', { attrs: 'data-action="person-add"' }))}`)}
       ${panel('Calendars', `${calendars.length ? `<div class="list list-plain">${calendarRows}</div>` : ''}${setting('Add a calendar file', 'An .ics file from Google Calendar, Outlook, or Apple Calendar. Daymark shows its events and never changes them.', button('Choose file', { attrs: 'data-action="calendar-file"' }))}
         ${state.desktop ? setting('Follow a calendar address', 'Read again a few times a day. Daymark contacts only that address.', button('Add address', { attrs: 'data-action="calendar-address"' })) : ''}`)}
       ${state.desktop && !state.desktop.root ? panel('Your files', setting('You are looking at the sample', 'Nothing here is saved. Choose a folder to start your own.', button('Choose folder', { variant: 'primary', attrs: 'data-action="choose-root"' }))) : state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { attrs: 'data-action="open-root"' }))}
@@ -263,7 +281,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${setting('Start empty', 'Removes the sample projects. You can undo it.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
         ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
       ${panel('Help', `${setting('Guide and questions', 'How everything works, from start to finish.', button('Open Help', { href: pathFor('help'), attrs: 'data-route="help"' }))}
-        ${toggle('guide', 'First steps on Overview', 'Shown until each one is done.', preferences.guide)}
+        ${toggle('guide', 'First steps on Today', 'Shown until each one is done.', preferences.guide)}
         ${setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { attrs: 'data-action="shortcuts"' }))}`)}
     </div>`;
   }

@@ -1,40 +1,89 @@
-.shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100dvh; }
-.workspace { position: relative; min-width: 0; min-height: 100dvh; display: flex; flex-direction: column; container: workspace / inline-size; }
+/* The app is a few objects standing in a landscape: places on top, projects down the side, one window. */
+.shell { position: relative; isolation: isolate; display: grid; grid-template: auto minmax(0, 1fr) / var(--rail-width) minmax(0, 1fr); gap: var(--window-gap); min-height: 100dvh; padding: var(--window-gap); }
+.shell[data-sky="day"] { background: var(--sky); }
+.shell[data-sky="dusk"] { background: var(--dusk); }
+.shell[data-sky="night"] { background: var(--night); }
+.sidebar { display: contents; }
+.workspace { position: relative; grid-area: 2 / 2; min-width: 0; display: flex; flex-direction: column; border-radius: var(--radius-xl); background: var(--bg); color: var(--text); container: workspace / inline-size; }
+.workspace.on-sky { background: none; }
 .content { flex: 1; display: flex; flex-direction: column; min-width: 0; width: 100%; padding: var(--space-6) var(--gutter); }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); min-height: 60px; margin-bottom: var(--space-5); }
 .page-header h1 { line-height: var(--control-md); }
 .page-header p { color: var(--muted); }
 .page-actions { display: flex; align-items: center; gap: var(--space-2); }
 
-.sidebar { position: sticky; top: 0; z-index: var(--z-drawer); height: 100dvh; padding: var(--space-4) var(--space-3) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); background: var(--sidebar); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
-.sidebar-brand { display: flex; align-items: center; justify-content: space-between; padding-left: var(--space-1); }
+/* Places. Light in both modes, so it reads as one object over any sky. */
+.topbar { position: sticky; top: var(--window-gap); z-index: var(--z-drawer); grid-area: 1 / 1 / 2 / 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4); height: var(--topbar-height); padding: 0 var(--space-2) 0 var(--space-4); border-radius: var(--radius-full); background: var(--float); color: var(--text); box-shadow: var(--shadow-2); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); }
 .brand img { display: block; width: 32px; height: 32px; }
 .brand span { font: var(--weight-strong) var(--text-2xl)/1 var(--font-display); letter-spacing: var(--track-display); }
-.sidebar-actions { display: grid; gap: var(--space-2); }
-.sidebar-actions .button { width: 100%; justify-content: flex-start; }
-.sidebar-actions .button > span:not(.keys) { flex: 1; }
-.nav-heading { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-3); padding-left: var(--space-2); }
-.sidebar nav h2 { color: var(--quiet); font-size: var(--text-2xs); letter-spacing: 0; }
-.nav-link { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: background var(--dur-feedback), color var(--dur-feedback); }
+.places { display: flex; align-items: center; gap: var(--space-0); }
+.sidebar-actions { display: flex; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
+.sidebar-actions .button { height: var(--control-lg); padding-inline: var(--space-4); border-radius: var(--radius-full); }
+.nav-link { display: flex; align-items: center; gap: var(--space-2); height: var(--control-lg); padding: 0 var(--space-4); border-radius: var(--radius-full); color: var(--muted); font-size: var(--text-md); font-weight: var(--weight-medium); white-space: nowrap; transition: background var(--dur-feedback), color var(--dur-feedback); }
 .nav-link:hover { background: var(--hover); color: var(--text); }
-.nav-link[aria-current="page"], .nav-link[aria-pressed="true"] { background: var(--current); color: var(--current-text); }
-.nav-link > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nav-link .dot { margin-inline: var(--space-1); }
-.sidebar-end { margin-top: auto; display: grid; gap: var(--space-1); padding-top: var(--space-3); }
-.profile { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--row); padding: 0 var(--space-2); border-radius: var(--radius-sm); }
-.profile:hover { background: var(--hover); }
-.profile > span:not(.avatar) { flex: 1; min-width: 0; }
-.profile strong, .profile small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profile strong { font-size: var(--text-sm); }
-.profile small { color: var(--muted); }
+.places .nav-link > .icon { display: none; }
+.nav-link[aria-current="page"] { background: var(--inset); color: var(--inset-text); }
+.count { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); border-radius: var(--radius-full); background: var(--accent); color: var(--accent-ink); font-size: var(--text-2xs); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+
+/* Projects: each is its own object, with how far it has come drawn around it. */
+.rail { --hover: color-mix(in srgb, var(--accent-ink) 10%, transparent); --focus: var(--accent-ink); position: sticky; top: calc(var(--topbar-height) + 2 * var(--window-gap)); grid-area: 2 / 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); height: calc(100dvh - var(--topbar-height) - 3 * var(--window-gap)); padding: var(--space-3) var(--space-1); overflow: hidden auto; scrollbar-width: none; border-radius: var(--radius-xl); background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-2); }
+.profile { flex: none; border-radius: var(--radius-full); }
+.profile > span:not(.avatar) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.profile .avatar { outline: 3px solid var(--accent-ink); }
+.rail-projects { display: grid; justify-items: center; gap: var(--space-1); width: 100%; padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--accent-ink) 22%, transparent); }
+.rail-project { display: grid; justify-items: center; gap: var(--space-1); width: 100%; padding: var(--space-2) var(--space-0); border-radius: var(--radius-lg); font-size: var(--text-2xs); font-weight: var(--weight-strong); line-height: var(--leading-snug); text-align: center; transition: background var(--dur-feedback), color var(--dur-feedback); }
+.rail-project > span:nth-child(2) { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-project:hover { background: var(--hover); }
+.rail-project[aria-current="page"] { background: var(--inset); color: var(--inset-text); }
+.rail-add { border: 1px dashed currentColor; border-radius: var(--radius-full); }
+.rail-add:hover { background: var(--hover); }
+.sidebar-end { margin-top: auto; display: grid; justify-items: center; gap: var(--space-1); }
+.rail .nav-link { justify-content: center; width: var(--control-lg); padding: 0; color: inherit; }
+.rail .nav-link > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rail .nav-link[aria-current="page"] { color: var(--inset-text); }
 .mobile-bar, .nav-scrim { display: none; }
 
+/* The page list beside the docs and the design sheet. */
+.side { position: sticky; top: 0; z-index: var(--z-drawer); height: 100dvh; padding: var(--space-4) var(--space-3) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); background: var(--sidebar); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
+.side .sidebar-brand { padding-left: var(--space-1); }
+.side .sidebar-actions { display: grid; }
+.side .sidebar-actions .button { justify-content: flex-start; width: 100%; height: var(--control-md); border-radius: var(--radius-sm); }
+.side .sidebar-actions .button > span:not(.keys) { display: inline; flex: 1; }
+.side nav h2 { margin-top: var(--space-3); padding-left: var(--space-2); color: var(--quiet); font-size: var(--text-2xs); letter-spacing: 0; }
+.side .nav-link { height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+.side .nav-link[aria-current="page"] { background: var(--current); color: var(--current-text); }
+.side .sidebar-end { justify-items: stretch; }
+
+@media (max-width: 1140px) {
+  .workspace-search :is(span, .keys) { display: none; }
+  .places .nav-link { padding-inline: var(--space-3); }
+  .topbar { gap: var(--space-2); }
+  .topbar .brand span { display: none; }
+}
 @media (max-width: 860px) {
-  .shell { --sidebar-width: 0px; display: block; }
-  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(280px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
+  .shell { display: block; padding: 0; }
+  .workspace { min-height: 100dvh; border-radius: 0; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; z-index: var(--z-drawer); display: flex; flex-direction: column; gap: var(--space-4); width: min(300px, 84vw); padding: var(--space-4); overflow-y: auto; background: var(--accent); color: var(--accent-ink); visibility: hidden; transform: translateX(-100%); transition: transform var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
   .sidebar[data-open] { visibility: visible; transform: none; }
-  .sidebar .nav-link { height: var(--control-lg); }
+  .topbar { --text: var(--accent-ink); --muted: var(--accent-ink); --hover: color-mix(in srgb, var(--accent-ink) 10%, transparent); position: static; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .topbar .brand span { display: inline; }
+  .places { display: grid; order: 3; }
+  .places .nav-link > .icon { display: block; }
+  .places .count { margin-left: auto; background: var(--inset); color: var(--inset-text); }
+  .sidebar-actions { display: grid; }
+  .sidebar-actions .workspace-search > span { display: inline; }
+  .rail { position: static; height: auto; padding: 0; overflow: visible; border-radius: 0; box-shadow: none; align-items: stretch; }
+  .rail-projects { justify-items: stretch; }
+  .rail-project { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1); font-size: var(--text-sm); text-align: left; }
+  .rail .nav-link { justify-content: flex-start; width: 100%; padding: 0 var(--space-3); }
+  .rail .nav-link > span { position: static; width: auto; height: auto; clip-path: none; }
+  .profile { order: 5; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1); }
+  .profile > span:not(.avatar) { position: static; width: auto; height: auto; clip-path: none; }
+  .profile :is(strong, small) { display: block; }
+  .side { position: fixed; inset: 0 auto 0 0; width: min(280px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
+  .side[data-open] { visibility: visible; transform: none; }
+  .side .nav-link { height: var(--control-lg); }
   .nav-scrim { display: block; position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }
   .mobile-bar { position: sticky; top: 0; z-index: var(--z-sticky); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); min-height: var(--mobilebar-height); padding: 0 var(--space-2); background: var(--sidebar); border-bottom: 1px solid var(--line); }
   .content { padding-top: var(--space-4); }
@@ -43,4 +92,9 @@
   /* The main action stays at the top right, as on a wide screen. */
   .page-header:not(.project-header, .overview-header) > div:first-child { flex: 1; min-width: 0; }
   .project-header, .overview-header, .timeline .page-header { flex-wrap: wrap; }
+}
+/* The board and the mind map fill the window, so their edges are always in reach. */
+@media not (max-width: 860px) {
+  .shell:is([data-view="board"], [data-view="mindmap"]) .workspace { height: calc(100dvh - var(--topbar-height) - 3 * var(--window-gap)); min-height: 620px; }
+  .shell:is([data-view="board"], [data-view="mindmap"]) :is(.board-layout, .mind-frame) { min-height: 0; }
 }

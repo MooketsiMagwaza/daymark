@@ -31,6 +31,7 @@ const rules = {
     name: (value, form) => value.trim() || form.elements.url ? '' : 'Enter a name.',
   },
   'card-form': { text: required('Write something first.') },
+  'person-form': { name: required('Enter a name.') },
   'profile-form': { name: required('Enter a name.') },
 };
 

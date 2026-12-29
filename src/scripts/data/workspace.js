@@ -1,9 +1,9 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
-import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, today, tones, types } from '../core.js';
+import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, skies, today, tones, types } from '../core.js';
 import { tidy } from './mindmap.js';
 
 export const SCHEMA = 2;
-export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log', 'calendars'];
+export const tables = ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log', 'calendars', 'people'];
 export const repeats = [['', 'Never'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['fortnightly', 'Every two weeks'], ['monthly', 'Every month']];
 export const emptyWorkspace = () => ({ schema: SCHEMA, ...Object.fromEntries(tables.map(name => [name, []])), settings: { ...defaults } });
 
@@ -27,7 +27,7 @@ const shape = {
     date: isDate(item.date) ? item.date : '', time: isTime(item.time) ? item.time : '09:00', duration: Math.min(600, Math.max(15, number(item.duration, 60))),
     status: item.status === 'done' ? 'done' : 'open', stage: item.status === 'done' ? 'done' : item.stage === 'progress' ? 'progress' : 'todo', doneOn: isDate(item.doneOn) ? item.doneOn : '',
     priority: item.priority === 'high' ? 'high' : 'normal', description: text(item.description), url: text(item.url), archived: Boolean(item.archived),
-    checklist: list(item.checklist).filter(step => step?.label).map(step => ({ label: String(step.label), done: Boolean(step.done) })), links: strings(item.links), tags: cleanTags(item.tags),
+    checklist: list(item.checklist).filter(step => step?.label).map(step => ({ label: String(step.label), done: Boolean(step.done) })), links: strings(item.links), tags: cleanTags(item.tags), people: [...new Set(strings(item.people))],
     repeat: isDate(item.date) ? oneOf(repeats, item.repeat, '') : '', repeatDay: Math.min(31, Math.max(0, number(item.repeatDay, 0))),
   }),
   notes: item => ({ ...item, title: text(item.title), project: text(item.project), tags: cleanTags(item.tags), blocks: list(item.blocks).filter(block => ['text', 'heading', 'check'].includes(block?.type)).map(block => ({ type: block.type, text: text(block.text), ...(block.type === 'check' ? { done: Boolean(block.done) } : {}) })) }),
@@ -41,6 +41,7 @@ const shape = {
     const seen = new Set();
     return { ...item, project: text(item.project), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(entry.tone ? { tone: entry.tone } : {}) }))) };
   },
+  people: item => ({ ...item, name: text(item.name, 'Someone').slice(0, 42), tone: oneOf(tones, item.tone, 'lilac') }),
   log: item => ({ ...item, project: text(item.project), at: Number.isNaN(Date.parse(item.at)) ? new Date(0).toISOString() : item.at, kind: item.kind === 'change' ? 'change' : 'note', text: text(item.text) }),
   calendars: item => ({
     ...item, name: text(item.name, 'Calendar'), url: text(item.url), updated: text(item.updated), hidden: Boolean(item.hidden),
@@ -63,6 +64,8 @@ export function repair(raw) {
     for (const item of orphans) item.project = 'recovered';
   }
   db.boards = db.boards.filter(board => ids.has(board.id));
+  const known = new Set(db.people.map(person => person.id));
+  for (const task of db.tasks) if (task.people.some(id => !known.has(id))) task.people = task.people.filter(id => known.has(id));
   clearRefs(db);
   for (const project of db.projects) {
     let next = Math.max(0, ...db.tasks.filter(task => task.project === project.id).map(task => task.number));
@@ -70,6 +73,7 @@ export function repair(raw) {
   }
   const settings = { ...defaults, ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}) };
   settings.theme = oneOf(colorModes, settings.theme, defaults.theme);
+  settings.sky = oneOf(skies, settings.sky, defaults.sky);
   settings.palette = oneOf(palettes, settings.palette, defaults.palette);
   settings.name = text(settings.name).trim() || defaults.name;
   db.settings = settings;
@@ -85,6 +89,21 @@ export const activeTasks = db => {
   const hidden = new Set(db.projects.filter(project => project.archived).map(project => project.id));
   return db.tasks.filter(task => !task.archived && !hidden.has(task.project));
 };
+export const peopleOn = (db, task) => (task.people || []).map(id => find(db, 'people', id)).filter(Boolean);
+export const initialsOf = name => String(name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
+export const meIn = db => find(db, 'people', db.settings.me) || db.people.find(person => person.name === db.settings.name);
+// What is stuck: late work first, then what has no day. Each says what would move it.
+export const needsSomeone = db => {
+  const open = activeTasks(db).filter(task => task.status === 'open');
+  return [...open.filter(task => task.date && task.date < today).map(task => ({ task, why: 'late' })), ...open.filter(task => !task.date).map(task => ({ task, why: 'loose' }))];
+};
+// The one thing to do now: what is already begun, then what is next today, for this person before others.
+export function nextFor(db, days = [today]) {
+  const me = meIn(db)?.id;
+  const mine = task => !me || !task.people.length || task.people.includes(me);
+  const rank = task => (mine(task) ? 0 : 4) + (task.stage === 'progress' ? 0 : 2) + (task.priority === 'high' ? 0 : 1);
+  return activeTasks(db).filter(task => task.status === 'open' && days.includes(task.date)).sort((left, right) => rank(left) - rank(right) || (left.date + left.time).localeCompare(right.date + right.time))[0];
+}
 export const boardOf = (db, id) => find(db, 'boards', id) || { id, nodes: [], edges: [] };
 export const taskKey = (db, task) => `${projectOf(db, task.project)?.key || 'DM'}-${task.number}`;
 export const stageLabel = task => ({ done: 'Done', progress: 'In progress', todo: 'To do' })[task.status === 'done' ? 'done' : task.stage] || 'To do';
@@ -197,6 +216,7 @@ export function removeRecord(db, table, id) {
   const ids = new Set([id]);
   if (table === 'files') for (let size = 0; size !== ids.size;) { size = ids.size; db.files.forEach(file => ids.has(file.parent) && ids.add(file.id)); }
   db[table] = db[table].filter(item => !ids.has(item.id));
+  if (table === 'people') for (const task of db.tasks) if (task.people.includes(id)) task.people = task.people.filter(person => person !== id);
   for (const task of db.tasks) if (task.links.some(link => ids.has(link))) task.links = task.links.filter(link => !ids.has(link));
   clearRefs(db);
   for (const board of db.boards) {
@@ -220,6 +240,8 @@ export const reopenProject = (db, id) => Object.assign(projectOf(db, id), { arch
 // Adds the projects of an exported copy to what is here. Anything already here is left as it is.
 export function mergeWorkspace(db, copy) {
   const added = copy.projects.filter(project => !projectOf(db, project.id));
+  const here = new Set(db.people.map(person => person.id));
+  db.people.push(...copy.people.filter(person => !here.has(person.id)));
   const ids = new Set(added.map(project => project.id));
   for (const project of added) db.projects.push({ ...project, dir: '', key: db.projects.some(item => item.key === project.key) ? newKey(db, project.name) : project.key });
   for (const table of ['tasks', 'notes', 'files', 'mindmaps', 'log']) { const known = new Set(db[table].map(item => item.id)); db[table].push(...copy[table].filter(item => ids.has(item.project) && !known.has(item.id))); }

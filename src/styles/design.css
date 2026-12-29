@@ -1,5 +1,5 @@
 /* The design sheet's own layout. It shows the system; it adds nothing to it. */
-.sheet { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+.sheet { display: grid; grid-template-columns: var(--side-width) minmax(0, 1fr); }
 .sheet-main { min-width: 0; max-width: calc(var(--content-width) + 2 * var(--gutter)); padding: var(--space-10) var(--gutter) var(--space-24); }
 .sheet-main > section { padding-block: var(--space-10); border-top: 1px solid var(--line); scroll-margin-top: var(--space-4); }
 .sheet-main > header { padding-bottom: var(--space-10); }
@@ -36,7 +36,7 @@
 .template-narrow { max-width: 480px; margin: 0 auto; }
 @media (max-width: 860px) {
   .sheet { display: block; }
-  .sheet > .sidebar { display: none; }
+  .sheet > .side { display: none; }
   .brand-row, .template-detail { grid-template-columns: minmax(0, 1fr); }
   .sheet .specimen, .sheet-main > section { overflow-x: auto; }
 }

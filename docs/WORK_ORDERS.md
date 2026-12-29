@@ -7,7 +7,7 @@ Updated 2026-12-28 for 0.6.0, around the new [direction](product/DIRECTION.md): 
 | # | Work | Branch | State |
 | --- | --- | --- | --- |
 | **DM-30** | Direction: problem, solution, what to optimise for | `docs/direction-0.6` | Done |
-| **DM-31** | People on tasks. A window in a landscape, places on top, projects in a rail. Today opens on one next thing | `feat/frame-and-today` | Next |
+| **DM-31** | People on tasks. A window in a landscape, places on top, projects in a rail. Today opens on one next thing | `feat/frame-and-today` | Done |
 | **DM-32** | Calendar cards that match the reference | `feat/calendar-objects` | Next |
 | **DM-33** | Team server: accounts, roles, invitations, live changes, one-command deploy | `feat/team-server` | Next |
 | **DM-34** | Front door: README, diagrams, build board, release, packages | `docs/front-door` | Next |

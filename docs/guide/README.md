@@ -6,12 +6,12 @@ This walks through one small project in the order you would do it. It takes abou
 
 ## Before you begin
 
-- **In a browser**, Overview opens with sample projects. In Settings, **Clear everything** starts empty. You can undo it.
+- **In a browser**, Today opens with sample projects. In Settings, **Clear everything** starts empty. You can undo it.
 - **On the desktop**, choose a folder. Daymark keeps its own files there and leaves everything else alone.
 
-Overview then shows six first steps. Each ticks itself off when it is done, and the list leaves when all six are.
+Today then shows six first steps. Each ticks itself off when it is done, and the list leaves when all six are.
 
-![Overview with the first steps](images/start-your-own.webp)
+![Today with the first steps](images/start-your-own.webp)
 
 ## 1. Start
 
@@ -51,13 +51,13 @@ Drag "Order the timber" onto tomorrow, at the bottom of the board. It gets the f
 
 ## 5. Work
 
-Overview shows what today holds. Select **Start** on "Draw the floor plan", open it, tick its steps, and select **Mark done**. Changed your mind? Select **Undo**, or press Ctrl+Z.
+Today shows what today holds. Select **Start** on "Draw the floor plan", open it, tick its steps, and select **Mark done**. Changed your mind? Select **Undo**, or press Ctrl+Z.
 
 ## 6. Record
 
 Open the project's **Log** and write a sentence: "The corner is 12 cm shorter than I thought. The door moves to the long side." Finished tasks are already there.
 
-The first steps are now done, so Overview goes back to showing only your day. **Map** shows how the parts connect.
+The first steps are now done, so Today goes back to showing only your day. **Map** shows how the parts connect.
 
 ![The map](images/see-how-it-connects.webp)
 
