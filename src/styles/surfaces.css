@@ -105,7 +105,9 @@
 :nth-child(3n + 2) > .card[data-lean], .card[data-lean]:nth-child(3n + 2) { --rest: .9deg; }
 .card[data-lean]:nth-child(3n) { --rest: -.5deg; }
 .card.next-up[data-lean] { --rest: 0deg; }
-.card[data-lean]:is(:hover, :focus-within) { z-index: var(--z-raised); transform: perspective(900px) translateY(calc(2 * var(--lift))) rotateX(var(--lean-x)) rotateY(var(--lean-y)); box-shadow: var(--shadow-lifted); }
+.card[data-lean=""]:is(:hover, :focus-within) { z-index: var(--z-raised); transform: perspective(900px) translateY(calc(2 * var(--lift))) rotateX(var(--lean-x)) rotateY(var(--lean-y)); box-shadow: var(--shadow-lifted); }
+/* On Today they hold still: what you read and select does not move under the pointer. Only the shadow answers. */
+.card[data-lean="still"][data-interactive]:is(:hover, :focus-within, :active) { transform: rotate(var(--rest)); box-shadow: var(--shadow-lifted); }
 .card[data-lean][data-leaning] { transition-duration: var(--dur-enter), var(--dur-drop-tail); }
 .card[data-lean]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle at var(--shine-x) var(--shine-y), var(--sheen), transparent 55%); opacity: 0; transition: opacity var(--dur-sheet); pointer-events: none; }
 .card[data-leaning]::before { opacity: 1; }

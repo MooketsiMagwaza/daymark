@@ -41,7 +41,7 @@ export function placeDrop() {
 let leaning = null;
 const settle = card => { for (const name of ['--lean-x', '--lean-y', '--shine-x', '--shine-y']) card.style.removeProperty(name); card.removeAttribute('data-leaning'); };
 function lean(event) {
-  const card = event.target.closest?.('.card[data-lean]');
+  const card = event.target.closest?.('.card[data-lean=""]');
   if (leaning && leaning !== card) { settle(leaning); leaning = null; }
   if (!card || !moving() || document.body.classList.contains('is-dragging')) return;
   const box = card.getBoundingClientRect();

@@ -48,7 +48,6 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const active = activeProjects(db);
     const days = Array.from({ length: isWeek ? 7 : 1 }, (_, index) => addDays(today, index));
     const range = sorted(all.filter(task => days.includes(task.date)));
-    const done = range.filter(task => task.status === 'done').length;
     const name = db.settings.name === defaults.name ? '' : `, ${safe(db.settings.name.split(/\s+/)[0])}`;
     const head = (extra = '', counts = '') => `<header class="page-header overview-header"><div><h1 class="greeting" tabindex="-1">${partOfDay()}${name}</h1><div class="overview-counts"><span>${friendlyDate(today, longDay)}</span>${counts}</div></div>${extra}</header>`;
     if (!active.length) return `${head()}<div class="overview-start"><section aria-label="First steps">${db.projects.length ? card({ title: 'No open projects', surface: 'panel', size: 'md', heading: 'h2', html: `<p>Everything you made is finished or archived. It is all still there.</p><div class="actions">${primary('New project', 'new-project')}${button('See finished projects', { href: pathFor('projects'), attrs: 'data-route="projects"' })}</div>` }) : renderFirstSteps(db)}</section>
@@ -68,11 +67,12 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       : `<div class="flow-empty">${empty('Nothing planned', loose.length ? 'Give a day to something you already have, or add a new task.' : 'Add something you want to get done, and give it a day.', `${adding('New task', 'new')}${loose.length ? button(`Choose from ${loose.length} without a date`, { attrs: 'data-metric="loose"' }) : ''}`, 'calendar')}</div>`;
     const seen = new Set([next, ...others]);
     const coming = [...sorted(all.filter(task => task.status === 'open' && task.date >= today && !seen.has(task))).map(task => ({ task, at: `${task.date} ${task.time}` })), ...eventsOn(db, Array.from({ length: 7 }, (_, index) => addDays(today, index))).map(event => ({ event, at: `${event.date} ${event.time || '00:00'}` }))].sort((left, right) => left.at.localeCompare(right.at)).slice(0, 12);
-    const comingDays = [...new Set(coming.map(item => (item.task || item.event).date))];
+    // Three days are enough to look ahead. The calendar has the rest.
+    const comingDays = [...new Set(coming.map(item => (item.task || item.event).date))].slice(0, 3);
 
     const count = (number, label, metric) => button(`${number} ${label}`, { variant: 'ghost', size: 'sm', attrs: `data-metric="${metric}"` });
     return `<div class="overview"><section class="overview-canvas" aria-label="${isWeek ? 'The next 7 days' : 'Today'}">
-        ${head(segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown'), `${count(range.length, 'planned', 'planned')}${count(done, 'done', 'done')}${stuck.length ? count(stuck.length, 'to sort out', 'sort') : ''}`)}
+        ${head(segments([['today', 'Today'], ['week', 'Next 7 days']], state.period, 'period', 'Days shown'), `${stuck.length ? count(stuck.length, 'to sort out', 'sort') : ''}`)}
         ${starting ? `<div class="overview-steps">${renderFirstSteps(db)}</div>` : ''}
         ${canvas}${hidden ? `<p class="flow-more">${textLink(`${hidden} more in the calendar`, pathFor('timeline'), 'data-route="timeline"')}</p>` : ''}</section>
       <aside class="agenda" aria-labelledby="agenda-title">${sectionHeader('Coming up', iconButton('Open the calendar', 'upRight', { attrs: `data-action="open-day" data-value="${today}"` }), { id: 'agenda-title' })}

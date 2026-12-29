@@ -96,7 +96,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--icon-lg` | `20px` |
 | `--dock-width` | `68px` |
 | `--dock-open` | `248px` |
-| `--dock-inset` | `18px` |
+| `--dock-inset` | `16px` |
 | `--slab-gap` | `14px` |
 | `--bezel-width` | `16px` |
 | `--side-width` | `224px` |

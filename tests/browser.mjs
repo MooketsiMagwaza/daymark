@@ -141,8 +141,15 @@ const checks = [
     await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'and it lets go again');
   }],
   ['the drop is on the place that is open', '/dashboard/', async page => {
-    const off = () => page.evaluate(() => { const [drop, link] = ['.nav-drop', '.sidebar .nav-link[aria-current="page"]'].map(name => document.querySelector(name).getBoundingClientRect()); return Math.abs(drop.top - link.top) + Math.abs(drop.bottom - link.bottom); });
-    for (const route of ['people', 'timeline', 'help', 'settings']) { await page.click(`.sidebar [data-route="${route}"]`); await page.waitForTimeout(750); assert.ok(await off() <= 2, route); }
+    // Wait for it to arrive, then see that it stays: a slow machine takes longer over the same movement.
+    const there = () => { const [drop, link] = ['.nav-drop', '.sidebar .nav-link[aria-current="page"]'].map(name => document.querySelector(name).getBoundingClientRect()); return Math.abs(drop.top - link.top) + Math.abs(drop.bottom - link.bottom) <= 2; };
+    for (const route of ['people', 'timeline', 'help', 'settings']) { await page.click(`.sidebar [data-route="${route}"]`); await page.waitForSelector(`.shell[data-page="${route}"]`); await page.waitForFunction(there); await page.waitForTimeout(150); assert.ok(await page.evaluate(there), route); }
+  }],
+  ['nothing on Today moves under the pointer', '/dashboard/', async page => {
+    await page.waitForTimeout(400);
+    const places = () => page.evaluate(() => [...document.querySelectorAll('.flow .card, .flow .card *')].map(item => { const box = item.getBoundingClientRect(); return [box.x, box.y, box.width].map(value => value.toFixed(1)).join(); }).join('|'));
+    const before = await places();
+    for (const spot of [[300, 300], [500, 420], [330, 640], [820, 700]]) { await page.mouse.move(...spot); await page.waitForTimeout(120); assert.equal(await places(), before); }
   }],
   ['the lower dock opens by pointer and by keyboard', '/dashboard/', async page => {
     assert.equal(await page.locator('.deck-bar').isVisible(), false);
@@ -280,14 +287,19 @@ const checks = [
   ['Start on a card marks the task as in progress, then offers Finish', '/dashboard/', async page => {
     const card = page.locator('.next-up');
     // When the work in hand is finished, the next thing takes its place.
-    await page.click('#main [data-action="status"][data-id="case"]');
+    // One button at a time: the steps first, then Finish.
+    const through = async id => {
+      while (await card.locator(`[data-action="step"][data-id="${id}"]`).count()) await card.locator('[data-action="step"]').click();
+      await card.locator(`[data-action="status"][data-id="${id}"]`).click();
+    };
+    await through('case');
     await card.locator('[data-action="start"]').click();
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'progress');
     assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
-    await page.click('#main [data-action="status"][data-id="wire"]');
+    const steps = (await stored(page)).tasks.find(task => task.id === 'wire').checklist.filter(item => !item.done).length;
+    await through('wire');
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
-    await page.keyboard.press('Control+z');
-    await page.keyboard.press('Control+z');
+    for (let step = 0; step < steps + 2; step += 1) await page.keyboard.press('Control+z');
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'todo');
   }],
   ['the lab draws every component, and long text stays inside', '/design/', async page => {

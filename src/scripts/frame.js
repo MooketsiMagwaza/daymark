@@ -34,7 +34,8 @@ export function createViews(state, base) {
     return `<section class="deck" aria-label="Make something"><button type="button" class="deck-handle" aria-label="Open the lower dock"><i></i></button><div class="deck-bar">${items.map(([action, label, glyph, tone]) => `<button type="button" class="deck-item ${tone}" data-action="${action}"><i>${icon(glyph, 20)}</i><span>${label}</span></button>`).join('')}</div></section>`;
   }
 
-  // One dock: what you can make and find, the places, the projects, and you. On a phone it is a drawer.
+  // One dock. At rest: make, find, the places of every day, and you. Opened, it also has the projects and the places you need now and then. On a phone it is a drawer.
+  const aside = new Set(['map', 'people']);
   function sidebar() {
     const { db } = state;
     const waiting = needsSomeone(db).length;
@@ -43,7 +44,7 @@ export function createViews(state, base) {
     const says = { dashboard: `${plural(now, 'task')} today`, tasks: `${waiting} to sort out` };
     // Who else has it open, and where they are.
     const present = () => { const others = (state.team?.here || []).filter(({ id }) => id !== state.team.user.id).map(({ id, place }) => ({ person: find(db, 'people', id), place })).filter(({ person }) => person); return others.length ? `<span class="here">${faces(others.map(({ person, place }) => ({ ...face(person), name: `${person.name}, ${whereIs(place)}` })), { size: 'md', max: 3 })}<span class="here-mark" aria-hidden="true"></span></span>` : ''; };
-    const link = ([route, label, glyph]) => `<a href="${pathFor(route)}" data-route="${route}" class="nav-link" title="${label}" ${state.route === route ? 'aria-current="page"' : ''}>${icon(glyph, 16)}<span>${label}</span>${counts[route] ? `<b class="count" ${route === 'tasks' ? 'data-warn' : ''}>${counts[route]}<span class="sr-only"> (${says[route]})</span></b>` : ''}</a>`;
+    const link = ([route, label, glyph]) => `<a href="${pathFor(route)}" data-route="${route}" class="nav-link" title="${label}" ${state.route === route ? 'aria-current="page"' : ''}>${icon(glyph, 20)}<span>${label}</span>${counts[route] ? `<b class="count" ${route === 'tasks' ? 'data-warn' : ''}>${counts[route]}<span class="sr-only"> (${says[route]})</span></b>` : ''}</a>`;
     const current = state.route === 'project' ? state.projectId : '';
     const project = item => {
       const { percent } = projectStats(db, item.id);
@@ -57,9 +58,9 @@ export function createViews(state, base) {
       <div class="sidebar-actions">
         ${button('New task', { variant: 'inverse', glyph: 'plus', attrs: 'data-action="new" title="New task" aria-keyshortcuts="c"' })}
         <button class="button workspace-search" data-variant="secondary" data-size="md" type="button" data-action="search" title="Search" aria-keyshortcuts="Control+k Meta+k">${icon('search', 16)}<span>Search</span>${kbd(['Ctrl', 'K'])}</button></div>
-      <div class="sidebar-scroll"><nav class="places" aria-label="Places">${mainNav.map(link).join('')}</nav>
+      <div class="sidebar-scroll"><nav class="places" aria-label="Places">${mainNav.filter(([route]) => !aside.has(route)).map(link).join('')}</nav>
         <nav class="sidebar-projects" aria-label="Projects"><header><h2><a href="${pathFor('projects')}" data-route="projects" ${state.route === 'projects' ? 'aria-current="page"' : ''}>Projects</a></h2>${iconButton('New project', 'plus', { size: 'sm', attrs: 'data-action="new-project"' })}</header>${activeProjects(db).map(project).join('')}</nav></div>
-      <div class="sidebar-end">${present()}${link(['log', 'Log', 'log'])}${link(['help', 'Help', 'help'])}
+      <div class="sidebar-end">${present()}<nav class="asides" aria-label="More places">${[...mainNav.filter(([route]) => aside.has(route)), ['log', 'Log', 'log'], ['help', 'Help', 'help']].map(link).join('')}</nav>
         <a class="nav-link profile" href="${pathFor('settings')}" data-route="settings" title="Settings" ${state.route === 'settings' ? 'aria-current="page"' : ''}>${avatar(initials(), { size: 'md', tone: meIn(db)?.tone })}<span><span class="sr-only">Settings for</span> <strong>${safe(db.settings.name)}</strong><small id="save-state" ${state.team ? `data-status="${state.team.status}"` : ''}>${saved}</small></span>${icon('settings', 16)}</a></div>
     </aside>`;
   }

@@ -104,11 +104,11 @@ export function nextUp(db, task, { note = '', base = '/' } = {}) {
   const begun = task.stage === 'progress';
   const act = (word, action, says = word) => button(word, { variant: 'inverse', glyph: action === 'start' ? 'play' : 'check', attrs: `data-id="${safe(task.id)}" data-action="${action}" aria-label="${says}: ${safe(task.title)}"` });
   return card({
-    title: safe(task.title), surface: 'tone', size: 'md', tone, className: 'next-up', lean: true, heading: 'h2', overline: `${safe(note || friendlyTime(task.time))} · ${label} · ${safe(project?.name || '')}`, open: `data-task="${safe(task.id)}"`, attrs: `id="agenda-${safe(task.id)}" ${context('task', task.id)}`,
+    title: safe(task.title), surface: 'tone', size: 'md', tone, className: 'next-up', lean: 'still', heading: 'h2', overline: `${safe(note || friendlyTime(task.time))} · ${safe(project?.name || label)}`, open: `data-task="${safe(task.id)}"`, attrs: `id="agenda-${safe(task.id)}" ${context('task', task.id)}`,
     note: safe(task.description),
     media: project?.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
     html: step ? `<p class="next-step"><small>Next step, ${done + 1} of ${total}</small><strong>${safe(step.label)}</strong></p>` : '',
-    footer: `${begun ? step ? act('Tick off', 'step', 'Tick off the next step') : act('Finish', 'status') : act('Start', 'start')}${begun && step ? button('Finish', { attrs: `data-id="${safe(task.id)}" data-action="status" aria-label="Finish: ${safe(task.title)}"` }) : ''}${facesOf(db, task, { size: 'md' })}`,
+    footer: `${begun ? step ? act('Tick off', 'step', 'Tick off the next step') : act('Finish', 'status') : act('Start', 'start')}${facesOf(db, task, { size: 'md' })}`,
   });
 }
 
@@ -117,10 +117,10 @@ export function planCard(db, task, { showDate = false } = {}) {
   const finished = task.status === 'done';
   const { total } = stepsOf(task);
   return card({
-    title: safe(task.title), surface: finished ? 'panel' : 'tone', size: 'md', tone: types[task.type].tone, className: 'plan-card', lean: true, heading: 'h2', overline: types[task.type].label, glyph: types[task.type].icon, open: `data-task="${safe(task.id)}"`, attrs: `id="plan-${safe(task.id)}" ${context('task', task.id)}`,
-    note: safe(task.description || projectOf(db, task.project)?.name || ''), checks: total && !finished ? aroundNext(task.checklist, 3) : undefined,
+    title: safe(task.title), surface: finished ? 'panel' : 'tone', size: 'md', tone: types[task.type].tone, className: 'plan-card', lean: 'still', heading: 'h2', overline: types[task.type].label, glyph: types[task.type].icon, open: `data-task="${safe(task.id)}"`, attrs: `id="plan-${safe(task.id)}" ${context('task', task.id)}`,
+    note: total && !finished ? '' : safe(task.description || projectOf(db, task.project)?.name || ''), checks: total && !finished ? aroundNext(task.checklist, 3) : undefined,
     footer: `${finished ? chip('Done', { tone: 'mint', glyph: 'check' }) : `<span class="time-pill">${icon('clock', 16)}${showDate ? `${friendlyDate(task.date, dateFormat)}, ` : ''}${friendlyTime(task.time)}</span>`}
-      <span class="card-acts">${facesOf(db, task)}${more('task', task.id, task.title, { size: 'md' })}${doing(task, finished ? 'Reopen' : 'Finish', 'status', { glyph: finished ? 'undo' : 'check', variant: finished ? 'secondary' : 'inverse' })}</span>`,
+      <span class="card-acts">${facesOf(db, task)}${doing(task, finished ? 'Reopen' : 'Finish', 'status', { glyph: finished ? 'undo' : 'check', variant: finished ? 'secondary' : 'inverse' })}</span>`,
   });
 }
 
@@ -128,7 +128,7 @@ export function planCard(db, task, { showDate = false } = {}) {
 export function slip(db, { task, event }) {
   const { label, tone, icon: glyph } = task ? types[task.type] : { label: safe(event.calendar), tone: '', icon: 'calendar' };
   return row({
-    title: safe((task || event).title), caption: `${task ? friendlyTime(task.time) : eventTime(event)} · ${label}`, className: 'slip', lead: emblem(glyph, { size: 'sm', tone }), trail: task ? facesOf(db, task, { max: 2 }) : '',
+    title: safe((task || event).title), caption: `${task ? friendlyTime(task.time) : eventTime(event)}<span class="sr-only">, ${label}</span>`, className: 'slip', lead: emblem(glyph, { size: 'sm', tone }),
     attrs: task ? `data-task="${safe(task.id)}"` : `data-event="${safe(event.id)}"`, context: task ? `id="slip-${safe(task.id)}" ${context('task', task.id)}` : `id="slip-${safe(event.id)}"`,
   });
 }

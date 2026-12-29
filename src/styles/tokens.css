@@ -105,7 +105,7 @@
   /* Layout. */
   --dock-width: 68px; /* the dock at rest */
   --dock-open: 248px;
-  --dock-inset: 18px; /* puts a symbol in the middle of the dock at rest */
+  --dock-inset: 16px; /* puts a symbol in the middle of the dock at rest */
   --slab-gap: 14px; /* between the dock, the screen, and the window */
   --bezel-width: 16px;
   --side-width: 224px; /* the page list in the docs and the design sheet */
