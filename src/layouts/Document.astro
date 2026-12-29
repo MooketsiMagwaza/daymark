@@ -27,8 +27,8 @@ const share = Astro.site ? new URL(`${base}assets/brand/share.png`, Astro.site).
       if (wait || window.__TAURI__) { document.documentElement.dataset.loading = ''; setTimeout(() => delete document.documentElement.dataset.loading, 3000); }
       // Apply the saved theme before the first paint, so it never flashes.
       try {
-        const { theme = 'light', palette = 'daymark', slim } = (JSON.parse(localStorage.getItem('daymark.workspace')) || {}).settings || {};
-        Object.assign(document.documentElement.dataset, { palette, sidebar: slim || matchMedia('(max-width: 1140px)').matches ? 'small' : 'full', theme: theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme });
+        const { theme = 'light', palette = 'daymark', pinned, pointer = true } = (JSON.parse(localStorage.getItem('daymark.workspace')) || {}).settings || {};
+        Object.assign(document.documentElement.dataset, { palette, sidebar: pinned && !matchMedia('(max-width: 1140px)').matches ? 'full' : 'small', pointer: pointer ? 'on' : 'off', theme: theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme });
       } catch { document.documentElement.dataset.theme = 'light'; }
     </script>
   </head>

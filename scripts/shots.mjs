@@ -29,7 +29,7 @@ const browser = await playwright.chromium.launch({ executablePath: process.env.C
 try {
   await Promise.all(shots.map(async ([name, path, width, height]) => {
     // Noon on a Wednesday, so the week is full on both sides whatever day this runs.
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, reducedMotion: 'no-preference' });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(2026, 9, 14, 12, 10));
     await page.goto(`http://127.0.0.1:${server.address().port}${path}`);
@@ -37,6 +37,7 @@ try {
     // The typeface is used only when it is there in time, which it is on a second visit.
     await page.reload();
     await page.waitForFunction(() => document.fonts.check('16px "Figtree Daymark"') && [...document.fonts].some(face => face.status === 'loaded'));
+    await page.waitForTimeout(900); // entrances and the drop come to rest
     await page.evaluate(() => Promise.allSettled(document.getAnimations().filter(item => item.effect.getComputedTiming().endTime < 5000).map(item => item.finished)).then(() => {}));
     await page.screenshot({ path: `${folder}/${name}.png` });
     const { status, stderr } = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${folder}/${name}.png`, '-vf', 'scale=1680:-1', '-quality', '84', `${folder}/${name}.webp`], { encoding: 'utf8' });

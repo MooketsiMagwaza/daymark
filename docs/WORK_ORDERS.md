@@ -28,6 +28,7 @@ Updated 2026-12-29 for 0.7.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-43** | Real sample documents, and files people add: kept on the server, or in the browser in the demo | `feat/real-files` | Done |
 | **DM-44** | Demo and actual version apart, with `setup.sh`, HTTPS, and daily copies | `feat/real-files` | Done |
 | **DM-45** | The plan for the engine, with measurements | `feat/real-files` | Done |
+| **DM-62** | A dock, a bezel, a drop, cards that lean, and a pointer of its own | `feat/bezel` | Done |
 | **DM-41** | Film again with the new screens | `feat/full-screen` | Next |
 
 ## Next: these need the owner

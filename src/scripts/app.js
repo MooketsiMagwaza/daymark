@@ -22,6 +22,7 @@ import { studioChange } from './studio/actions.js';
 import { pageKey, pageTyped, previewBlock, saveNote } from './page-edit.js';
 import { tourSteps } from './help.js';
 import { moveLanding } from './landing-motion.js';
+import { setupFeel } from './feel.js';
 
 const task = id => find(state.db, 'tasks', id);
 
@@ -206,6 +207,7 @@ document.addEventListener('keydown', event => {
 
 setupDrag({ findTask: task, onMove: moveTask });
 setupMindmap();
+setupFeel();
 setupStudio();
 document.addEventListener('daymark:menu', event => openFor('studio-item', document.querySelector('#studio-stage'), '', event.detail));
 document.addEventListener('daymark:open', event => openRef(event.detail));

@@ -1,6 +1,7 @@
 // What the running app is: its state, how it draws, saves, undoes, and moves between screens.
 import { Idiomorph } from 'idiomorph';
 import { routeLabels } from './core.js';
+import { placeDrop } from './feel.js';
 import { createState, createViews } from './frame.js';
 import { createBrowserStore } from './data/browser-store.js';
 import { createSample } from './data/seed.js';
@@ -33,10 +34,10 @@ export function persist() {
 export const isViewer = () => state.team?.user.role === 'viewer';
 
 export function applyPreferences() {
-  const { theme, palette, motion, artwork, compact, slim } = state.db.settings;
+  const { theme, palette, motion, artwork, compact, pinned, pointer } = state.db.settings;
   Object.assign(document.documentElement.dataset, {
     theme: theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme, palette,
-    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off', sidebar: slim || narrow.matches ? 'small' : 'full',
+    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off', sidebar: pinned && !narrow.matches ? 'full' : 'small', pointer: pointer ? 'on' : 'off',
   });
 }
 for (const query of [systemTheme, narrow]) query.addEventListener('change', applyPreferences);
@@ -54,6 +55,7 @@ export function render() {
   if (focused !== document.activeElement && focused?.isConnected && app.contains(focused)) focused.focus({ preventScroll: true });
   const { target } = tourSteps(state.db)[state.tour] || {};
   if (target) app.querySelector(target)?.setAttribute('data-spotlight', '');
+  placeDrop();
   if (isViewer()) for (const control of app.querySelectorAll('#note-form textarea, #log-form textarea')) control.readOnly = true;
 }
 export const setView = patch => { Object.assign(state, patch); render(); };

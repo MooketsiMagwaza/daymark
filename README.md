@@ -2,7 +2,7 @@
 <h1 align="center">Daymark</h1>
 <p align="center"><strong>A calendar, a design canvas, pages, and a library in one window. It opens on the one thing to do next.</strong></p>
 
-![Today: a sidebar of places and projects, a large green card that says "Write the first case study" with a laptop beside it, two more tasks under it, and the coming days on the right](public/assets/screens/today.webp)
+![Today: a floating dock of places and projects beside a screen set into a thick round bezel, a large green card that says "Write the first case study" with a laptop beside it, two more tasks under it, and the coming days on the right](public/assets/screens/today.webp)
 
 ## Why
 

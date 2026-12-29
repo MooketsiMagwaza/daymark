@@ -2,10 +2,15 @@
 
 ## 0.7.0 · 2026-12-29
 
-A full-screen app with one sidebar, and three new places to work.
+A frame of its own, and three new places to work.
 
-- **Full screen.** The app fills the window. The coloured backdrop and the black frame around it are gone, and so is the Backdrop setting.
-- **One sidebar.** New task, Search, every place by name, every project with its picture, and you. A button beside the name, or Ctrl+\, makes it small, and it stays that way. In a narrow window it is always small; on a phone it is a drawer with New task beside Search at the top.
+- **A screen set into a bezel.** The app is one soft slab, and the screen is sunk into it behind a thick round edge, as on a phone. It fills the window.
+- **A floating dock.** At rest it shows symbols. Point at it and it glides open over the screen: New task, Search, every place by name, every project with its picture, and you. A button in it, or Ctrl+\, keeps it open. On a phone it is a drawer.
+- **A drop marks where you are.** It falls to the place you choose, stretches on the way, and settles in a hollow.
+- **A lower dock** in the bottom edge: a task, a page, a canvas, a link, or a search, from any screen.
+- **Cards that lean.** The next task, today's plan, projects, people, and project folders rest a little askew and turn toward the pointer.
+- **A pointer of its own**, with a ring that follows it. It can be switched off in Settings.
+- All of it holds still when motion is off, and works with the keyboard.
 - **Quieter screens.** Today has one large card, two more tasks, and a plain list of what is coming up. The calendar's black bar is light, and its queue shows less. People show their next tasks. Side lists are divided by a thin line.
 - **One fixed screen.** Every screen fits the window and never scrolls as a whole. Today, People, and the calendar were laid out again so nothing is on two screens.
 - **Canvas.** An endless sheet with frames, shapes, text, sticky notes, pen, pencil, highlighter, pictures, and connectors that follow what they join. Snapping, layers, groups, align and tidy, ten ready-made pieces, slides, and export as PNG, SVG, or PDF. Live tasks, pages, and files can lie on it, and a sticky note can become a task.

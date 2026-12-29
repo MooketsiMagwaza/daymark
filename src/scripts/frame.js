@@ -28,7 +28,13 @@ export function createViews(state, base) {
 
   const whereIs = place => { const [route, id] = String(place).split(':'); return route === 'project' ? projectOf(state.db, id)?.name || 'in a project' : route === 'canvas' && id ? `on ${find(state.db, 'designs', id)?.title || 'a canvas'}` : route === 'notes' && id ? `on ${find(state.db, 'notes', id)?.title || 'a page'}` : `in ${routeLabels[route] || 'Daymark'}`; };
 
-  // One sidebar: what you can make and find, the places, the projects, and you. On a phone it is a drawer.
+  // At the lower edge of the screen, like the bar on a phone. It opens when you reach for it.
+  function deck() {
+    const items = [['new', 'Task', 'check', 'lilac'], ['new-note', 'Page', 'doc', 'yellow'], ['new-design', 'Canvas', 'canvas', 'peach'], ['new-link', 'Link', 'globe', 'mint'], ['search', 'Search', 'search', 'sky']];
+    return `<section class="deck" aria-label="Make something"><button type="button" class="deck-handle" aria-label="Open the lower dock"><i></i></button><div class="deck-bar">${items.map(([action, label, glyph, tone]) => `<button type="button" class="deck-item ${tone}" data-action="${action}"><i>${icon(glyph, 20)}</i><span>${label}</span></button>`).join('')}</div></section>`;
+  }
+
+  // One dock: what you can make and find, the places, the projects, and you. On a phone it is a drawer.
   function sidebar() {
     const { db } = state;
     const waiting = needsSomeone(db).length;
@@ -46,13 +52,14 @@ export function createViews(state, base) {
     };
     const saved = state.team ? { saved: 'Saved for everyone', saving: 'Saving', offline: 'Offline. Changes are kept here' }[state.team.status] : state.desktop ? safe(state.desktop.label) : 'Demo in this browser';
     return `<aside class="sidebar" id="sidebar" aria-label="Navigation" ${state.mobileNav ? 'data-open' : ''}>
-      <div class="sidebar-brand">${brand()}${present()}${iconButton(db.settings.slim ? 'Open the sidebar' : 'Make the sidebar small', 'sidebar', { size: 'sm', className: 'sidebar-toggle', attrs: `data-action="sidebar" aria-expanded="${!db.settings.slim}" aria-controls="sidebar" aria-keyshortcuts="Control+\\ Meta+\\"` })}</div>
+      <span class="nav-drop" aria-hidden="true"></span><span class="nav-dent" aria-hidden="true"><i></i></span>
+      <div class="sidebar-brand">${brand()}${iconButton(db.settings.pinned ? 'Let the dock close by itself' : 'Keep the dock open', 'sidebar', { size: 'sm', className: 'sidebar-toggle', attrs: `data-action="sidebar" aria-pressed="${db.settings.pinned}" aria-keyshortcuts="Control+\\ Meta+\\"` })}</div>
       <div class="sidebar-actions">
         ${button('New task', { variant: 'inverse', glyph: 'plus', attrs: 'data-action="new" title="New task" aria-keyshortcuts="c"' })}
         <button class="button workspace-search" data-variant="secondary" data-size="md" type="button" data-action="search" title="Search" aria-keyshortcuts="Control+k Meta+k">${icon('search', 16)}<span>Search</span>${kbd(['Ctrl', 'K'])}</button></div>
       <div class="sidebar-scroll"><nav class="places" aria-label="Places">${mainNav.map(link).join('')}</nav>
         <nav class="sidebar-projects" aria-label="Projects"><header><h2><a href="${pathFor('projects')}" data-route="projects" ${state.route === 'projects' ? 'aria-current="page"' : ''}>Projects</a></h2>${iconButton('New project', 'plus', { size: 'sm', attrs: 'data-action="new-project"' })}</header>${activeProjects(db).map(project).join('')}</nav></div>
-      <div class="sidebar-end">${link(['log', 'Log', 'log'])}${link(['help', 'Help', 'help'])}
+      <div class="sidebar-end">${present()}${link(['log', 'Log', 'log'])}${link(['help', 'Help', 'help'])}
         <a class="nav-link profile" href="${pathFor('settings')}" data-route="settings" title="Settings" ${state.route === 'settings' ? 'aria-current="page"' : ''}>${avatar(initials(), { size: 'md', tone: meIn(db)?.tone })}<span><span class="sr-only">Settings for</span> <strong>${safe(db.settings.name)}</strong><small id="save-state" ${state.team ? `data-status="${state.team.status}"` : ''}>${saved}</small></span>${icon('settings', 16)}</a></div>
     </aside>`;
   }
@@ -66,7 +73,7 @@ export function createViews(state, base) {
       <div class="workspace" ${mobileNav ? 'inert' : ''}>
         <header class="mobile-bar">${iconButton('Open navigation', 'menu', { className: 'mobile-toggle', attrs: `data-action="menu" aria-controls="sidebar" aria-expanded="${mobileNav}"` })}<strong>${title}</strong>${iconButton('Search', 'search', { className: 'mobile-search', attrs: 'data-action="search"' })}${iconButton('New task', 'plus', { attrs: 'data-action=\"new\"' })}</header>
         <main id="main" tabindex="-1" class="content">${screens[route]()}</main>
-      </div>${renderTour(state)}</div>`;
+      </div>${deck()}${renderTour(state)}</div>`;
   }
   return { ...links, renderPage };
 }

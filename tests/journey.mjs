@@ -28,7 +28,8 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   const middle = async selector => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
   const text = selector => page.locator(selector).innerText();
   const open = view => click(`[data-action="project-view"][data-value="${view}"]`);
-  const go = route => click(`.sidebar [data-route="${route}"] >> nth=-1`);
+  // The dock closes when the pointer leaves it, and lies over the page until then.
+  const go = async route => { await click(`.sidebar [data-route="${route}"] >> nth=-1`); await page.mouse.move(900, 500); };
   const progress = async () => (await text('.guide li[aria-current] strong').catch(() => 'complete'));
 
   await say('Daymark', 'A home for personal projects');
