@@ -22,7 +22,7 @@
 .icon-button, .icon-button[data-size] { padding: 0; aspect-ratio: 1; position: relative; }
 .unread::after { content: ""; position: absolute; width: 8px; height: 8px; top: 6px; right: 6px; border-radius: var(--radius-full); background: var(--accent); border: 1px solid var(--accent-border); }
 
-.segments { display: inline-flex; gap: var(--space-0); padding: 3px; border-radius: var(--radius-full); background: var(--panel); white-space: nowrap; }
+.segments { display: inline-flex; gap: var(--space-0); padding: 3px; border-radius: var(--radius-full); background: var(--raised); white-space: nowrap; }
 .segments button { height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-full); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: background var(--dur-feedback), color var(--dur-feedback); }
 .segments button:hover { background: var(--hover); color: var(--text); }
 .segments button[aria-pressed="true"] { background: var(--inverse); color: var(--inverse-text); }
@@ -106,14 +106,10 @@ button.figure:hover { transform: translateY(var(--lift)); }
 .shares i { height: 14px; border-radius: var(--radius-full); background: var(--tone); }
 .shares li:first-child i { background: var(--inverse); }
 .shares span { overflow: hidden; font-size: var(--text-2xs); text-overflow: ellipsis; white-space: nowrap; }
-/* The black tab at the bottom of a canvas. */
-.tool-dock { position: fixed; bottom: var(--window-gap); left: calc(50% + (var(--rail-width) - var(--frame-edge)) / 2); z-index: calc(var(--z-frame) + 1); display: flex; align-items: center; gap: var(--space-2); translate: -50% 0; padding: var(--space-3) var(--space-5) var(--space-3); border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--inset); color: var(--inset-text); }
-.tool-dock::before, .tool-dock::after { content: ""; position: absolute; bottom: var(--frame-edge); width: 20px; height: 20px; background: radial-gradient(circle at 0 0, transparent 19.5px, var(--inset) 20px); }
-.tool-dock::before { right: 100%; }
-.tool-dock::after { left: 100%; transform: scaleX(-1); }
+/* The dark tool bar that floats over a canvas. */
+.tool-dock { position: absolute; bottom: var(--space-4); left: 50%; z-index: calc(var(--z-raised) + 2); display: flex; align-items: center; gap: var(--space-1); translate: -50% 0; padding: var(--space-2); border-radius: var(--radius-full); background: var(--inset); color: var(--inset-text); box-shadow: var(--shadow-2); }
 .tool { display: grid; place-items: center; width: var(--control-lg); height: var(--control-lg); border-radius: var(--radius-full); background: var(--tone, var(--inset-hover)); color: var(--tone-ink, var(--inset-text)); transition: transform var(--dur-enter) var(--ease); }
 .tool:hover { transform: translateY(calc(2 * var(--lift))); }
-@media (max-width: 860px) { .tool-dock { bottom: 0; left: 50%; } .tool-dock::before, .tool-dock::after { bottom: 0; } }
 .keys { display: inline-flex; gap: var(--space-0); }
 kbd { min-width: 20px; padding: 0 var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--sidebar); color: var(--muted); font: var(--weight-medium) var(--text-2xs)/18px var(--font-ui); text-align: center; }
 .text-link { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--link); font-size: var(--text-sm); font-weight: var(--weight-strong); white-space: nowrap; }

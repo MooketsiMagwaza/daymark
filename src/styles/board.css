@@ -26,11 +26,9 @@
 .board-node .connect { cursor: crosshair; touch-action: none; }
 .board-node.is-target { outline: 2px solid var(--focus); outline-offset: 2px; }
 .board-node.drag-source { z-index: calc(var(--z-raised) + 1); box-shadow: var(--shadow-3); }
-.board-tools { grid-area: 1 / 1; align-self: end; justify-self: center; z-index: calc(var(--z-raised) + 2); display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-4); border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--inset); color: var(--inset-text); }
+.board-tools { grid-area: 1 / 1; align-self: end; justify-self: center; z-index: calc(var(--z-raised) + 2); display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-full); background: var(--inset); color: var(--inset-text); box-shadow: var(--shadow-2); }
 .board-tools .zoom { display: flex; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
 /* The tools hang from the bottom of the frame; the zoom is at the side. */
-.board-frame > .tool-dock { position: absolute; bottom: 0; left: 50%; z-index: calc(var(--z-raised) + 2); }
-.board-frame > .tool-dock::before, .board-frame > .tool-dock::after { bottom: 0; }
 .zoom { grid-area: 1 / 1; align-self: end; justify-self: start; z-index: calc(var(--z-raised) + 2); display: grid; justify-items: center; margin: var(--space-4); padding: var(--space-1); border-radius: var(--radius-full); background: var(--panel); box-shadow: var(--shadow-1); }
 .zoom small { min-width: 5ch; text-align: center; font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
 .day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
@@ -45,9 +43,9 @@
 .is-dragging .day-drop.is-target { background: var(--current); color: var(--current-text); box-shadow: inset 0 0 0 2px var(--focus); }
 .is-dragging .day-drop.is-target small { color: inherit; }
 .is-dragging #toast { visibility: hidden; }
-.tray { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; min-height: 0; padding: var(--space-5) var(--space-5) var(--space-3); border-radius: var(--radius-xl) 0 var(--radius-xl) 0; background: var(--hover); }
+.tray { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; min-height: 0; padding: var(--space-5) var(--space-5) var(--space-3); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 .tray-rest { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.tray .row:hover { background: var(--panel); }
+.tray .row:hover { background: var(--hover); }
 .tray .list { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
 .tray .row { cursor: grab; user-select: none; }
 .tray-empty { color: var(--muted); font-size: var(--text-sm); }
@@ -77,4 +75,3 @@
   .board-layout { grid-template: minmax(480px, 1fr) auto / minmax(0, 1fr); }
   .tray .list { max-height: 260px; flex: none; }
 }
-@media (max-width: 860px) { .tray { border-radius: 0; } }

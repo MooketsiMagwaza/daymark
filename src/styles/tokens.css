@@ -65,7 +65,6 @@
   --radius-band: clamp(28px, 5vw, 72px); /* product home only */
   --radius-full: 999px;
   --radius-blob: 46% 54% 52% 48% / 52% 46% 54% 48%; /* round, but by hand */
-  --radius-frame: 32px; /* the black frame around the app */
   --radius-event: 16px; /* cards on the calendar */
 
   /* Hatching marks what is finished, in bars, gauges, and charts. */
@@ -79,12 +78,10 @@
   --inset-muted: #b4afc1;
   --inset-hover: #34323d;
   --inset-line: #4b4855;
-  --inset-glass: #17161bf2; /* the dock on the calendar */
   --card-paper: #ffffff; /* white things lying on a coloured card */
   --today: #f6f2ff; /* today on the calendar */
   --faint: #878291; /* days that are not today; the date is also said in words */
   --card-arrow: 36px;
-  --next-go: 104px; /* the one large button on Today */
   --ring-sm: 40px;
   --ring-md: 48px;
   --ring-lg: 64px;
@@ -102,12 +99,9 @@
   --icon-lg: 20px;
 
   /* Layout. */
-  --rail-width: 76px;
+  --sidebar-width: 236px; /* the app's sidebar */
   --side-width: 224px; /* the page list in the docs and the design sheet */
   --topbar-height: 64px;
-  --window-gap: clamp(8px, 1.4vw, 20px); /* the backdrop seen around the frame */
-  --frame-edge: 8px; /* the thin sides of the frame */
-  --frame-top: calc(var(--window-gap) + var(--topbar-height)); /* where the canvas begins */
   --mobilebar-height: 56px;
   --gutter: clamp(16px, 1.9vw, 28px);
   --measure: 68ch;
@@ -118,14 +112,8 @@
   --node-height: 96px;
   --tree-indent: 20px;
 
-  /* Behind the frame: a flat colour that follows the time of day. */
-  --backdrop-day: #dbf4fc;
-  --backdrop-dusk: #ffe3d3;
-  --backdrop-night: #cfc6ee;
-  --backdrop-dark: #26242e;
   --connector: #5fb873; /* the dotted line from one thing to the next */
   --canvas-dot: #d9d9de;
-  --tilt: -3deg;
 
   /* Paint: what things on a canvas can be coloured with. Paper is paper, so these are the same in both modes. */
   --paint-paper: #f0f0f2;
@@ -193,11 +181,11 @@
   --z-toast: 50;
 }
 
-/* Colour roles: light is the default mode. A pale canvas, white cards, black for what you press. */
+/* Colour roles: light is the default mode. White paper, a pale sidebar, black for what you press. */
 :root, .on-daylight {
   color-scheme: light;
-  --bg: #f0f0f2;
-  --sidebar: #f7f7f8;
+  --bg: #ffffff;
+  --sidebar: #f6f6f8;
   --panel: #ffffff;
   --raised: #f5f5f7;
   --hover: #ececef;
@@ -220,17 +208,14 @@
   --chart-2: var(--chart-2-paper);
   --inverse: #17161b;
   --inverse-text: #ffffff;
-  --shadow-canvas: 0 0 0 100vmax var(--inset); /* everything between the canvas and the edge of the frame */
   --shadow-1: 0 1px 2px #17161b0a, 0 6px 20px #17161b0a;
   --shadow-2: 0 10px 30px #17161b1f;
   --shadow-3: 0 20px 60px #17161b33;
 }
-:root { --backdrop: var(--backdrop-day); }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --backdrop: var(--backdrop-dark);
   --bg: #1f1e25;
-  --sidebar: #24232b;
+  --sidebar: #19181e;
   --panel: #2b2a33;
   --raised: #34323e;
   --hover: #3c3a47;
@@ -258,11 +243,8 @@
   --shadow-2: 0 10px 30px #0006;
   --shadow-3: 0 20px 60px #0008;
 }
-/* Outside the frame. It follows the time of day in light mode. */
-.shell { --canvas-edge: var(--bg); --shadow-backdrop: 0 0 0 100vmax var(--backdrop); }
-:root:not([data-theme="dark"]) .shell[data-sky="dusk"] { --backdrop: var(--backdrop-dusk); }
-:root:not([data-theme="dark"]) .shell[data-sky="night"] { --backdrop: var(--backdrop-night); }
-/* The top of the frame is black in every mode, and so is anything docked in it. */
+.shell { --canvas-edge: var(--bg); }
+/* A tool dock is black in every mode. */
 .on-frame {
   color-scheme: dark; --panel: var(--inset); --sidebar: var(--inset); --raised: var(--inset-hover); --hover: var(--inset-hover); --line: var(--inset-line); --control-line: #8a8796;
   --text: var(--inset-text); --muted: var(--inset-muted); --quiet: var(--inset-muted); --focus: var(--accent); --current: var(--accent); --current-text: var(--accent-ink); --inverse: #ffffff; --inverse-text: #17161b;

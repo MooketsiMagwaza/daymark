@@ -1,5 +1,5 @@
 // The workspace: what a record contains, how damaged data is repaired, and how every change can be undone.
-import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, skies, today, tones, types } from '../core.js';
+import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, today, tones, types } from '../core.js';
 import { cleanDesign } from '../studio/model.js';
 import { cleanBlocks, wikiLink } from './blocks.js';
 import { tidy } from './mindmap.js';
@@ -84,7 +84,6 @@ export function repair(raw) {
   }
   const settings = { ...defaults, ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}) };
   settings.theme = oneOf(colorModes, settings.theme, defaults.theme);
-  settings.sky = oneOf(skies, settings.sky, defaults.sky);
   settings.palette = oneOf(palettes, settings.palette, defaults.palette);
   settings.name = text(settings.name).trim() || defaults.name;
   db.settings = settings;

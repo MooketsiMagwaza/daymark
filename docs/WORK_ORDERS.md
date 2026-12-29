@@ -24,7 +24,8 @@ Updated 2026-12-28 for 0.7.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-38** | Pages made of blocks, with links that go both ways | `feat/frame-system` | Done |
 | **DM-39** | Library | `feat/frame-system` | Done |
 | **DM-40** | Live pointers on a canvas | `feat/frame-system` | Done |
-| **DM-41** | Film again with the new screens | `feat/frame-system` | Next |
+| **DM-42** | Full screen, one sidebar, and quieter screens | `feat/full-screen` | Done |
+| **DM-41** | Film again with the new screens | `feat/full-screen` | Next |
 
 ## Next: these need the owner
 

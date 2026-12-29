@@ -46,6 +46,7 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 | C | New task ✓ |
 | G, then a letter | Go to a screen ✓ |
 | ? | Shortcut list |
+| Ctrl/Cmd+\ | Makes the sidebar small, or opens it. It stays that way ✓ |
 | Ctrl/Cmd+Enter | Submit the form ✓ |
 | Ctrl/Cmd+Z outside a text field | Undo the last change ✓ |
 | Shift+F10 | Item menu |

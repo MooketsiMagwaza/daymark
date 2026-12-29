@@ -101,6 +101,18 @@ const checks = [
     await page.click('.sidebar [data-route="tasks"]');
     assert.equal(await page.evaluate(() => document.querySelector('#sidebar').marker), 1);
   }],
+  ['the sidebar can be made small, and stays that way', '/dashboard/', async page => {
+    const width = () => page.evaluate(() => document.querySelector('#sidebar').offsetWidth);
+    const full = await width();
+    await page.click('.sidebar-toggle');
+    assert.ok(await width() < 80, 'it is small');
+    assert.equal(await page.getAttribute('.sidebar-toggle', 'aria-expanded'), 'false');
+    await page.click('.sidebar [data-route="timeline"]');
+    await page.reload();
+    assert.ok(await width() < 80, 'still small after a reload');
+    await page.keyboard.press('Control+\\');
+    assert.equal(await width(), full);
+  }],
   ['a log draft survives leaving, and an entry is kept', '/log/', async page => {
     await page.fill('.composer textarea', 'half a thought');
     await page.click('.sidebar [data-route="notes"]');
@@ -172,14 +184,14 @@ const checks = [
     await page.keyboard.press('c');
     await page.fill('[name="title"]', 'Unfinished');
     await page.keyboard.press('Escape');
-    await page.click('.page-header [data-action="new"]');
+    await page.click('.sidebar-actions [data-action="new"]');
     assert.equal(await page.inputValue('[name="title"]'), 'Unfinished');
     await page.click('#dialog >> text=Cancel');
-    await page.click('.page-header [data-action="new"]');
+    await page.click('.sidebar-actions [data-action="new"]');
     assert.equal(await page.inputValue('[name="title"]'), '');
   }],
   ['a double-click opens one dialog and leaves it open', '/tasks/', async page => {
-    await page.dblclick('.page-header [data-action="new"]');
+    await page.dblclick('.sidebar-actions [data-action="new"]');
     await page.waitForTimeout(350);
     assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), true);
   }],
@@ -237,7 +249,7 @@ const checks = [
   }],
   ['dialogs, screens, and card buttons say what they are to a screen reader', '/tasks/', async page => {
     const named = () => page.getAttribute('#dialog', 'aria-label');
-    await page.click('.page-header [data-action="new"]');
+    await page.click('.sidebar-actions [data-action="new"]');
     assert.equal(await named(), 'New task');
     await page.keyboard.press('Escape');
     await page.keyboard.press('Control+k');
@@ -304,7 +316,7 @@ const checks = [
     assert.equal(await blocks.count(), count);
   }],
   ['Escape closes search and gives focus back', '/tasks/', async page => {
-    await page.focus('.page-header [data-action="new"]');
+    await page.focus('.sidebar-actions [data-action="new"]');
     await page.keyboard.press('Control+k');
     await page.keyboard.type('wire');
     await page.keyboard.press('Escape');
@@ -468,7 +480,7 @@ const checks = [
     assert.ok(titles.length >= 2 && titles.length <= 3);
     assert.equal(await page.locator('.next-up').count(), 1);
     // What comes after it is beside it, and nothing is on the screen twice.
-    const after = await page.locator('.agenda .slip .card-title').allTextContents();
+    const after = await page.locator('.agenda .slip .row-text strong').allTextContents();
     assert.deepEqual(after.filter(title => titles.includes(title)), []);
   }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {

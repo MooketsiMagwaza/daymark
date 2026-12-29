@@ -17,7 +17,7 @@ Every component, its variants, and what it replaced. See them on `/design/`. Sou
 | `eventCard`, `eventRow` | with or without a time | Something from an added calendar. Read-only, so it has an outline and no grip | |
 | Note text (`markdown.js`) | bold, italic, code, link, list | A paragraph while it is not being edited | |
 | `tagList` | | Tags on a note, task, or file | |
-| `toolDock` | tools in tones, gaps, extra parts | The dark dock at the foot of a surface: Today, a board, a canvas | |
+| `toolDock` | tools in tones, gaps, extra parts | The dark tool bar that floats over a board or a canvas | |
 | `swatches`, `measure`, `glyphs` | none, own colour; a letter and a number; icons that exclude each other | The settings of what is selected on a canvas | |
 | `button` | primary, secondary, ghost, inverse, danger · sm, md, lg · icon either side | Actions | Per-screen buttons |
 | `iconButton` | same sizes and variants; the label is required | Actions with a familiar icon | |
