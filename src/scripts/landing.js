@@ -9,7 +9,7 @@ import { button, card, chip, textLink } from './ui.js';
 
 // The page describes the sample, never the visitor's own projects.
 const sample = createSample();
-const objects = { portfolio: ['project-launch', 560, 542], zine: ['project-design', 560, 428], timer: ['project-ops', 534, 582] };
+const objects = { portfolio: ['project-launch', 524, 513], zine: ['project-design', 584, 457], timer: ['project-ops', 439, 559] };
 
 const statement = 'The files are in a folder. The notes are in an app. The dates are in a calendar. *The plan is in your head.*';
 

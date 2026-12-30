@@ -24,7 +24,7 @@ const luminance = hex => {
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
 const dark = vars(block(':root[data-theme="dark"]'));
 const light = vars(block(':root, .on-daylight'));
-const modes = { dark, light, frame: { ...dark, '--panel': '#1f2025', '--sidebar': '#1f2025', '--bg': '#16151a', '--raised': '#2e2f36', '--hover': '#2e2f36', '--text': '#ffffff', '--muted': '#b4b3bd', '--quiet': '#b4b3bd', '--control-line': '#8a8993' } };
+const modes = { dark, light, frame: { ...dark, '--panel': '#2c2c2c', '--sidebar': '#2c2c2c', '--bg': '#1e1e1e', '--raised': '#383838', '--hover': '#383838', '--text': '#ffffff', '--muted': '#b3b3b3', '--quiet': '#b3b3b3', '--control-line': '#8a8993' } };
 
 test('text meets 4.5:1 on every surface in every mode', () => {
   const failures = [];

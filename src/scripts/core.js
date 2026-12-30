@@ -117,10 +117,10 @@ const types = {
   review: { label: 'Review', tone: 'sky', icon: 'eye' },
 };
 const tones = [['yellow', 'Yellow'], ['peach', 'Pink'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
-const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
+const artworks = [['launch', 'Browser window'], ['design', 'Sketchbook'], ['ops', 'Stopwatch'], ['', 'None']];
 
 const colorModes = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
-const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
+const palettes = [['daymark', 'Blue'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
 const defaults = { name: 'You', theme: 'auto', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true, look: 2 };
 const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
 // Down the side: everything about projects.

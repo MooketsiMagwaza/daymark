@@ -8,6 +8,8 @@ A frame of its own, and three new places to work.
 - **A new look.** On a computer Daymark is a board: one near-black window with your projects as a tree on the left, the week in cards of full colour, and your last canvases and the hours of the week under it. Cards on the week say whose they are, when, and what they are about: a call has a Join button, a design its picture, a review its file, a task its steps.
 - **A phone gets its own Today.** What is left as one large number, the week as bars, and the next two tasks, on one screen. Calendar, home, and everything else are at the bottom.
 - **A free place on the board** is marked, and opens a task at that hour.
+- **Dark mode in Figma's colours.** Neutral greys, one blue for where you are and the main action, and cards in violet, coral, green, yellow, and sky.
+- **New project pictures.** A browser window, a sketchbook, and a stopwatch in colored glass replace the laptop, the tablet, and the timer.
 - **Light and dark are one press away.** Auto is dark on a computer and light on a phone.
 - **Nothing moves by itself any more.** The docks, the bezel, the tilted cards, and the pointer with a ring are gone, and so is the list beside the calendar that repeated what was on it.
 - **A second round in the design lab** (`lab/new.html`): Sky, Night, Poster, and Ribbon. Tasks travel from screen to screen.

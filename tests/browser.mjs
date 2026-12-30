@@ -1128,6 +1128,13 @@ const checks = [
     await page.goto(`${origin}/meetings/`);
     await page.waitForURL(/\/timeline\//);
   }],
+  ...[[390, 844], [820, 1100], [1280, 720], [1440, 900]].map(([width, height]) => [`a project’s picture stays clear of its words: ${width} px`, '/projects/', async page => {
+    const found = await page.evaluate(() => [...document.querySelectorAll('.project-deck .card')].filter(card => {
+      const picture = card.querySelector('.card-media').getBoundingClientRect(); const box = card.getBoundingClientRect(); const bar = card.querySelector('.progress').getBoundingClientRect();
+      return picture.top < bar.bottom || picture.right > box.right || picture.bottom > box.bottom;
+    }).map(card => card.innerText.slice(0, 40)));
+    assert.deepEqual(found, []);
+  }, { viewport: { width, height } }]),
   ['the phone sheet opens, navigates, and closes', '/dashboard/', async page => {
     await page.click('.mobile-toggle');
     await page.click('#sidebar [data-route="tasks"]');

@@ -340,3 +340,4 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - A phone has its own markup for Today, chosen by `state.phone`, instead of the board made narrow by CSS. Both in one page would have meant every task twice.
 - Everyone's saved settings held `theme: 'light'`, chosen or not, because defaults are saved with them. `look: 2` marks settings made since; older ones start on Auto once.
 - `feel.js` (the drop, the lean, the ring) was removed with 40 tokens. The remaining movement is the short fade on entering a screen.
+- The owner then asked for dark mode in Figma's colours. The greys lost their violet tint, and the tones moved to Figma's brand colours. White text on Figma's own blue (`#0d99ff`) is about 3:1, so buttons use the deeper `#0a6dc2`, and the bright one is kept for charts.

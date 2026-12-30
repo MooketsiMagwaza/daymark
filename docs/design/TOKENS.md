@@ -69,11 +69,11 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--gauge` | `var(--success)` |
 | `--state-late` | `#ffc84a` |
 | `--state-review` | `#8fdcff` |
-| `--inset` | `#16151a` |
+| `--inset` | `#1e1e1e` |
 | `--inset-text` | `#ffffff` |
-| `--inset-muted` | `#b4b3bd` |
-| `--inset-hover` | `#2e2f36` |
-| `--inset-line` | `#3a3b44` |
+| `--inset-muted` | `#b3b3b3` |
+| `--inset-hover` | `#383838` |
+| `--inset-line` | `#444444` |
 | `--card-paper` | `#ffffff` |
 | `--card-arrow` | `36px` |
 | `--ring-sm` | `40px` |
@@ -184,8 +184,8 @@ Colour roles. Light is what a phone shows: pale grey, pastel blocks, black for w
 | `--quiet` | `#5a5a62` |
 | `--faint` | `#6a6a72` |
 | `--today` | `#ffffff` |
-| `--focus` | `#5a55e6` |
-| `--link` | `#4a45cf` |
+| `--focus` | `#0a6dc2` |
+| `--link` | `#0a5fa8` |
 | `--current` | `#121214` |
 | `--current-text` | `#ffffff` |
 | `--primary` | `#121214` |
@@ -218,45 +218,45 @@ Dark is what a computer shows: near-black, one violet, and cards in full colour.
 
 | Token | Value |
 | --- | --- |
-| `--ground` | `#3e3c4a` |
-| `--bg` | `#16151a` |
-| `--sidebar` | `#1f2025` |
-| `--well` | `#15141a` |
-| `--panel` | `#1f2025` |
-| `--raised` | `#282930` |
-| `--hover` | `#2e2f36` |
-| `--line` | `#2a2b31` |
-| `--control-line` | `#85848f` |
-| `--text` | `#f5f5f7` |
-| `--muted` | `#a5a5af` |
-| `--quiet` | `#a0a0aa` |
-| `--faint` | `#868691` |
-| `--today` | `#1b1a20` |
-| `--focus` | `#918dff` |
-| `--link` | `#a5a2ff` |
-| `--current` | `#635efb` |
+| `--ground` | `#111111` |
+| `--bg` | `#1e1e1e` |
+| `--sidebar` | `#2c2c2c` |
+| `--well` | `#1e1e1e` |
+| `--panel` | `#2c2c2c` |
+| `--raised` | `#383838` |
+| `--hover` | `#383838` |
+| `--line` | `#3a3a3a` |
+| `--control-line` | `#8c8c8c` |
+| `--text` | `#ffffff` |
+| `--muted` | `#b3b3b3` |
+| `--quiet` | `#b0b0b0` |
+| `--faint` | `#8f8f8f` |
+| `--today` | `#262626` |
+| `--focus` | `#7cc4f8` |
+| `--link` | `#7cc4f8` |
+| `--current` | `#0a6dc2` |
 | `--current-text` | `#ffffff` |
 | `--primary` | `var(--accent)` |
 | `--primary-text` | `var(--accent-ink)` |
 | `--primary-hover` | `var(--accent-hover)` |
-| `--pressed` | `#0f0e12` |
+| `--pressed` | `#444444` |
 | `--pressed-text` | `#ffffff` |
-| `--frame` | `#1f2025` |
-| `--skeleton` | `#282930` |
-| `--sheen` | `#a5a5af22` |
+| `--frame` | `#2c2c2c` |
+| `--skeleton` | `#383838` |
+| `--sheen` | `#b3b3b322` |
 | `--scrim` | `#08080ba3` |
-| `--danger` | `#ff8f85` |
-| `--success` | `#70dd98` |
-| `--inverse` | `#f5f5f7` |
-| `--inverse-text` | `#16151a` |
+| `--danger` | `#fca397` |
+| `--success` | `#79d297` |
+| `--inverse` | `#ffffff` |
+| `--inverse-text` | `#1e1e1e` |
 | `--radius-button` | `12px` |
-| `--canvas-dot` | `#34353d` |
-| `--chart-soft` | `#34353d` |
+| `--canvas-dot` | `#444444` |
+| `--chart-soft` | `#444444` |
 | `--shadow-1` | `0 1px 2px #0003, 0 6px 20px #0002` |
 | `--shadow-2` | `0 10px 30px #0006` |
 | `--shadow-3` | `0 20px 60px #0008` |
 | `--shadow-window` | `0 30px 80px #0006` |
-| `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a5a5af' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
+| `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b3b3b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
 | `--shadow-object` | `0 18px 18px #0008` |
 
 ## `.shell`
@@ -280,9 +280,9 @@ A black block is black in every mode.
 | `--text` | `var(--inset-text)` |
 | `--muted` | `var(--inset-muted)` |
 | `--quiet` | `var(--inset-muted)` |
-| `--focus` | `#918dff` |
+| `--focus` | `#7cc4f8` |
 | `--inverse` | `#ffffff` |
-| `--inverse-text` | `#16151a` |
+| `--inverse-text` | `#1e1e1e` |
 | `--pressed` | `var(--accent)` |
 | `--pressed-text` | `var(--accent-ink)` |
 
@@ -292,12 +292,12 @@ Accent palettes: what is switched on, and the main action on a dark screen.
 
 | Token | Value |
 | --- | --- |
-| `--accent` | `#635efb` |
+| `--accent` | `#0a6dc2` |
 | `--accent-ink` | `#ffffff` |
-| `--accent-hover` | `#746fff` |
-| `--accent-border` | `#8b87ff` |
-| `--chart-1` | `#817df9` |
-| `--chart-2` | `#70dd98` |
+| `--accent-hover` | `#0c7bd8` |
+| `--accent-border` | `#7cc4f8` |
+| `--chart-1` | `#0d99ff` |
+| `--chart-2` | `#0acf83` |
 | `--chart-1-paper` | `#5a55e6` |
 | `--chart-2-paper` | `#2f8455` |
 
@@ -379,33 +379,33 @@ Tones: one hue, one meaning, on every screen. yellow = meeting, peach = design, 
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#8a86fb` |
-| `--tone-line` | `#6b66e8` |
+| `--tone` | `#b47aff` |
+| `--tone-line` | `#9747ff` |
 
 ## `:root[data-theme="dark"] .peach:not(.on-daylight *)`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#fd7fda` |
-| `--tone-line` | `#d95bb7` |
+| `--tone` | `#ff7f70` |
+| `--tone-line` | `#f24e1e` |
 
 ## `:root[data-theme="dark"] .mint:not(.on-daylight *)`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#70dd98` |
-| `--tone-line` | `#44b56f` |
+| `--tone` | `#0acf83` |
+| `--tone-line` | `#14ae5c` |
 
 ## `:root[data-theme="dark"] .yellow:not(.on-daylight *)`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#f9e47f` |
-| `--tone-line` | `#d6bc45` |
+| `--tone` | `#ffcd29` |
+| `--tone-line` | `#d9a514` |
 
 ## `:root[data-theme="dark"] .sky:not(.on-daylight *)`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#7ea9fe` |
-| `--tone-line` | `#5583df` |
+| `--tone` | `#1abcfe` |
+| `--tone-line` | `#0d99ff` |

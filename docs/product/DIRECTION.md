@@ -17,9 +17,9 @@ Daymark is a **portfolio project**. It is not for sale. It has to show three thi
 
 The owner chose it on 2026-12-30, after several looks of our own (the docks, the bezel, the tilted cards) did not hold up. It follows two references, one for each kind of screen: a project board by Bogdan Falin for QClay on a computer, and the Trantor wallet on a phone.
 
-- **A computer shows a board.** One near-black window on a quiet ground. A column with you, the places, and the projects as a tree; the week beside it in cards of full colour; the last canvases and the hours under it.
+- **A computer shows a board.** One window in Figma's neutral greys on a darker ground. A column with you, the places, and the projects as a tree; the week beside it in cards of full colour; the last canvases and the hours under it.
 - **A phone shows less.** Pale grey, pastel blocks, one large number, the week as bars, the next two tasks in a black block, and home standing in a notch of the bar.
-- **Colour is for the work.** Each kind of work has one colour, on every screen. Violet is only for where you are and for the main action.
+- **Colour is for the work.** Each kind of work has one colour, on every screen. Blue is only for where you are and for the main action.
 - **Nothing moves by itself.** Cards hold still under the pointer, and no dock opens or closes.
 - **Finished work steps back** to the colour of the screen, so what is left stands out.
 
