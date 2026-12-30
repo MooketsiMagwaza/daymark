@@ -19,6 +19,7 @@ A frame of its own, and three new places to work.
 - **Canvases show their project's colour**, and are larger. The library and the lists reach the bottom of the screen and fade out there.
 - **A page that is not there** is drawn like every other screen.
 - **A [roadmap](ROADMAP.md) with dates, [names for versions](docs/VERSIONS.md), and [decisions](docs/decisions/README.md)** with what each one costs.
+- Fixed: files added to the demo in a private Safari window were not kept.
 - Fixed: a card you picked up flew in from the corner of the window instead of following the hand.
 
 - **One fixed screen.** Every screen fits the window and never scrolls as a whole. Today, People, and the calendar were laid out again so nothing is on two screens.

@@ -341,3 +341,6 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - Everyone's saved settings held `theme: 'light'`, chosen or not, because defaults are saved with them. `look: 2` marks settings made since; older ones start on Auto once.
 - `feel.js` (the drop, the lean, the ring) was removed with 40 tokens. The remaining movement is the short fade on entering a screen.
 - The owner then asked for dark mode in Figma's colours. The greys lost their violet tint, and the tones moved to Figma's brand colours. White text on Figma's own blue (`#0d99ff`) is about 3:1, so buttons use the deeper `#0a6dc2`, and the bright one is kept for charts.
+- The film was captured again in dark mode. A dark app printed in one flat colour came out as mud, so the print is turned round there: the ground is the flat colour, and what is on it is a shade darker.
+- Safari's engine cannot keep a file object in a private window, so files added to the demo were lost there. They are kept as bytes now, and older ones still open.
+- The desktop test for moved files compared paths with `/`, which Windows does not use. The app was right and the test was not.

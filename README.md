@@ -1,6 +1,6 @@
 <p align="center"><img src="public/assets/mark.svg" width="72" height="72" alt=""></p>
 <h1 align="center">Daymark</h1>
-<p align="center"><strong>A calendar, a design canvas, pages, and a library in one window. It opens on the one thing to do next.</strong></p>
+<p align="center"><strong>A calendar, a design canvas, pages, and a library in one window. It opens on your week.</strong></p>
 
 <p align="center"><a href="public/assets/film/daymark.mp4"><img src="docs/images/film.webp" width="880" alt="A sticky note that says Print the cover becomes a task, is carried to Friday on a calendar, and is ticked off on a second laptop"></a></p>
 <p align="center"><sub>Filmed from the app itself. <a href="public/assets/film/daymark.mp4">Watch it with sound</a>, 25 seconds.</sub></p>
@@ -15,7 +15,7 @@ Daymark is a collaborative software calendar that holds all four. A sticky note 
 
 ## What it looks like
 
-![Today: a floating dock of places and projects beside a screen set into a thick round bezel, a large green card that says "Write the first case study" with a laptop beside it, two more tasks under it, and the coming days on the right](public/assets/screens/today.webp)
+![Today: projects as a tree on the left, the week in cards of coral, violet, yellow, and blue, a free place marked Add new task, and the last canvases and the hours of the week under it](public/assets/screens/today.webp)
 
 Larger pictures of eight screens are in [docs/portfolio](docs/portfolio/).
 

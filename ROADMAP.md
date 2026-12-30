@@ -17,7 +17,7 @@ Dates are targets for one person with a few evenings a week. If one slips, the m
 
 ## 0.7 Gong
 
-- [x] One fixed screen, a dock, a bezel, and a pointer of its own
+- [x] One fixed screen: the week in colour on a computer, and a short Today of its own on a phone
 - [x] Canvas, pages, and library
 - [x] The demo and the team version set apart
 - [x] A film from the app itself

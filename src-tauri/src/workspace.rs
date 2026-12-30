@@ -433,7 +433,7 @@ mod tests {
         assert!(look(5, "").exact.is_empty());
         fs::create_dir_all(at("aside")).unwrap();
         fs::write(at("aside/plan.pdf"), "1234567").unwrap();
-        assert!(look(7, "").exact[0].path.ends_with("aside/plan.pdf"), "a file moved up or sideways is found too");
+        assert!(look(7, "").exact[0].path.replace('\\', "/").ends_with("aside/plan.pdf"), "a file moved up or sideways is found too");
         let gone = at("lost/deep");
         assert_eq!(find_moved(&gone, true, None, "", std::iter::empty()).exact.len(), 1, "folders are known by name");
     }
