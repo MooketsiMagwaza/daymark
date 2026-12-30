@@ -348,3 +348,4 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - Project cards stretched to fill the screen and were twice as tall as wide. They have a fixed proportion now, and the room under them went to the next five tasks.
 - In the film the two laptops stood so close that their inner corners went through each other. They stand 41 cm apart instead of 33, and the camera is further back. The film and the pictures are in light mode, with one picture in dark.
 - GitHub had no Mac to give the desktop check, twice, and cancelled it after 15 minutes. No step had run.
+- The files test that failed now and then had found a real fault: an upload refused at its first byte was cleaned up before the disk had made its draft, which then stayed. The server waits for the draft to close first. The test refuses 200 at once.
