@@ -1,8 +1,7 @@
-// Pictures for a portfolio: real screens, on the film's own laptop, on plain colour. Run it with `npm run portfolio`, which builds first. Needs Chromium, and `npm ci` in video/ for the laptop. They go to docs/portfolio/.
+// Pictures for a portfolio: real screens on plain colour. Run it with `npm run portfolio`, which builds first. Needs Chromium. They go to docs/portfolio/.
 import { createServer } from 'node:http';
 import { mkdir, readFile } from 'node:fs/promises';
 import playwright from 'playwright-core';
-import { createRequire } from 'node:module';
 
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2' };
 const server = createServer(async (request, response) => {
@@ -13,10 +12,7 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const at = `http://127.0.0.1:${server.address().port}`;
 const folder = 'docs/portfolio';
 await mkdir(folder, { recursive: true });
-const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-// The laptop is the model from the film, so it is drawn by the film's code.
-const { build } = createRequire(new URL('../video/package.json', import.meta.url))('esbuild');
-const model = (await build({ entryPoints: ['video/src/still.ts'], bundle: true, write: false, format: 'iife', globalName: 'Laptop', logLevel: 'warning' })).outputFiles[0].text;
+const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
 
 /** A real screen, as a picture. The clock says ten past nine on a Wednesday. */
 async function screen(path, { width = 1440, height = 900, light = true, act, part } = {}) {
@@ -39,22 +35,12 @@ async function screen(path, { width = 1440, height = 900, light = true, act, par
 }
 const font = `data:font/woff2;base64,${(await readFile('public/fonts/figtree.woff2')).toString('base64')}`;
 const mark = `data:image/svg+xml;base64,${(await readFile('public/assets/mark.svg')).toString('base64')}`;
-/** A screen on the laptop, seen from `pose`, on a clear ground the size of the picture. */
-async function onLaptop(src, pose) {
-  const page = await browser.newPage();
-  await page.setContent(`<style>@font-face { font-family: Figtree; src: url(${font}); font-weight: 300 900; }</style>`);
-  await page.addScriptTag({ content: model });
-  const picture = await page.evaluate(([src, pose]) => Laptop.still(src, 3200, 2000, pose), [src, pose]);
-  await page.close();
-  return `<img class="laptop" src="${picture}">`;
-}
 async function compose(name, ground, body) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
   await page.setContent(`<style>
     @font-face { font-family: Figtree; src: url(${font}); font-weight: 300 900; }
     * { box-sizing: border-box; margin: 0 } body { position: relative; width: 1600px; height: 1000px; overflow: hidden; background: ${ground}; font-family: Figtree, sans-serif; }
     img { position: absolute; display: block; }
-    .laptop { inset: 0; width: 1600px; height: 1000px; filter: drop-shadow(0 46px 38px #0005); }
     .window { border-radius: 30px; box-shadow: 0 60px 110px #0007, 0 10px 26px #0003; }
     .lifted { position: absolute; overflow: hidden; border-radius: 34px; box-shadow: 0 50px 80px #0006, 0 10px 20px #0003; }
     .lifted img { position: static; width: calc(100% + 8px); margin: -4px; }
@@ -78,18 +64,14 @@ try {
     screen('/timeline/', { part: '#event-wire' }), screen('/people/', { act: flat, part: '.person-card:nth-child(4)' }),
     ...['/projects/', '/dashboard/', '/timeline/'].map(path => screen(path, { width: 390, height: 844 })),
   ]);
-  // The laptop is drawn one at a time: each one takes the whole graphics card.
-  const front = { eye: [0, 17, 66], to: [0, 7.6, 0] }, left = { eye: [-25, 20, 56], to: [0.5, 7.6, 3] }, right = { eye: [27, 15, 56], to: [-0.5, 7.8, 3] };
-  const cover = await onLaptop(today, { eye: [-24, 21, 62], to: [0.5, 11.4, 2] });
-  const onWeek = await onLaptop(week, right), onProjects = await onLaptop(projects, front), onPage = await onLaptop(page, left), onPeople = await onLaptop(people, { ...left, to: [3.5, 7.6, 3] }), onDark = await onLaptop(dark, right);
   await Promise.all([
-    compose('01-cover', '#a259ff', `${cover}<img src="${mark}" style="left: 92px; top: 64px; width: 112px"><h1 style="left: 232px; top: 50px; font-size: 142px; color: #fff">Daymark</h1>`),
-    compose('02-week', '#ffcd29', `${onWeek}${lifted(card, 'left: 64px; top: 90px; width: 350px; transform: rotate(-4deg)')}`),
-    compose('03-projects', '#0d99ff', onProjects),
+    compose('01-cover', '#a259ff', `<img src="${mark}" style="left: 92px; top: 72px; width: 132px"><h1 style="left: 256px; top: 56px; font-size: 166px; color: #fff">Daymark</h1>${tilt(window_(today, 'left: 130px; top: 290px; width: 1480px; transform: rotateX(16deg) rotateY(-13deg) rotateZ(4deg)'))}`),
+    compose('02-week', '#ffcd29', `${window_(week, 'left: 170px; top: 72px; width: 1370px')}${lifted(card, 'left: 56px; top: 560px; width: 440px; transform: rotate(-4deg)')}`),
+    compose('03-projects', '#0d99ff', window_(projects, 'left: 115px; top: 72px; width: 1370px')),
     compose('04-canvas', '#ff7262', tilt(window_(canvas, 'left: 40px; top: 60px; width: 1600px; transform: rotateX(24deg) rotateY(-10deg) rotateZ(9deg)'))),
-    compose('05-page', '#e6e6e6', onPage),
-    compose('06-people', '#0acf83', `${onPeople}${lifted(person, 'left: 1190px; top: 330px; width: 350px; transform: rotate(4deg)')}`),
-    compose('07-dark', '#1abcfe', onDark),
+    compose('05-page', '#e6e6e6', window_(page, 'left: 115px; top: 72px; width: 1370px')),
+    compose('06-people', '#0acf83', `${window_(people, 'left: -90px; top: 72px; width: 1500px')}${lifted(person, 'left: 1140px; top: 380px; width: 390px; transform: rotate(4deg)')}`),
+    compose('07-dark', '#1abcfe', window_(dark, 'left: 115px; top: 72px; width: 1370px')),
     compose('08-phone', '#a259ff', phones.map((src, index) => `<img class="phone" src="${src}" style="left: ${[180, 610, 1040][index]}px; top: ${[110, 60, 110][index]}px; width: 380px; transform: rotate(${[-5, 0, 5][index]}deg)">`).join('')),
   ]);
 } finally { await browser.close(); server.close(); }

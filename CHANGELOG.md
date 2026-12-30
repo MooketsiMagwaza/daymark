@@ -15,7 +15,7 @@ A frame of its own, and three new places to work.
 - **Nothing moves by itself any more.** The docks, the bezel, the tilted cards, and the pointer with a ring are gone, and so is the list beside the calendar that repeated what was on it.
 - **A second round in the design lab** (`lab/new.html`): Sky, Night, Poster, and Ribbon. Tasks travel from screen to screen.
 - **Page covers are landscapes**, library tiles take their project's colour, and lists to choose from are drawn by Daymark.
-- **[Pictures for a portfolio](docs/portfolio/)**, made from the app by `npm run portfolio`, on the laptop from the film.
+- **[Pictures for a portfolio](docs/portfolio/)**, made from the app by `npm run portfolio`.
 - **Tasks and Log read by the day.** A large date stands beside what is on it, as in the calendar, and today has its own ground.
 - **Canvases show their project's colour**, and are larger. The library and the lists reach the bottom of the screen and fade out there.
 - **A page that is not there** is drawn like every other screen.
