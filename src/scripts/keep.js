@@ -49,7 +49,8 @@ async function keep(file) {
   }
   if (file.size > demoLimit) throw new Error('The demo keeps files up to 25 MB.');
   const key = `own-${newId()}`;
-  try { await inBrowser('readwrite', store => store.put({ blob: file, at: Date.now() }, key)); }
+  // As plain bytes: Safari cannot keep a file object in a private window.
+  try { const bytes = await file.arrayBuffer(); await inBrowser('readwrite', store => store.put({ bytes, at: Date.now() }, key)); }
   catch { throw new Error('This browser has no room for it.'); }
   return key;
 }
@@ -69,7 +70,7 @@ export async function keepAll(files) {
 
 // Only these are safe to open as a page of this site. Anything else is saved to the computer.
 const mimes = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', txt: 'text/plain', csv: 'text/plain', md: 'text/plain' };
-const readOwn = async file => (await inBrowser('readonly', store => store.get(file.store)))?.blob;
+const readOwn = async file => { const kept = await inBrowser('readonly', store => store.get(file.store)); return kept && (kept.blob || new Blob([kept.bytes])); };
 export async function openStored(file) {
   const address = addressOf(file, where());
   if (address) { window.open(address, '_blank', 'noreferrer'); return; }

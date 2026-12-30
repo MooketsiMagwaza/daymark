@@ -426,7 +426,7 @@ mod tests {
         fs::write(at("other/plan.pdf"), "123").unwrap();
         let found = look(5, "");
         assert_eq!((found.exact.len(), found.close.len()), (1, 1), "the same size is certain, another size is a guess");
-        assert!(found.exact[0].path.ends_with("deep/er/plan.pdf"));
+        assert!(found.exact[0].path.replace('\\', "/").ends_with("deep/er/plan.pdf"));
         fs::rename(at("work/deep/er/plan.pdf"), at("work/deep/final.pdf")).unwrap();
         let time = describe(&at("work/deep/final.pdf")).unwrap().modified;
         assert!(look(5, &time).exact[0].path.ends_with("final.pdf"), "a renamed file is known by its size and time");

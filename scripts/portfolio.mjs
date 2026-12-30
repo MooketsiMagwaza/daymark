@@ -15,13 +15,13 @@ await mkdir(folder, { recursive: true });
 const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
 
 /** A real screen, as a picture. The clock says ten past nine on a Wednesday. */
-async function screen(path, { width = 1440, height = 1000, dark = false, act, part } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 600 ? 3 : 2, colorScheme: dark ? 'dark' : 'light' });
+async function screen(path, { width = 1440, height = 1000, light = false, act, part } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 600 ? 3 : 2, colorScheme: light ? 'light' : 'dark' });
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(2026, 9, 14, 9, 10));
-  if (dark) {
+  if (light) {
     await page.goto(`${at}/settings/`);
-    await page.getByText('Dark', { exact: true }).first().click();
+    await page.getByText('Light', { exact: true }).first().click();
     await page.waitForTimeout(300);
   }
   await page.goto(at + path);
@@ -59,20 +59,20 @@ const tilt = body => `<div class="tilt">${body}</div>`;
 const closePanels = async page => { await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(500); };
 const flat = async page => page.addStyleTag({ content: '.card { transform: none !important; rotate: none !important; box-shadow: none !important }' });
 try {
-  const [today, week, projects, canvas, page, people, night, next, person, ...phones] = await Promise.all([
-    screen('/dashboard/'), screen('/timeline/', { height: 1120 }), screen('/projects/'), screen('/canvas/?id=c-home', { act: closePanels }), screen('/notes/?id=n-brief'), screen('/people/'), screen('/dashboard/', { dark: true }),
-    screen('/timeline/', { part: '#queue-list .card' }), screen('/people/', { act: flat, part: '.person-card:nth-child(4)' }),
-    ...['/dashboard/', '/projects/', '/timeline/'].map(path => screen(path, { width: 390, height: 844 })),
+  const [today, week, projects, canvas, page, people, light, card, person, ...phones] = await Promise.all([
+    screen('/dashboard/'), screen('/timeline/', { height: 1120 }), screen('/projects/'), screen('/canvas/?id=c-home', { act: closePanels }), screen('/notes/?id=n-brief'), screen('/people/'), screen('/dashboard/', { light: true }),
+    screen('/timeline/', { height: 1120, part: '#event-wire' }), screen('/people/', { act: flat, part: '.person-card:nth-child(4)' }),
+    ...['/projects/', '/dashboard/', '/timeline/'].map(path => screen(path, { width: 390, height: 844, light: true })),
   ]);
   await Promise.all([
-    compose('01-cover', '#5a35e0', `<img src="${mark}" style="left: 92px; top: 92px; width: 168px"><h1 style="left: 300px; top: 72px; color: #fff">Daymark</h1>${tilt(window_(today, 'left: 120px; top: 372px; width: 1500px; transform: rotateX(16deg) rotateY(-13deg) rotateZ(5deg)'))}`),
-    compose('02-week', '#ffd84d', `${window_(week, 'left: 150px; top: 90px; width: 1390px')}${lifted(next, 'left: 44px; top: 740px; width: 540px; transform: rotate(-4deg)')}`),
-    compose('03-projects', '#1b43ff', window_(projects, 'left: 70px; top: 93px; width: 1460px')),
-    compose('04-canvas', '#ff9fb8', tilt(window_(canvas, 'left: 40px; top: 90px; width: 1640px; transform: rotateX(24deg) rotateY(-10deg) rotateZ(9deg)'))),
-    compose('05-page', '#17161b', window_(page, 'left: 70px; top: 93px; width: 1460px')),
-    compose('06-people', '#3fe08a', `${window_(people, 'left: -140px; top: 96px; width: 1640px')}${lifted(person, 'left: 1090px; top: 520px; width: 430px; transform: rotate(4deg)')}`),
-    compose('07-night', '#5a35e0', window_(night, 'left: 70px; top: 93px; width: 1460px')),
-    compose('08-phone', '#ffd84d', phones.map((src, index) => `<img class="phone" src="${src}" style="left: ${[90, 590, 1090][index]}px; top: ${[210, 110, 210][index]}px; transform: rotate(${[-5, 0, 5][index]}deg)">`).join('')),
+    compose('01-cover', '#a259ff', `<img src="${mark}" style="left: 92px; top: 92px; width: 168px"><h1 style="left: 300px; top: 72px; color: #fff">Daymark</h1>${tilt(window_(today, 'left: 120px; top: 372px; width: 1500px; transform: rotateX(16deg) rotateY(-13deg) rotateZ(4deg)'))}`),
+    compose('02-week', '#ffcd29', `${window_(week, 'left: 150px; top: 70px; width: 1390px')}${lifted(card, 'left: 60px; top: 640px; width: 500px; transform: rotate(-4deg)')}`),
+    compose('03-projects', '#0d99ff', window_(projects, 'left: 70px; top: 93px; width: 1460px')),
+    compose('04-canvas', '#ff7262', tilt(window_(canvas, 'left: 40px; top: 90px; width: 1640px; transform: rotateX(24deg) rotateY(-10deg) rotateZ(9deg)'))),
+    compose('05-page', '#e6e6e6', window_(page, 'left: 70px; top: 93px; width: 1460px')),
+    compose('06-people', '#0acf83', `${window_(people, 'left: -140px; top: 96px; width: 1640px')}${lifted(person, 'left: 1090px; top: 520px; width: 430px; transform: rotate(4deg)')}`),
+    compose('07-light', '#1abcfe', window_(light, 'left: 70px; top: 93px; width: 1460px')),
+    compose('08-phone', '#a259ff', phones.map((src, index) => `<img class="phone" src="${src}" style="left: ${[90, 590, 1090][index]}px; top: ${[210, 110, 210][index]}px; transform: rotate(${[-5, 0, 5][index]}deg)">`).join('')),
   ]);
 } finally { await browser.close(); server.close(); }
 console.log(`8 pictures in ${folder}`);
