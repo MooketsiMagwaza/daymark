@@ -1,0 +1,7 @@
+name: An idea
+description: Something Daymark could do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: What you are trying to do, description: The work first, then how Daymark could help with it }
+    validations: { required: true }

@@ -2,6 +2,8 @@
 
 Updated 2026-12-29 for 0.7.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
 
+What is still to do is also in the [issues](https://github.com/MooketsiMagwaza/daymark/issues), grouped by [milestone](https://github.com/MooketsiMagwaza/daymark/milestones).
+
 ![The build board](images/build.svg)
 
 ## 0.6.0
@@ -31,23 +33,24 @@ Updated 2026-12-29 for 0.7.0. After a change here, run `npm run docs:diagrams`. 
 | **DM-62** | A dock, a bezel, a drop, cards that lean, and a pointer of its own | `feat/bezel` | Done |
 | **DM-41** | A film of one card, from the app itself | `feat/film` | Done |
 | **DM-63** | Tasks and Log by the day, canvases in their project's colour | `feat/film` | Done |
+| **DM-65** | The board look, a short Today for a phone, Figma's colours, and glass project pictures. It replaces DM-62 | `feat/board-look` | Done |
 
 ## Next: these need the owner
 
 | # | Work | Priority | Done when |
 | --- | --- | --- | --- |
-| 1 | **DM-01** Use it for one real project for two weeks | P1 | There is a list of what got in the way |
+| 1 | **[DM-01](https://github.com/MooketsiMagwaza/daymark/issues/29)** Use it for one real project for two weeks | P1 | There is a list of what got in the way |
 | 2 | **DM-03** Choose the public address, then build with `SITE_URL` (and `BASE_PATH`). The settings are built and tested | P1 | Link previews show the image |
-| 3 | **DM-04** Make the repository public and publish the draft release | P1 | Someone else installs it unaided |
-| 4 | **DM-05** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux: it reads a form error when you return to the field, but not the moment it appears, because WebKitGTK sends no event for it | P1 | Findings fixed or listed |
+| 3 | **DM-04** Publish the draft release. The repository has been public since 2026-12-29 | P1 | Someone else installs it unaided |
+| 4 | **[DM-05](https://github.com/MooketsiMagwaza/daymark/issues/30)** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux: it reads a form error when you return to the field, but not the moment it appears, because WebKitGTK sends no event for it | P1 | Findings fixed or listed |
 
 ## Next: work
 
 | Work | Priority |
 | --- | --- |
 | **DM-15** macOS build. It needs a Mac, or the automatic build on the public repository | P2 |
-| **DM-23** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
-| **DM-19** Automatic checks and installers. The workflows are written in `.github/workflows/` but have never run; they need the public repository (DM-04) | P2 |
+| **[DM-23](https://github.com/MooketsiMagwaza/daymark/issues/31)** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
+| **[DM-19](https://github.com/MooketsiMagwaza/daymark/issues/32)** Automatic checks and installers. The checks first ran on 2026-12-29; what they found is being fixed | P1 |
 
 ## Next: the engine
 
@@ -55,11 +58,11 @@ The reasons, the numbers, and when each is done are in [the engine](product/ENGI
 
 | Phase | Work |
 | --- | --- |
-| 1. Nothing gets lost | DM-46 data versions, DM-47 history, DM-48 copies elsewhere and restore, DM-49 export with files |
-| 2. Opens at once | DM-50 only what changed, DM-51 project by project |
-| 3. Find anything | DM-52 job queue, DM-53 search on the server, DM-54 look inside files |
-| 4. Write in the same sentence | DM-55 count how often it matters, DM-56 shared typing if it does |
-| 5. Open to the outside | DM-57 roles for one project, DM-58 guest link, DM-59 calendar address, DM-60 access keys, DM-61 desktop joins a team |
+| 1. Nothing gets lost | [DM-46](https://github.com/MooketsiMagwaza/daymark/issues/13) data versions, [DM-47](https://github.com/MooketsiMagwaza/daymark/issues/14) history, [DM-48](https://github.com/MooketsiMagwaza/daymark/issues/15) copies elsewhere and restore, [DM-49](https://github.com/MooketsiMagwaza/daymark/issues/16) export with files |
+| 2. Opens at once | [DM-50](https://github.com/MooketsiMagwaza/daymark/issues/17) only what changed, [DM-51](https://github.com/MooketsiMagwaza/daymark/issues/18) project by project |
+| 3. Find anything | [DM-52](https://github.com/MooketsiMagwaza/daymark/issues/19) job queue, [DM-53](https://github.com/MooketsiMagwaza/daymark/issues/20) search on the server, [DM-54](https://github.com/MooketsiMagwaza/daymark/issues/21) look inside files |
+| 4. Write in the same sentence | [DM-55](https://github.com/MooketsiMagwaza/daymark/issues/22) count how often it matters, [DM-56](https://github.com/MooketsiMagwaza/daymark/issues/23) shared typing if it does |
+| 5. Open to the outside | [DM-57](https://github.com/MooketsiMagwaza/daymark/issues/24) roles for one project, [DM-58](https://github.com/MooketsiMagwaza/daymark/issues/25) guest link, [DM-59](https://github.com/MooketsiMagwaza/daymark/issues/26) calendar address, [DM-60](https://github.com/MooketsiMagwaza/daymark/issues/27) access keys, [DM-61](https://github.com/MooketsiMagwaza/daymark/issues/28) desktop joins a team |
 
 Not planned: billing, mail, chat, calls.
 
