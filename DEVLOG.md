@@ -330,3 +330,13 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - **The first checks on GitHub** found what this computer could not. Windows changed line endings, so generated documents looked out of date. Firefox let a long word out of a number card by two pixels. The shared machines are slower than the time limits assumed, so `PACE` now stretches them there and only there.
 - **Why Today felt jittery.** The angle of a card was worked out from its own edges, and leaning moved those edges, so it kept correcting itself. The words moved on nearly every frame. On Today the cards now only change their shadow, and a test watches that nothing moves.
 - **The second lab** gives every task one name on every screen, so the browser's view transitions carry it. The default blend made the whole page flash pale; its own fades, with the old one leaving after the new one is there, do not.
+
+## 2026-12-30 · Two references, copied
+
+- The owner called the looks of the last days ugly, and gave two references instead: the QClay board for a computer and the Trantor wallet for a phone. They are followed closely in layout, proportion, and colour. The words, pictures, data, and code are ours.
+- Violet from the reference (`#6863fc`) gives white text 4.4:1. It is `#635efb` here, which gives 4.6:1.
+- Today became the board. The one large next task went, because the week already shows it; the task's own panel has Start and its steps.
+- The list beside the calendar went as well: it held the same tasks as the days next to it. "Only high priority" moved into Filters.
+- A phone has its own markup for Today, chosen by `state.phone`, instead of the board made narrow by CSS. Both in one page would have meant every task twice.
+- Everyone's saved settings held `theme: 'light'`, chosen or not, because defaults are saved with them. `look: 2` marks settings made since; older ones start on Auto once.
+- `feel.js` (the drop, the lean, the ring) was removed with 40 tokens. The remaining movement is the short fade on entering a screen.

@@ -89,7 +89,7 @@ check('canvas: an arrow joins two boxes and follows them', '/canvas/', async pag
 check('canvas: ink is drawn, and the eraser takes it away', '/canvas/', async page => {
   await blank(page);
   await page.keyboard.press('p');
-  await drag(page, [500, 300], [800, 420], 20);
+  await drag(page, [580, 300], [800, 420], 20);
   assert.equal((await items(page))[0].kind, 'stroke');
   await page.keyboard.press('e');
   await drag(page, [640, 300], [660, 460], 10);

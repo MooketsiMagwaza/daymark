@@ -62,23 +62,19 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--radius-xl` | `24px` |
 | `--radius-band` | `clamp(28px, 5vw, 72px)` |
 | `--radius-full` | `999px` |
-| `--radius-screen` | `32px` |
-| `--radius-bezel` | `48px` |
-| `--radius-dock` | `34px` |
-| `--radius-blob` | `46% 54% 52% 48% / 52% 46% 54% 48%` |
+| `--radius-window` | `28px` |
+| `--radius-nav` | `12px` |
 | `--radius-event` | `16px` |
 | `--hatch` | `repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 5px)` |
 | `--gauge` | `var(--success)` |
 | `--state-late` | `#ffc84a` |
 | `--state-review` | `#8fdcff` |
-| `--inset` | `#17161b` |
+| `--inset` | `#16151a` |
 | `--inset-text` | `#ffffff` |
-| `--inset-muted` | `#b4afc1` |
-| `--inset-hover` | `#34323d` |
-| `--inset-line` | `#4b4855` |
+| `--inset-muted` | `#b4b3bd` |
+| `--inset-hover` | `#2e2f36` |
+| `--inset-line` | `#3a3b44` |
 | `--card-paper` | `#ffffff` |
-| `--today` | `#f6f2ff` |
-| `--faint` | `#878291` |
 | `--card-arrow` | `36px` |
 | `--ring-sm` | `40px` |
 | `--ring-md` | `48px` |
@@ -94,11 +90,11 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
-| `--dock-width` | `68px` |
-| `--dock-open` | `248px` |
-| `--dock-inset` | `16px` |
-| `--slab-gap` | `14px` |
-| `--bezel-width` | `16px` |
+| `--rail-width` | `252px` |
+| `--window-gap` | `clamp(8px, 1.3vw, 20px)` |
+| `--pocket-nav` | `76px` |
+| `--pocket-home` | `68px` |
+| `--board-foot` | `176px` |
 | `--side-width` | `224px` |
 | `--topbar-height` | `64px` |
 | `--mobilebar-height` | `56px` |
@@ -155,23 +151,10 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--dur-feedback` | `100ms` |
 | `--dur-enter` | `160ms` |
 | `--dur-sheet` | `240ms` |
-| `--dur-drawer` | `620ms` |
-| `--dur-drop` | `300ms` |
-| `--dur-drop-tail` | `520ms` |
-| `--dur-rest` | `90ms` |
-| `--drawer` | `cubic-bezier(.45, .05, .15, 1)` |
 | `--dur-scene` | `700ms` |
 | `--enter-distance` | `8px` |
 | `--lift` | `-2px` |
 | `--press` | `.98` |
-| `--drop-top` | `0px` |
-| `--drop-end` | `0px` |
-| `--lean-x` | `0deg` |
-| `--lean-y` | `0deg` |
-| `--shine-x` | `50%` |
-| `--shine-y` | `0%` |
-| `--pointer-rest` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z' fill='%2317161b' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, default` |
-| `--pointer-press` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z' fill='%236a4fc4' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, pointer` |
 | `--z-raised` | `1` |
 | `--z-sticky` | `10` |
 | `--z-scrim` | `20` |
@@ -183,92 +166,98 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 
 ## `:root, .on-daylight`
 
-Colour roles: light is the default mode. White paper, a pale sidebar, black for what you press.
+Colour roles. Light is what a phone shows: pale grey, pastel blocks, black for what you press.
 
 | Token | Value |
 | --- | --- |
-| `--bg` | `#ffffff` |
-| `--sidebar` | `#f7f5fc` |
-| `--slab` | `#d8cff0` |
-| `--bezel` | `#f1edfb` |
-| `--well` | `#ece8f6` |
+| `--ground` | `#d5d7da` |
+| `--bg` | `#f2f2f3` |
+| `--sidebar` | `#ffffff` |
+| `--well` | `#f2f2f3` |
 | `--panel` | `#ffffff` |
-| `--raised` | `#f5f5f7` |
-| `--hover` | `#ececef` |
-| `--line` | `#e4e4e9` |
-| `--control-line` | `#85838f` |
-| `--text` | `#17161b` |
-| `--muted` | `#5b5965` |
-| `--quiet` | `#62606c` |
-| `--focus` | `#6a4fc4` |
-| `--link` | `#5a41ae` |
-| `--current` | `#e2d8fb` |
-| `--current-text` | `#2a1c57` |
-| `--skeleton` | `#e6e6ea` |
+| `--raised` | `#e9e9ec` |
+| `--hover` | `#e3e3e7` |
+| `--line` | `#dedee2` |
+| `--control-line` | `#7f7f88` |
+| `--text` | `#121214` |
+| `--muted` | `#55555d` |
+| `--quiet` | `#5a5a62` |
+| `--faint` | `#6a6a72` |
+| `--today` | `#ffffff` |
+| `--focus` | `#5a55e6` |
+| `--link` | `#4a45cf` |
+| `--current` | `#121214` |
+| `--current-text` | `#ffffff` |
+| `--primary` | `#121214` |
+| `--primary-text` | `#ffffff` |
+| `--primary-hover` | `#33333a` |
+| `--pressed` | `#121214` |
+| `--pressed-text` | `#ffffff` |
+| `--frame` | `#121214` |
+| `--skeleton` | `#e0e0e4` |
 | `--sheen` | `#ffffffa0` |
-| `--scrim` | `#17161b7a` |
+| `--scrim` | `#1212147a` |
 | `--danger` | `#a8322a` |
-| `--success` | `#1c6b43` |
-| `--chart-soft` | `#ece6fb` |
+| `--success` | `#17653d` |
+| `--chart-soft` | `#dcdce1` |
 | `--chart-1` | `var(--chart-1-paper)` |
 | `--chart-2` | `var(--chart-2-paper)` |
-| `--inverse` | `#17161b` |
+| `--inverse` | `#121214` |
 | `--inverse-text` | `#ffffff` |
-| `--shadow-1` | `0 1px 2px #17161b0a, 0 6px 20px #17161b0a` |
-| `--shadow-2` | `0 10px 30px #17161b1f` |
-| `--shadow-3` | `0 20px 60px #17161b33` |
-| `--shadow-dock` | `inset 0 1px 0 #ffffff, inset 0 -3px 8px #5a41ae14, 0 1px 2px #2a1c5714, 0 14px 32px #2a1c5729` |
-| `--shadow-rim` | `inset 0 0 0 1px #ffffffc0, 0 0 0 1px #2a1c570d, 0 18px 40px #2a1c5726` |
-| `--shadow-well` | `inset 0 2px 5px #2a1c5733, inset 0 0 0 1px #2a1c570f, inset 0 -1px 0 #ffffffb0` |
+| `--radius-button` | `999px` |
+| `--shadow-1` | `0 1px 2px #1212140a, 0 6px 20px #1212140a` |
+| `--shadow-2` | `0 10px 30px #1212141f` |
+| `--shadow-3` | `0 20px 60px #12121433` |
+| `--shadow-window` | `0 30px 80px #12121426` |
 | `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c5966' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
-| `--shadow-object` | `0 18px 18px #1a103626` |
-| `--shadow-sunk` | `inset 0 2px 5px #2a1c5726, inset 0 0 0 1px #2a1c5724` |
-| `--shadow-clay` | `inset 0 1px 0 #ffffffb0, inset 0 -4px 10px #2a1c570a, 0 1px 2px #2a1c5712, 0 8px 22px #2a1c5714` |
-| `--shadow-lifted` | `inset 0 1px 0 #ffffffb0, 0 24px 44px #2a1c5733` |
+| `--shadow-object` | `0 18px 18px #12121426` |
 
 ## `:root[data-theme="dark"]`
 
+Dark is what a computer shows: near-black, one violet, and cards in full colour.
+
 | Token | Value |
 | --- | --- |
-| `--bg` | `#1f1e25` |
-| `--sidebar` | `#26242f` |
-| `--slab` | `#100f15` |
-| `--bezel` | `#2c2a36` |
-| `--well` | `#1b1a22` |
-| `--panel` | `#2b2a33` |
-| `--raised` | `#34323e` |
-| `--hover` | `#3c3a47` |
-| `--line` | `#413f4c` |
-| `--control-line` | `#8a8796` |
-| `--text` | `#f6f5f9` |
-| `--muted` | `#bab7c6` |
-| `--quiet` | `#afacbb` |
-| `--focus` | `#d3c0ff` |
-| `--link` | `#cbb8fb` |
-| `--current` | `#453b66` |
-| `--current-text` | `#efe7ff` |
-| `--skeleton` | `#34323e` |
-| `--sheen` | `#a198bd22` |
-| `--scrim` | `#0b0a0fa3` |
-| `--danger` | `#ff9f8f` |
-| `--success` | `#8fdcae` |
-| `--inverse` | `#f6f5f9` |
-| `--inverse-text` | `#17161b` |
-| `--canvas-dot` | `#45434f` |
-| `--chart-soft` | `#46405c` |
-| `--today` | `#312d40` |
-| `--faint` | `#918e9e` |
+| `--ground` | `#3e3c4a` |
+| `--bg` | `#16151a` |
+| `--sidebar` | `#1f2025` |
+| `--well` | `#15141a` |
+| `--panel` | `#1f2025` |
+| `--raised` | `#282930` |
+| `--hover` | `#2e2f36` |
+| `--line` | `#2a2b31` |
+| `--control-line` | `#85848f` |
+| `--text` | `#f5f5f7` |
+| `--muted` | `#a5a5af` |
+| `--quiet` | `#a0a0aa` |
+| `--faint` | `#868691` |
+| `--today` | `#1b1a20` |
+| `--focus` | `#918dff` |
+| `--link` | `#a5a2ff` |
+| `--current` | `#635efb` |
+| `--current-text` | `#ffffff` |
+| `--primary` | `var(--accent)` |
+| `--primary-text` | `var(--accent-ink)` |
+| `--primary-hover` | `var(--accent-hover)` |
+| `--pressed` | `#0f0e12` |
+| `--pressed-text` | `#ffffff` |
+| `--frame` | `#1f2025` |
+| `--skeleton` | `#282930` |
+| `--sheen` | `#a5a5af22` |
+| `--scrim` | `#08080ba3` |
+| `--danger` | `#ff8f85` |
+| `--success` | `#70dd98` |
+| `--inverse` | `#f5f5f7` |
+| `--inverse-text` | `#16151a` |
+| `--radius-button` | `12px` |
+| `--canvas-dot` | `#34353d` |
+| `--chart-soft` | `#34353d` |
 | `--shadow-1` | `0 1px 2px #0003, 0 6px 20px #0002` |
 | `--shadow-2` | `0 10px 30px #0006` |
 | `--shadow-3` | `0 20px 60px #0008` |
-| `--shadow-dock` | `inset 0 1px 0 #ffffff14, 0 14px 32px #0007` |
-| `--shadow-rim` | `inset 0 0 0 1px #ffffff12, 0 18px 40px #0007` |
-| `--shadow-well` | `inset 0 2px 6px #0009, inset 0 -1px 0 #ffffff12` |
-| `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b9b5c6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
+| `--shadow-window` | `0 30px 80px #0006` |
+| `--select-arrow` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a5a5af' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")` |
 | `--shadow-object` | `0 18px 18px #0008` |
-| `--shadow-sunk` | `inset 0 2px 6px #000a, inset 0 0 0 1px #0006` |
-| `--shadow-clay` | `inset 0 1px 0 #ffffff12, 0 8px 22px #0004` |
-| `--shadow-lifted` | `inset 0 1px 0 #ffffff1a, 0 24px 44px #0008` |
 
 ## `.shell`
 
@@ -276,52 +265,52 @@ Colour roles: light is the default mode. White paper, a pale sidebar, black for 
 | --- | --- |
 | `--canvas-edge` | `var(--bg)` |
 
-## `.on-frame, .queue, .agenda`
+## `.on-frame, .pocket-list, .pocket-nav`
 
-A tool dock is black in every mode.
+A black block is black in every mode.
 
 | Token | Value |
 | --- | --- |
-| `--panel` | `var(--inset)` |
-| `--sidebar` | `var(--inset)` |
+| `--panel` | `var(--frame)` |
+| `--sidebar` | `var(--frame)` |
 | `--raised` | `var(--inset-hover)` |
 | `--hover` | `var(--inset-hover)` |
 | `--line` | `var(--inset-line)` |
-| `--control-line` | `#8a8796` |
+| `--control-line` | `#8a8993` |
 | `--text` | `var(--inset-text)` |
 | `--muted` | `var(--inset-muted)` |
 | `--quiet` | `var(--inset-muted)` |
-| `--focus` | `var(--accent)` |
-| `--current` | `var(--accent)` |
-| `--current-text` | `var(--accent-ink)` |
+| `--focus` | `#918dff` |
 | `--inverse` | `#ffffff` |
-| `--inverse-text` | `#17161b` |
+| `--inverse-text` | `#16151a` |
+| `--pressed` | `var(--accent)` |
+| `--pressed-text` | `var(--accent-ink)` |
 
 ## `:root, [data-palette="daymark"]`
 
-Accent palettes: where you are, and what is switched on.
+Accent palettes: what is switched on, and the main action on a dark screen.
 
 | Token | Value |
 | --- | --- |
-| `--accent` | `#dccffa` |
-| `--accent-ink` | `#231942` |
-| `--accent-hover` | `#e9e0fd` |
-| `--accent-border` | `#9a83d6` |
-| `--chart-1` | `#c3aef7` |
-| `--chart-2` | `#8fd3a4` |
-| `--chart-1-paper` | `#7a5fc9` |
+| `--accent` | `#635efb` |
+| `--accent-ink` | `#ffffff` |
+| `--accent-hover` | `#746fff` |
+| `--accent-border` | `#8b87ff` |
+| `--chart-1` | `#817df9` |
+| `--chart-2` | `#70dd98` |
+| `--chart-1-paper` | `#5a55e6` |
 | `--chart-2-paper` | `#2f8455` |
 
 ## `[data-palette="orchid"]`
 
 | Token | Value |
 | --- | --- |
-| `--accent` | `#fbcbe2` |
-| `--accent-ink` | `#43122c` |
-| `--accent-hover` | `#fddcec` |
-| `--accent-border` | `#cf7ba3` |
-| `--chart-1` | `#f3a5c9` |
-| `--chart-2` | `#9fc1ee` |
+| `--accent` | `#c2347f` |
+| `--accent-ink` | `#ffffff` |
+| `--accent-hover` | `#d4468f` |
+| `--accent-border` | `#ee8abf` |
+| `--chart-1` | `#fd7fda` |
+| `--chart-2` | `#7ea9fe` |
 | `--chart-1-paper` | `#b04a7c` |
 | `--chart-2-paper` | `#4a6fb0` |
 
@@ -329,69 +318,94 @@ Accent palettes: where you are, and what is switched on.
 
 | Token | Value |
 | --- | --- |
-| `--accent` | `#c4f3d3` |
-| `--accent-ink` | `#0f3521` |
-| `--accent-hover` | `#d8f8e2` |
-| `--accent-border` | `#63ab80` |
-| `--chart-1` | `#86d6a4` |
-| `--chart-2` | `#93bce8` |
+| `--accent` | `#14784d` |
+| `--accent-ink` | `#ffffff` |
+| `--accent-hover` | `#1b8d5c` |
+| `--accent-border` | `#70dd98` |
+| `--chart-1` | `#70dd98` |
+| `--chart-2` | `#7ea9fe` |
 | `--chart-1-paper` | `#2a7f52` |
 | `--chart-2-paper` | `#3d72ab` |
 
-## `:root:not([data-theme="dark"])[data-palette="orchid"]`
-
-The slab takes the accent's colour.
+## `:root[data-theme="dark"]:is([data-palette="orchid"], [data-palette="lagoon"])`
 
 | Token | Value |
 | --- | --- |
-| `--slab` | `#f1c6da` |
-| `--bezel` | `#fceef5` |
-
-## `:root:not([data-theme="dark"])[data-palette="lagoon"]`
-
-| Token | Value |
-| --- | --- |
-| `--slab` | `#b9e2c8` |
-| `--bezel` | `#ecf9f0` |
+| `--current` | `var(--accent)` |
 
 ## `.lilac`
 
-Tones: one hue, one meaning, on every screen. yellow = meeting, peach = design, mint = focus, lilac = task, sky = information.
+Tones: one hue, one meaning, on every screen. yellow = meeting, peach = design, mint = focus, lilac = task, sky = information. Pastel on a light screen, in full colour on a dark one.
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#e6d2fd` |
-| `--tone-ink` | `#1f1533` |
-| `--tone-line` | `#a37fe0` |
+| `--tone` | `#e6d2f8` |
+| `--tone-ink` | `#16151a` |
+| `--tone-line` | `#9a72d6` |
 
 ## `.peach`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#ffd0df` |
-| `--tone-ink` | `#36101f` |
-| `--tone-line` | `#dd7fa1` |
+| `--tone` | `#fbdcb2` |
+| `--tone-ink` | `#16151a` |
+| `--tone-line` | `#d1904a` |
 
 ## `.mint`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#c9f6d0` |
-| `--tone-ink` | `#0e2c17` |
-| `--tone-line` | `#5fb873` |
+| `--tone` | `#c9e6e1` |
+| `--tone-ink` | `#16151a` |
+| `--tone-line` | `#55a598` |
 
 ## `.yellow`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#fdeab0` |
-| `--tone-ink` | `#2e2405` |
-| `--tone-line` | `#cfa83c` |
+| `--tone` | `#f7ecae` |
+| `--tone-ink` | `#16151a` |
+| `--tone-line` | `#bfa53a` |
 
 ## `.sky`
 
 | Token | Value |
 | --- | --- |
-| `--tone` | `#c9f0fc` |
-| `--tone-ink` | `#0b2a36` |
-| `--tone-line` | `#57a9c6` |
+| `--tone` | `#cfe0f7` |
+| `--tone-ink` | `#16151a` |
+| `--tone-line` | `#5f8fcb` |
+
+## `:root[data-theme="dark"] .lilac:not(.on-daylight *)`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#8a86fb` |
+| `--tone-line` | `#6b66e8` |
+
+## `:root[data-theme="dark"] .peach:not(.on-daylight *)`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#fd7fda` |
+| `--tone-line` | `#d95bb7` |
+
+## `:root[data-theme="dark"] .mint:not(.on-daylight *)`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#70dd98` |
+| `--tone-line` | `#44b56f` |
+
+## `:root[data-theme="dark"] .yellow:not(.on-daylight *)`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#f9e47f` |
+| `--tone-line` | `#d6bc45` |
+
+## `:root[data-theme="dark"] .sky:not(.on-daylight *)`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#7ea9fe` |
+| `--tone-line` | `#5583df` |

@@ -144,11 +144,11 @@ export function kbd(keys) {
 export function card({
   title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, caption,
   percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
-  inset, checks, tab, inline = false, lead = '', when = '', below = '', badge = '', lean = false,
+  inset, checks, tab, inline = false, lead = '', when = '', below = '', badge = '',
 }) {
   const label = `<${heading} class="card-title">${title}</${heading}>`;
   const target = href ? `<a class="card-open" href="${href}" ${open}>${label}</a>` : open ? `<button type="button" class="card-open" ${open}>${label}</button>` : label;
-  return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${lean ? `data-lean="${lean === true ? '' : lean}"` : ''} ${style ? `style="${style}"` : ''} ${attrs}>
+  return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${style ? `style="${style}"` : ''} ${attrs}>
     ${lead}
     ${inline ? `<div class="card-head">${icon(glyph, 20)}${target}<span class="card-tags">${tag}</span></div>` : ''}
     ${!inline && (glyph || tag || overline) ? `<div class="card-top">${glyph ? (size === 'xs' || (size === 'sm' && overline) ? icon(glyph, 14) : emblem(glyph, { size: size === 'lg' ? 'md' : 'sm' })) : ''}${overline ? `<span class="card-overline">${overline}</span>` : ''}${tag || ''}</div>` : ''}

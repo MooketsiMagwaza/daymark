@@ -15,14 +15,13 @@ Daymark is a **portfolio project**. It is not for sale. It has to show three thi
 
 ## The look
 
-The owner chose Frame on 2026-12-28 from six in the [design lab](../../lab/index.html), and on 2026-12-29 asked for it to be full screen, with a proper sidebar and less going on. What is left of it is the part that worked: soft coloured cards and real objects. Later that day the owner asked for something of its own: a floating dock, a screen set into a thick bezel, and cards that move with the pointer.
+The owner chose it on 2026-12-30, after several looks of our own (the docks, the bezel, the tilted cards) did not hold up. It follows two references, one for each kind of screen: a project board by Bogdan Falin for QClay on a computer, and the Trantor wallet on a phone.
 
-- **One soft slab.** The app fills the window as an object does: a dock stands on it, and the screen is sunk into it behind a thick round bezel, as on a phone.
-- **Two docks that open when you reach for them.** On the left: New task, Search, places, projects, you. In the lower bezel: things to make. They glide open over the screen, and the screen does not move.
-- **A drop marks where you are.** It falls to the next place, stretches on the way, and settles in a hollow.
-- **A few cards rest a little askew** and turn toward the pointer: the next task, today's plan, projects, people, and project folders. Never a list, a calendar, or anything that is dragged.
-- **White paper and thin lines.** Colour is for the work: what kind it is, and which project it belongs to.
-- **One loud thing per screen.** On Today it is the next task.
+- **A computer shows a board.** One near-black window on a quiet ground. A column with you, the places, and the projects as a tree; the week beside it in cards of full colour; the last canvases and the hours under it.
+- **A phone shows less.** Pale grey, pastel blocks, one large number, the week as bars, the next two tasks in a black block, and home standing in a notch of the bar.
+- **Colour is for the work.** Each kind of work has one colour, on every screen. Violet is only for where you are and for the main action.
+- **Nothing moves by itself.** Cards hold still under the pointer, and no dock opens or closes.
+- **Finished work steps back** to the colour of the screen, so what is left stands out.
 
 ## What it brings together
 
@@ -42,7 +41,7 @@ They are one app because the same record appears in all of them. A task on a can
 2. **Each thing in one place.** Numbers about people are on People. The day is on Today. Nothing is shown twice to fill space.
 3. **One next thing.** Today opens on an action, never on statistics.
 4. **Objects, not boxes.** A call has faces. A design has a picture. A folder looks like a folder.
-5. **Desktop first.** Pointer, right-click, keyboard, and drag everywhere. A phone gets the same screens, stacked.
+5. **Desktop first.** Pointer, right-click, keyboard, and drag everywhere. A phone gets a shorter Today of its own.
 6. **Real underneath.** Accounts, roles, and live changes, on a server anyone can run with one command.
 
 ## What was wrong in 0.5
@@ -52,7 +51,7 @@ Compared on 2026-12-28 with the three reference images and with another of the o
 | Seen | Why it failed | Change |
 | --- | --- | --- |
 | Calendar cards were one coloured box repeated | In the reference every card is a different object | Five kinds of calendar card, each with its own content |
-| A dark sidebar around lists | It is the default layout of every admin template | A window in a landscape, a pill of places on top, a yellow rail of projects |
+| A dark sidebar around grey lists | It is the default layout of every admin template | The week itself, in colour, beside a tree of projects |
 | Overview opened on "25%" | A number asks for nothing | One next thing, with the action beside it |
 | Every record belonged to one invisible person | No faces, so no life | People on tasks, on cards, and in the rail |
 | "No server" | Nothing to show for backend work | A small server with accounts, roles, and live sync |

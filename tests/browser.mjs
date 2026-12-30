@@ -117,65 +117,41 @@ const checks = [
     await page.click('.sidebar [data-route="tasks"]');
     assert.equal(await page.evaluate(() => document.querySelector('#sidebar').marker), 1);
   }],
-  ['the dock opens under the pointer, over the screen, and can be kept open', '/dashboard/', async page => {
-    const wide = () => page.evaluate(() => document.querySelector('#sidebar').offsetWidth);
-    const screen = () => page.evaluate(() => Math.round(document.querySelector('.workspace').getBoundingClientRect().left));
-    const until = (test, what) => page.waitForFunction(test, null, { timeout: 2000 }).catch(() => assert.fail(what));
-    await page.mouse.move(700, 400);
-    await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'it is small at rest');
-    const before = await screen();
-    await page.mouse.move(40, 400);
-    await until(() => document.querySelector('#sidebar').offsetWidth > 240, 'it opens under the pointer');
-    assert.equal(await screen(), before, 'the screen does not move');
-    await page.click('.sidebar [data-route="people"]');
-    await page.mouse.move(700, 400);
-    await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'it closes after a choice');
-    await page.mouse.move(40, 400);
-    await page.click('.sidebar-toggle');
-    await page.mouse.move(700, 400);
-    await page.waitForTimeout(900);
-    assert.ok(await wide() > 240 && await screen() > before, 'kept open, it has its own room');
-    await page.reload();
-    await until(() => document.querySelector('#sidebar').offsetWidth > 240, 'also after a reload');
-    await page.keyboard.press('Control+\\');
-    await until(() => document.querySelector('#sidebar').offsetWidth < 80, 'and it lets go again');
-  }],
-  ['the drop is on the place that is open', '/dashboard/', async page => {
-    // Wait for it to arrive, then see that it stays: a slow machine takes longer over the same movement.
-    const there = () => { const [drop, link] = ['.nav-drop', '.sidebar .nav-link[aria-current="page"]'].map(name => document.querySelector(name).getBoundingClientRect()); return Math.abs(drop.top - link.top) + Math.abs(drop.bottom - link.bottom) <= 2; };
-    for (const route of ['people', 'timeline', 'help', 'settings']) { await page.click(`.sidebar [data-route="${route}"]`); await page.waitForSelector(`.shell[data-page="${route}"]`); await page.waitForFunction(there); await page.waitForTimeout(150); assert.ok(await page.evaluate(there), route); }
-  }],
   ['nothing on Today moves under the pointer', '/dashboard/', async page => {
     await page.waitForTimeout(400);
-    const places = () => page.evaluate(() => [...document.querySelectorAll('.flow .card, .flow .card *')].map(item => { const box = item.getBoundingClientRect(); return [box.x, box.y, box.width].map(value => value.toFixed(1)).join(); }).join('|'));
+    const places = () => page.evaluate(() => [...document.querySelectorAll('.board-week .card, .board-week .card *, .board-foot *')].map(item => { const box = item.getBoundingClientRect(); return [box.x, box.y, box.width].map(value => value.toFixed(1)).join(); }).join('|'));
+    await page.mouse.move(500, 130);
     const before = await places();
-    for (const spot of [[300, 300], [500, 420], [330, 640], [820, 700]]) { await page.mouse.move(...spot); await page.waitForTimeout(120); assert.equal(await places(), before); }
+    for (const spot of [[700, 300], [900, 360], [1000, 420], [1200, 400]]) { await page.mouse.move(...spot); await page.waitForTimeout(120); assert.equal(await places(), before); }
   }],
-  ['the lower dock opens by pointer and by keyboard', '/dashboard/', async page => {
-    assert.equal(await page.locator('.deck-bar').isVisible(), false);
-    await page.focus('.deck-handle');
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.deck-bar')).visibility === 'visible');
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'new');
-    await page.keyboard.press('Enter');
-    await page.waitForSelector('#dialog[open]');
+  ['the open project shows its places under it, and leads to them', '/dashboard/', async page => {
+    await page.click('#nav-zine');
+    assert.deepEqual(await page.locator('.nav-branch a').allInnerTexts(), ['Tasks', 'Board', 'Files']);
+    await page.click('.nav-branch >> text=Board');
+    await page.waitForSelector('.shell[data-view="board"]');
+    assert.equal(await page.locator('.sidebar [aria-current="page"]').count(), 1);
   }],
-  ['with motion off, cards lie straight and no ring follows', '/settings/', async page => {
-    await page.click('input[name="motion"]');
-    await page.goto(new URL('/projects/', page.url()).href);
-    const card = page.locator('.project-deck .card').first();
-    await page.mouse.move(500, 300); await page.mouse.move(520, 310);
-    assert.equal(await card.evaluate(element => getComputedStyle(element).transform), 'none');
-    assert.equal(await page.locator('.pointer-ring:visible').count(), 0);
+  ['the free place on the board opens a task at that hour', '/dashboard/', async page => {
+    const place = page.locator('.event-add');
+    if (!await place.count()) return;
+    const [date, time] = await place.evaluate(item => [item.dataset.date, item.dataset.time]);
+    await place.click();
+    await page.fill('#dialog [name="title"]', 'Water the plants');
+    await page.click('#dialog [type="submit"]');
+    const made = (await stored(page)).tasks.find(task => task.title === 'Water the plants');
+    assert.deepEqual([made.date, made.time], [date, time]);
   }],
-  ['a card turns toward the pointer and settles when it leaves', '/projects/', async page => {
-    const card = page.locator('.project-deck .card').first();
-    const box = await card.boundingBox();
-    await page.mouse.move(box.x + box.width * .8, box.y + 60);
-    await page.mouse.move(box.x + box.width * .85, box.y + 70);
-    assert.ok(await card.evaluate(element => element.hasAttribute('data-leaning') && parseFloat(element.style.getPropertyValue('--lean-y')) > 0));
-    await page.mouse.move(box.x + 40, box.y - 60);
-    assert.equal(await card.evaluate(element => element.hasAttribute('data-leaning')), false);
+  ['light and dark are one press away, and auto follows the kind of screen', '/dashboard/', async page => {
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+    assert.equal(await theme(), 'dark');
+    await page.click('.look [data-value="light"]');
+    assert.equal(await theme(), 'light');
+    await page.reload();
+    assert.equal(await theme(), 'light');
+    await page.goto(`${origin}/settings/`);
+    await page.click('.settings [data-action="theme"][data-value="auto"]');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
   }],
   ['a log draft survives leaving, and an entry is kept', '/log/', async page => {
     await page.fill('.composer textarea', 'half a thought');
@@ -284,23 +260,16 @@ const checks = [
     });
     assert.deepEqual(found, [0, []]);
   }],
-  ['Start on a card marks the task as in progress, then offers Finish', '/dashboard/', async page => {
-    const card = page.locator('.next-up');
-    // When the work in hand is finished, the next thing takes its place.
-    // One button at a time: the steps first, then Finish.
-    const through = async id => {
-      while (await card.locator(`[data-action="step"][data-id="${id}"]`).count()) await card.locator('[data-action="step"]').click();
-      await card.locator(`[data-action="status"][data-id="${id}"]`).click();
-    };
-    await through('case');
-    await card.locator('[data-action="start"]').click();
-    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'progress');
-    assert.equal(await page.evaluate(() => document.querySelector('#dialog').open), false);
-    const steps = (await stored(page)).tasks.find(task => task.id === 'wire').checklist.filter(item => !item.done).length;
-    await through('wire');
-    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
-    for (let step = 0; step < steps + 2; step += 1) await page.keyboard.press('Control+z');
-    assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').stage, 'todo');
+  ['Start on a task marks it as in progress, and Undo takes it back', '/dashboard/', async page => {
+    const wire = async () => (await stored(page)).tasks.find(task => task.id === 'wire');
+    await page.click('#event-wire .card-open');
+    await page.click('#dialog [data-action="start"]');
+    assert.equal((await wire()).stage, 'progress');
+    await page.click('#dialog .dialog-footer >> text=Mark done');
+    assert.equal((await wire()).status, 'done');
+    await page.keyboard.press('Escape');
+    for (let step = 0; step < 2; step += 1) await page.keyboard.press('Control+z');
+    assert.equal((await wire()).stage, 'todo');
   }],
   ['the lab draws every component, and long text stays inside', '/design/', async page => {
     const names = await page.locator('#field-part option').evaluateAll(options => options.map(option => option.value));
@@ -326,7 +295,6 @@ const checks = [
     await page.keyboard.press('Escape');
     await page.click('.sidebar [data-route="dashboard"]');
     assert.equal(await page.textContent('#announcement'), 'Today');
-    assert.equal(await page.getAttribute('.next-up [data-action="step"]', 'aria-label'), 'Tick off the next step: Write the first case study');
     assert.equal(await page.locator('#announcement').count(), 1);
   }],
   ['single-letter shortcuts can be turned off', '/settings/', async page => {
@@ -424,7 +392,7 @@ const checks = [
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
   }],
   ['the saved theme is set before first paint', '/settings/', async page => {
-    await page.click('[data-action="theme"][data-value="light"]');
+    await page.click('#main [data-action="theme"][data-value="light"]');
     await page.goto(`${origin}/tasks/`, { waitUntil: 'commit' });
     await page.waitForFunction(() => document.body);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
@@ -542,16 +510,22 @@ const checks = [
       assert.doesNotMatch(await page.locator('#main').innerText(), /0 of 0|Everything in this project/, view);
     }
   }],
-  ['the day is laid out in order, with one next thing on it', '/dashboard/', async page => {
-    const titles = await page.locator('.flow .card-title').allTextContents();
-    const days = createSample().tasks.filter(task => task.date === day(0) && !task.archived).sort((left, right) => left.time.localeCompare(right.time)).map(task => task.title);
-    assert.deepEqual([...titles].sort(), days.filter(title => titles.includes(title)).sort());
-    assert.ok(titles.length >= 2 && titles.length <= 3);
-    assert.equal(await page.locator('.next-up').count(), 1);
-    // What comes after it is beside it, and nothing is on the screen twice.
-    const after = await page.locator('.agenda .slip .row-text strong').allTextContents();
-    assert.deepEqual(after.filter(title => titles.includes(title)), []);
+  ['the board on Today holds every task of the week, once', '/dashboard/', async page => {
+    const dates = await page.locator('.day-column').evaluateAll(columns => columns.map(column => column.dataset.date));
+    assert.ok(dates.includes(day(0)));
+    const due = createSample().tasks.filter(task => dates.includes(task.date) && !task.archived).map(task => `event-${task.id}`).sort();
+    assert.deepEqual((await page.locator('.event').evaluateAll(cards => cards.map(card => card.id))).sort(), due);
+    await page.fill('#timeline-search', 'homepage');
+    assert.equal(await page.locator('.event').count(), 1);
   }],
+  ['Today on a phone: what is left, the week, and the next two', '/dashboard/', async page => {
+    assert.match(await page.textContent('.pocket-sum'), /of \d+ done/);
+    assert.ok(await page.locator('.pocket-task').count() <= 2);
+    assert.equal(await page.locator('.board-week, .dock').count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight) <= 1, 'it is one screen');
+    await page.click('.pocket-pair [data-action="new"]');
+    await page.waitForSelector('#dialog[open]');
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
     for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/']) {
@@ -580,7 +554,7 @@ const checks = [
     await page.goto(`${origin}/dashboard/`);
     await page.click('[data-action="hide-guide"]');
     assert.equal(await page.locator('.guide').count(), 0);
-    assert.match(await page.textContent('#main'), /Nothing planned/);
+    assert.equal(await page.locator('.event-add').count(), 1);
     await page.goto(`${origin}/settings/`);
     await page.click('[name="guide"]');
     await page.goto(`${origin}/dashboard/`);
@@ -1005,7 +979,7 @@ const checks = [
     const task = (await stored(page)).tasks.at(-1);
     assert.deepEqual([task.title, task.time, task.duration], ['Dentist <b>', '11:00', 60]);
     await page.click('.sidebar [data-route="dashboard"]');
-    assert.equal(await page.locator('.overview >> text=Holiday').count(), 1);
+    assert.equal(await page.locator('#main .all-day >> text=Holiday').count(), 1);
   }],
   ['a file that is not a calendar changes nothing', '/settings/', async page => {
     const chooser = page.waitForEvent('filechooser');
@@ -1123,7 +1097,7 @@ const checks = [
     await page.waitForSelector('.settings >> text=Family');
   }, { before: shell({ ...shed(), 'https://example.com/a.ics': ics(`BEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Swim\r\nDTSTART:${stamp(1)}T180000Z\r\nEND:VEVENT`) }) }],
   ...[['dark', 1440], ['light', 1440], ['dark', 390], ['light', 390]].map(([theme, width]) => [`no accessibility faults: ${theme}, ${width} px`, '/settings/', async page => {
-    await page.click(`[data-action="theme"][data-value="${theme}"]`);
+    await page.click(`#main [data-action="theme"][data-value="${theme}"]`);
     const faults = [];
     const audit = async where => {
       await page.evaluate(axe);
@@ -1153,7 +1127,7 @@ const checks = [
     await page.goto(`${origin}/meetings/`);
     await page.waitForURL(/\/timeline\//);
   }],
-  ['the phone drawer opens, navigates, and closes', '/dashboard/', async page => {
+  ['the phone sheet opens, navigates, and closes', '/dashboard/', async page => {
     await page.click('.mobile-toggle');
     await page.click('#sidebar [data-route="tasks"]');
     assert.equal(await page.locator('#sidebar[data-open]').count(), 0);

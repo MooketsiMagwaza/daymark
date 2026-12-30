@@ -1,7 +1,6 @@
 // What the running app is: its state, how it draws, saves, undoes, and moves between screens.
 import { Idiomorph } from 'idiomorph';
 import { routeLabels } from './core.js';
-import { placeDrop } from './feel.js';
 import { createState, createViews } from './frame.js';
 import { createBrowserStore } from './data/browser-store.js';
 import { createSample } from './data/seed.js';
@@ -12,7 +11,7 @@ import { announce, closeDialog, closePopover, hideToast, isDialogOpen, toast } f
 export const base = document.body.dataset.base;
 export const app = document.querySelector('#app');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-const narrow = matchMedia('(max-width: 1140px)');
+const phone = matchMedia('(max-width: 860px)');
 const undoStack = [];
 let saveFailed = false;
 
@@ -34,13 +33,15 @@ export function persist() {
 export const isViewer = () => state.team?.user.role === 'viewer';
 
 export function applyPreferences() {
-  const { theme, palette, motion, artwork, compact, pinned, pointer } = state.db.settings;
+  const { theme, palette, motion, artwork, compact } = state.db.settings;
   Object.assign(document.documentElement.dataset, {
-    theme: theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme, palette,
-    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off', sidebar: pinned && !narrow.matches ? 'full' : 'small', pointer: pointer ? 'on' : 'off',
+    theme: theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme === 'auto' ? (phone.matches ? 'light' : 'dark') : theme, palette,
+    motion: motion ? 'on' : 'off', artwork: artwork ? 'on' : 'off', compact: compact ? 'on' : 'off',
   });
 }
-for (const query of [systemTheme, narrow]) query.addEventListener('change', applyPreferences);
+systemTheme.addEventListener('change', applyPreferences);
+state.phone = phone.matches;
+phone.addEventListener('change', () => { Object.assign(state, { phone: phone.matches, mobileNav: false }); render(); });
 
 // Patch the page in place. Focus, scroll, caret, and running transitions survive because their elements do.
 export function render() {
@@ -55,7 +56,6 @@ export function render() {
   if (focused !== document.activeElement && focused?.isConnected && app.contains(focused)) focused.focus({ preventScroll: true });
   const { target } = tourSteps(state.db)[state.tour] || {};
   if (target) app.querySelector(target)?.setAttribute('data-spotlight', '');
-  placeDrop();
   if (isViewer()) for (const control of app.querySelectorAll('#note-form textarea, #log-form textarea')) control.readOnly = true;
 }
 export const setView = patch => { Object.assign(state, patch); render(); };
@@ -91,6 +91,17 @@ export function currentRoute() {
 }
 const query = () => { const params = new URLSearchParams(location.search); return { record: params.get('id') || undefined, view: params.get('view') || undefined }; };
 const views = ['tasks', 'files', 'board', 'mindmap', 'notes', 'log'];
+let shown = false;
+// The calendar opens on the first thing still to do, not on an empty early morning.
+function showHours() {
+  const calendar = app.querySelector('#calendar');
+  const hour = calendar?.querySelector('.time-rail div')?.offsetHeight;
+  if (!hour) return;
+  const tops = [...calendar.querySelectorAll('.event')].map(card => [card.offsetTop, card.hasAttribute('data-done')]);
+  const open = tops.filter(([, done]) => !done);
+  const first = Math.min(...(open.length ? open : tops).map(([top]) => top));
+  calendar.scrollTop = Number.isFinite(first) ? Math.max(0, first - hour / 4) : hour;
+}
 let onShow = () => {};
 export const whenShown = callback => { onShow = callback; };
 
@@ -120,8 +131,9 @@ export function showRoute(route, { focus = true, record, view, scroll = 0 } = {}
     main.classList.remove('page-enter');
     void main.offsetWidth;
     main.classList.add('page-enter');
-    if (route === 'timeline') { const calendar = app.querySelector('#calendar'); if (calendar) { const hour = calendar.querySelector('.time-rail div').offsetHeight; const first = Math.min(...[...calendar.querySelectorAll('.event')].map(card => card.offsetTop)); calendar.scrollTop = Number.isFinite(first) ? Math.max(0, first - hour / 4) : hour; } }
   }
+  if (before !== placeNow() || !shown) showHours();
+  shown = true;
   // The heading, so a screen reader says where it is. Keyboard order carries on from there.
   if (focus) { (main.querySelector('h1') || main).focus({ preventScroll: true }); announce(document.title.split(' · ')[0]); }
   if (route === 'help' && record) app.querySelector(`#help-${CSS.escape(record)}`)?.scrollIntoView({ block: 'start' });

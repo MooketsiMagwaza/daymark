@@ -1,7 +1,7 @@
 /* Buttons, segments, chips, fields, switches, avatars. */
 .button, .icon-button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: none;
-  height: var(--control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-full);
+  height: var(--control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-button);
   font-size: var(--text-sm); font-weight: var(--weight-strong); line-height: 1; white-space: nowrap;
   transition: background var(--dur-feedback), border-color var(--dur-feedback), color var(--dur-feedback), transform var(--dur-feedback) var(--ease);
 }
@@ -10,8 +10,8 @@
 :is(.button, .icon-button):active { transform: scale(var(--press)); }
 :is(.button, .icon-button)[data-size="sm"] { height: var(--control-sm); padding-inline: var(--space-3); font-size: var(--text-xs); }
 :is(.button, .icon-button)[data-size="lg"] { height: var(--control-lg); padding-inline: var(--space-5); font-size: var(--text-md); }
-[data-variant="primary"] { background: var(--inverse); color: var(--inverse-text); }
-[data-variant="primary"]:hover { background: color-mix(in srgb, var(--inverse) 82%, var(--bg)); }
+[data-variant="primary"] { background: var(--primary); color: var(--primary-text); }
+[data-variant="primary"]:hover { background: var(--primary-hover); }
 [data-variant="secondary"] { background: var(--panel); border-color: var(--line); color: var(--text); }
 [data-variant="ghost"] { color: inherit; }
 [data-variant="inverse"] { background: var(--inverse); color: var(--inverse-text); }
@@ -20,12 +20,12 @@
 :is([data-variant="secondary"], [data-variant="ghost"], [data-variant="danger"]):hover { background: var(--hover); }
 :is(.button, .icon-button)[aria-pressed="true"] { background: var(--current); color: var(--current-text); }
 .icon-button, .icon-button[data-size] { padding: 0; aspect-ratio: 1; position: relative; }
-.unread::after { content: ""; position: absolute; width: 8px; height: 8px; top: 6px; right: 6px; border-radius: var(--radius-full); background: var(--accent); border: 1px solid var(--accent-border); }
+.unread::after { content: ""; position: absolute; width: 11px; height: 11px; top: -2px; right: -2px; border: 2px solid var(--bg); border-radius: var(--radius-full); background: var(--state-late); }
 
-.segments { display: inline-flex; gap: var(--space-0); padding: 3px; border-radius: var(--radius-full); background: var(--raised); white-space: nowrap; }
-.segments button { height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-full); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: background var(--dur-feedback), color var(--dur-feedback); }
+.segments { display: inline-flex; gap: var(--space-0); padding: 3px; border-radius: var(--radius-button); background: var(--panel); white-space: nowrap; }
+.segments button { height: 34px; padding: 0 var(--space-4); border-radius: var(--radius-button); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: background var(--dur-feedback), color var(--dur-feedback); }
 .segments button:hover { background: var(--hover); color: var(--text); }
-.segments button[aria-pressed="true"] { background: var(--inverse); color: var(--inverse-text); }
+.segments button[aria-pressed="true"] { background: var(--pressed); color: var(--pressed-text); }
 
 .chip {
   display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); flex: none;
@@ -117,7 +117,7 @@ kbd { min-width: 20px; padding: 0 var(--space-1); border: 1px solid var(--line);
 
 .input { width: 100%; min-width: 0; height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: var(--sidebar); color: var(--text); font-size: var(--text-md); transition: border-color var(--dur-feedback); }
 textarea.input { height: auto; padding-block: var(--space-2); line-height: var(--leading-body); resize: none; field-sizing: content; max-height: 320px; }
-select.input { padding-right: var(--space-8); appearance: none; border-radius: var(--radius-full); padding-left: var(--space-4); background: var(--select-arrow) right var(--space-3) center no-repeat var(--sidebar); cursor: inherit; text-overflow: ellipsis; }
+select.input { padding-right: var(--space-8); appearance: none; border-radius: var(--radius-button); padding-left: var(--space-4); background: var(--select-arrow) right var(--space-3) center no-repeat var(--sidebar); cursor: inherit; text-overflow: ellipsis; }
 :is(.toolbar, .note-meta, .composer, .dock) select.input { border-color: var(--line); }
 .input::placeholder { color: var(--quiet); opacity: 1; }
 .input:hover { border-color: var(--muted); }

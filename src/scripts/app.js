@@ -22,7 +22,6 @@ import { studioChange } from './studio/actions.js';
 import { pageKey, pageTyped, previewBlock, saveNote } from './page-edit.js';
 import { tourSteps } from './help.js';
 import { moveLanding } from './landing-motion.js';
-import { setupFeel } from './feel.js';
 
 const task = id => find(state.db, 'tasks', id);
 
@@ -140,7 +139,6 @@ document.addEventListener('keydown', event => {
   const command = event.metaKey || event.ctrlKey;
   const typing = target.closest('input:not([type="checkbox"]), textarea, select');
   if (command && key.toLowerCase() === 'k') { event.preventDefault(); openSearch(document.activeElement); return; }
-  if (command && key === '\\') { event.preventDefault(); if (!isDialogOpen() && document.querySelector('#sidebar')) actions.sidebar(); return; }
   if (pageKey(event)) return;
   if (command && key === 'Enter' && target.form) { event.preventDefault(); target.form.requestSubmit(); return; }
   if (command && key.toLowerCase() === 'z' && !event.shiftKey && !typing) { event.preventDefault(); undoLast(); return; }
@@ -207,7 +205,6 @@ document.addEventListener('keydown', event => {
 
 setupDrag({ findTask: task, onMove: moveTask });
 setupMindmap();
-setupFeel();
 setupStudio();
 document.addEventListener('daymark:menu', event => openFor('studio-item', document.querySelector('#studio-stage'), '', event.detail));
 document.addEventListener('daymark:open', event => openRef(event.detail));
@@ -222,7 +219,6 @@ whenShown(({ route, record }) => {
   team.here();
   if (team.served && !state.team && !state.door && route !== 'home') team.stayInDemo();
   if (route === 'tasks' && record && task(record)) openTask(task(record)); });
-matchMedia('(max-width: 860px)').addEventListener('change', () => { if (state.mobileNav) setView({ mobileNav: false }); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) store.flush?.();
   // A new day started while the app was open.

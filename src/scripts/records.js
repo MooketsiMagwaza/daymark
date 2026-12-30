@@ -37,35 +37,41 @@ export const stageChip = task => { const stage = task.status === 'done' ? 'done'
 // When a checklist has to be cut, keep the next open step in view.
 const aroundNext = (list, room) => { const from = Math.max(0, Math.min(list.findIndex(item => !item.done) - 1, list.length - room)); return list.slice(from, from + room); };
 
-/* What a card on the calendar holds. Each kind of work looks like itself, and shows as much as its length has room for:
-   a call shows its people, design and focus a picture, a review its file, and a task its steps. */
-function eventBody(db, task, height) {
-  const title = safe(task.title);
+/* What a card on the calendar holds: its project, its name, who and when, and then what this kind of work is about.
+   A call has its address and a button to join, design and focus a picture, a review its file and what to look at, a task its steps.
+   Each shows as much as its length has room for. */
+function eventBody(db, task, height, letters = 24) {
   if (!roomy(height)) return { className: 'event event-short', title: shortTitle(task.title, timeSpan(task)) };
+  const project = projectOf(db, task.project);
   const who = peopleOn(db, task).map(face);
   const { total, done } = stepsOf(task);
-  // What is left once the title, its time, and the padding have their place.
-  let room = height - 26 - 16 - (task.title.length > 17 ? 34 : 17);
+  const body = { className: 'event', title: safe(task.title) };
+  // What is left once the padding, the project, and the name have their place.
+  let room = height - 22 - 16 - (task.title.length > letters ? 36 : 18);
   const take = size => room >= size && (room -= size, true);
-  const body = { className: 'event', title, when: timeSpan(task) };
-  if (room < 0) return { ...body, className: 'event event-short', when: friendlyTime(task.time) };
-  // An hour is enough for the faces if the title keeps to one line.
-  if (task.type === 'meeting' && room < 44 && height >= 88) { body.className = 'event event-tight'; room += task.title.length > 17 ? 17 : 0; room = Math.max(room, 36); }
-  if (task.type === 'meeting' && take(36)) body.lead = `<span class="event-lead">${faces(who, { size: 'md', max: 3 })}<i class="event-badge">${icon(task.url ? 'video' : 'chat', 16)}</i></span>`;
-  if (['design', 'focus'].includes(task.type) && room >= 74) {
-    const foot = who.length && room >= 118 ? 34 : 0;
-    const object = (task.type === 'design' || task.stage === 'progress') && projectOf(db, task.project)?.art;
-    body.lead = `<span class="event-art" ${object ? `data-object="${safe(object)}"` : ''} style="--art:${room - foot}px">${object ? '' : poster(task.id, task.type === 'focus' ? 'rings' : 'shapes')}</span>`;
-    room = foot;
+  if (room < 4) return { ...body, className: 'event event-short', when: timeSpan(task) };
+  body.overline = `${task.status === 'done' ? `${icon('check', 12)}<span class="sr-only">Done, </span>` : ''}${safe(project?.name || types[task.type].label)}`;
+  // The hours are written down the side, so the card leaves out morning and afternoon.
+  const when = timeSpan(task).replace(/ [AP]M/g, '');
+  if (!take(30)) { if (take(16)) body.when = when; return body; }
+  const parts = [`<span class="event-line">${who.length ? faces(who, { size: 'sm', max: 4 }) : `<span>${formatDuration(task.duration)}</span>`}<small class="card-when">${when}</small></span>`];
+  const file = db.files.find(item => task.links.includes(item.id));
+  const fileLine = () => file && take(42) && parts.push(`<span class="event-file">${icon(fileGlyph(file), 14)}<span>${safe(file.name)}</span></span>`);
+  if (task.url && task.status !== 'done' && take(42)) parts.push(`<span class="event-file"><span>${safe(task.url.replace(/^https?:\/\/(www\.)?/, ''))}</span>${button('Join', { size: 'sm', href: safe(task.url), attrs: `target="_blank" rel="noreferrer" aria-label="Join: ${safe(task.title)}"` })}</span>`);
+  if (['design', 'focus'].includes(task.type) && room >= 48) {
+    if (room >= 100) fileLine();
+    const object = (task.type === 'design' || task.stage === 'progress') && project?.art;
+    body.lead = `<span class="event-art" ${object ? `data-object="${safe(object)}"` : ''} style="--art:${room}px">${object ? '' : poster(task.id, task.type === 'focus' ? 'rings' : 'shapes')}</span>`;
+  } else {
+    if (task.type === 'review') fileLine();
+    if (total && take(36)) {
+      parts.push(`<span class="event-done"><small>Complete: <b>${done}/${total}</b></small>${progressBar(Math.round(done * 100 / total), false)}</span>`);
+      const lines = Math.min(total, Math.floor(room / 20));
+      if (lines > 0) { body.checks = aroundNext(task.checklist, lines); room -= lines * 20; }
+    }
+    if (task.description && room >= 34) body.note = safe(task.description);
   }
-  const linked = task.type === 'review' && db.files.find(file => task.links.includes(file.id));
-  if (linked && take(44)) body.below = `<span class="event-file">${icon(fileGlyph(linked), 14)}<span>${safe(linked.name)}</span></span>`;
-  if (total && !body.lead && take(38)) {
-    body.below = `${body.below || ''}<span class="event-done"><small>Done <b>${done}/${total}</b></small>${progressBar(Math.round(done * 100 / total), false)}</span>`;
-    const lines = Math.min(total, Math.floor((room - (who.length ? 30 : 0)) / 20));
-    if (lines > 0) { body.checks = aroundNext(task.checklist, lines); room -= lines * 20; }
-  }
-  if (who.length && task.type !== 'meeting') { if (take(30)) body.footer = faces(who, { size: 'sm', max: 4 }); else if (room >= 8 && !body.checks && !body.below) body.html = `<span class="event-corner">${faces(who, { size: 'sm', max: 2 })}</span>`; }
+  body.below = parts.join('');
   return body;
 }
 
@@ -87,50 +93,10 @@ export function taskCard(db, task, density, extra = {}) {
       footer: `<span class="card-steps">${facesOf(db, task, { size: 'md' })}${total ? `<small>${project}</small>` : ''}</span>${move}` }),
     board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
       footer: `<span class="card-steps">${facesOf(db, task)}<span>${time(task)}</span></span>${stageChip(task)}` }),
-    event: () => ({ surface: 'tone', size: 'xs', style: extra.style, glyph: '', ...eventBody(db, task, extra.height),
+    event: () => ({ surface: 'tone', size: 'xs', style: extra.style, glyph: undefined, ...eventBody(db, task, extra.height, extra.letters),
       controls: `${iconButton(`Move ${task.title}`, 'grip', { size: 'sm', className: 'drag-handle', attrs: `data-drag="${safe(task.id)}" aria-describedby="timeline-keys"` })}${roomy(extra.height) ? more('task', task.id, task.title) : ''}` }),
   };
   return card({ ...base, ...variants[density]() });
-}
-
-const doing = (task, word, action, extra) => iconButton(`${word}: ${task.title}`, extra.glyph, { variant: 'secondary', ...extra, attrs: `data-id="${safe(task.id)}" data-action="${action}"` });
-
-/* The one thing to do now: what it is, its next step, one button to do it, and the thing it belongs to. */
-export function nextUp(db, task, { note = '', base = '/' } = {}) {
-  const { total, done } = stepsOf(task);
-  const step = task.checklist.find(item => !item.done);
-  const { label, tone } = types[task.type];
-  const project = projectOf(db, task.project);
-  const begun = task.stage === 'progress';
-  const act = (word, action, says = word) => button(word, { variant: 'inverse', glyph: action === 'start' ? 'play' : 'check', attrs: `data-id="${safe(task.id)}" data-action="${action}" aria-label="${says}: ${safe(task.title)}"` });
-  return card({
-    title: safe(task.title), surface: 'tone', size: 'md', tone, className: 'next-up', lean: 'still', heading: 'h2', overline: `${safe(note || friendlyTime(task.time))} · ${safe(project?.name || label)}`, open: `data-task="${safe(task.id)}"`, attrs: `id="agenda-${safe(task.id)}" ${context('task', task.id)}`,
-    note: safe(task.description),
-    media: project?.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
-    html: step ? `<p class="next-step"><small>Next step, ${done + 1} of ${total}</small><strong>${safe(step.label)}</strong></p>` : '',
-    footer: `${begun ? step ? act('Tick off', 'step', 'Tick off the next step') : act('Finish', 'status') : act('Start', 'start')}${facesOf(db, task, { size: 'md' })}`,
-  });
-}
-
-/* Anything else today, under it. */
-export function planCard(db, task, { showDate = false } = {}) {
-  const finished = task.status === 'done';
-  const { total } = stepsOf(task);
-  return card({
-    title: safe(task.title), surface: finished ? 'panel' : 'tone', size: 'md', tone: types[task.type].tone, className: 'plan-card', lean: 'still', heading: 'h2', overline: types[task.type].label, glyph: types[task.type].icon, open: `data-task="${safe(task.id)}"`, attrs: `id="plan-${safe(task.id)}" ${context('task', task.id)}`,
-    note: total && !finished ? '' : safe(task.description || projectOf(db, task.project)?.name || ''), checks: total && !finished ? aroundNext(task.checklist, 3) : undefined,
-    footer: `${finished ? chip('Done', { tone: 'mint', glyph: 'check' }) : `<span class="time-pill">${icon('clock', 16)}${showDate ? `${friendlyDate(task.date, dateFormat)}, ` : ''}${friendlyTime(task.time)}</span>`}
-      <span class="card-acts">${facesOf(db, task)}${doing(task, finished ? 'Reopen' : 'Finish', 'status', { glyph: finished ? 'undo' : 'check', variant: finished ? 'secondary' : 'inverse' })}</span>`,
-  });
-}
-
-/* Something coming up, in the list beside today. */
-export function slip(db, { task, event }) {
-  const { label, tone, icon: glyph } = task ? types[task.type] : { label: safe(event.calendar), tone: '', icon: 'calendar' };
-  return row({
-    title: safe((task || event).title), caption: `${task ? friendlyTime(task.time) : eventTime(event)}<span class="sr-only">, ${label}</span>`, className: 'slip', lead: emblem(glyph, { size: 'sm', tone }),
-    attrs: task ? `data-task="${safe(task.id)}"` : `data-event="${safe(event.id)}"`, context: task ? `id="slip-${safe(task.id)}" ${context('task', task.id)}` : `id="slip-${safe(event.id)}"`,
-  });
 }
 
 export function taskRow(db, task, { check = false, scope = 'row', project = true, day = true } = {}) {
@@ -158,7 +124,7 @@ export const startFirst = (what, glyph) => empty('Start with a project', `${what
 export function projectCard(db, project, { base, href }) {
   const { tasks, completed, percent } = projectStats(db, project.id);
   const coming = sorted(tasks.filter(task => task.status === 'open' && task.date))[0];
-  return card({ lean: true,
+  return card({
     title: safe(project.name), surface: 'tone', size: 'lg', tone: project.tone, glyph: 'spark', overline: `${safe(project.key)} · ${tasks.length ? `${completed} of ${plural(tasks.length, 'task')}` : 'No tasks yet'}`,
     caption: coming ? `Next: ${safe(coming.title)}` : contents(db, project.id), percent: tasks.length ? percent : undefined, media: project.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
     tab: project.target ? { label: project.target < today ? 'Was due' : 'Due', value: friendlyDate(project.target, dateFormat) } : { label: 'Open', value: String(tasks.length - completed) },

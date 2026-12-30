@@ -84,6 +84,10 @@ export function repair(raw) {
     for (const task of db.tasks) if (task.project === project.id && !task.number) task.number = next += 1;
   }
   const settings = { ...defaults, ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}) };
+  // The colors of the first look were saved for everyone, chosen or not, so they are not carried over.
+  if (raw.settings && raw.settings.look !== defaults.look) Object.assign(settings, { theme: defaults.theme, palette: defaults.palette, look: defaults.look });
+  delete settings.pinned;
+  delete settings.pointer;
   settings.theme = oneOf(colorModes, settings.theme, defaults.theme);
   settings.palette = oneOf(palettes, settings.palette, defaults.palette);
   settings.name = text(settings.name).trim() || defaults.name;

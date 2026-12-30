@@ -28,8 +28,8 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `landing-motion.js` | Tells the product home how far it has scrolled. The movement itself is CSS |
 | `help-content.js` | Every word of help: topics, questions, the tour. The app, the landing page, and `docs/guide/` read it |
 | `help.js` | The Help screen, the tour, and the first steps on Today |
-| `frame.js` | View state, the two docks, choice of screen |
-| `feel.js` | The drop in the dock, cards that lean, and the ring around the pointer. Nothing depends on it |
+| `frame.js` | View state, the side column, the bar on a phone, choice of screen |
+| `home.js` | Today: the board with canvases and hours under it, and the short version for a phone |
 | `runtime.js` | The running state, drawing, undo, navigation |
 | `dialogs.js` | Panels, forms, menus, search |
 | `actions.js` | What each `data-action` and form does |

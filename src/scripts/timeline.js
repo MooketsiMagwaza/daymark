@@ -2,13 +2,23 @@ import { addDays, dateFormat, friendlyDate, friendlyTime, icon, minutes, mondayO
 import { activeProjects, activeTasks, eventsOn, projectOf } from './data/workspace.js';
 import { formatDuration } from './parse.js';
 import { eventCard, eventTime, stageChip, startFirst, taskCard } from './records.js';
-import { button, empty, filterChip, iconButton, pageHeader, sectionHeader, segments, select } from './ui.js';
+import { button, empty, filterChip, iconButton, pageHeader, segments, select } from './ui.js';
 
 const total = list => list.reduce((sum, task) => sum + task.duration, 0);
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
 const kinds = Object.entries(types);
 
-function calendar(db, tasks, dates, slot, mode) {
+// The first two and a half hours from ten o'clock, on the first day from today with nothing in them.
+function room(tasks, events, dates) {
+  const busy = [...tasks, ...events].filter(item => item.time);
+  for (const date of dates.filter(day => day >= today)) for (let from = 10 * 60; from <= 15 * 60; from += 30) {
+    if (busy.every(item => item.date !== date || minutes(item.time) >= from + 150 || minutes(item.time) + item.duration <= from)) return { date, time: from };
+  }
+  return null;
+}
+
+function calendar(db, tasks, dates, slot, mode, invite = false) {
+  const free = invite && room(tasks, eventsOn(db, dates), dates);
   const hours = (timelineEnd - timelineStart) / 60;
   const events = eventsOn(db, dates);
   const clock = new Date();
@@ -33,8 +43,8 @@ function calendar(db, tasks, dates, slot, mode) {
           const layer = clear < 0 ? ends.length : clear;
           ends[layer] = top + height;
           const style = `--top:${top}px;--height:${height}px;--offset:${Math.min(3, layer) * 12}px;--layer:${layer + 1}`;
-          return task.outside ? eventCard(task, { height, style }) : taskCard(db, task, 'event', { height, style });
-        }).join('')}${date === today && nowTop >= 0 && nowTop <= hours * slot ? `<div class="now-stem" style="--top:${nowTop}px" aria-hidden="true"></div>` : ''}</div>`;
+          return task.outside ? eventCard(task, { height, style }) : taskCard(db, task, 'event', { height, style, letters: { 1: 60, 5: 24 }[dates.length] || 16 });
+        }).join('')}${free?.date === date ? `<button type="button" class="event-add" data-action="new" data-date="${date}" data-time="${toTime(free.time)}" style="--top:${(free.time - timelineStart) * slot / 60}px;--height:${150 * slot / 60 - 8}px"><i>${icon('plus', 20)}</i><span>Add new task</span></button>` : ''}${date === today && nowTop >= 0 && nowTop <= hours * slot ? `<div class="now-stem" style="--top:${nowTop}px" aria-hidden="true"></div>` : ''}</div>`;
       }).join('')}
     </div></div>`;
 }
@@ -62,37 +72,49 @@ export function timelineRecords(state) {
   const dates = state.scheduleView === 'day' ? [addDays(today, state.day)] : state.scheduleView === 'workweek' ? week.slice(0, 5) : week;
   const query = state.timelineQuery.trim().toLowerCase();
   const name = task => projectOf(state.db, task.project)?.name || '';
-  const visible = task => (!state.project || task.project === state.project) && (state.timelineType === 'all' || task.type === state.timelineType) && [task.title, name(task), types[task.type].label].some(text => text.toLowerCase().includes(query));
+  const visible = task => (!state.project || task.project === state.project) && (!state.priorityOnly || task.priority === 'high') && (state.timelineType === 'all' || task.type === state.timelineType) && [task.title, name(task), types[task.type].label].some(text => text.toLowerCase().includes(query));
   const allScheduled = activeTasks(state.db).filter(task => dates.includes(task.date));
   return { dates, visible, allScheduled, tasks: sorted(allScheduled.filter(visible)) };
 }
 
-export function renderTimeline(state) {
-  const { dates, visible, tasks } = timelineRecords(state);
-  const archive = sorted(state.db.tasks.filter(task => task.archived));
-  const queue = tasks.filter(task => task.status === 'open' && (!state.priorityOnly || task.priority === 'high'))
-    .sort((left, right) => Number(right.priority === 'high') - Number(left.priority === 'high'));
-  const isDay = state.scheduleView === 'day';
-  const unit = isDay ? 'day' : 'week';
-  const range = isDay ? friendlyDate(dates[0]) : `${friendlyDate(dates[0], dateFormat)} – ${friendlyDate(dates.at(-1), dateFormat)}`;
-  const body = state.timelineArchive ? table(state.db, archive.filter(visible), true) : state.timelineMode === 'table' ? table(state.db, tasks, false) : calendar(state.db, tasks, dates, timelineSlotSize(state), state.timelineMode);
-  const filtered = state.timelineQuery || state.timelineType !== 'all' || state.project || state.priorityOnly;
-  const loose = activeTasks(state.db).filter(task => !task.date && task.status === 'open').length;
-  const nothingNext = !activeProjects(state.db).length ? startFirst('Tasks', 'calendar')
-    : filtered ? empty('Nothing matches', `No open task this ${unit} fits these filters.`, button('Clear filters', { attrs: 'data-action="timeline-reset"' }), 'calendar')
-      : empty('Nothing up next', `Open tasks for this ${unit} appear here.`, `${button('New task', { glyph: 'plus', attrs: 'data-action="new"' })}${loose ? button(`Choose from ${loose} without a date`, { attrs: 'data-metric="loose"' }) : ''}`, 'calendar', { steps: ['Select an empty hour to plan something there.', 'Drag a task to move it.'], topic: 'plan' });
+/* The parts of the calendar. Today and the calendar screen are both made of them. */
+export const modeSwitch = state => segments([['cards', 'Card'], ['blocks', 'Blocks'], ['table', 'Table']], state.timelineMode, 'timeline-mode', 'How tasks are shown');
+const spans = { day: '1 day', workweek: 'Workweek', full: '1 week' };
+export const spanButton = state => button(spans[state.scheduleView], { trailing: 'down', attrs: `data-popover="timeline-settings" aria-label="${spans[state.scheduleView]}, view options" aria-expanded="false"` });
+export function monthNav(state, heading = 'strong') {
+  const { dates } = timelineRecords(state);
   const [month, year] = friendlyDate(dates[0], monthFormat).split(' ');
-  const archived = archive.length;
-  return `<div class="timeline"><section class="timeline-main on-paper" aria-label="Schedule">
-      ${pageHeader(state.timelineArchive ? 'Archive' : `${month}, <span class="year">${year}</span>`, { caption: state.timelineArchive ? plural(archived, 'task') : tasks.length ? `${plural(tasks.length, 'task')}, ${formatDuration(total(tasks))} planned` : 'Nothing planned', actions: `${iconButton(`Previous ${unit}`, 'left', { variant: 'secondary', attrs: 'data-action="week" data-value="-1"' })}${button(range, { attrs: 'data-action="week" data-value="0" title="Return to today"' })}${iconButton(`Next ${unit}`, 'chevron', { variant: 'secondary', attrs: 'data-action="week" data-value="1"' })}` }).replace('<div class="page-actions">', `${segments([['cards', 'Cards'], ['blocks', 'Blocks'], ['table', 'Table']], state.timelineMode, 'timeline-mode', 'Timeline layout')}<div class="page-actions">`)}
+  const unit = state.scheduleView === 'day' ? 'day' : 'week';
+  return `<div class="month-nav">${iconButton(`Previous ${unit}`, 'left', { attrs: 'data-action="week" data-value="-1"' })}<${heading} ${heading === 'h1' ? 'tabindex="-1"' : ''}>${month}, <span class="year">${year}</span></${heading}>${iconButton(`Next ${unit}`, 'chevron', { attrs: 'data-action="week" data-value="1"' })}${isNow(state) ? '' : button('Today', { size: 'sm', attrs: 'data-action="week" data-value="0"' })}</div>`;
+}
+export function schedule(state, { invite = false } = {}) {
+  const { dates, visible, tasks } = timelineRecords(state);
+  if (state.timelineArchive) return table(state.db, sorted(state.db.tasks.filter(task => task.archived)).filter(visible), true);
+  return state.timelineMode === 'table' ? table(state.db, tasks, false) : calendar(state.db, tasks, dates, invite ? Math.min(84, timelineSlotSize(state)) : timelineSlotSize(state), state.timelineMode, invite);
+}
+// The bar under the calendar: what is shown, what to make, and what was put away.
+export function dock(state, { find = true } = {}) {
+  const archived = state.db.tasks.filter(task => task.archived).length;
+  const on = [state.timelineType !== 'all', state.project, state.timelineQuery, state.priorityOnly].filter(Boolean).length;
+  const make = (label, glyph, action) => iconButton(label, glyph, { attrs: `data-action="${action}"` });
+  return `<div class="dock" role="group" aria-label="What is shown">${button('Filters', { variant: 'ghost', glyph: 'filter', attrs: 'data-popover="timeline-settings" aria-label="Filters and view options" aria-expanded="false"' })}${on ? `<b class="count" data-on>${on}</b>` : ''}
+    <span class="dock-kinds"><small aria-hidden="true">Color:</small>${kinds.map(([key, kind]) => filterChip(kind.label, { tone: kind.tone, pressed: state.timelineType === key, attrs: `title="${kind.label}" data-action="timeline-type" data-value="${key}"` })).join('')}</span>
+    <span class="dock-make">${make('New page', 'doc', 'new-note')}${make('New canvas', 'canvas', 'new-design')}${make('Add a link', 'link', 'new-link')}</span>
+    ${find ? `<label class="search-box">${icon('search', 16)}<input type="search" id="timeline-search" spellcheck="false" autocomplete="off" maxlength="80" placeholder="Filter" aria-label="Filter tasks" value="${safe(state.timelineQuery)}"></label>` : ''}
+    <label class="dock-project"><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>
+    ${button(state.timelineArchive ? 'Close the archive' : 'Archive', { variant: 'ghost', glyph: 'archive', attrs: 'data-action="timeline-archive"' })}${archived && !state.timelineArchive ? `<b class="count">${archived}</b>` : ''}</div>`;
+}
+
+export function renderTimeline(state) {
+  const { dates, tasks } = timelineRecords(state);
+  const isDay = state.scheduleView === 'day';
+  const head = state.timelineArchive ? pageHeader('Archive', { caption: plural(state.db.tasks.filter(task => task.archived).length, 'task'), actions: button('Back to the schedule', { attrs: 'data-action="timeline-archive"' }) })
+    : `<header class="page-header timeline-header">${monthNav(state, 'h1')}<div class="page-actions">${state.phone ? '' : `<p>${tasks.length ? `${plural(tasks.length, 'task')}, ${formatDuration(total(tasks))} planned` : 'Nothing planned'}</p>${modeSwitch(state)}`}${spanButton(state)}</div></header>`;
+  return `<div class="timeline"><section class="timeline-main" aria-label="Schedule">
+      ${head}
       ${isDay && !state.timelineArchive ? `<div class="day-picker">${segments(weekOf(state).map(date => [date, `${friendlyDate(date, weekday)} ${Number(date.slice(-2))}`]), dates[0], 'timeline-day', 'Day shown')}</div>` : ''}
-      ${body}
-      <div class="dock" role="group" aria-label="What is shown">${button('View', { variant: 'ghost', glyph: 'settings', attrs: 'data-popover="timeline-settings" aria-label="View options" aria-expanded="false"' })}
-        <span class="dock-kinds">${kinds.map(([key, kind]) => filterChip(kind.label, { tone: kind.tone, pressed: state.timelineType === key, attrs: `data-action="timeline-type" data-value="${key}"` })).join('')}</span>
-        <label class="search-box">${icon('search', 16)}<input type="search" id="timeline-search" spellcheck="false" autocomplete="off" maxlength="80" placeholder="Filter" aria-label="Filter tasks" value="${safe(state.timelineQuery)}"></label>
-        <label><span class="sr-only">Project</span>${select('project', [['', 'All projects'], ...activeProjects(state.db).map(item => [item.id, item.name])], state.project, { id: 'timeline-project', attrs: 'data-change="project"' })}</label>${state.timelineArchive ? button('Close the archive', { variant: 'ghost', glyph: 'archive', attrs: 'data-action="timeline-archive"' }) : ''}</div>
+      ${activeProjects(state.db).length || state.timelineArchive ? schedule(state) : `<div class="calendar">${startFirst('Tasks', 'calendar')}</div>`}
+      ${state.phone ? '' : dock(state)}
     </section>
-    <aside class="queue" aria-labelledby="queue-title">${sectionHeader(`Up next <span class="year">${queue.length}</span>`, filterChip('High priority', { pressed: state.priorityOnly, attrs: 'data-action="timeline-priority"' }), { id: 'queue-title' })}
-      <div class="card-stack" id="queue-list">${queue.length ? queue.map(task => taskCard(state.db, task, 'queue')).join('') : nothingNext}</div></aside>
   </div>`;
 }
