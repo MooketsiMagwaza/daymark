@@ -1,0 +1,28 @@
+{
+  "name": "daymark-video",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The Daymark film, made from the app itself",
+  "scripts": {
+    "check": "tsc -p . && node --test tools/look.test.mjs",
+    "capture": "node tools/capture.mjs",
+    "studio": "remotion studio src/index.tsx",
+    "sound": "node tools/sound.mjs",
+    "render": "remotion render src/index.tsx Film out/daymark.mp4 --props='{\"sound\":true}' --browser-executable=${CHROMIUM:-/usr/bin/chromium} --chrome-mode=chrome-for-testing --gl=angle-egl --color-space=bt709 --concurrency=3 --crf=17",
+    "loop": "node tools/loop.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@remotion/cli": "^4.0.552",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2"
+  }
+}

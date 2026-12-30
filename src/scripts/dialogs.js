@@ -114,7 +114,7 @@ export function openTask(task, trigger) {
       ${related.length ? `<section><h3>Connected to</h3><div class="list">${related.map(entry => anyRow(db, entry, { pathFor, scope: 'panel' })).join('')}</div></section>` : ''}
       ${tagList(task.tags)}`,
     footer: task.archived ? button('Restore', { variant: 'primary', attrs: `data-action="archive-task" data-id="${id}"` }) :
-      `${iconButton('More actions', 'more', { variant: 'secondary', attrs: `data-popover="task" data-id="${id}" aria-haspopup="menu" aria-expanded="false"` })}${button('Edit', { attrs: `data-action="edit" data-id="${id}"` })}${button(task.status === 'done' ? 'Reopen' : 'Mark done', { variant: 'primary', glyph: task.status === 'done' ? 'undo' : 'check', attrs: `data-action="status" data-id="${id}"` })}`,
+      `${iconButton('More actions', 'more', { variant: 'secondary', attrs: `data-popover="task" data-id="${id}" aria-haspopup="menu" aria-expanded="false"` })}${button('Edit', { attrs: `data-action="edit" data-id="${id}"` })}${task.status === 'open' && task.stage !== 'progress' ? button('Start', { glyph: 'play', attrs: `data-action="start" data-id="${id}"` }) : ''}${button(task.status === 'done' ? 'Reopen' : 'Mark done', { variant: 'primary', glyph: task.status === 'done' ? 'undo' : 'check', attrs: `data-action="status" data-id="${id}"` })}`,
   }, trigger);
 }
 
@@ -234,7 +234,7 @@ export function openMetric(key, value, trigger) {
   openDialog({ kind: 'panel', kicker: 'Where this number comes from', title, body: `${detail.startsWith('<') ? detail : `<p>${detail}</p>`}${tasks.length ? taskRows(db, tasks, 'metric') : ''}` }, trigger);
 }
 
-const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Make the sidebar small, or open it', ['Ctrl', '\\']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Today', ['G', 'O']], ['Projects', ['G', 'P']], ['Calendar', ['G', 'T']], ['Tasks', ['G', 'A']], ['Pages', ['G', 'N']], ['Canvas', ['G', 'V']], ['Library', ['G', 'F']], ['People', ['G', 'U']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
+const shortcuts = [['New task', ['C']], ['Search', ['Ctrl', 'K']], ['Undo', ['Ctrl', 'Z']], ['Send or save', ['Ctrl', 'Enter']], ['Today', ['G', 'O']], ['Projects', ['G', 'P']], ['Calendar', ['G', 'T']], ['Tasks', ['G', 'A']], ['Pages', ['G', 'N']], ['Canvas', ['G', 'V']], ['Library', ['G', 'F']], ['People', ['G', 'U']], ['Map', ['G', 'M']], ['Log', ['G', 'L']], ['Settings', ['G', 'S']], ['Help', ['G', 'H']], ['Move a board card', ['Arrows']], ['Resize a board card', ['Shift', 'Arrows']], ['Bold in a note', ['Ctrl', 'B']], ['Italic in a note', ['Ctrl', 'I']], ['Item menu', ['Shift', 'F10']], ['This list', ['?']]];
 export function openShortcuts(trigger) {
   openDialog({ title: 'Keyboard shortcuts', body: `<div class="shortcuts">${shortcuts.map(([label, keys]) => `<div><span>${label}</span>${kbd(keys)}</div>`).join('')}</div>` }, trigger);
 }
@@ -276,6 +276,7 @@ export function openSearch(trigger, query = '') {
 
 const item = (label, glyph, action, id, extra = {}) => ({ label, glyph, attrs: `data-action="${action}" data-id="${safe(id)}" ${extra.attrs || ''}`, danger: extra.danger });
 const menus = {
+  make: () => [item('Page', 'doc', 'new-note', ''), item('Canvas', 'canvas', 'new-design', ''), item('Web link', 'globe', 'new-link', ''), '-', item('Project', 'folder', 'new-project', '')],
   task(id) {
     const task = find(state.db, 'tasks', id);
     if (!task) return null;
@@ -326,7 +327,7 @@ const menus = {
 };
 const infos = {
   'page-icon': anchor => ['Symbol', `<div class="icon-grid">${icons.map(symbol => `<button type="button" data-action="page-icon" data-value="${symbol}" data-id="${safe(anchor.dataset.id)}">${symbol}</button>`).join('')}</div>${button('No symbol', { size: 'sm', variant: 'ghost', attrs: `data-action="page-icon" data-value="" data-id="${safe(anchor.dataset.id)}"` })}`],
-  'timeline-settings': () => ['View options', `<div class="form">${segments([['day', 'Day'], ['workweek', 'Workweek'], ['full', 'Week']], state.scheduleView, 'schedule-view', 'Days shown')}${segments([['regular', 'Comfortable'], ['compact', 'Compact']], state.timelineDensity, 'timeline-density', 'Row height')}${button(state.timelineArchive ? 'Back to the schedule' : 'Show archive', { glyph: 'archive', attrs: 'data-action="timeline-archive"' })}${button('Reset view', { glyph: 'refresh', attrs: 'data-action="timeline-reset"' })}</div>`],
+  'timeline-settings': () => ['View options', `<div class="form">${segments([['day', 'Day'], ['workweek', 'Workweek'], ['full', 'Week']], state.scheduleView, 'schedule-view', 'Days shown')}${segments([['regular', 'Comfortable'], ['compact', 'Compact']], state.timelineDensity, 'timeline-density', 'Row height')}${button('Only high priority', { glyph: 'flag', attrs: `data-action="timeline-priority" aria-pressed="${state.priorityOnly}"` })}${button(state.timelineArchive ? 'Back to the schedule' : 'Show archive', { glyph: 'archive', attrs: 'data-action="timeline-archive"' })}${button('Reset view', { glyph: 'refresh', attrs: 'data-action="timeline-reset"' })}</div>`],
 };
 export function openFor(kind, trigger, id, point) {
   if (menus[kind]) {

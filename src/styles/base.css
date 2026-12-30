@@ -8,15 +8,6 @@ a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
-/* Our own pointer, drawn by the system so it is never late. A more exact pointer, such as one for dragging, still wins. */
-@media (hover: hover) and (pointer: fine) {
-  :root[data-pointer="on"]:has(.shell) body { cursor: var(--pointer-rest); }
-  :root[data-pointer="on"]:has(.shell) :where(a, button, summary, label, [role="button"], .card[data-interactive]):not(.drag-handle, .connect, .studio *) { cursor: var(--pointer-press); }
-}
-.pointer-ring { position: fixed; left: 0; top: 0; z-index: var(--z-toast); pointer-events: none; }
-.pointer-ring i { position: absolute; left: -9px; top: -9px; width: 34px; height: 34px; border: 2px solid var(--focus); border-radius: var(--radius-full); opacity: .35; transition: transform var(--dur-sheet) var(--ease), opacity var(--dur-enter), background var(--dur-enter); }
-.pointer-ring[data-over="on"] i { background: var(--accent); opacity: .5; transform: scale(1.35); }
-.pointer-ring[data-down="on"] i { transform: scale(.7); }
 a, button, input, select, textarea, [tabindex] { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 :is(main, h1):focus { outline: none; }

@@ -19,6 +19,7 @@
     "docs:diagrams": "node scripts/diagrams.mjs",
     "measure": "node scripts/measure-server.mjs",
     "samples": "node scripts/samples.mjs",
+    "portfolio": "npm run build && node scripts/portfolio.mjs",
     "shots": "node scripts/shots.mjs",
     "demo": "node scripts/demo.mjs",
     "desktop": "tauri dev",

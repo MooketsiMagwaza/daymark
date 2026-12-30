@@ -58,7 +58,7 @@ export const createSample = () => repair({
     task('domain', 'portfolio', 'Renew the domain', 'task', -5, '09:00', 15, { status: 'done', finished: -5, tags: ['web'] }),
   ],
   notes: [
-    { id: 'n-brief', project: 'portfolio', title: 'What this site is for', icon: '🎯', cover: 'lilac', edited: at(0, '08:40'), tags: ['writing'], blocks: [
+    { id: 'n-brief', project: 'portfolio', title: 'What this site is for', icon: '🎯', cover: 'peach', edited: at(0, '08:40'), tags: ['writing'], blocks: [
       { type: 'heading', text: 'One sentence' }, { type: 'text', text: 'Someone should know in ten seconds what I make and how to ask me for it.' },
       { type: 'callout', tone: 'yellow', text: 'If a page does not help with that sentence, it goes.' },
       { type: 'heading', text: 'Before it goes live' }, { type: 'check', text: 'Three finished case studies, starting with [[Case study draft]]', done: false }, { type: 'check', text: 'An email address that works', done: true }, { type: 'check', text: 'A page that loads on a slow phone', done: false },

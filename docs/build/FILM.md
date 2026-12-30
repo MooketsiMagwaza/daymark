@@ -1,34 +1,56 @@
 # The film
 
-The walkthrough on the product home is filmed from the real app. Nothing is edited by hand, so it can be made again after any change.
+Twenty-five seconds, 1920 × 1080, 60 frames a second. It follows one card: an idea on a canvas becomes a task, gets a day, and is finished by someone else. Everything in it was filmed from the real app, with two people on a real team server. Only the laptops are drawn.
+
+[Watch it, with sound](../../public/assets/film/daymark.mp4)
+
+## The rule
+
+**One thing to look at.** Someone who saw an earlier film of mine did not know whether to read the words or watch the screen, nor which part of the screen. So:
+
+1. One card carries the whole film. It never leaves the picture.
+2. Only that card has its own colours. The rest of the app is a faint print in one flat colour.
+3. Words stand right above the card, four at most. They are there for at least three quarters of a second before anything moves, and step back when it does.
+4. Each scene begins where the last one ended.
+
+`npm run check` in `video/` measures this at every frame: how far the thing to look at moves, and how far it is from the words.
+
+## Second by second
+
+| Time | Picture | Words | Ground |
+|---|---|---|---|
+| 0:00 | The name, in small cards, one letter after the other | | Black |
+| 0:01.5 | They gather into one sticky note | | Violet, spreading from it |
+| 0:03 | "Print the cover" is written on it | Start with an idea. | Violet |
+| 0:06 | A right-click, and one line of the menu | Make it a task. | Violet |
+| 0:08.5 | The note is a task | | Blue, spreading from it |
+| 0:10 | The task on the calendar. It is picked up | Give it a day. | Blue |
+| 0:12 | The camera pulls back while it is still in the hand: two laptops | Everyone sees it. | The room, black |
+| 0:14.5 | It is put down on Friday. The other laptop changes | | |
+| 0:16 | Into the other screen, a page of Jun's with the same task in it | Jun finishes it. | Blue |
+| 0:18 | A tick | Done, for everyone. | Mint, spreading from the tick |
+| 0:20 | The card comes apart and spells the name | One home for a small team's ideas, pages, and days. | Black |
+
+## How it is made
+
+| Step | |
+|---|---|
+| [`tools/capture.mjs`](../../video/tools/capture.mjs) | Starts a team server, signs two people in, and works the app by hand. The page's clock moves only when a picture has been taken, so 60 frames a second are never late. It also writes down where the card and the pointer are |
+| [`src/direction.ts`](../../video/src/direction.ts) | When, where, and which colour. Pure numbers |
+| [`src/stage.ts`](../../video/src/stage.ts) | Draws a frame with [three.js](https://threejs.org): the screens, the laptops, and a shutter's blur made of 12 to 32 moments |
+| [`src/Film.tsx`](../../video/src/Film.tsx) | The words, the pointer, and the name, put together with [Remotion](https://remotion.dev) |
+| [`tools/sound.mjs`](../../video/tools/sound.mjs) | A desk: paper, a pencil, a trackpad, and a counter bell, each on the frame where it is seen |
+| [`tools/loop.mjs`](../../video/tools/loop.mjs) | The silent loop in the README |
 
 ```sh
-npm run build && npm run demo
+npm run build                    # the app, which is what gets filmed
+cd video && npm ci
+npm run capture && npm run check && npm run sound
+npm run render && npm run loop   # needs Chromium and ffmpeg
 ```
 
-It takes about four minutes. `demo/daymark-walkthrough.mp4` is the full size, which Git ignores. `public/assets/film/` gets the smaller film, its first picture, and the captions. `docs/guide/images/` gets the pictures in the walkthrough.
+The laptops, the lamps, and the way of filming come from [Tandem](https://github.com/MooketsiMagwaza/tandem), another project of mine. Remotion is free for one person and for small companies; [its licence](https://remotion.dev/license) says who has to pay. Nothing of it is in the app.
 
-## How it works
+## The pictures in the walkthrough
 
-1. `scripts/narration.mjs` holds what is said at each step.
-2. `scripts/voice.py` speaks it and reports how long every sentence takes.
-3. `scripts/demo.mjs` runs `tests/journey.mjs`, the same steps the tests run, slowly and with a visible pointer. It waits for each sentence to end.
-4. The sound is laid over the picture, and the captions are written from the same words and times.
-
-To change what is said, edit the narration and run it again. If a step of the journey breaks, there is no film: it is also a test.
-
-## The voice
-
-The voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model under the Apache 2.0 licence, run through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). It runs on your computer and sends nothing anywhere. It is a synthetic voice, and the product home says so.
-
-Set it up once. It needs [uv](https://docs.astral.sh/uv/) and about 700 MB.
-
-```sh
-mkdir -p ~/.cache/daymark-voice && cd ~/.cache/daymark-voice
-uv venv --python 3.12 venv
-uv pip install --python venv/bin/python kokoro-onnx soundfile
-curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
-curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
-```
-
-Without it, `npm run demo` still makes a silent film and leaves the one on the product home alone.
+`npm run demo` runs [the journey test](../../tests/journey.mjs) slowly and takes the pictures for [the walkthrough](../guide/README.md). It can also speak: the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model that runs on your computer. Its setup is at the top of [`voice.py`](../../scripts/voice.py). The narrated film was on the product home until 0.7; it showed too much at once.

@@ -21,7 +21,7 @@ const check = (name, path, run, options = {}) => { if (options.only && !options.
   const { only, ...settings } = options;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...settings });
   const page = await context.newPage();
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(4000 * (Number(process.env.PACE) || 1));
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   try { await page.goto(origin + path); await page.waitForTimeout(250); await run(page, context); assert.deepEqual(errors, []); results.push([true, name]); }
@@ -89,7 +89,7 @@ check('canvas: an arrow joins two boxes and follows them', '/canvas/', async pag
 check('canvas: ink is drawn, and the eraser takes it away', '/canvas/', async page => {
   await blank(page);
   await page.keyboard.press('p');
-  await drag(page, [500, 300], [800, 420], 20);
+  await drag(page, [580, 300], [800, 420], 20);
   assert.equal((await items(page))[0].kind, 'stroke');
   await page.keyboard.press('e');
   await drag(page, [640, 300], [660, 460], 10);

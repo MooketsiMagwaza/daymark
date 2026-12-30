@@ -426,14 +426,14 @@ mod tests {
         fs::write(at("other/plan.pdf"), "123").unwrap();
         let found = look(5, "");
         assert_eq!((found.exact.len(), found.close.len()), (1, 1), "the same size is certain, another size is a guess");
-        assert!(found.exact[0].path.ends_with("deep/er/plan.pdf"));
+        assert!(found.exact[0].path.replace('\\', "/").ends_with("deep/er/plan.pdf"));
         fs::rename(at("work/deep/er/plan.pdf"), at("work/deep/final.pdf")).unwrap();
         let time = describe(&at("work/deep/final.pdf")).unwrap().modified;
         assert!(look(5, &time).exact[0].path.ends_with("final.pdf"), "a renamed file is known by its size and time");
         assert!(look(5, "").exact.is_empty());
         fs::create_dir_all(at("aside")).unwrap();
         fs::write(at("aside/plan.pdf"), "1234567").unwrap();
-        assert!(look(7, "").exact[0].path.ends_with("aside/plan.pdf"), "a file moved up or sideways is found too");
+        assert!(look(7, "").exact[0].path.replace('\\', "/").ends_with("aside/plan.pdf"), "a file moved up or sideways is found too");
         let gone = at("lost/deep");
         assert_eq!(find_moved(&gone, true, None, "", std::iter::empty()).exact.len(), 1, "folders are known by name");
     }

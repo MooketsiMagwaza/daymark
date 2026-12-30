@@ -11,8 +11,11 @@ const drawings = {
   activity: '<path d="M3 17V7m0 14h18M8 16v-4m5 4V6m5 10V9"/>',
   settings: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><circle cx="15" cy="17" r="2.4" fill="currentColor"/>',
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/>',
   search: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4 4"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  filter: '<path d="M3 7h18M6 12h12M9 17h6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   right: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   upRight: '<path d="M6 18 18 6M7 6h11v11"/>',
@@ -114,11 +117,11 @@ const types = {
   review: { label: 'Review', tone: 'sky', icon: 'eye' },
 };
 const tones = [['yellow', 'Yellow'], ['peach', 'Pink'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
-const artworks = [['launch', 'Laptop'], ['design', 'Drawing tablet'], ['ops', 'Timer'], ['', 'None']];
+const artworks = [['launch', 'Browser window'], ['design', 'Sketchbook'], ['ops', 'Stopwatch'], ['', 'None']];
 
-const colorModes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
-const palettes = [['daymark', 'Lavender'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
-const defaults = { name: 'You', theme: 'light', palette: 'daymark', motion: true, artwork: true, compact: false, pinned: false, pointer: true, letters: true, guide: true };
+const colorModes = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
+const palettes = [['daymark', 'Blue'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
+const defaults = { name: 'You', theme: 'auto', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true, look: 2 };
 const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
 // Down the side: everything about projects.
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), projects: 'Projects', log: 'Log', project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };

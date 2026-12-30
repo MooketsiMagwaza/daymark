@@ -144,11 +144,11 @@ export function kbd(keys) {
 export function card({
   title, surface = 'panel', size = 'md', tone = '', glyph, tag, overline, note, facts, caption,
   percent, media = '', footer = '', controls = '', arrow = false, href, open = '', attrs = '', style = '', className = '', heading = 'strong', html = '',
-  inset, checks, tab, inline = false, lead = '', when = '', below = '', badge = '', lean = false,
+  inset, checks, tab, inline = false, lead = '', when = '', below = '', badge = '',
 }) {
   const label = `<${heading} class="card-title">${title}</${heading}>`;
   const target = href ? `<a class="card-open" href="${href}" ${open}>${label}</a>` : open ? `<button type="button" class="card-open" ${open}>${label}</button>` : label;
-  return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${lean ? 'data-lean' : ''} ${style ? `style="${style}"` : ''} ${attrs}>
+  return `<article class="card ${tone} ${className}" data-surface="${surface}" data-size="${size}" ${open || href ? 'data-interactive' : ''} ${style ? `style="${style}"` : ''} ${attrs}>
     ${lead}
     ${inline ? `<div class="card-head">${icon(glyph, 20)}${target}<span class="card-tags">${tag}</span></div>` : ''}
     ${!inline && (glyph || tag || overline) ? `<div class="card-top">${glyph ? (size === 'xs' || (size === 'sm' && overline) ? icon(glyph, 14) : emblem(glyph, { size: size === 'lg' ? 'md' : 'sm' })) : ''}${overline ? `<span class="card-overline">${overline}</span>` : ''}${tag || ''}</div>` : ''}
@@ -254,3 +254,6 @@ export function skeleton(shape = 'text', count = 1) {
 export function skeletonList(count = 5) {
   return `<div class="list" role="status" aria-label="Loading">${`<div class="row"><div class="row-main"><span class="row-lead">${skeleton('avatar')}</span><span class="row-text">${skeleton('text')}${skeleton('caption')}</span></div></div>`.repeat(count)}</div>`;
 }
+
+/* A day and what is on it. The number is as large as in the calendar, so a list can be read by its dates. `body` is rows or entries. */
+export const dayGroup = ({ figure, label, name, body, now = false, attrs = '' }) => `<section class="day-group ${now ? 'is-today' : ''}" ${attrs}><h2><span class="sr-only">${name}</span><strong aria-hidden="true">${figure}</strong><span aria-hidden="true">${label}</span></h2><div class="day-group-body list list-plain">${body}</div></section>`;

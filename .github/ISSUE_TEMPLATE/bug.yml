@@ -1,0 +1,12 @@
+name: Something is wrong
+description: Daymark did something you did not expect
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: What you did, what you saw, and what you expected }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Which Daymark, options: [Demo in the browser, Team server, Desktop app] }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Browser or system, placeholder: Firefox 150 on Windows 11 }

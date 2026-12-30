@@ -7,7 +7,7 @@ import { createSample } from '../scripts/data/seed.js';
 import { createState } from '../scripts/frame.js';
 import { renderBoard } from '../scripts/board.js';
 import { drawMap } from '../scripts/mindmap.js';
-import { planCard, projectCard, taskCard, taskRow } from '../scripts/records.js';
+import { projectCard, taskCard, taskRow } from '../scripts/records.js';
 import { formatted } from '../scripts/markdown.js';
 import { templates } from '../scripts/templates.js';
 import * as ui from '../scripts/ui.js';
@@ -94,8 +94,7 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
 
       <section id="cards"><h2>Cards</h2><p class="lead">One card. Its surface sets the material, its size sets the scale, and its tone sets the meaning. The order inside never changes: overline, title, note, facts, caption, progress, footer.</p>
         <table class="table"><thead><tr><th>Surface</th><th>Use</th><th>Size</th><th>Radius and padding</th></tr></thead><tbody><tr><td><code>panel</code></td><td>Default, on ink or light</td><td><code>xs</code></td><td>12 px, 8 px. Calendar.</td></tr><tr><td><code>paper</code></td><td>On daylight</td><td><code>sm</code></td><td>16 px, 12 px. Board, statistics. Task cards use 24 px, 16 px.</td></tr><tr><td><code>tone</code></td><td>When type or project is the first thing to see</td><td><code>md</code></td><td>24 px, 20 px. Agenda, features.</td></tr><tr><td><code>glass</code></td><td>Secondary, on daylight</td><td><code>lg</code></td><td>24 px, 20 px. Projects, with artwork.</td></tr></tbody></table>
-        <h3>Cards that lean</h3><p class="lead">Point at one. For a few large objects on a screen, never for lists.</p><div class="card-grid" set:html={db.projects.slice(0, 3).map(item => ui.card({ title: item.name, surface: 'tone', tone: item.tone, size: 'md', note: item.summary, lean: true })).join('')} />
-        <h3>The same task at four densities</h3><div class="card-grid"><Fragment set:html={planCard(db, review) + taskCard(db, review, 'queue') + taskCard(db, review, 'board')} /><div class="card tone peach" data-surface="tone" data-size="xs" set:html={`<div class="card-top">${ui.icon('design', 14)}<span class="card-overline">9:30 AM</span></div><strong class="card-title">Settle the homepage layout</strong>`} /></div>
+        <h3>The same task at three densities</h3><div class="card-grid"><Fragment set:html={taskCard(db, review, 'queue') + taskCard(db, review, 'board')} /><div class="card tone peach" data-surface="tone" data-size="xs" set:html={`<div class="card-top">${ui.icon('design', 14)}<span class="card-overline">9:30 AM</span></div><strong class="card-title">Settle the homepage layout</strong>`} /></div>
         <h3>Projects and statistics</h3><div class="card-grid"><Fragment set:html={projectCard(db, db.projects[1], { base, href }) + ui.card({ title: '<span class="stat-value">20h</span><span class="stat-label">Focus time</span>', size: 'sm', glyph: 'focus', open: 'data-demo' })} /></div></section>
 
       <section id="rows"><h2>Rows</h2><p class="lead">One row for tasks, notes, files, and search results. Lead, title, and caption on the left; facts and actions on the right.</p><div class="list" set:html={taskRow(db, sync, { check: true, scope: 'ds' }) + taskRow(db, roadmap, { scope: 'ds' }) + taskRow(db, brief, { check: true, scope: 'ds' }) + ui.row({ title: 'Selected record', caption: 'Uses the current role', lead: ui.icon('doc', 16), attrs: 'data-demo', current: true })} /></section>
@@ -117,8 +116,6 @@ const box = (html: string, stack = false) => `<div class="specimen" ${stack ? 'd
   </div>
   <script>
     import { setupLab } from '../scripts/lab.js';
-    import { setupFeel } from '../scripts/feel.js';
-    setupFeel();
     setupLab(import.meta.env.BASE_URL.replace(/\/?$/, '/'));
     const root = document.documentElement;
     const show = () => {

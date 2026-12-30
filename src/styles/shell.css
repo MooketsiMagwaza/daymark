@@ -1,145 +1,123 @@
 /* The frame of the app. */
-/* One soft slab. The dock stands on it, and the screen is sunk into it. */
-.shell { --dock-room: var(--dock-width); position: relative; isolation: isolate; display: grid; grid-template: minmax(0, 1fr) / var(--dock-room) minmax(0, 1fr); gap: var(--slab-gap); min-height: 100dvh; padding: var(--slab-gap); background: var(--slab); transition: grid-template-columns var(--dur-drawer) var(--drawer); }
-.workspace { grid-column: 2; position: relative; min-width: 0; display: flex; flex-direction: column; overflow: clip; border: var(--bezel-width) solid var(--bezel); border-radius: var(--radius-bezel); background: var(--bg); color: var(--text); box-shadow: var(--shadow-rim); container: workspace / inline-size; }
-/* The edge of the bezel throws its shadow on the screen. */
-.workspace::after { content: ""; position: absolute; inset: 0; z-index: var(--z-frame); border-radius: var(--radius-screen); box-shadow: var(--shadow-sunk); pointer-events: none; }
+/* Nothing beside the window, so no room is kept for a scrollbar. */
+:root:has(.shell) { scrollbar-gutter: auto; }
+/* One dark window on a quiet ground: a column on the left, and the screen beside it. */
+.shell { position: relative; isolation: isolate; display: grid; grid-template: minmax(0, 1fr) / var(--rail-width) minmax(0, 1fr); min-height: 100dvh; padding: var(--window-gap); background: var(--ground); }
+.workspace { position: relative; min-width: 0; display: flex; flex-direction: column; overflow: clip; border-radius: 0 var(--radius-window) var(--radius-window) 0; background: var(--bg); color: var(--text); container: workspace / inline-size; }
 .content { flex: 1; display: flex; flex-direction: column; min-width: 0; width: 100%; padding: var(--gutter); }
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); min-height: 52px; margin-bottom: var(--space-5); }
-.page-header h1 { line-height: var(--control-md); }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); min-height: 48px; margin-bottom: var(--space-4); }
+.page-header h1 { font-weight: var(--weight-medium); line-height: var(--control-md); }
 .page-header p { color: var(--muted); }
 .page-actions { display: flex; align-items: center; gap: var(--space-2); }
 
-/* The dock: make and find, places, projects, and you. At rest it shows symbols. Reaching for it opens it over the screen. */
-.sidebar { position: absolute; inset: var(--slab-gap) auto var(--slab-gap) var(--slab-gap); z-index: var(--z-drawer); isolation: isolate; display: flex; flex-direction: column; gap: var(--space-3); width: var(--dock-width); padding: var(--space-3) var(--space-2) var(--space-2); overflow: clip; border-radius: var(--radius-dock); background: var(--sidebar); color: var(--text); box-shadow: var(--shadow-dock); transition: width var(--dur-drawer) var(--drawer) var(--dur-rest); }
+/* The column: you, search, the places with every project as a tree, and the look. */
+.sidebar { z-index: var(--z-drawer); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; min-height: 0; padding: var(--space-5) var(--space-4) var(--space-4); border-radius: var(--radius-window) 0 0 var(--radius-window); background: var(--sidebar); color: var(--text); }
 .sidebar > :not(.sidebar-scroll) { flex: none; }
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: inherit; }
 .brand img { display: block; width: 28px; height: 28px; }
 .brand span { font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: 1; letter-spacing: var(--track-display); }
 .sidebar-brand { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
-.sidebar .brand { flex: none; gap: var(--space-3); padding-left: var(--space-2); }
-.sidebar .brand img { width: 36px; height: 36px; }
-.sidebar-toggle { color: var(--muted); }
-.sidebar-toggle[aria-pressed="true"] { background: var(--current); color: var(--current-text); }
-.sidebar-actions { display: grid; gap: var(--space-2); }
-.sidebar-actions .button { justify-content: flex-start; width: 100%; height: var(--control-lg); gap: var(--space-4); padding-inline: var(--dock-inset); overflow: hidden; border-radius: var(--radius-full); }
-.sidebar-actions .button > .icon { flex: none; }
-.sidebar-actions .button > span:not(.keys) { flex: 1 0 auto; text-align: left; }
-.sidebar-actions .workspace-search { border-color: transparent; background: var(--well); color: var(--muted); }
-.sidebar-scroll { flex: 1; min-height: 0; margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); overflow: hidden auto; scrollbar-width: none; }
-.places, .sidebar-projects, .sidebar-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
-.sidebar-projects { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
-.sidebar-projects header { display: flex; align-items: center; justify-content: space-between; height: var(--control-sm); padding-left: var(--dock-inset); }
-.sidebar-projects h2 { font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
-.sidebar-projects h2 a { color: var(--muted); }
-.sidebar-projects h2 a:is(:hover, [aria-current="page"]) { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.nav-link { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; height: var(--control-md); padding: 0 var(--space-2); border-radius: var(--radius-control); color: var(--muted); font-size: var(--text-md); font-weight: var(--weight-medium); white-space: nowrap; transition: background var(--dur-feedback), color var(--dur-feedback); }
-.nav-link > .icon { flex: none; }
-.nav-link:hover { background: var(--hover); color: var(--text); }
-.nav-link[aria-current="page"] { background: var(--current); color: var(--current-text); }
-.nav-link > span:not(.avatar, .sr-only) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.sidebar .nav-link { height: var(--control-nav); gap: var(--space-4); padding: 0 var(--dock-inset); overflow: hidden; border-radius: var(--radius-full); }
-.sidebar .nav-link > .icon { transition: transform var(--dur-drop) var(--ease); }
-.sidebar .nav-link:hover > .icon, .sidebar .nav-link:hover > .nav-face { transform: scale(1.18); }
-/* A fixed width, so words do not move while the dock opens. */
-.sidebar .nav-link > span:not(.avatar, .sr-only) { flex: 0 0 132px; }
-/* The mark of where you are is the drop behind the link. */
-.sidebar .nav-link:hover { background: var(--well); }
-.sidebar .nav-link[aria-current="page"] { background: none; }
-.nav-face { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-inline: calc(-1 * var(--space-2) + var(--space-0)); overflow: hidden; border-radius: var(--radius-full); background: var(--tone); color: var(--tone-ink); font-size: var(--text-2xs); font-style: normal; font-weight: var(--weight-heavy); transition: transform var(--dur-drop) var(--ease); }
-.nav-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.count { margin-left: auto; color: var(--quiet); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
-.nav-link[aria-current="page"] .count { color: inherit; }
-.sidebar .profile { height: 52px; margin-top: var(--space-1); padding-inline: var(--space-2); }
+.sidebar-top { display: flex; align-items: center; gap: var(--space-2); }
+.profile { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; border-radius: var(--radius-nav); }
+.profile > span:last-child { min-width: 0; }
 .profile .avatar { flex: none; }
-.profile :is(strong, small) { display: block; overflow: hidden; line-height: var(--leading-snug); text-overflow: ellipsis; }
-.profile strong { color: var(--text); font-weight: var(--weight-strong); }
-.profile[aria-current="page"] strong { color: inherit; }
-.profile small { color: var(--muted); font-size: var(--text-2xs); font-weight: var(--weight-body); }
-.mobile-bar, .nav-scrim { display: none; }
-
-/* The drop: a hollow pressed into the dock, and a dent in the dock's edge beside it with a bead in it. feel.js says where. */
-.nav-drop, .nav-dent { position: absolute; z-index: -1; top: var(--drop-top); bottom: var(--drop-end); pointer-events: none; }
-.nav-drop { left: var(--space-2); right: var(--space-2); border-radius: var(--radius-full); background: var(--current); box-shadow: var(--shadow-well); }
-.nav-dent { right: 0; display: grid; place-items: center end; width: var(--space-3); }
-.nav-dent::before { content: ""; position: absolute; right: -1px; top: 50%; width: 14px; height: 64px; translate: 0 -50%; background: var(--slab); clip-path: path("M14 0C14 17 3 18 3 32S14 47 14 64Z"); }
-.nav-dent i { position: relative; width: 7px; height: 7px; margin-right: 1px; border-radius: var(--radius-full); background: var(--focus); }
-:root[data-drop-hidden] :is(.nav-drop, .nav-dent) { visibility: hidden; }
-:root[data-drop="down"] :is(.nav-drop, .nav-dent) { transition: bottom var(--dur-drop) var(--ease), top var(--dur-drop-tail) var(--ease); }
-:root[data-drop="up"] :is(.nav-drop, .nav-dent) { transition: top var(--dur-drop) var(--ease), bottom var(--dur-drop-tail) var(--ease); }
-
-@media not (max-width: 860px) {
-  /* Words wait behind the edge and come in with it. */
-  .sidebar :is(.brand span, .sidebar-toggle, .keys, .sidebar-projects header, .count, .profile > .icon, .sidebar-actions .button > span, .nav-link > span:not(.avatar, .sr-only)) { opacity: 0; transition: opacity var(--dur-sheet) var(--ease); }
-  .sidebar:is(:hover, :has(:focus-visible)), :root[data-sidebar="full"] .sidebar { width: var(--dock-open); }
-  .sidebar:is(:hover, :has(:focus-visible)) :is(.brand span, .sidebar-toggle, .keys, .sidebar-projects header, .count, .profile > .icon, .sidebar-actions .button > span, .nav-link > span:not(.avatar, .sr-only)),
-  :root[data-sidebar="full"] .sidebar :is(.brand span, .sidebar-toggle, .keys, .sidebar-projects header, .count, .profile > .icon, .sidebar-actions .button > span, .nav-link > span:not(.avatar, .sr-only)) { opacity: 1; transition-delay: calc(2 * var(--dur-rest)); }
-  /* Kept open, it takes its own room. */
-  :root[data-sidebar="full"] .shell { --dock-room: var(--dock-open); }
-}
-
-/* The lower dock lives in the bezel, where a phone has its bar. */
-.deck { position: absolute; z-index: var(--z-drawer); left: calc(50% + var(--dock-room) / 2); bottom: var(--slab-gap); display: grid; justify-items: center; align-items: end; translate: -50% 0; pointer-events: none; }
-/* Closed, only the handle can be touched. A canvas, a board, and a mind map have their own tools down here. */
-.deck-handle, .deck:is(:hover, :has(:focus-visible)) .deck-bar { pointer-events: auto; }
-.shell:has(.tool-dock, .mind-frame) .deck { display: none; }
-.deck > * { grid-area: 1 / 1; }
-.deck-handle { display: grid; place-items: center; width: 280px; height: var(--bezel-width); }
-.deck-handle i { width: 120px; height: 5px; border-radius: var(--radius-full); background: var(--muted); opacity: .55; transition: opacity var(--dur-enter), width var(--dur-drawer) var(--drawer); }
-.deck-bar { display: flex; gap: var(--space-1); padding: var(--space-2) var(--space-3); border-radius: var(--radius-dock); background: var(--sidebar); box-shadow: var(--shadow-dock); visibility: hidden; opacity: 0; transform: translateY(60%) scale(.86); transform-origin: 50% 100%; transition: transform var(--dur-drawer) var(--drawer), opacity var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
-.deck:is(:hover, :has(:focus-visible)) .deck-bar { visibility: visible; opacity: 1; transform: none; transition-delay: var(--dur-rest); }
-.deck:is(:hover, :has(:focus-visible)) .deck-handle i { width: 60px; opacity: 0; }
-.deck-item { display: grid; justify-items: center; gap: var(--space-1); width: 60px; padding: var(--space-1) 0; border-radius: var(--radius-lg); color: var(--muted); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
-.deck-item:hover { color: var(--text); }
-.deck-item i { display: grid; place-items: center; width: var(--control-lg); height: var(--control-lg); border-radius: var(--radius-event); background: var(--tone); color: var(--tone-ink); box-shadow: var(--shadow-clay); transform-origin: 50% 100%; transition: transform var(--dur-sheet) var(--ease); }
-.deck-item:hover i { transform: translateY(calc(-1 * var(--space-2))) scale(1.24); }
-.deck-item:hover + .deck-item i, .deck-item:has(+ .deck-item:hover) i { transform: translateY(calc(-1 * var(--space-1))) scale(1.08); }
+.profile :is(strong, small) { display: block; overflow: hidden; line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+.profile strong { font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.profile small { color: var(--muted); font-size: var(--text-xs); }
+.profile:is(:hover, [aria-current="page"]) strong { text-decoration: underline; text-underline-offset: 3px; }
+.sidebar-actions { display: flex; gap: var(--space-1); }
+.sidebar-actions .icon-button { border-radius: var(--radius-full); background: var(--well); color: var(--muted); }
+.sidebar-actions .icon-button:hover { background: var(--hover); color: var(--text); }
+.workspace-search.button { justify-content: flex-start; gap: var(--space-3); height: var(--control-lg); border-color: transparent; border-radius: var(--radius-nav); background: var(--well); color: var(--muted); font-weight: var(--weight-body); }
+.workspace-search > span:not(.keys) { flex: 1; text-align: left; }
+.sidebar-scroll { flex: 1; min-height: 0; margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); overflow: hidden auto; scrollbar-width: none; }
+.places { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-0); }
+.places > h2 { margin-bottom: var(--space-1); color: var(--quiet); font-size: var(--text-2xs); font-weight: var(--weight-body); letter-spacing: var(--track-caps); text-transform: uppercase; }
+.nav-link { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; width: 100%; height: var(--control-nav); padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-nav); color: var(--text); font-size: var(--text-md); font-weight: var(--weight-medium); white-space: nowrap; transition: background var(--dur-feedback), color var(--dur-feedback); }
+.nav-link > .icon { flex: none; }
+.nav-link > span:not(.people, .here, .sr-only) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav-link > small { color: var(--quiet); font-size: var(--text-xs); font-weight: var(--weight-body); }
+.nav-link > :is(.people, .here, .nav-mark, .count) { margin-left: auto; }
+.nav-link { --tone-face: var(--sidebar); }
+.nav-link:hover { background: var(--hover); }
+.nav-link[aria-current="page"] { background: var(--current); color: var(--current-text); }
+.nav-link[aria-current="page"] > :is(small, .count) { color: inherit; background: none; }
+.nav-mark { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--state-late); }
+.count { color: var(--quiet); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+/* The tree: a small shape in the project's colour, and under the open one its own places on a line. */
+.sidebar-projects { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--space-1) 0 var(--space-2) var(--space-5); }
+.sidebar-projects .nav-link { height: 30px; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-body); color: var(--muted); }
+.sidebar-projects .nav-link:is(:hover, [aria-current="page"], [data-on]) { background: none; color: var(--text); }
+.sidebar-projects .nav-link:is([aria-current="page"], [data-on]) { font-weight: var(--weight-medium); }
+.nav-shape { flex: none; width: 12px; height: 12px; border: 2px solid var(--tone-line, currentColor); border-radius: var(--radius-xs); }
+.nav-shape[data-shape="round"] { border-radius: var(--radius-full); }
+.nav-shape[data-shape="triangle"] { border: 0; background: var(--tone-line, currentColor); clip-path: polygon(50% 4%, 100% 92%, 0 92%, 50% 4%, 50% 34%, 23% 78%, 77% 78%, 50% 34%); }
+.count[data-tone] { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--tone-line) 24%, transparent); color: var(--text); font-size: var(--text-2xs); }
+.sidebar-projects .nav-link > .count { margin-right: calc(-1 * var(--space-1)); }
+.nav-branch { display: grid; margin-left: calc(var(--space-3) + 1px); border-left: 1px solid var(--control-line); }
+.nav-branch .nav-link { height: 26px; padding-left: var(--space-5); }
+.nav-branch .nav-link::before { content: ""; position: absolute; left: -1px; top: 0; width: 12px; height: 13px; border: solid var(--control-line); border-width: 0 0 1px 1px; border-bottom-left-radius: var(--radius-control); }
+.nav-branch:has(.nav-link:last-child) { border-left-color: transparent; }
+.nav-branch .nav-link:not(:last-child)::after { content: ""; position: absolute; left: -1px; top: 0; height: 100%; border-left: 1px solid var(--control-line); }
+.sidebar-projects .nav-make { color: var(--link); }
+.sidebar-end { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1); border-radius: var(--radius-nav); background: var(--well); }
+.asides { display: flex; }
+.asides .icon-button { color: var(--muted); }
+.asides .icon-button:is(:hover, [aria-current="page"]) { background: var(--raised); color: var(--text); }
+.look { display: flex; gap: var(--space-0); padding: var(--space-0); border-radius: var(--radius-full); background: var(--sidebar); }
+.look button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--muted); transition: background var(--dur-enter), color var(--dur-enter); }
+.look button[aria-pressed="true"] { background: var(--current); color: var(--current-text); }
+#save-state[data-status="offline"] { color: var(--danger); }
+.profile:has([data-status="offline"]) .avatar { outline: 3px dashed var(--danger); outline-offset: 2px; }
+.profile:has([data-status="saving"]) .avatar { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mobile-bar { display: none; }
 
 /* The page list beside the docs and the design sheet. */
 .side { position: sticky; top: 0; z-index: var(--z-drawer); height: 100dvh; padding: var(--space-4) var(--space-3) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); background: var(--sidebar); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
 .side .sidebar-brand { padding-left: var(--space-1); }
 .side .sidebar-actions { display: grid; }
-.side .sidebar-actions .button { justify-content: flex-start; width: 100%; height: var(--control-md); border-radius: var(--radius-sm); }
-.side .sidebar-actions .button > span:not(.keys) { display: inline; flex: 1; }
+.side .sidebar-actions .button { justify-content: flex-start; width: 100%; }
+.side .sidebar-actions .button > span:not(.keys) { flex: 1; text-align: left; }
 .side nav h2 { margin-top: var(--space-3); padding-left: var(--space-2); color: var(--quiet); font-size: var(--text-2xs); letter-spacing: 0; }
 .side .nav-link { height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); }
-.side .nav-link[aria-current="page"] { background: var(--current); color: var(--current-text); }
-.side .sidebar-end { justify-items: stretch; }
+.side .sidebar-end { display: grid; padding: 0; background: none; }
 
-/* Too narrow to keep it open. */
-@media (max-width: 1140px) { .sidebar-toggle { display: none; } }
+/* The bar at the bottom of a phone: black, with home standing in a notch of it. */
+.pocket-nav { position: fixed; z-index: var(--z-frame); inset: auto 0 0; display: grid; grid-template-columns: 1fr var(--pocket-home) 1fr; align-items: center; justify-items: center; height: calc(var(--pocket-nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--frame); color: var(--inset-text); }
+.pocket-nav::before, .pocket-nav::after { content: ""; position: absolute; bottom: 100%; width: var(--radius-window); height: var(--radius-window); pointer-events: none; }
+.pocket-nav::before { left: 0; background: radial-gradient(circle at 100% 0, transparent calc(var(--radius-window) - .5px), var(--frame) var(--radius-window)); }
+.pocket-nav::after { right: 0; background: radial-gradient(circle at 0 0, transparent calc(var(--radius-window) - .5px), var(--frame) var(--radius-window)); }
+.pocket-nav > :is(a, button) { display: grid; place-items: center; width: var(--row); height: var(--row); border-radius: var(--radius-full); color: var(--inset-muted); }
+.pocket-nav > [aria-current="page"] { background: var(--inset-hover); color: var(--inset-text); }
+.pocket-home { position: relative; align-self: start; display: grid; place-items: center; width: var(--pocket-home); height: var(--pocket-home); margin-top: calc(-1 * var(--space-6)); border-radius: var(--radius-full); background: var(--frame); outline: var(--space-2) solid var(--frame); }
+.pocket-home a { display: grid; place-items: center; width: 100%; height: 100%; border-radius: var(--radius-full); background: var(--card-paper); color: var(--inset); }
+
 @media (max-width: 860px) {
   .shell { display: block; padding: 0; background: var(--bg); }
-  .deck, .nav-drop, .nav-dent { display: none; }
-  .workspace { min-height: 100dvh; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
-  .workspace::after { display: none; }
-  .sidebar { padding: var(--space-4) var(--space-3) var(--space-3); border-radius: 0 var(--radius-dock) var(--radius-dock) 0; }
-  .sidebar .nav-link[aria-current="page"] { background: var(--current); }
-  .sidebar, .side { position: fixed; inset: 0 auto 0 0; width: min(300px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
-  :is(.sidebar, .side)[data-open] { visibility: visible; transform: none; }
-  :is(.sidebar, .side) .nav-link:not(.profile), .sidebar-actions .button { height: var(--control-lg); }
-  .nav-scrim { display: block; position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }
+  .workspace { min-height: 100dvh; padding-bottom: calc(var(--pocket-nav) + var(--space-8) + env(safe-area-inset-bottom)); overflow: visible; border-radius: 0; }
+  .shell[data-page="canvas"][data-open] .workspace { padding-bottom: 0; }
+  .shell[data-page="canvas"][data-open] .pocket-nav { display: none; }
+  .side { position: fixed; inset: 0 auto 0 0; width: min(300px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
+  .side[data-open] { visibility: visible; transform: none; }
+  .sidebar { position: fixed; inset: var(--space-2) 0 0; z-index: var(--z-drawer); visibility: hidden; transform: translateY(100%); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); border-radius: var(--radius-window) var(--radius-window) 0 0; box-shadow: var(--shadow-3); transition: transform var(--dur-sheet) var(--ease), visibility var(--dur-sheet); }
+  .sidebar[data-open] { visibility: visible; transform: none; }
+  .side .nav-link, .sidebar-projects .nav-link { height: var(--control-nav); }
+  .sidebar .places > .nav-link { height: var(--row); }
   .mobile-bar { position: sticky; top: 0; z-index: var(--z-sticky); display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--space-1); min-height: var(--mobilebar-height); padding: 0 var(--space-2); background: var(--bg); }
-  .content { padding-top: var(--space-4); }
+  .content { padding-top: var(--space-5); }
 }
 @media (max-width: 560px) {
   /* The main action stays at the top right, as on a wide screen. */
-  .page-header:not(.project-header, .overview-header) > div:first-child { flex: 1; min-width: 0; }
-  .project-header, .overview-header, .timeline .page-header { flex-wrap: wrap; }
+  .page-header:not(.project-header) > div:first-child { flex: 1; min-width: 0; }
+  .project-header { flex-wrap: wrap; }
 }
 /* On a desktop nothing is taller than the window. A very low window scrolls as a whole. */
 @media not (max-width: 860px) {
   .shell { height: 100dvh; min-height: 560px; overflow: clip; }
-  :root:has(.shell) { scrollbar-gutter: auto; }
   .workspace, .content { min-height: 0; }
   .content { overflow: hidden; }
   .page-header, .project-bar, .content > :is(.banner, .toolbar) { flex: none; }
-  .screen-scroll { margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--gutter)); padding: 0 var(--gutter) var(--gutter); overflow: hidden auto; scrollbar-width: thin; scrollbar-gutter: stable; }
+  .screen-scroll { margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--gutter)); padding: 0 var(--gutter) var(--gutter); overflow: hidden auto; scrollbar-width: thin; scrollbar-gutter: stable; mask-image: linear-gradient(to top, transparent, var(--text) var(--space-8)); }
   .shell:is([data-view="board"], [data-view="mindmap"]) :is(.board-layout, .mind-frame) { min-height: 0; }
 }
-/* Teammates who have it open now. */
-.here { position: relative; display: inline-flex; align-items: center; --tone-face: var(--sidebar); padding: var(--space-1) var(--space-2); }
-.here-mark { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border: 2px solid var(--sidebar); border-radius: var(--radius-full); background: var(--success); }
-#save-state[data-status="offline"] { color: var(--danger); }
-.profile:has([data-status="offline"]) .avatar { outline: 3px dashed var(--danger); outline-offset: 2px; }
-.profile:has([data-status="saving"]) .avatar { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 1140px) and (min-width: 860px) { .shell { --rail-width: 212px; } }

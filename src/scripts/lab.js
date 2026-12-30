@@ -1,7 +1,7 @@
 // The component lab on /design/. It draws real components from settings, and shows the call that made them.
 import { safe, today, tones, types } from './core.js';
 import { createSample } from './data/seed.js';
-import { eventCard, face, nextUp, planCard, projectCard, slip, taskCard, taskRow } from './records.js';
+import { eventCard, face, projectCard, taskCard, taskRow } from './records.js';
 import { bubbles, button, card, empty, faces, field, figure, gauge, input, panel, progress, ring, select, toggle, track } from './ui.js';
 
 const fit = height => ({ height, style: `--height:${height}px;--offset:0px;--layer:1` });
@@ -12,8 +12,6 @@ const longTitle = 'Settle the homepage layout, the navigation, and everything th
 // Each entry: what it is called, how wide it starts, which settings apply, how to draw it, and the code to copy.
 const parts = {
   queue: ['Task card, in a queue', 320, ['type', 'state', 'steps', 'link', 'high'], s => taskCard(s.db, s.task, 'queue'), () => "taskCard(db, task, 'queue')"],
-  plan: ['Task card, on Today', 460, ['type', 'state', 'steps'], s => planCard(s.db, s.task), () => 'planCard(db, task)'],
-  slip: ['Coming up', 292, ['type'], s => slip(s.db, { task: s.task }, { first: true }), () => 'slip(db, { task }, { first: true })'],
   figure: ['Figure', 110, ['percent', 'tone'], s => figure(s.percent, 'Planned', { tone: s.tone }), s => `figure(${s.percent}, 'Planned', { tone: '${s.tone}' })`],
   board: ['Task card, on a board', 300, ['type', 'state', 'steps'], s => taskCard(s.db, s.task, 'board'), () => "taskCard(db, task, 'board')"],
   event: ['Task card, on the calendar', 168, ['type', 'state', 'steps', 'height'], s => taskCard(s.db, s.task, 'event', fit(s.height)), s => `taskCard(db, task, 'event', { height: ${s.height}, style })`],
@@ -23,7 +21,6 @@ const parts = {
   charts: ['Charts', 460, ['percent'], s => panel('Progress', `<div class="card-grid">${gauge(s.percent)}${bubbles(tones.slice(0, 4).map(([tone], index) => ({ tone, count: [s.percent, 40, 24, 12][index] })))}</div>${progress(s.percent)}`), s => `gauge(${s.percent})\nbubbles([{ tone, count }, …])\nprogress(${s.percent})`],
   button: ['Button', 220, ['variant'], s => button(s.title, { variant: s.variant, trailing: 'right' }), s => `button('${s.title}', { variant: '${s.variant}', trailing: 'right' })`],
   ring: ['Ring, track, faces', 320, ['percent', 'tone'], s => panel('How far, and who', `<div class="card-steps">${ring(s.percent, `${s.percent}%`, { size: 'lg', tone: '' })}${ring(s.percent, 'DM', { tone: s.tone })}${faces(s.db.people.map(face))}</div>${track(Math.round(s.percent / 10), 10)}`), s => `ring(${s.percent}, '${s.percent}%', { size: 'lg' })\nfaces(people)\ntrack(${Math.round(s.percent / 10)}, 10)`],
-  next: ['The next thing', 460, ['type', 'state', 'steps', 'high'], s => nextUp(s.db, s.task, { note: 'Starts in 20 minutes' }), () => "nextUp(db, task, { note })"],
   empty: ['Empty state', 460, [], s => empty(s.title, 'Say what belongs here, and offer the first step.', button('New task', { variant: 'primary', glyph: 'plus' }), 'task', { steps: ['Begin with this.', 'Then do this.'], topic: 'tasks' }), s => `empty('${s.title}', copy, action, 'task', { steps, topic })`],
 };
 const titles = { project: 'Portfolio site', outside: 'Dentist', button: 'New task', empty: 'Nothing here yet' };
@@ -73,7 +70,7 @@ export function labWall(db, base) {
   const event = (id, height) => taskCard(db, task(id), 'event', fit(height));
   return [
     [projectCard(db, db.projects[0], { base, href: () => '#lab' }), taskCard(db, task('case'), 'queue'), event('proof', 160)],
-    [planCard(db, task('wire')), taskCard(db, task('feedback'), 'queue'), taskCard(db, task('solder'), 'board')],
+    [taskCard(db, task('feedback'), 'queue'), taskCard(db, task('solder'), 'board')],
     [projectCard(db, db.projects[2], { base, href: () => '#lab' }), taskCard(db, task('contrast'), 'queue'), event('second', 120), card({ title: 'Focus time', surface: 'panel', size: 'sm', glyph: 'focus', caption: 'A plain panel card' })],
   ].map(column => `<div>${column.join('')}</div>`).join('');
 }

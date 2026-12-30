@@ -64,10 +64,8 @@
   --radius-xl: 24px;
   --radius-band: clamp(28px, 5vw, 72px); /* product home only */
   --radius-full: 999px;
-  --radius-screen: 32px; /* the screen; the bezel around it is this plus its width */
-  --radius-bezel: 48px;
-  --radius-dock: 34px;
-  --radius-blob: 46% 54% 52% 48% / 52% 46% 54% 48%; /* round, but by hand */
+  --radius-window: 28px; /* the app in its window */
+  --radius-nav: 12px;
   --radius-event: 16px; /* cards on the calendar */
 
   /* Hatching marks what is finished, in bars, gauges, and charts. */
@@ -76,14 +74,12 @@
   --state-late: #ffc84a; /* wants a person now */
   --state-review: #8fdcff; /* waits for a person's eyes */
   /* The dark tab and pill set into a coloured card. The same in both modes. */
-  --inset: #17161b;
+  --inset: #1e1e1e;
   --inset-text: #ffffff;
-  --inset-muted: #b4afc1;
-  --inset-hover: #34323d;
-  --inset-line: #4b4855;
+  --inset-muted: #b3b3b3;
+  --inset-hover: #383838;
+  --inset-line: #444444;
   --card-paper: #ffffff; /* white things lying on a coloured card */
-  --today: #f6f2ff; /* today on the calendar */
-  --faint: #878291; /* days that are not today; the date is also said in words */
   --card-arrow: 36px;
   --ring-sm: 40px;
   --ring-md: 48px;
@@ -103,11 +99,11 @@
   --icon-lg: 20px;
 
   /* Layout. */
-  --dock-width: 68px; /* the dock at rest */
-  --dock-open: 248px;
-  --dock-inset: 18px; /* puts a symbol in the middle of the dock at rest */
-  --slab-gap: 14px; /* between the dock, the screen, and the window */
-  --bezel-width: 16px;
+  --rail-width: 252px; /* the column on the left */
+  --window-gap: clamp(8px, 1.3vw, 20px); /* the ground around the app */
+  --pocket-nav: 76px; /* the bar at the bottom of a phone */
+  --pocket-home: 68px;
+  --board-foot: 176px; /* what is under the board on Today */
   --side-width: 224px; /* the page list in the docs and the design sheet */
   --topbar-height: 64px;
   --mobilebar-height: 56px;
@@ -173,27 +169,10 @@
   --dur-feedback: 100ms;
   --dur-enter: 160ms;
   --dur-sheet: 240ms;
-  --dur-drawer: 620ms; /* the docks: open softly, as a drawer does */
-  --dur-drop: 300ms;
-  --dur-drop-tail: 520ms;
-  --dur-rest: 90ms; /* a pointer passing by does not open a dock */
-  --drawer: cubic-bezier(.45, .05, .15, 1); /* starts gently, glides, and settles */
   --dur-scene: 700ms; /* product home only: a scene changes as it is scrolled to */
   --enter-distance: 8px;
   --lift: -2px;
   --press: .98;
-
-  /* Set by feel.js while the pointer moves. */
-  --drop-top: 0px;
-  --drop-end: 0px;
-  --lean-x: 0deg;
-  --lean-y: 0deg;
-  --shine-x: 50%;
-  --shine-y: 0%;
-
-  /* The pointer: a drop. Over something to press it turns violet. */
-  --pointer-rest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z' fill='%2317161b' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, default;
-  --pointer-press: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z' fill='%236a4fc4' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, pointer;
 
   /* Layers. */
   --z-raised: 1;
@@ -206,114 +185,127 @@
   --z-toast: 50;
 }
 
-/* Colour roles: light is the default mode. White paper, a pale sidebar, black for what you press. */
+/* Colour roles. Light is what a phone shows: pale grey, pastel blocks, black for what you press. */
 :root, .on-daylight {
   color-scheme: light;
-  --bg: #ffffff;
-  --sidebar: #f7f5fc;
-  --slab: #d8cff0; /* what the dock stands on and the screen is sunk into */
-  --bezel: #f1edfb;
-  --well: #ece8f6; /* a hollow in the dock */
+  --ground: #d5d7da; /* what the app stands on */
+  --bg: #f2f2f3;
+  --sidebar: #ffffff;
+  --well: #f2f2f3; /* a hollow for things to choose from */
   --panel: #ffffff;
-  --raised: #f5f5f7;
-  --hover: #ececef;
-  --line: #e4e4e9;
-  --control-line: #85838f;
-  --text: #17161b;
-  --muted: #5b5965;
-  --quiet: #62606c;
-  --focus: #6a4fc4;
-  --link: #5a41ae;
-  --current: #e2d8fb;
-  --current-text: #2a1c57;
-  --skeleton: #e6e6ea;
+  --raised: #e9e9ec;
+  --hover: #e3e3e7;
+  --line: #dedee2;
+  --control-line: #7f7f88;
+  --text: #121214;
+  --muted: #55555d;
+  --quiet: #5a5a62;
+  --faint: #6a6a72; /* days that are not today; the date is also said in words */
+  --today: #ffffff;
+  --focus: #0a6dc2;
+  --link: #0a5fa8;
+  --current: #121214;
+  --current-text: #ffffff;
+  --primary: #121214;
+  --primary-text: #ffffff;
+  --primary-hover: #33333a;
+  --pressed: #121214; /* the chosen one of a few */
+  --pressed-text: #ffffff;
+  --frame: #121214; /* a black block, such as a tool bar */
+  --skeleton: #e0e0e4;
   --sheen: #ffffffa0;
-  --scrim: #17161b7a;
+  --scrim: #1212147a;
   --danger: #a8322a;
-  --success: #1c6b43;
-  --chart-soft: #ece6fb;
+  --success: #17653d;
+  --chart-soft: #dcdce1;
   --chart-1: var(--chart-1-paper);
   --chart-2: var(--chart-2-paper);
-  --inverse: #17161b;
+  --inverse: #121214;
   --inverse-text: #ffffff;
-  --shadow-1: 0 1px 2px #17161b0a, 0 6px 20px #17161b0a;
-  --shadow-2: 0 10px 30px #17161b1f;
-  --shadow-3: 0 20px 60px #17161b33;
-  --shadow-dock: inset 0 1px 0 #ffffff, inset 0 -3px 8px #5a41ae14, 0 1px 2px #2a1c5714, 0 14px 32px #2a1c5729;
-  --shadow-rim: inset 0 0 0 1px #ffffffc0, 0 0 0 1px #2a1c570d, 0 18px 40px #2a1c5726;
-  --shadow-well: inset 0 2px 5px #2a1c5733, inset 0 0 0 1px #2a1c570f, inset 0 -1px 0 #ffffffb0;
-  --shadow-sunk: inset 0 5px 14px #2a1c5738, inset 0 0 0 1px #2a1c5724, inset 0 -2px 6px #2a1c5714; /* the screen, under its bezel */
-  --shadow-clay: inset 0 1px 0 #ffffffb0, inset 0 -4px 10px #2a1c570a, 0 1px 2px #2a1c5712, 0 8px 22px #2a1c5714;
-  --shadow-lifted: inset 0 1px 0 #ffffffb0, 0 24px 44px #2a1c5733;
+  --radius-button: 999px;
+  --shadow-1: 0 1px 2px #1212140a, 0 6px 20px #1212140a;
+  --shadow-2: 0 10px 30px #1212141f;
+  --shadow-3: 0 20px 60px #12121433;
+  --shadow-window: 0 30px 80px #12121426;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c5966' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); /* on a list to choose from */
+  --shadow-object: 0 18px 18px #12121426; /* a thing standing on a card */
 }
+/* Dark is what a computer shows: near-black, one violet, and cards in full colour. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1f1e25;
-  --sidebar: #26242f;
-  --slab: #100f15;
-  --bezel: #2c2a36;
-  --well: #1b1a22;
-  --panel: #2b2a33;
-  --raised: #34323e;
-  --hover: #3c3a47;
-  --line: #413f4c;
-  --control-line: #8a8796;
-  --text: #f6f5f9;
-  --muted: #bab7c6;
-  --quiet: #afacbb;
-  --focus: #d3c0ff;
-  --link: #cbb8fb;
-  --current: #453b66;
-  --current-text: #efe7ff;
-  --skeleton: #34323e;
-  --sheen: #a198bd22;
-  --scrim: #0b0a0fa3;
-  --danger: #ff9f8f;
-  --success: #8fdcae;
-  --inverse: #f6f5f9;
-  --inverse-text: #17161b;
-  --canvas-dot: #45434f;
-  --chart-soft: #46405c;
-  --today: #312d40;
-  --faint: #918e9e;
+  --ground: #111111;
+  --bg: #1e1e1e;
+  --sidebar: #2c2c2c;
+  --well: #1e1e1e;
+  --panel: #2c2c2c;
+  --raised: #383838;
+  --hover: #383838;
+  --line: #3a3a3a;
+  --control-line: #8c8c8c;
+  --text: #ffffff;
+  --muted: #b3b3b3;
+  --quiet: #b0b0b0;
+  --faint: #8f8f8f;
+  --today: #262626;
+  --focus: #7cc4f8;
+  --link: #7cc4f8;
+  --current: #0a6dc2;
+  --current-text: #ffffff;
+  --primary: var(--accent);
+  --primary-text: var(--accent-ink);
+  --primary-hover: var(--accent-hover);
+  --pressed: #444444;
+  --pressed-text: #ffffff;
+  --frame: #2c2c2c;
+  --skeleton: #383838;
+  --sheen: #b3b3b322;
+  --scrim: #08080ba3;
+  --danger: #fca397;
+  --success: #79d297;
+  --inverse: #ffffff;
+  --inverse-text: #1e1e1e;
+  --radius-button: 12px;
+  --canvas-dot: #444444;
+  --chart-soft: #444444;
   --shadow-1: 0 1px 2px #0003, 0 6px 20px #0002;
   --shadow-2: 0 10px 30px #0006;
   --shadow-3: 0 20px 60px #0008;
-  --shadow-dock: inset 0 1px 0 #ffffff14, 0 14px 32px #0007;
-  --shadow-rim: inset 0 0 0 1px #ffffff12, 0 18px 40px #0007;
-  --shadow-well: inset 0 2px 6px #0009, inset 0 -1px 0 #ffffff12;
-  --shadow-sunk: inset 0 5px 16px #000a, inset 0 0 0 1px #0006;
-  --shadow-clay: inset 0 1px 0 #ffffff12, 0 8px 22px #0004;
-  --shadow-lifted: inset 0 1px 0 #ffffff1a, 0 24px 44px #0008;
+  --shadow-window: 0 30px 80px #0006;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b3b3b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --shadow-object: 0 18px 18px #0008;
 }
 .shell { --canvas-edge: var(--bg); }
-/* A tool dock is black in every mode. */
-.on-frame {
-  color-scheme: dark; --panel: var(--inset); --sidebar: var(--inset); --raised: var(--inset-hover); --hover: var(--inset-hover); --line: var(--inset-line); --control-line: #8a8796;
-  --text: var(--inset-text); --muted: var(--inset-muted); --quiet: var(--inset-muted); --focus: var(--accent); --current: var(--accent); --current-text: var(--accent-ink); --inverse: #ffffff; --inverse-text: #17161b;
+/* A black block is black in every mode. */
+.on-frame, .pocket-list, .pocket-nav {
+  color-scheme: dark; --panel: var(--frame); --sidebar: var(--frame); --raised: var(--inset-hover); --hover: var(--inset-hover); --line: var(--inset-line); --control-line: #8a8993;
+  --text: var(--inset-text); --muted: var(--inset-muted); --quiet: var(--inset-muted); --focus: #7cc4f8; --inverse: #ffffff; --inverse-text: #1e1e1e; --pressed: var(--accent); --pressed-text: var(--accent-ink);
 }
 
-/* Accent palettes: where you are, and what is switched on. */
+/* Accent palettes: what is switched on, and the main action on a dark screen. */
 :root, [data-palette="daymark"] {
-  --accent: #dccffa; --accent-ink: #231942; --accent-hover: #e9e0fd; --accent-border: #9a83d6;
-  --chart-1: #c3aef7; --chart-2: #8fd3a4; --chart-1-paper: #7a5fc9; --chart-2-paper: #2f8455;
+  --accent: #0a6dc2; --accent-ink: #ffffff; --accent-hover: #0c7bd8; --accent-border: #7cc4f8;
+  --chart-1: #0d99ff; --chart-2: #0acf83; --chart-1-paper: #5a55e6; --chart-2-paper: #2f8455;
 }
 [data-palette="orchid"] {
-  --accent: #fbcbe2; --accent-ink: #43122c; --accent-hover: #fddcec; --accent-border: #cf7ba3;
-  --chart-1: #f3a5c9; --chart-2: #9fc1ee; --chart-1-paper: #b04a7c; --chart-2-paper: #4a6fb0;
+  --accent: #c2347f; --accent-ink: #ffffff; --accent-hover: #d4468f; --accent-border: #ee8abf;
+  --chart-1: #fd7fda; --chart-2: #7ea9fe; --chart-1-paper: #b04a7c; --chart-2-paper: #4a6fb0;
 }
 [data-palette="lagoon"] {
-  --accent: #c4f3d3; --accent-ink: #0f3521; --accent-hover: #d8f8e2; --accent-border: #63ab80;
-  --chart-1: #86d6a4; --chart-2: #93bce8; --chart-1-paper: #2a7f52; --chart-2-paper: #3d72ab;
+  --accent: #14784d; --accent-ink: #ffffff; --accent-hover: #1b8d5c; --accent-border: #70dd98;
+  --chart-1: #70dd98; --chart-2: #7ea9fe; --chart-1-paper: #2a7f52; --chart-2-paper: #3d72ab;
 }
-/* The slab takes the accent's colour. */
-:root:not([data-theme="dark"])[data-palette="orchid"] { --slab: #f1c6da; --bezel: #fceef5; }
-:root:not([data-theme="dark"])[data-palette="lagoon"] { --slab: #b9e2c8; --bezel: #ecf9f0; }
+:root[data-theme="dark"]:is([data-palette="orchid"], [data-palette="lagoon"]) { --current: var(--accent); }
 
 /* Tones: one hue, one meaning, on every screen.
-   yellow = meeting, peach = design, mint = focus, lilac = task, sky = information. */
-.lilac  { --tone: #e6d2fd; --tone-ink: #1f1533; --tone-line: #a37fe0; }
-.peach  { --tone: #ffd0df; --tone-ink: #36101f; --tone-line: #dd7fa1; }
-.mint   { --tone: #c9f6d0; --tone-ink: #0e2c17; --tone-line: #5fb873; }
-.yellow { --tone: #fdeab0; --tone-ink: #2e2405; --tone-line: #cfa83c; }
-.sky    { --tone: #c9f0fc; --tone-ink: #0b2a36; --tone-line: #57a9c6; }
+   yellow = meeting, peach = design, mint = focus, lilac = task, sky = information.
+   Pastel on a light screen, in full colour on a dark one. */
+.lilac  { --tone: #e6d2f8; --tone-ink: #16151a; --tone-line: #9a72d6; }
+.peach  { --tone: #fbdcb2; --tone-ink: #16151a; --tone-line: #d1904a; }
+.mint   { --tone: #c9e6e1; --tone-ink: #16151a; --tone-line: #55a598; }
+.yellow { --tone: #f7ecae; --tone-ink: #16151a; --tone-line: #bfa53a; }
+.sky    { --tone: #cfe0f7; --tone-ink: #16151a; --tone-line: #5f8fcb; }
+:root[data-theme="dark"] .lilac:not(.on-daylight *)  { --tone: #b47aff; --tone-line: #9747ff; }
+:root[data-theme="dark"] .peach:not(.on-daylight *)  { --tone: #ff7f70; --tone-line: #f24e1e; }
+:root[data-theme="dark"] .mint:not(.on-daylight *)   { --tone: #0acf83; --tone-line: #14ae5c; }
+:root[data-theme="dark"] .yellow:not(.on-daylight *) { --tone: #ffcd29; --tone-line: #d9a514; }
+:root[data-theme="dark"] .sky:not(.on-daylight *)    { --tone: #1abcfe; --tone-line: #0d99ff; }

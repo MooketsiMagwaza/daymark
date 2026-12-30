@@ -28,7 +28,6 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   const middle = async selector => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
   const text = selector => page.locator(selector).innerText();
   const open = view => click(`[data-action="project-view"][data-value="${view}"]`);
-  // The dock closes when the pointer leaves it, and lies over the page until then.
   const go = async route => { await click(`.sidebar [data-route="${route}"] >> nth=-1`); await page.mouse.move(900, 500); };
   const progress = async () => (await text('.guide li[aria-current] strong').catch(() => 'complete'));
 
@@ -55,7 +54,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await say('Start your own', 'The sample clears, and the first steps appear');
   await click('#tour >> text=Start my own');
   assert.equal((await db()).projects.length, 0);
-  assert.match(await text('h1'), /^(Good (morning|afternoon|evening)|Still up)$/);
+  assert.match(await text('h1'), /^Today/);
   assert.equal(await progress(), 'Start a project');
 
   await say('1. Start', 'Name one thing you want to make');
@@ -135,9 +134,9 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await say('5. Work', 'Start, tick the steps, finish');
   await go('dashboard');
   assert.equal(await progress(), 'Finish a task');
-  await click('.next-up [data-action="start"]');
+  await click(`#event-${(await db()).tasks[0].id} .card-open`);
+  await click('#dialog [data-action="start"]');
   assert.equal((await db()).tasks[0].stage, 'progress');
-  await click('.next-up .card-open');
   await click('#dialog .checklist label >> nth=0');
   await click('#dialog .checklist label >> nth=1');
   await click('#dialog .dialog-footer >> text=Mark done');
@@ -149,7 +148,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await click('.guide >> text=Open the log');
   await type('#log-form textarea', 'The corner is 12 cm shorter than I thought. The door moves to the long side.');
   await click('#log-form [type="submit"]');
-  assert.match(await text('.log'), /12 cm shorter/);
+  assert.match(await text('.day-groups'), /12 cm shorter/);
   await go('dashboard');
   assert.equal(await page.locator('.guide').count(), 0, 'the first steps leave when they are done');
 
@@ -167,7 +166,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await type('#dialog [name="closing"]', 'It stands, it is dry, and the barrow fits.');
   await click('#dialog [type="submit"]');
   assert.match(await text('.banner'), /Finished/);
-  assert.match(await text('.log'), /barrow fits[\s\S]*Finished the project|Finished the project[\s\S]*barrow fits/);
+  assert.match(await text('.day-groups'), /barrow fits[\s\S]*Finished the project|Finished the project[\s\S]*barrow fits/);
   await go('projects');
   assert.match(await text('#main'), /Finished [A-Z]/);
   assert.equal(await page.locator('.sidebar .rail-project').count(), 0);

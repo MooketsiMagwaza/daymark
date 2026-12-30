@@ -73,7 +73,7 @@ On a team server everyone sees the same work, and changes show at once.
 
 1. An owner selects “Invite” in Settings and sends the link.
 2. Members add and change everything. Viewers look.
-3. Faces near the bottom of the dock show who is here, and where.
+3. Faces beside People show who is here, and where.
 
 Two people can change different parts of the same task. If they change the same part, the later one stays. Undo takes back only what you did.
 
@@ -193,9 +193,8 @@ Daymark remembers the last 50 changes until you close it. Typing on a page has i
 Everything works without a mouse. Press ? to see every shortcut.
 
 1. C starts a task. Ctrl+K searches.
-2. Ctrl+\ keeps the dock open, or lets it close by itself.
-3. G and then a letter goes to a screen: G T opens Calendar.
-4. Shift+F10 opens the menu of whatever is focused.
+2. G and then a letter goes to a screen: G T opens Calendar.
+3. Shift+F10 opens the menu of whatever is focused.
 
 Single-letter shortcuts can be turned off in Settings if you use dictation or a screen reader.
 

@@ -12,3 +12,4 @@ src-tauri/gen
 .env*
 setup.sh
 deploy
+video

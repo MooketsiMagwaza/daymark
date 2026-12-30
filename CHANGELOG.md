@@ -1,17 +1,27 @@
 # Changelog
 
-## 0.7.0 · 2026-12-29
+## 0.7.0 Gong · 2026-12-29
 
 A frame of its own, and three new places to work.
 
-- **A screen set into a bezel.** The app is one soft slab, and the screen is sunk into it behind a thick round edge, as on a phone. It fills the window.
-- **A floating dock.** At rest it shows symbols. Point at it and it glides open over the screen: New task, Search, every place by name, every project with its picture, and you. A button in it, or Ctrl+\, keeps it open. On a phone it is a drawer.
-- **A drop marks where you are.** It falls to the place you choose, stretches on the way, and settles in a hollow.
-- **A lower dock** in the bottom edge: a task, a page, a canvas, a link, or a search, from any screen.
-- **Cards that lean.** The next task, today's plan, projects, people, and project folders rest a little askew and turn toward the pointer.
-- **A pointer of its own**, with a ring that follows it. It can be switched off in Settings.
-- All of it holds still when motion is off, and works with the keyboard.
-- **Quieter screens.** Today has one large card, two more tasks, and a plain list of what is coming up. The calendar's black bar is light, and its queue shows less. People show their next tasks. Side lists are divided by a thin line.
+- **A film.** One card, from an idea to done, in twenty-five seconds. It is filmed from the real app with two people on one server, and only one thing is lit at a time. [How it was made](docs/build/FILM.md). It replaces the narrated walkthrough on the product home.
+- **A new look.** On a computer Daymark is a board: one near-black window with your projects as a tree on the left, the week in cards of full colour, and your last canvases and the hours of the week under it. Cards on the week say whose they are, when, and what they are about: a call has a Join button, a design its picture, a review its file, a task its steps.
+- **A phone gets its own Today.** What is left as one large number, the week as bars, and the next two tasks, on one screen. Calendar, home, and everything else are at the bottom.
+- **A free place on the board** is marked, and opens a task at that hour.
+- **Dark mode in Figma's colours.** Neutral greys, one blue for where you are and the main action, and cards in violet, coral, green, yellow, and sky.
+- **New project pictures.** A browser window, a sketchbook, and a stopwatch in colored glass replace the laptop, the tablet, and the timer.
+- **Light and dark are one press away.** Auto is dark on a computer and light on a phone.
+- **Nothing moves by itself any more.** The docks, the bezel, the tilted cards, and the pointer with a ring are gone, and so is the list beside the calendar that repeated what was on it.
+- **A second round in the design lab** (`lab/new.html`): Sky, Night, Poster, and Ribbon. Tasks travel from screen to screen.
+- **Page covers are landscapes**, library tiles take their project's colour, and lists to choose from are drawn by Daymark.
+- **[Pictures for a portfolio](docs/portfolio/)**, made from the app by `npm run portfolio`.
+- **Tasks and Log read by the day.** A large date stands beside what is on it, as in the calendar, and today has its own ground.
+- **Canvases show their project's colour**, and are larger. The library and the lists reach the bottom of the screen and fade out there.
+- **A page that is not there** is drawn like every other screen.
+- **A [roadmap](ROADMAP.md) with dates, [names for versions](docs/VERSIONS.md), and [decisions](docs/decisions/README.md)** with what each one costs.
+- Fixed: files added to the demo in a private Safari window were not kept.
+- Fixed: a card you picked up flew in from the corner of the window instead of following the hand.
+
 - **One fixed screen.** Every screen fits the window and never scrolls as a whole. Today, People, and the calendar were laid out again so nothing is on two screens.
 - **Canvas.** An endless sheet with frames, shapes, text, sticky notes, pen, pencil, highlighter, pictures, and connectors that follow what they join. Snapping, layers, groups, align and tidy, ten ready-made pieces, slides, and export as PNG, SVG, or PDF. Live tasks, pages, and files can lie on it, and a sticky note can become a task.
 - **Pages** replace notes. Blocks for headings, lists, to-dos, toggles, quotes, callouts, code, pictures, and things from Daymark. `/` opens the menu, `[[` links pages, blocks drag by their handle, and a page has a symbol and a cover. Older notes open as they were.

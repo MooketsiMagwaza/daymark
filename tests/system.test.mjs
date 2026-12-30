@@ -24,7 +24,7 @@ const luminance = hex => {
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
 const dark = vars(block(':root[data-theme="dark"]'));
 const light = vars(block(':root, .on-daylight'));
-const modes = { dark, light, frame: { ...dark, '--panel': '#17161b', '--sidebar': '#17161b', '--bg': '#17161b', '--raised': '#34323d', '--hover': '#34323d', '--text': '#ffffff', '--muted': '#b4afc1', '--quiet': '#b4afc1', '--control-line': '#8a8796' } };
+const modes = { dark, light, frame: { ...dark, '--panel': '#2c2c2c', '--sidebar': '#2c2c2c', '--bg': '#1e1e1e', '--raised': '#383838', '--hover': '#383838', '--text': '#ffffff', '--muted': '#b3b3b3', '--quiet': '#b3b3b3', '--control-line': '#8a8993' } };
 
 test('text meets 4.5:1 on every surface in every mode', () => {
   const failures = [];
@@ -36,7 +36,7 @@ test('text meets 4.5:1 on every surface in every mode', () => {
 });
 test('selected items, tones, and accents meet 4.5:1', () => {
   for (const [mode, roles] of Object.entries(modes)) assert.ok(contrast(roles['--current'], roles['--current-text']) >= 4.5, mode);
-  for (const name of ['lilac', 'peach', 'mint', 'yellow', 'sky']) { const tone = vars(block(`.${name} `)); assert.ok(contrast(tone['--tone'], tone['--tone-ink']) >= 4.5, name); }
+  for (const name of ['lilac', 'peach', 'mint', 'yellow', 'sky']) { const tone = vars(block(`.${name} `)); assert.ok(contrast(tone['--tone'], tone['--tone-ink']) >= 4.5, name); const deep = vars(block(`:root[data-theme="dark"] .${name}:not`)); assert.ok(contrast(deep['--tone'], tone['--tone-ink']) >= 4.5, `${name}, dark`); }
   for (const name of [':root, [data-palette="daymark"]', '[data-palette="orchid"] {', '[data-palette="lagoon"] {']) { const accent = vars(block(name)); assert.ok(contrast(accent['--accent'], accent['--accent-ink']) >= 4.5, name); }
 });
 test('field outlines meet 3:1', () => {

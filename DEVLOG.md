@@ -39,7 +39,7 @@
 
 ## 2026-12-26 · Audit
 
-- Recorded the request word for word. Wrote one reading of it, then had an agent write another from the raw text, and compared them in `docs/brief/COMPARISON.md`.
+- Recorded the request word for word. Wrote one reading of it, then had an agent write another from the raw text, and compared them.
 - Six parallel Sonnet audits covered intent, interface inventory, interactions, code and data, outside patterns, and the product. The inventory found 142 interface items with 42 radii, 41 font sizes, 320 hex colours, and 15 breakpoints.
 - No reference images exist in the project, only the written breakdown in the old design guide.
 
@@ -304,3 +304,43 @@ The owner still found it horrendous, and described what they wanted: a rounded f
 - **The pointer is a picture given to the system**, so it is never late. Only the ring around it is ours, and it hides over writing, dialogs, and canvases.
 - **Found by tests.** The closed lower dock covered 340 × 88 px of every screen without being seen, and took the clicks there. It also made the page 39 px too tall.
 - **Found by trying it.** After a click the dock stayed open, because the link still had focus. It now stays open for the keyboard only.
+
+## 2026-12-29 · One card in twenty-five seconds
+
+The owner asked for what Tandem, another project of theirs, has: a film, a roadmap with dates, versions with names. They added a recording of someone's reaction to that film: good to look at, but "my eyes are darting around just trying to figure out where I'm supposed to go".
+
+- **So the film has one subject.** A card. It is bright, everything else is one flat colour, and the words stand on top of it. A test follows the subject through every frame.
+- **The test found two real faults.** A line about both laptops stayed after the news had crossed to the second. And a card you pick up in the app flew in from the corner of the window: the lean I had added to cards eased its position too. That was in the product, not the film.
+- **The other screens are blue in the wide shot, not true to life.** The first version showed them dimmed. It was grey, and the eye went to the calendar instead of the card.
+- **The pointer is drawn by the film.** Browsers leave it out of pictures, and this way it stays bright over what is dimmed.
+- **Tasks was a table.** The calendar's large date is what people remember from Daymark, so Tasks and Log now use it too. It also took the date out of every row.
+- **The narrated walkthrough left the product home.** It ran for minutes and showed screens that no longer exist. The written one stays.
+
+## 2026-12-29 · Every screen as one picture
+
+The owner asked for the look alone, judged as screenshots in a portfolio. So each screen was looked at whole, at full size, before anything was changed.
+
+- **Most screens stopped at two thirds.** Today, Projects, People, and Canvas left the bottom of the frame empty. They now share out the height they are given, and drop detail when it is short.
+- **One thing stands out on each.** On Today it is the next task, with the laptop standing out of its card. On Canvas it is the newest canvas.
+- **Colour carries the project.** Library tiles, folders, and canvases take the tone of the project they belong to. They were grey.
+- **The portfolio pictures are made by a script** from the built app. The first set showed the old screens, because the build had stopped on a document that was out of date and the script used what was there.
+- **Speed.** A test said the calendar took 164 ms to open. The computer was busy: measured in turns against the version before, both have a median of 42 ms.
+- **Looked at other calendars** in Muzli's collection of Dribbble shots. The good ones share a near-black anchor, large dates, real pictures inside the cards, and a screen that is tilted or cropped with one piece in front. The side column, the calendar cards, and the portfolio pictures follow from that. No design was copied.
+- **Speed, measured properly.** The first comparison opened the calendar from Today, and showed nothing. From Projects, as the test does, it was slower: 56 ms against 42. A `:has()` rule on Projects was replaced and the difference is gone. The test still fails now and then on a busy computer, in the version before this one too.
+- **The first checks on GitHub** found what this computer could not. Windows changed line endings, so generated documents looked out of date. Firefox let a long word out of a number card by two pixels. The shared machines are slower than the time limits assumed, so `PACE` now stretches them there and only there.
+- **Why Today felt jittery.** The angle of a card was worked out from its own edges, and leaning moved those edges, so it kept correcting itself. The words moved on nearly every frame. On Today the cards now only change their shadow, and a test watches that nothing moves.
+- **The second lab** gives every task one name on every screen, so the browser's view transitions carry it. The default blend made the whole page flash pale; its own fades, with the old one leaving after the new one is there, do not.
+
+## 2026-12-30 · Two references, copied
+
+- The owner called the looks of the last days ugly, and gave two references instead: the QClay board for a computer and the Trantor wallet for a phone. They are followed closely in layout, proportion, and colour. The words, pictures, data, and code are ours.
+- Violet from the reference (`#6863fc`) gives white text 4.4:1. It is `#635efb` here, which gives 4.6:1.
+- Today became the board. The one large next task went, because the week already shows it; the task's own panel has Start and its steps.
+- The list beside the calendar went as well: it held the same tasks as the days next to it. "Only high priority" moved into Filters.
+- A phone has its own markup for Today, chosen by `state.phone`, instead of the board made narrow by CSS. Both in one page would have meant every task twice.
+- Everyone's saved settings held `theme: 'light'`, chosen or not, because defaults are saved with them. `look: 2` marks settings made since; older ones start on Auto once.
+- `feel.js` (the drop, the lean, the ring) was removed with 40 tokens. The remaining movement is the short fade on entering a screen.
+- The owner then asked for dark mode in Figma's colours. The greys lost their violet tint, and the tones moved to Figma's brand colours. White text on Figma's own blue (`#0d99ff`) is about 3:1, so buttons use the deeper `#0a6dc2`, and the bright one is kept for charts.
+- The film was captured again in dark mode. A dark app printed in one flat colour came out as mud, so the print is turned round there: the ground is the flat colour, and what is on it is a shade darker.
+- Safari's engine cannot keep a file object in a private window, so files added to the demo were lost there. They are kept as bytes now, and older ones still open.
+- The desktop test for moved files compared paths with `/`, which Windows does not use. The app was right and the test was not.

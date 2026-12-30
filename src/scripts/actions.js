@@ -182,10 +182,9 @@ export const actions = {
   'timeline-priority': () => setView({ priorityOnly: !state.priorityOnly }),
   'timeline-reset': () => setView({ project: '', timelineQuery: '', timelineType: 'all', priorityOnly: false, timelineMode: 'cards', timelineArchive: false, timelineDensity: 'regular' }),
   theme: (control, value) => setPreference('theme', value),
-  sidebar: () => { setPreference('pinned', !state.db.settings.pinned); announce(state.db.settings.pinned ? 'Dock kept open' : 'Dock closes by itself'); },
   palette: (control, value) => setPreference('palette', value),
 
-  new: (control, value, id, source) => openTaskForm(null, source, { ...(control.dataset.project && { project: control.dataset.project }), ...(control.dataset.type && { type: control.dataset.type }) }),
+  new: (control, value, id, source) => openTaskForm(null, source, { ...(control.dataset.project && { project: control.dataset.project }), ...(control.dataset.type && { type: control.dataset.type }), ...(control.dataset.date && { date: control.dataset.date, time: control.dataset.time }) }),
   'new-named': (control, value, id, source) => { closeDialog({ returnFocus: false }); openTaskForm(null, source, { title: value }); },
   edit: (control, value, id, source) => openTaskForm(get('tasks', id), source),
   status(control, value, id) {
