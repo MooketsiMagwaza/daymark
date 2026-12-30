@@ -188,7 +188,7 @@ export class Stage {
 			u.from.value.set(...g.from)
 			u.fill.value = g.k
 			u.ghost.value = ghost(side, f)
-			u.dark.value = side === 'right' || leftTake(f) === 'day' ? 1 : 0 // the canvas is white paper
+			u.dark.value = 0 // 1 when the app is filmed in dark mode
 			u.room.value = room(f)
 		}
 	}

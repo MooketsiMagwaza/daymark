@@ -88,7 +88,7 @@ export function lit(side: 'left' | 'right', f: number, takes: Takes) {
 /* ---------- Where things stand ---------- */
 
 export type V3 = [number, number, number]
-export const DESKS = {left: {x: -16.6, yaw: 0.2}, right: {x: 16.6, yaw: -0.2}}
+export const DESKS = {left: {x: -20.4, yaw: 0.2}, right: {x: 20.4, yaw: -0.2}}
 export type Side = keyof typeof DESKS
 const spin = ([x, y, z]: V3, side: Side): V3 => {
 	const y1 = y * Math.cos(LEAN) - z * Math.sin(LEAN), z1 = y * Math.sin(LEAN) + z * Math.cos(LEAN)
@@ -110,7 +110,7 @@ const near = (side: Side, x: number, y: number, zoom: number, down = 90): Pose =
 	const far = (H / zoom / 2) * CM * reach
 	return {eye: inRoom(side, x, y - down / zoom, far), to: inRoom(side, x, y - down / zoom), up: spin([0, 1, 0], side)}
 }
-const wide: Pose = {eye: [0, 14.6, 86], to: [0, 9.4, 0], up: [0, 1, 0]}
+const wide: Pose = {eye: [0, 15.6, 99], to: [0, 9.8, 0], up: [0, 1, 0]}
 const v3 = (a: V3, b: V3, k: number) => a.map((v, i) => mix(v, b[i], k)) as V3
 const between = (a: Pose, b: Pose, k: number): Pose => ({eye: v3(a.eye, b.eye, k), to: v3(a.to, b.to, k), up: v3(a.up, b.up, k)})
 /** On the note, on the menu's line, on the card while it is carried, on both, and on the teammate's page. */
@@ -149,7 +149,7 @@ export const inPicture = (f: number, takes: Takes, side: Side, [x, y, w, h]: Rec
 
 type Colour = [number, number, number]
 const light = (hex: string) => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }) as Colour
-export const colours = {BLACK: '#000000', VIOLET: '#a259ff', COBALT: '#0d99ff', MINT: '#0acf83', INK: '#1e1e1e', WHITE: '#ffffff', NOTE: '#fdeab0', TASK: '#b47aff'}
+export const colours = {BLACK: '#000000', VIOLET: '#a259ff', COBALT: '#0d99ff', MINT: '#0acf83', INK: '#1e1e1e', WHITE: '#ffffff', NOTE: '#fdeab0', TASK: '#e6d2f8'}
 /** The ground is one colour, and the next one spreads over it from where something just happened. */
 type Ground = {at: number; take: number; colour: keyof typeof colours; from: (takes: Takes) => [number, number]}
 const middle = ([x, y, w, h]: Rect): [number, number] => [x + w / 2, y + h / 2]

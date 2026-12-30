@@ -141,6 +141,7 @@ try {
   await fill(jun, { name: 'Jun Lee', email: 'jun@example.com', password: 'a long enough one' });
   await jun.click('#door-form [type="submit"]');
   await jun.waitForSelector('.rail-project');
+  for (const page of [alex, jun]) await page.click('.look [data-value="light"]');
 
   /* ---------- 1. An idea on a canvas becomes a task ---------- */
   await alex.goto(`${origin}/canvas/`);

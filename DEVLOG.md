@@ -345,3 +345,5 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - Safari's engine cannot keep a file object in a private window, so files added to the demo were lost there. They are kept as bytes now, and older ones still open.
 - The desktop test for moved files compared paths with `/`, which Windows does not use. The app was right and the test was not.
 - The portfolio pictures were taken in a window taller than any laptop, on 4:3 grounds, and looked elongated. They are 16:10 now, from a 1440 × 900 window.
+- Project cards stretched to fill the screen and were twice as tall as wide. They have a fixed proportion now, and the room under them went to the next five tasks.
+- In the film the two laptops stood so close that their inner corners went through each other. They stand 41 cm apart instead of 33, and the camera is further back. The film and the pictures are in light mode, with one picture in dark.

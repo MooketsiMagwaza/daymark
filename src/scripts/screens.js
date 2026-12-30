@@ -1,7 +1,7 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
 import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, sorted, today, types } from './core.js';
 import { find, activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
-import { anyRow, contents, face, fileFacts, fileGlyph, more, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow } from './records.js';
+import { anyRow, contents, face, fileFacts, fileGlyph, more, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow, taskRows } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
 import { createHome } from './home.js';
 import { renderBoard } from './board.js';
@@ -63,10 +63,11 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const { db } = state;
     const active = activeProjects(db);
     const archived = db.projects.filter(project => project.archived && !project.finishedOn);
+    const coming = sorted(db.tasks.filter(task => task.status === 'open' && !task.archived && task.date >= today && active.some(project => project.id === task.project))).slice(0, 5);
     const finished = db.projects.filter(project => project.archived && project.finishedOn).sort((left, right) => right.finishedOn.localeCompare(left.finishedOn));
     const shelf = (title, list, caption) => list.length ? `<section class="after">${sectionHeader(title)}<div class="list">${list.map(project => row({ title: safe(project.name), caption: caption(project), lead: projectDot(project), href: projectHref(project.id), attrs: routeAttrs('project', project.id), context: `id="archived-${safe(project.id)}" data-context="project" data-id="${safe(project.id)}"`, after: more('project', project.id, project.name) })).join('')}</div></section>` : '';
     return `${pageHeader('Projects', { caption: 'Each one holds its files, pages, canvases, and plan.', actions: primary('New project', 'new-project') })}
-      ${scroller(`${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>` : (db.projects.length ? empty('No open projects', 'The ones you closed are below.', adding('New project', 'new-project'), 'folder') : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', adding('New project', 'new-project'), 'folder', { steps: ['Name the thing you want to make.', 'Link the files you already have.', 'Plan the first task.'], topic: 'project' }))}
+      ${scroller(`${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>${coming.length ? `<section class="deck-next">${sectionHeader('Coming up')}${taskRows(db, coming, 'coming')}</section>` : ''}` : (db.projects.length ? empty('No open projects', 'The ones you closed are below.', adding('New project', 'new-project'), 'folder') : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', adding('New project', 'new-project'), 'folder', { steps: ['Name the thing you want to make.', 'Link the files you already have.', 'Plan the first task.'], topic: 'project' }))}
       ${shelf('Finished', finished, project => `Finished ${friendlyDate(project.finishedOn, dateFormat)} · ${contents(db, project.id)}`)}
       ${shelf('Archived', archived, project => contents(db, project.id))}`)}`;
   }

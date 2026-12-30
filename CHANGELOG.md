@@ -7,6 +7,7 @@ A frame of its own, and three new places to work.
 - **A film.** One card, from an idea to done, in twenty-five seconds. It is filmed from the real app with two people on one server, and only one thing is lit at a time. [How it was made](docs/build/FILM.md). It replaces the narrated walkthrough on the product home.
 - **A new look.** On a computer Daymark is a board: one near-black window with your projects as a tree on the left, the week in cards of full colour, and your last canvases and the hours of the week under it. Cards on the week say whose they are, when, and what they are about: a call has a Join button, a design its picture, a review its file, a task its steps.
 - **A phone gets its own Today.** What is left as one large number, the week as bars, and the next two tasks, on one screen. Calendar, home, and everything else are at the bottom.
+- **Projects keep the shape of a card** instead of filling the screen, and what is coming up in all of them is under them.
 - **A free place on the board** is marked, and opens a task at that hour.
 - **Dark mode in Figma's colours.** Neutral greys, one blue for where you are and the main action, and cards in violet, coral, green, yellow, and sky.
 - **New project pictures.** A browser window, a sketchbook, and a stopwatch in colored glass replace the laptop, the tablet, and the timer.

@@ -32,6 +32,9 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, reducedMotion: 'no-preference' });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(2026, 9, 14, 12, 10));
+    await page.goto(`http://127.0.0.1:${server.address().port}/dashboard/`);
+    await page.click('.look [data-value="light"]');
+    await page.waitForTimeout(400);
     await page.goto(`http://127.0.0.1:${server.address().port}${path}`);
     await page.waitForSelector('#main');
     // The typeface is used only when it is there in time, which it is on a second visit.

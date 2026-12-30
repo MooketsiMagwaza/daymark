@@ -48,11 +48,12 @@
 }
 
 /* Projects */
-.project-deck { padding: var(--space-2) var(--space-1) var(--space-4); display: grid; grid-auto-rows: minmax(360px, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-@media not (max-width: 860px) { .shell[data-page="projects"] .screen-scroll { display: grid; } }
+.project-deck { padding: var(--space-2) var(--space-1) var(--space-4); display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.project-deck > .card { aspect-ratio: 8 / 9; min-height: 340px; } /* never as tall as the screen: a card keeps the shape of a card */
+.deck-next { padding: 0 var(--space-1) var(--space-6); }
 .project-deck .card-title { font-size: var(--text-figure); line-height: var(--leading-tight); }
-.card[data-size="lg"] .card-media:where(.project-deck *) { right: 4%; bottom: 72px; width: 92%; height: 52%; object-position: center bottom; }
-@media (max-width: 1140px) { .card[data-size="lg"] .card-media:where(.project-deck *) { right: var(--space-4); bottom: var(--space-4); width: 52%; height: 50%; object-position: right bottom; } }
+.card[data-size="lg"] .card-media:where(.project-deck *) { right: var(--space-4); bottom: var(--space-4); width: 58%; height: calc(100% - 200px); object-position: right bottom; }
+@media (max-width: 1140px) { .project-deck > .card { aspect-ratio: auto; height: 360px; } }
 .project-deck .card-footer .progress { width: 100%; }
 
 /* Pages: the list on the left, one page on the right. Each scrolls by itself. */
