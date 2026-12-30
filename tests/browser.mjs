@@ -263,6 +263,7 @@ const checks = [
   ['Start on a task marks it as in progress, and Undo takes it back', '/dashboard/', async page => {
     const wire = async () => (await stored(page)).tasks.find(task => task.id === 'wire');
     await page.click('#event-wire .card-open');
+    assert.deepEqual(await page.evaluate(() => { const box = document.querySelector('#dialog').getBoundingClientRect(); return [...document.querySelectorAll('#dialog .facts dd, #dialog .row-main')].filter(item => item.getBoundingClientRect().right > box.right).map(item => item.textContent); }), [], 'nothing in the panel is cut off');
     await page.click('#dialog [data-action="start"]');
     assert.equal((await wire()).stage, 'progress');
     await page.click('#dialog .dialog-footer >> text=Mark done');
