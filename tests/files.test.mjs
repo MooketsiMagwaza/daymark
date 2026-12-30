@@ -97,6 +97,9 @@ test('files over the limit are refused and leave nothing behind', async () => {
   for (const sign of 'abc') await files.add(Readable.from([Buffer.from(sign.repeat(1500))])).catch(error => assert.equal(error.status, 507));
   await assert.rejects(files.add(Readable.from([Buffer.from('d'.repeat(1500))])), /full/);
   assert.ok(files.used() > before && files.used() <= 5000);
+  // Refused at the first byte, before the disk has even made the file: many at once, because it is a race.
+  await Promise.all(Array.from({ length: 200 }, () => assert.rejects(files.add(Readable.from([Buffer.alloc(2001)])), /up to/)));
+  await new Promise(done => setTimeout(done, 50));
   assert.deepEqual(await readdir(join(folder, 'served', 'incoming')), []);
 });
 test('an unused file is kept for a week, so undo still finds it', async () => {

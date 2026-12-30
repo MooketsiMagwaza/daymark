@@ -52,7 +52,12 @@ export async function openFiles(folder, { each = 50 * mega, all = 5 * 1e3 * mega
           used += size;
         } else await rm(unusedMark(id), { force: true });
         return { store: id, size };
-      } finally { coming -= size; out.destroy(); await rm(draft, { force: true }); }
+      } finally {
+        coming -= size;
+        // The disk may still be making the draft when it is refused, so wait until it is closed before removing it.
+        if (!out.closed) await new Promise(done => { out.once('close', done); out.destroy(); });
+        await rm(draft, { force: true });
+      }
     },
     // `part` is { from, to } or nothing for all of it.
     async read(id, part) {

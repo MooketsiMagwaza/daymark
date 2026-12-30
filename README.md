@@ -15,7 +15,7 @@ Daymark is a collaborative software calendar that holds all four. A sticky note 
 
 ## What it looks like
 
-![Today: projects as a tree on the left, the week in cards of coral, violet, yellow, and blue, a free place marked Add new task, and the last canvases and the hours of the week under it](public/assets/screens/today.webp)
+![Today: projects as a tree on the left, the week in pastel cards, a free place marked Add new task, and the last canvases and the hours of the week under it](public/assets/screens/today.webp)
 
 Larger pictures of eight screens are in [docs/portfolio](docs/portfolio/).
 
