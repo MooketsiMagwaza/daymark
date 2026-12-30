@@ -1,7 +1,7 @@
 // Films the real app, one picture for every sixtieth of a second: node tools/capture.mjs [every]
 // Two people on a real team server. Each page gets a clock that moves only when a picture has been taken, so nothing is ever dropped.
 // Beside the pictures it writes down where the card and the pointer were, so that the film can keep both in view.
-// The pointer itself is not photographed: the film draws it, with the app's own shape.
+// The pointer itself is not photographed: a picture of a page has none in it, so the film draws one.
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import playwright from 'playwright-core';
@@ -47,8 +47,6 @@ function clock() {
   addEventListener('pointermove', event => { spot = [event.clientX, event.clientY]; }, true);
   window.__hold = () => {
     base = now = real.now(); wall = RealDate.now() + shift; held = true;
-    // The pointer is drawn by the film, so that it stays bright while the rest is dimmed.
-    document.head.append(Object.assign(document.createElement('style'), { textContent: '.pointer-ring { visibility: hidden !important }' }));
   };
   window.__step = ms => {
     now += ms;
@@ -67,7 +65,7 @@ function clock() {
     }
   };
   // Where the pointer is, and whether it is over something to press.
-  window.__at = () => spot && window.__pointer !== false ? [...spot, getComputedStyle(document.elementFromPoint(...spot) || document.body).cursor.includes('6a4fc4') ? 1 : 0] : null;
+  window.__at = () => spot && window.__pointer !== false ? [...spot, getComputedStyle(document.elementFromPoint(...spot) || document.body).cursor.match(/pointer|grab/) ? 1 : 0] : null;
   // Where the card is now: the smallest thing on the page that is the card.
   window.__card = title => {
     const found = [...document.querySelectorAll('.drag-preview, .event, .block-embed, [data-item]')].filter(item => item.textContent.includes(title));
@@ -151,7 +149,7 @@ try {
   await alex.keyboard.press('Escape');
   await alex.evaluate(() => document.activeElement.blur());
   await alex.keyboard.press('s');
-  await alex.mouse.click(620, 330);
+  await alex.mouse.click(690, 330);
   await wait(700);
   await alex.evaluate(() => { window.__pointer = false; });
   const idea = await take('idea', alex, { window: [0, 0, 1280, 800] });

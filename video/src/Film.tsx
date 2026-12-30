@@ -24,21 +24,21 @@ const Words: React.FC<{f: number; takes: Takes}> = ({f, takes}) => {
 	return <div style={{position: 'absolute', left: x, top: bottom, transform: `translate(-50%, -100%) translateY(${(1 - k) * 22}px)`, whiteSpace: 'nowrap', fontSize: 96, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1, color: c.dark ? colours.INK : colours.WHITE, opacity: k * (1 - gone) * (1 - 0.6 * over(f, c.calm, c.calm + 20)), filter: k < 1 || gone ? `blur(${(1 - k) * 8 + gone * 6}px)` : undefined}}>{c.text}</div>
 }
 
-/** The app's own pointer. A picture of a page has none in it, so it is drawn here. */
+/** The pointer. A picture of a page has none in it, so it is drawn here. */
 const Drop: React.FC<{f: number; takes: Takes}> = ({f, takes}) => {
 	const p = pointer(f, takes)
 	if (!p) return null
 	const size = p.size * (1 - 0.14 * p.pressed)
 	return (
 		<svg width={28} height={28} viewBox="0 0 28 28" style={{position: 'absolute', left: p.x - 4, top: p.y - 4, transformOrigin: '4px 4px', transform: `scale(${size})`, opacity: p.k, overflow: 'visible', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.35))'}}>
-			<circle cx={12} cy={12} r={10 + 12 * (1 - p.pressed)} fill="none" stroke="#fff" strokeWidth={1.4} opacity={p.pressed * 0.8} />
-			<path d="M4 4 17.280 6.680A9 9 0 1 1 6.680 17.280Z" fill={p.over || p.pressed ? '#6a4fc4' : '#17161b'} stroke="#fff" strokeWidth={2} strokeLinejoin="round" />
+			<circle cx={5} cy={5} r={10 + 12 * (1 - p.pressed)} fill="none" stroke="#fff" strokeWidth={1.4} opacity={p.pressed * 0.8} />
+			<path d="M4 4 9.200 19.400 12 12 19.400 9.200Z" fill={colours.INK} stroke="#fff" strokeWidth={2} strokeLinejoin="round" />
 		</svg>
 	)
 }
 
 const noise = (n: number) => (((Math.sin(n * 127.1) * 43758.5453) % 1) + 1) % 1
-const LETTERS = ['#fddc7a', '#ffb7c6', '#a5efbd', '#a8e4fb', '#d3b4fb', '#fddc7a', '#ffb7c6']
+const LETTERS = ['#ffcd29', '#ff7262', '#0acf83', '#1abcfe', '#a259ff', '#ffcd29', '#ff7262']
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const blend = (a: string, b: string, k: number) => { const [x, y] = [rgb(a), rgb(b)]; return `rgb(${x.map((v, i) => mix(v, y[i], k)).join()})` }
 type Tile = {x: number; y: number; u: number; colour: string}

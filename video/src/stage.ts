@@ -25,11 +25,11 @@ const glass = () =>
 		uniforms: {
 			map: {value: null}, old: {value: null}, card: {value: new THREE.Vector4()}, was: {value: new THREE.Vector4()}, row: {value: new THREE.Vector4()},
 			round: {value: 0}, turn: {value: 0}, rowK: {value: 0}, melt: {value: 1}, scale: {value: 1}, seen: {value: 0}, pulse: {value: 0},
-			before: {value: new THREE.Vector3()}, now: {value: new THREE.Vector3()}, from: {value: new THREE.Vector2()}, fill: {value: 1}, ghost: {value: 0}, room: {value: 0},
+			dark: {value: 0}, before: {value: new THREE.Vector3()}, now: {value: new THREE.Vector3()}, from: {value: new THREE.Vector2()}, fill: {value: 1}, ghost: {value: 0}, room: {value: 0},
 		},
 		vertexShader: 'varying vec2 at; void main(){ at=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
 		fragmentShader: `uniform sampler2D map,old; uniform vec4 card,was,row; uniform vec3 before,now; uniform vec2 from; varying vec2 at;
-			uniform float round,turn,rowK,melt,scale,seen,pulse,fill,ghost,room;
+			uniform float round,turn,rowK,melt,scale,seen,pulse,fill,ghost,room,dark;
 			const vec2 app=vec2(${APP.w}.,${APP.h}.);
 			// How far a point is outside a rounded box, in the app's own pixels.
 			float outside(vec2 p,vec4 b,float r,float a){
@@ -37,9 +37,10 @@ const glass = () =>
 				vec2 q=abs(d)-b.zw*.5+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r;
 			}
 			vec4 see(sampler2D s,vec2 p){ return texture2D(s,vec2(p.x/app.x,1.-p.y/app.y)); }
-			vec3 one(sampler2D s,vec2 p,vec4 b,float r,float a,float e,vec3 flat_){
+			vec3 one(sampler2D s,vec2 p,vec4 b,float r,float a,float e,float night,vec3 flat_){
 				vec3 c=see(s,p).rgb;
-				float lum=dot(c,vec3(.2126,.7152,.0722));
+				// A dark app is printed the other way round: its ground is the flat colour, and what is on it is a shade of that.
+				float lum=dot(c,vec3(.2126,.7152,.0722)); lum=mix(lum,1.-mix(.6,1.25,room)*smoothstep(mix(.02,.004,room),mix(.5,.3,room),lum),night);
 				vec3 v=flat_*mix(1.,.45+.55*lum,ghost)+c*room*.035;
 				float d=outside(p,b,r,a);
 				// The card lies a little above everything, so it throws a soft shadow.
@@ -54,8 +55,8 @@ const glass = () =>
 				float e=max(fwidth(p.x),.001)*.7;
 				float far=length(max(from,app-from))*1.03;
 				vec3 flat_=mix(now,before,smoothstep(-e,e,length(p-from)-fill*far)*step(fill,.9999));
-				vec3 v=one(map,p,card,round,turn,e,flat_);
-				if(melt<1.){ vec2 q=was.xy+was.zw*.5+(p-card.xy-card.zw*.5)*scale; v=mix(one(old,q,was,13.,0.,e*scale,flat_),v,melt); }
+				vec3 v=one(map,p,card,round,turn,e,dark,flat_);
+				if(melt<1.){ vec2 q=was.xy+was.zw*.5+(p-card.xy-card.zw*.5)*scale; v=mix(one(old,q,was,13.,0.,e*scale,0.,flat_),v,melt); }
 				gl_FragColor=vec4(v,1.);
 			}`,
 	})
@@ -187,6 +188,7 @@ export class Stage {
 			u.from.value.set(...g.from)
 			u.fill.value = g.k
 			u.ghost.value = ghost(side, f)
+			u.dark.value = side === 'right' || leftTake(f) === 'day' ? 1 : 0 // the canvas is white paper
 			u.room.value = room(f)
 		}
 	}
