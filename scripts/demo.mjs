@@ -78,8 +78,6 @@ const target = async selector => { const item = page.locator(selector).first(); 
 const hands = {
   async say(title, line = '') {
     if (!title) { await wait(words === 'Take the tour' ? 2100 : 1500); return; }
-    // The walkthrough is shown in light mode.
-    await page.evaluate(() => { if (document.documentElement.dataset.theme === 'dark') document.querySelector('.look [data-value="light"]')?.click(); });
     // The voice finishes its sentence before the next step begins.
     await wait(Math.max(0, quiet - Date.now()));
     if (words) {
@@ -142,6 +140,10 @@ const hands = {
   },
 };
 
+// The walkthrough is in light mode, chosen before the camera starts.
+await page.goto(`http://127.0.0.1:${server.address().port}/settings/`);
+await page.locator('.look [data-value="light"]').first().click();
+await page.waitForTimeout(400);
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await film.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: size.width, maxHeight: size.height });
 let failure;
