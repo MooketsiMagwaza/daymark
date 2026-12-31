@@ -1,9 +1,9 @@
 // The sets: a group chat, and the board. The board follows a reference the owner chose: a white week, black panels of numbers under it,
 // a black column of tasks in full colour, and a yellow dock. It is drawn for this film; the app's own board is close to it but not the same.
-import { T, beat } from './time.js';
+import { FILLED, T, beat } from './time.js';
 
 export const CARD = 172, LEFT = 84, STEP = 182, TOP = 262, HOUR = 118;
-export const COLOUR = { scan: '#ff86b6', proof: '#84f7a4', print: '#ffe173', knob: '#ffc36b', grid: '#7fc2ff', wire: '#b684ff', images: '#ff9682', case: '#7be8ff', feedback: '#ff86b6', second: '#0acf83', solder: '#b47aff', firmware: '#1abcfe' };
+export const COLOUR = { rain: '#ffe173', ink: '#7be8ff', fold: '#84f7a4', title: '#ff86b6', vote: '#ffc36b', scan: '#ff86b6', proof: '#84f7a4', print: '#ffe173', knob: '#ffc36b', grid: '#7fc2ff', wire: '#b684ff', images: '#ff9682', case: '#7be8ff', feedback: '#ff86b6', second: '#0acf83', solder: '#b47aff', firmware: '#1abcfe' };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const over = (f, a, b) => { const x = clamp((f - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); };
 const boing = (x, swing = 9, calm = 5) => x <= 0 ? 0 : 1 - Math.exp(-calm * x) * Math.cos(swing * x);
@@ -15,8 +15,13 @@ const dots = '<i class="k-dots"></i>';
 const box = (words, on) => `<li class="${on ? 'on' : ''}"><i></i>${words}</li>`;
 const swirl = `<svg class="k-art" viewBox="0 0 172 120" preserveAspectRatio="xMidYMid slice"><rect width="172" height="120" fill="#a06bff"/><path d="M0 0h70L40 62 0 78z" fill="#5a35b8"/><path d="M96 8a46 46 0 1 0 0 92z" fill="#efe6ff"/>${Array.from({ length: 9 }, (_, i) => `<path d="M${98 + i * 8} 6v96" stroke="#3b1f86" stroke-width="${5.4 - i * .5}"/>`).join('')}</svg>`;
 
-/** What is on each card of the week. */
+/** What is on each card of the week, and on each note the five bring. */
 export const FACES = {
+  rain: `<svg class="n-art" viewBox="0 0 148 128"><path d="M22 74l10-26M46 86l12-32M74 72l9-24M98 88l13-34M124 74l8-22" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/></svg><h4>Rain on every page</h4>`,
+  ink: `<div class="n-inks"><i style="background: #2f6bff"></i><i style="background: #ff5a4d"></i></div><h4>Two inks only</h4>`,
+  fold: `<svg class="n-art" viewBox="0 0 148 124"><path d="M74 28v52M74 28 26 18v52l48 10 48-10V18z" fill="#fff" stroke="#16151a" stroke-width="4" stroke-linejoin="round"/></svg><h4>32 pages, folded</h4>`,
+  title: `<b class="n-big">Aa</b><h4>Big, soft title</h4>`,
+  vote: `<b class="n-big">❤️ 5</b><h4>The rain one wins</h4>`,
   scan: `<h4>Scan the sketchbook ${dots}</h4><small>9:30 – 11:15</small><p class="k-pair">Complete: <b>1/3</b></p><i class="k-bar"><u></u></i><ul>${box('Clean the glass', 1)}${box('14 spreads')}${box('Fix the greys')}</ul>`,
   proof: `<div class="k-photo"><i></i><i></i><i></i><span class="k-tag">${icon(I.file, 11)} Paper</span></div><h4>Check the paper</h4><small>11:30 – 12:45</small>`,
   print: `<div class="k-row"><span class="k-faces">${AM}${JL}</span><span class="k-round">${icon(I.video, 13)}</span></div><h4>Call the print shop</h4><small>9:30 – 10:30</small><p class="k-more"><span class="u-pill">● Next</span> 100 copies, uncoated</p>`,
@@ -42,7 +47,7 @@ export const board = () => `<div id="frame"></div>
 <div class="w-find">${icon(I.search, 15)}<b>Search</b> tasks, pages, people…<span class="w-ago">${icon(I.pen, 14)} 2 minutes ago</span>${AM}<b>Alex</b></div>
 <i class="w-today"></i>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((day, i) => `<div class="w-day ${i === 2 ? 'on' : ''}" style="left: ${LEFT + i * STEP}px"><b>${12 + i}</b> / ${day}</div>`).join('')}
 ${Array.from({ length: 5 }, (_, i) => `<span class="w-hour ${i === 2 ? 'on' : ''}" style="top: ${TOP + i * HOUR}px">${9 + i}:00</span><hr style="top: ${TOP + i * HOUR}px">`).join('')}
-<i class="w-now"></i><div id="gone" style="left: ${LEFT + 4 * STEP + 5}px"><span>Archived</span></div></section>
+<i class="w-now"></i>${Object.entries(FILLED).map(([id, [day, hour, tall]]) => `<div class="there" style="left: ${LEFT + (day + .5) * STEP - CARD / 2}px; top: ${TOP + (hour - 9) * HOUR}px; height: ${tall}px"><article class="event kard k-${id}" style="background: ${COLOUR[id]}">${FACES[id]}</article></div>`).join('')}<div id="gone" style="left: ${LEFT + 4 * STEP + 5}px"><span>Archived</span></div></section>
 <div id="tools">${icon(I.sliders, 18)}<b>Timeline</b><span class="t-c">Color: ${['#ffe173', '#7fc2ff', '#b684ff', '#ff86b6', '#84f7a4'].map(c => `<i style="background: ${c}"></i>`).join('')}</span><span class="t-set"><i class="on">${icon(I.pen, 14)}</i><i>${icon(I.file, 14)}</i><i>${icon(I.link, 14)}</i></span><span>${icon(I.image, 16)} Add image</span><span class="t-end">${icon(I.box, 16)} Archived <b class="t-n">4</b></span></div>
 <section class="stat" style="left: 0"><h3>Task statistics</h3><svg viewBox="0 0 280 150" fill="none" id="gauge">${gauge}</svg><span class="s-good">Great week</span><div class="s-two"><span><b id="s-done">45</b>%<small>Done</small></span><span><b id="s-left">55</b>%<small>To do</small></span></div></section>
 <section class="stat" style="left: 338px"><h3>Task type</h3><div class="s-ball a"><b>72</b>%</div><div class="s-ball b"><b>18</b>%</div><div class="s-ball c"><b>10</b>%</div><div class="s-three"><span><b id="s-n1">29</b>Design</span><span><b>12</b>Focus</span><span><b>7</b>Calls</span></div></section>
@@ -60,32 +65,31 @@ export const chat = () => `<header><span class="k-faces">${JL}${SK}${AM}</span><
 <div class="c-type"><span id="typed">${[...TYPED].map(letter => `<b>${letter === ' ' ? '&nbsp;' : letter}</b>`).join('')}<i></i></span><span id="hint">Message</span><span class="c-send">${icon(I.send, 18)}</span></div>`;
 
 const $ = id => document.getElementById(id);
-const steps = f => [T.drops.scan, T.drops.proof, T.drops.print, T.slam].map(at => boing((f - at) / 60 * 1.3, 8, 5)).reduce((a, b) => a + b, 0);
+const steps = f => [T.drops.scan, T.drops.proof, T.drops.print].map(at => boing((f - at) / 60 * 1.3, 8, 5)).reduce((a, b) => a + b, 0);
 /** How the room for the carried card opens in the column, and closes again. */
 const room = f => over(f, T.stops[0] - 24, T.stops[0] - 4) * (1 - over(f, T.lifts[1] + 2, T.lifts[1] + 24));
 /** For its own scene the column stands alone: the week steps aside, and its cards with it. */
-export const alone = f => f > T.stops[1] ? 1 : over(f, T.lifts[0] + 6, T.stops[0] - 24);
+export const alone = f => f > T.stops[1] ? 1 : over(f, T.lifts[0] + 6, T.stops[0] - 22);
 export function moveBoard(f) {
-  // The column opens to show the whole board, tucks away while five people sort the week, and opens again for the card.
-  const again = f > 850, solo = alone(f), wide = again ? over(f, T.lifts[0] - 6, T.lifts[0] + 30) : over(f, T.out + 6, T.out + 62) * (1 - over(f, 812, 848));
+  const solo = alone(f), wide = over(f, T.lifts[0] - 8, T.lifts[0] + 24);
   const shut = over(solo, 0, .55) * 1012; $('frame').style.left = `${shut - 12}px`; $('frame').style.width = `${1024 + wide * 450 - shut}px`;
   for (const part of [$('week'), $('tools'), ...document.querySelectorAll('.stat')]) { part.style.transform = `translateX(${solo * -900}px)`; part.style.opacity = 1 - over(solo, .4, .95); }
   $('list').style.transform = `translateX(${(1 - wide) * 120}px)`; $('list').style.opacity = clamp(wide * 2.4 - 1.4);
   $('dock').style.transform = `translateX(${(1 - wide) * 160}px)`; $('dock').style.opacity = clamp(wide * 2.4 - 1.4);
-  const n = steps(f), done = 45 + n * 7.5; // a quarter of the way for each thing that lands
+  const n = steps(f), done = 45 + n * 10; // a step for each thing that lands
   [...$('gauge').children].forEach((tick, i) => { tick.style.stroke = i / 35 * 100 <= done ? '#84f7a4' : '#3a3a3e'; });
-  $('s-done').textContent = Math.round(done); $('s-left').textContent = 100 - Math.round(done); $('s-n1').textContent = 29 + Math.round(clamp(n, 0, 4));
-  document.querySelectorAll('.s-bars i').forEach(bar => { bar.style.height = `${bar.dataset.h * (.45 + n * .1375)}px`; });
-  document.querySelectorAll('.s-ball').forEach((ball, i) => { ball.style.transform = `scale(${.8 + n * .05 + Math.sin(f / 40 + i * 2) * .015})`; });
-  $('gone').style.transform = `scale(${boing((f - T.slam - 14) / 60 * 1.6, 9, 6)})`;
-  document.querySelectorAll('.t-n').forEach(el => { el.textContent = f > T.slam + 14 ? 5 : 4; });
+  $('s-done').textContent = Math.round(done); $('s-left').textContent = 100 - Math.round(done); $('s-n1').textContent = 29 + Math.round(clamp(n, 0, 3));
+  document.querySelectorAll('.s-bars i').forEach(bar => { bar.style.height = `${bar.dataset.h * (.45 + n * .183)}px`; });
+  document.querySelectorAll('.s-ball').forEach((ball, i) => { ball.style.transform = `scale(${.8 + n * .067 + Math.sin(f / 40 + i * 2) * .015})`; });
+  $('gone').style.transform = `scale(${boing((f - T.drops.print - 8) / 60 * 1.6, 9, 6)})`;
+  document.querySelectorAll('.t-n').forEach(el => { el.textContent = f > T.drops.print + 8 ? 5 : 4; });
   // The column: four cards fall in, one on each half beat, then make room for a fifth.
   const open = room(f), at = T.stops[0];
-  urgent.forEach((one, i) => { const k = boing((f - beat(12.5 + i * .5)) / 60 * 1.3, 8, 5.5); $(one.id).style.transform = `translateY(${(1 - k) * 260 + (i ? open * HOLE : 0)}px) rotate(${(1 - k) * 5}deg)`; $(one.id).style.opacity = clamp(k * 3); });
-  $('l-count').textContent = f >= at && f < T.lifts[1] + 200 ? 5 : 4;
+  urgent.forEach((one, i) => { const k = boing((f - T.lifts[0] - 8 - i * 9) / 60 * 1.5, 8, 5.5); $(one.id).style.transform = `translateY(${(1 - k) * 260 + (i ? open * HOLE : 0)}px) rotate(${(1 - k) * 5}deg)`; $(one.id).style.opacity = clamp(k * 3); });
+  $('l-count').textContent = f >= at && f < T.lifts[1] + 60 ? 5 : 4;
   const part = 40 + 27 * over(f, at + 10, at + 50); $('u1').querySelector('u').style.width = `${part}%`; $('u1').querySelector('.u-now').textContent = `${Math.round(part)}%`;
-  const press = Math.sin(clamp((f - beat(23)) / 18) * Math.PI); $('u2').querySelector('.u-join').style.cssText = `transform: scale(${1 - press * .12}); ${f > beat(23) + 8 ? 'background: #16151a; color: #fff' : ''}`; if (f > beat(23) + 8) $('u2').querySelector('.u-join').textContent = 'Joined'; else $('u2').querySelector('.u-join').textContent = 'Join meeting';
-  $('u3').querySelectorAll('.u-dials i').forEach((dial, i) => dial.classList.toggle('on', f > beat(23.5 + i * .25))); $('u3').querySelector('.u-votes').textContent = 7 + Math.round(over(f, at + 20, at + 110) * 5);
+  const press = Math.sin(clamp((f - beat(9.75)) / 18) * Math.PI); $('u2').querySelector('.u-join').style.cssText = `transform: scale(${1 - press * .12}); ${f > beat(9.75) + 8 ? 'background: #16151a; color: #fff' : ''}`; if (f > beat(9.75) + 8) $('u2').querySelector('.u-join').textContent = 'Joined'; else $('u2').querySelector('.u-join').textContent = 'Join meeting';
+  $('u3').querySelectorAll('.u-dials i').forEach((dial, i) => dial.classList.toggle('on', f > beat(9.5 + i * .25))); $('u3').querySelector('.u-votes').textContent = 7 + Math.round(over(f, at + 20, at + 110) * 5);
 }
 /** The chat: it is typed, sent, and liked. */
 export function moveChat(f) {

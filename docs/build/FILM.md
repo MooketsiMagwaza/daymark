@@ -59,14 +59,18 @@ Thirty-eight seconds, 1080 × 1920, 60 frames a second, for a phone. The film ab
 |---|---|---|
 | 0:00 | A message is typed in a group chat, sent, and liked | Got an idea? |
 | 0:02.7 | Three take hold of it and it stretches. It snaps, and the pieces are tasks | Pull it apart. |
-| 0:05 | Each is put down on its day, two beats apart. The numbers under the week move with it | Give it a day. |
-| 0:10 | The rest of the board joins. Then five people sort the week, hold it in the air while the song is silent, and let go together | Do it together. |
-| 0:18 | One card is carried on. At each stop a tick, then two and a half beats in which something is done there | See what's next. Write it down. Draw it out. |
+| 0:04.5 | All three land on their days in one rattle, and the numbers under the week move | Give it a day. |
+| 0:07 | One card is carried on. First to the tasks: the list makes room, and people join | See what's next. |
+| 0:10 | To a page: two boxes are ticked and a line is typed | Write it down. |
+| 0:13 | To a canvas. Five people bring a note each and hold them up while the song is silent. All land together at 0:16.8 | Make it together. |
+| 0:18 | To a phone: three tasks are ticked, and 5h 45m left becomes 0m | Take it with you. |
+| 0:21.5 | To the map, which grows as each kind of thing is turned on | See it connect. |
+| 0:25 | To the projects, where the zine goes from 25% to 75% | Watch it grow. |
 | 0:28 | Every card is pulled into one ring, and squeezed | |
 | 0:30.5 | It lets go: one large tick | Done. |
 | 0:32 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
 
-The page and the canvas are the built app, photographed after each thing that is done in it. **The week, its cards, the column of tasks, and the chat are not the app.** They are drawn for this film, after the reference the board was designed from, with sample data and made-up numbers. Daymark has no chat, and in the app the pointers of others show only on a canvas.
+The page, canvas, phone, map, and projects are the built app, photographed after each thing that is done in it. The map's lines and dots are drawn bolder than in the app, and all of it is fitted to the window. **The week, its cards, the column of tasks, the chat, and the five notes are not the app.** They are drawn for this film, the week after the reference the board was designed from, with sample data and made-up numbers. Daymark has no chat.
 
 | File | |
 |---|---|

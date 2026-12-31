@@ -35,49 +35,68 @@ await new Promise(done => server.listen(process.argv.includes('--serve') ? 4391 
 const at = `http://127.0.0.1:${server.address().port}`;
 const launch = () => playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
 
-/** Two real screens while they are used: a picture after each thing that is done. Also where each was done, for the hand. */
-async function film(browser, id, path, side, act) {
-  const [wide, tall] = STOPS.find(stop => stop.id === id).size, shown = 1.14;
-  const page = await (await browser.newContext({ viewport: { width: Math.round(side + wide * shown + 24), height: Math.round(tall * shown + (id === 'canvas' ? 32 : 90)) }, deviceScaleFactor: 2, colorScheme: 'light' })).newPage();
+/** Real screens while they are used: a picture after each thing that is done, and where it was done, for the hand. */
+async function film(browser, id, path, { side = 0, top = 0, wide: around = 0, tall: under = 0, shown = 1.14, phone = false }, act) {
+  const [wide, tall] = STOPS.find(stop => stop.id === id).size;
+  const context = await browser.newContext({ viewport: { width: Math.round(side + wide * shown + around), height: Math.round(top + tall * shown + under) }, deviceScaleFactor: 2, colorScheme: 'light', isMobile: phone, hasTouch: phone });
+  const page = await context.newPage(), clip = { x: side, y: top, width: wide * shown, height: tall * shown }, places = [];
   page.setDefaultTimeout(5000); page.on('pageerror', error => console.error(path, error.message));
   await page.clock.setFixedTime(new Date(2026, 9, 14, 9, 10));
-  await page.goto(`${at}/settings/`); await page.click('.look [data-value="light"]'); await page.waitForTimeout(300);
-  await page.goto(at + path); await page.waitForTimeout(1300);
-  await page.addStyleTag({ content: '*:focus, *:focus-visible { outline: none !important; box-shadow: none !important }' });
-  const clip = { x: side, y: 16, width: wide * shown, height: tall * shown }, places = [];
-  let count = 0;
-  const shot = async (x, y) => { await page.waitForTimeout(90); views[`${id}-${count}`] = await page.screenshot({ clip, type: 'jpeg', quality: 93 }); places.push([(x - clip.x) / shown, (y - clip.y) / shown]); count += 1; };
-  await act(page, shot);
+  const go = async where => { await page.goto(at + where); await page.waitForTimeout(1200); await page.addStyleTag({ content: '*:focus, *:focus-visible { outline: none !important; box-shadow: none !important }' }); };
+  await page.goto(`${at}/settings/`); await page.locator('.look [data-value="light"]').dispatchEvent('click'); await page.waitForTimeout(300);
+  await go(path);
+  const shot = async (x = 0, y = 0) => { await page.waitForTimeout(90); views[`${id}-${places.length}`] = await page.screenshot({ clip, type: 'jpeg', quality: 93 }); places.push([(x - clip.x) / shown, (y - clip.y) / shown].map(Math.round)); };
+  await act(page, shot, go);
   parts.films[id] = places;
-  await page.context().close();
+  await context.close();
 }
 const middle = async item => { const box = await item.boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
-const filmPage = browser => film(browser, 'page', '/notes/?id=n-print', 488, async (page, shot) => {
-  const boxes = page.locator('#main input[type="checkbox"]'), spots = [await middle(boxes.nth(0)), await middle(boxes.nth(1))];
-  await shot(...spots[0]);
-  for (const spot of spots) { await page.mouse.click(...spot); await shot(...spot); }
-  const line = page.getByText('Budget is for one hundred'), box = await line.boundingBox();
-  await line.click(); await page.keyboard.press('End'); await page.keyboard.press('Enter');
-  for (const part of ['Ask', ' for', ' the', ' rain', ' cover', ' in', ' blue.']) { await page.keyboard.type(part); await shot(box.x + 260, box.y + 60); }
-});
-const filmCanvas = browser => film(browser, 'canvas', '/canvas/?id=c-home', 268, async (page, shot) => {
-  await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(300); await page.mouse.move(700, 330); await page.keyboard.down('Control'); await page.mouse.wheel(0, 30); await page.keyboard.up('Control'); await page.waitForTimeout(100); await page.mouse.wheel(-26, 0); await page.waitForTimeout(500);
-  const [x, y] = [268 + 170, 586];
-  await shot(x, y);
-  for (const [n, words] of [['Blue', ' on', ' cream?'], ['Yes,', ' do', ' it']].entries()) {
-    const px = x + n * 150;
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('s'); await page.mouse.click(px, y); await shot(px, y);
-    for (const word of words) { await page.keyboard.type(word); await shot(px, y); }
-  }
-  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await shot(x + 150, y);
-});
+const FILMED = [
+  browser => film(browser, 'page', '/notes/?id=n-print', { side: 488, top: 16, wide: 24, tall: 74 }, async (page, shot) => {
+    const boxes = page.locator('#main input[type="checkbox"]'), spots = [await middle(boxes.nth(0)), await middle(boxes.nth(1))];
+    await shot(...spots[0]);
+    for (const spot of spots) { await page.mouse.click(...spot); await shot(...spot); }
+    const line = page.getByText('Budget is for one hundred'), box = await line.boundingBox();
+    await line.click(); await page.keyboard.press('End'); await page.keyboard.press('Enter');
+    for (const part of ['Ask', ' for', ' the', ' rain', ' cover', ' in', ' blue.']) { await page.keyboard.type(part); await shot(box.x + 260, box.y + 60); }
+  }),
+  // The covers, moved up, so that there is room under them.
+  browser => film(browser, 'canvas', '/canvas/?id=c-cover', { side: 232, top: 16, wide: 24, tall: 16 }, async (page, shot) => {
+    await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(400);
+    await page.mouse.move(640, 500); await page.mouse.wheel(0, 150); await page.waitForTimeout(400); await shot();
+  }),
+  // What is left today; three things are ticked; what is left now.
+  browser => film(browser, 'phone', '/dashboard/', { shown: 1.18, phone: true }, async (page, shot, go) => {
+    await shot(); await go('/tasks/'); await shot();
+    for (let n = 0; n < 3; n += 1) { const box = page.locator('#main .check[aria-pressed="false"]').first(), spot = await middle(box); await box.dispatchEvent('click'); await page.waitForTimeout(350); await page.evaluate(() => { document.activeElement.blur(); for (const it of document.querySelectorAll('*')) if (it.scrollTop) it.scrollTop = 0; scrollTo(0, 0); }); await shot(...spot); }
+    await go('/dashboard/'); await shot();
+  }),
+  // The map, one kind of thing after another.
+  browser => film(browser, 'map', '/map/', { side: 232, top: 16, wide: 24, tall: 16 }, async (page, shot) => {
+    const kinds = ['Tasks', 'Pages', 'Canvases', 'Files', 'Tags'], chip = name => page.locator('#main').getByRole('button', { name, exact: true }).first();
+    for (const name of kinds) { await chip(name).click(); await page.waitForTimeout(100); }
+    // On a narrow window the app lets the map run off the side, to be scrolled. The whole of it is wanted here, and drawn bolder, to be seen on a phone.
+    await page.addStyleTag({ content: '#map { min-width: 0 !important; width: 100% !important; height: 100% !important; } .map line { stroke: #8d8c97 !important; stroke-width: 3 !important; } .map-node circle { transform: scale(1.7); transform-box: fill-box; transform-origin: center; stroke-width: 2 !important; } .map-node text { font-size: 15px !important; fill: #16151a !important; }' });
+    await page.waitForTimeout(700); await shot();
+    for (const name of kinds) { const spot = await middle(chip(name)); await chip(name).click(); await page.waitForTimeout(900); await shot(...spot); }
+  }),
+  // The projects, while the zine gets done.
+  browser => film(browser, 'projects', '/projects/', { shown: .95 }, async (page, shot, go) => {
+    await shot();
+    for (let n = 0; n < 4; n += 1) {
+      await go('/tasks/');
+      await page.locator('#main .row').filter({ hasText: 'Sketchbook zine' }).locator('.check[aria-pressed="false"]').first().click(); await page.waitForTimeout(300);
+      await go('/projects/'); await shot();
+    }
+  }),
+];
 async function stage(browser) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   page.on('pageerror', error => console.error('page:', error.message));
   await page.goto(`${at}/story/`);
   await page.evaluate(() => window.ready);
   const shoot = await page.context().newCDPSession(page);
-  return async (f, quality = 95) => { await page.evaluate(f => window.draw(f), f); return Buffer.from((await shoot.send('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); };
+  return async (f, quality = 95) => { await page.evaluate(f => window.draw(f), f); for (let go = 0; ; go += 1) try { return Buffer.from((await shoot.send('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); } catch (error) { if (go > 3) throw error; await page.waitForTimeout(500); } };
 }
 const run = async (...args) => { const [code] = await once(spawn('ffmpeg', ['-v', 'error', '-y', ...args], { stdio: 'inherit' }), 'close'); if (code) throw new Error('ffmpeg stopped'); };
 
@@ -86,7 +105,7 @@ const browser = await launch();
 // Looking at stills again and again, the parts of last time will do.
 const saved = join(out, 'parts.json');
 if (process.argv.includes('--again')) { const last = JSON.parse(await readFile(saved, 'utf8')); parts = last.parts; for (const [id, data] of Object.entries(last.views)) views[id] = Buffer.from(data, 'base64'); }
-else { parts = { films: {} }; await Promise.all([filmPage(browser), filmCanvas(browser)]); await writeFile(saved, JSON.stringify({ parts, views: Object.fromEntries(Object.entries(views).map(([id, view]) => [id, view.toString('base64')])) })); }
+else { parts = { films: {} }; await Promise.all(FILMED.map(take => take(browser))); await writeFile(saved, JSON.stringify({ parts, views: Object.fromEntries(Object.entries(views).map(([id, view]) => [id, view.toString('base64')])) })); }
 const stills = process.argv.indexOf('--stills');
 if (process.argv.includes('--serve')) { await browser.close(); console.log(`${at}/story/?play`); await new Promise(() => {}); }
 else if (stills > 0) {
