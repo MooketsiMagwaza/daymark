@@ -9,17 +9,16 @@ dialog[data-kind="panel"][open] { animation: enter-side var(--dur-sheet) var(--e
 dialog[open]::backdrop, .nav-scrim { animation: fade var(--dur-enter) var(--ease); }
 .placed { animation: enter var(--dur-enter) var(--ease); }
 
-/* The product home: what you are making comes down on the hills, once. */
-@keyframes land { from { opacity: 0; transform: translateY(-60vh) rotate(var(--turn, 8deg)); } 70% { opacity: 1; } }
-.landing-hero .landing-object img { animation: land var(--dur-scene) var(--ease) backwards; }
-.landing-hero [data-object="portfolio"] img { --turn: -10deg; animation-delay: var(--dur-sheet); }
-.landing-hero [data-object="timer"] img { animation-delay: calc(2 * var(--dur-sheet)); }
-
 /* Ambient motion, only in the daylight scene. */
 @keyframes grass-sway { 0%, 100% { transform: translateX(-3px) scale(1.01); } 50% { transform: translateX(3px) scale(1.02); } }
 @keyframes wind-drift { 0%, 100% { opacity: 0; } 22%, 70% { opacity: .74; } to { transform: translateX(var(--drift)); } }
 @keyframes shimmer { to { transform: translateX(100%); } }
 
 @media (max-width: 560px) { dialog[data-kind="panel"][open] { animation-name: enter; } }
-:root[data-motion="off"] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Only the surfaces switch color. Controls react to the new theme immediately. */
+.workspace, .settings > .panel, .sidebar-end, .sidebar .look, .settings .segments {
+  transition: background-color var(--dur-enter) var(--ease), color var(--dur-enter) var(--ease);
+}

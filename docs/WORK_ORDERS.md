@@ -1,10 +1,27 @@
 # Work orders
 
-Updated 2026-12-29 for 0.7.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
+Updated 2026-12-31 for 0.7.0. After a change here, run `npm run docs:diagrams`. It is built, around the new [direction](product/DIRECTION.md): a portfolio project for small teams. The 0.5 list is in git: `git show v0.5.0:docs/WORK_ORDERS.md`.
 
 What is still to do is also in the [issues](https://github.com/MooketsiMagwaza/daymark/issues), grouped by [milestone](https://github.com/MooketsiMagwaza/daymark/milestones).
 
 ![The build board](images/build.svg)
+
+## Launch review · 2026-12-31
+
+The public scope is the Astro site and browser Solo. The [operations guide](build/OPERATIONS.md) covers the two downloadable previews, local Teams and monitoring. This review describes the workspace. Publication and external issue changes are separate actions.
+
+| Orders | Evidence and remaining work |
+| --- | --- |
+| DM-01, 03, 04, 05 | Root and subpath builds checked locally. Still need the chosen public origin, a real two-week project, an independent install, physical phones, Safari and screen reader checks. |
+| DM-15, 19, 23 | Windows and Android previews rebuilt. CI includes a subpath browser journey. Signing warnings are documented in [Releasing](build/RELEASING.md). Hosted runners, a macOS build and native installation checks remain open. |
+| DM-46, 47 | Transactional schema upgrades, a pre-upgrade SQLite copy, rollback tests and 90 days of team page versions. Restoring a page creates another edit. Deleted pages lose their history. |
+| DM-48, 49 | Tested recovery into a new directory, optional mounted backups and Solo ZIP round trips with attachments. Object storage, a full Team export and a native installer import still need work. |
+| DM-50, 51 | An encrypted same-session cache reduced the repeat workspace response after one edit from 8,817,491 to 608 bytes on synthetic data. First load still reads the workspace. |
+| DM-52, 53, 54 | Authenticated page search passed the 50,000-page benchmark. Durable jobs and reading text from uploads remain planned. |
+| DM-55, 56 | Verified the overlap counter with two test accounts. Measure a real team for two weeks before deciding on shared typing. |
+| DM-57 to 61 | Future team integrations and permissions. No project-level isolation, guest links, subscribed calendar, API keys or team desktop sync are advertised. |
+
+The latest hosted run checked on 31 December passed seven jobs on commit `435bc2a`, before these local changes. WebKit checks are now split between two CI jobs. Track hosted timing in [#33](https://github.com/MooketsiMagwaza/daymark/issues/33). For [#34](https://github.com/MooketsiMagwaza/daymark/issues/34), scoped SVGO dependency overrides cleared all five npm warnings in the local lockfile. Recheck them on the next Astro upgrade. Earlier releases and withdrawn orders retain their recorded status below.
 
 ## 0.6.0
 
@@ -49,8 +66,8 @@ What is still to do is also in the [issues](https://github.com/MooketsiMagwaza/d
 | Work | Priority |
 | --- | --- |
 | **DM-15** macOS build. It needs a Mac, or the automatic build on the public repository | P2 |
-| **[DM-23](https://github.com/MooketsiMagwaza/daymark/issues/31)** Sign the Windows and macOS installers, or explain the warning people will see. Needs a paid certificate | P3 |
-| **[DM-19](https://github.com/MooketsiMagwaza/daymark/issues/32)** Automatic checks and installers. The checks first ran on 2026-12-29; what they found is being fixed | P1 |
+| **[DM-23](https://github.com/MooketsiMagwaza/daymark/issues/31)** Sign the Windows and macOS installers for distribution. Preview warnings are documented | P3 |
+| **[DM-19](https://github.com/MooketsiMagwaza/daymark/issues/32)** Confirm hosted checks and installers on the release commit | P1 |
 
 ## Next: the engine
 

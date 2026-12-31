@@ -1,5 +1,5 @@
 // The sample workspace. Every date is an offset from today, so the demo is always current.
-import { addDays, today } from '../core.js';
+import { addDays, newId, today } from '../core.js';
 import { sampleFiles } from './sample-files.js';
 import { repair } from './workspace.js';
 
@@ -16,14 +16,16 @@ export const sampleName = 'Alex Morgan';
 const line = (x1, y1, x2, y2) => [x1, y1, .5, x2, y2, .5];
 const wave = (x, y, w, h) => Array.from({ length: 15 }, (_, index) => [Math.round(x + w * index / 14), Math.round(y - Math.sin(index / 14 * Math.PI * 2) * h), .5]).flat();
 
-export const createSample = () => repair({
-  settings: { name: sampleName },
-  people: [
+const samplePeople = [
     { id: 'p-alex', name: 'Alex Morgan', tone: 'yellow' },
     { id: 'p-jun', name: 'Jun Lee', tone: 'sky' },
     { id: 'p-sofia', name: 'Sofia Karam', tone: 'peach' },
     { id: 'p-nico', name: 'Nico Vance', tone: 'mint' },
-  ],
+  ];
+
+export const createSample = () => repair({
+  settings: { name: sampleName },
+  people: samplePeople,
   projects: [
     { id: 'portfolio', name: 'Portfolio site', key: 'PS', tone: 'yellow', art: 'launch', target: addDays(today, 18), summary: 'A small site for recent work, with three case studies written properly.' },
     { id: 'zine', name: 'Sketchbook zine', key: 'SZ', tone: 'peach', art: 'design', target: addDays(today, 32), summary: 'Twenty-four printed pages from this year’s sketchbooks.' },
@@ -148,3 +150,62 @@ export const createSample = () => repair({
     { id: 'g5', project: 'timer', kind: 'change', at: at(0, '08:21'), text: 'Completed “Order the missing resistors”' },
   ],
 });
+
+// Optional browser sample from the film. Merge only when the person chooses it.
+export function printSample(project = 'form-01') {
+  const id = part => (project === 'form-01' ? 'form' : project) + '-' + part;
+  const start = 0; // A new project starts today, including on a weekend.
+  const page = id('printer');
+  const jobs = [
+    task(id('scan'), project, 'Scan the sketchbook', 'task', start, '09:30', 120, {
+      people: ['p-jun'], checklist: [step('Clean the glass', true), step('Scan 14 spreads'), step('Fix the greys')], description: 'Keep the pencil marks on the edges of each page.',
+    }),
+    task(id('paper'), project, 'Check the paper', 'focus', start + 1, '11:30', 75, {
+      people: ['p-sofia'], links: [page], description: 'Compare the inks on the uncoated stock in daylight.',
+    }),
+    task(id('send'), project, 'Send to print', 'meeting', start + 2, '09:30', 60, {
+      people: ['p-alex', 'p-sofia'], links: [page], priority: 'high', description: 'Confirm the cover with the printer and release the final PDF. 100 copies, uncoated.',
+    }),
+  ];
+  return repair({
+    projects: [{ id: project, key: 'F1', name: 'Form 01', tone: 'lilac', art: 'form', target: jobs[2].date, summary: 'Shape and motion. A 32-page zine for Studio North.' }],
+    people: samplePeople,
+    tasks: jobs,
+    notes: [{ id: page, project, title: 'Questions for the printer', icon: '🖨️', cover: 'peach', tags: ['print'], edited: at(0, '09:00'), blocks: [
+      { type: 'check', text: 'Can we see a proof first?', done: true }, { type: 'check', text: 'Is the lime available on uncoated paper?' }, { type: 'text', text: 'Keep the run to 100 copies. Check the fold before signing off.' },
+    ] }],
+    mindmaps: [{ id: id('map'), project, title: 'Cover ideas', items: [
+      { id: id('ink'), depth: 1, text: 'Lime + black', tone: 'mint', ref: 'task:' + id('paper') },
+      { id: id('vote'), depth: 1, text: 'Proof the cover', tone: 'peach', ref: 'note:' + page },
+      { id: id('print'), depth: 1, text: 'Send to print', tone: 'yellow', ref: 'task:' + id('send') },
+      { id: id('shape'), depth: 1, text: 'Optical study', tone: 'lilac', left: true, ref: 'task:' + id('scan') },
+      { id: id('fold'), depth: 1, text: '32 pages, folded', tone: 'sky', left: true },
+      { id: id('type'), depth: 1, text: 'Grotesk bold', tone: 'peach', left: true },
+    ] }],
+    boards: [{ id: project, nodes: [
+      { id: id('brief'), kind: 'note', ref: page, x: 64, y: 48 },
+      ...jobs.map((job, i) => ({ id: id('job-' + i), kind: 'task', ref: job.id, x: 64 + i * 320, y: 320 })),
+    ], edges: [{ id: id('edge'), from: id('brief'), to: id('job-1') }] }],
+  });
+}
+
+// When all the usual samples are archived, make a separate tour copy.
+// The archived work keeps its own IDs, edits and completion dates.
+export function tourSample(db) {
+  const sample = createSample();
+  const existing = new Set(db.projects.map(project => project.id));
+  if (sample.projects.some(project => !existing.has(project.id))) return sample;
+  return existing.has('form-01') ? printSample(newId()) : printSample();
+}
+
+// An individual project can be previewed and added after starting an empty workspace.
+export function sampleProject(id) {
+  if (id === 'form-01') return printSample();
+  if (!['portfolio', 'zine', 'timer'].includes(id)) return null;
+  const db = createSample();
+  db.projects = db.projects.filter(project => project.id === id);
+  db.boards = db.boards.filter(board => board.id === id);
+  for (const table of ['tasks', 'files', 'notes', 'designs', 'log', 'mindmaps']) db[table] = db[table].filter(item => item.project === id);
+  db.calendars = [];
+  return db;
+}

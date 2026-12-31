@@ -90,6 +90,15 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--icon-sm` | `14px` |
 | `--icon-md` | `16px` |
 | `--icon-lg` | `20px` |
+| `--stock` | `#f7f7f3` |
+| `--print-table` | `#232425` |
+| `--proof` | `#d8d8d2` |
+| `--shadow-print` | `0 2px 2px #0006, 0 8px 12px #0004, 0 26px 32px #0004` |
+| `--text-cover` | `clamp(56px, 7.2vw, 112px)` |
+| `--text-cover-mobile` | `clamp(44px, 15vw, 80px)` |
+| `--ribbon` | `#ffe173` |
+| `--print-violet` | `#bfa1ff` |
+| `--print-lime` | `#d5ff43` |
 | `--rail-width` | `252px` |
 | `--window-gap` | `clamp(8px, 1.3vw, 20px)` |
 | `--pocket-nav` | `76px` |
@@ -164,7 +173,7 @@ Daymark tokens. Every visual value in the product comes from this file. `npm run
 | `--z-drag` | `40` |
 | `--z-toast` | `50` |
 
-## `:root, .on-daylight`
+## `:root, .on-daylight, .timeline-main.on-paper`
 
 Colour roles. Light is what a phone shows: pale grey, pastel blocks, black for what you press.
 
@@ -409,3 +418,35 @@ Tones: one hue, one meaning, on every screen. yellow = meeting, peach = design, 
 | --- | --- |
 | `--tone` | `#1abcfe` |
 | `--tone-line` | `#0d99ff` |
+
+## `:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).lilac`
+
+Printed task and folder colours stay consistent from calendar to project and map.
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#ff86b6` |
+
+## `:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).peach`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#ff9682` |
+
+## `:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).mint`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#84f7a4` |
+
+## `:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).yellow`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `var(--ribbon)` |
+
+## `:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).sky`
+
+| Token | Value |
+| --- | --- |
+| `--tone` | `#7be8ff` |

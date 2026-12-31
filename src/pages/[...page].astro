@@ -1,12 +1,12 @@
 ---
+import WorkspaceLayers from '../components/WorkspaceLayers.astro';
+import AppScript from '../layouts/AppScript.astro';
 import Document from '../layouts/Document.astro';
 import { createState, createViews } from '../scripts/frame.js';
 import { createSample } from '../scripts/data/seed.js';
 
 export function getStaticPaths() {
   return [
-    { params: { page: undefined }, props: { title: 'Product home' } },
-    { params: { page: 'home' }, props: { title: 'Product home' } },
     { params: { page: 'dashboard' }, props: { title: 'Today' } },
     { params: { page: 'project' }, props: { title: 'Project' } },
     { params: { page: 'map' }, props: { title: 'Map' } },
@@ -27,16 +27,10 @@ export function getStaticPaths() {
 
 const { title } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const { renderPage } = createViews(createState(createSample(), Astro.params.page || 'home'), base);
+const { renderPage } = createViews(createState(createSample(), Astro.params.page), base);
 ---
-<Document title={title === 'Product home' ? 'Daymark · A place for work to land' : `${title} · Daymark`} italic={title === 'Product home'} wait={!['Product home'].includes(title)} themeColor={['Today', 'Product home', 'Sign in'].includes(title) ? '#c6e7f8' : '#141318'}>
+<Document title={`${title} · Daymark`} wait themeColor={['Today', 'Sign in'].includes(title) ? '#c6e7f8' : '#141318'}>
   <div id="app" set:html={renderPage()}></div>
-  <dialog id="dialog"></dialog>
-  <div id="popover" hidden></div>
-  <div id="announcement" class="sr-only" role="status"></div>
-  <section id="toast" aria-label="Message" hidden></section>
-  <noscript>Enable JavaScript to use the interactive controls.</noscript>
-  <script>
-    import '../scripts/app.js';
-  </script>
+  <WorkspaceLayers />
+  <AppScript />
 </Document>

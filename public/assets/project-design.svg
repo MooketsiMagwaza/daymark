@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 514" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<linearGradient id="cloth"><stop stop-color="#141416"/><stop offset=".08" stop-color="#363638"/><stop offset=".13" stop-color="#171719"/><stop offset=".17" stop-color="#111"/><stop offset=".24" stop-color="#28282a"/><stop offset="1" stop-color="#151517"/></linearGradient>
+<linearGradient id="paper"><stop stop-color="#b4b4b2"/><stop offset=".04" stop-color="#f1f1eb"/><stop offset=".97" stop-color="#e6e5dd"/><stop offset="1" stop-color="#cdcac5"/></linearGradient>
+<clipPath id="drawing"><rect x="49" y="128" width="271" height="264"/></clipPath>
+</defs>
+<g transform="translate(44 37) rotate(8 169 219)">
+<path fill="#212023" d="M0 1H341V444H0Z"/>
+<path fill="#c6c5bf" d="M10 3H338V442H9Z"/>
+<path d="M9 436H339M10 440H338M335 1V435" fill="none" stroke="#888981"/>
+<rect x="8" y="0" width="325" height="434" fill="url(#paper)"/>
+<rect width="36" height="444" fill="url(#cloth)"/>
+<path stroke="#fb4919" stroke-width="4" d="M51 25H123"/>
+<g fill="#111" font-weight="700">
+<text x="48" y="90" font-size="64" letter-spacing="-4" textLength="271" lengthAdjust="spacingAndGlyphs">Fieldwork</text>
+<text x="50" y="113" font-size="13">Sketchbook</text><text x="318" y="113" text-anchor="end" font-size="13">№ 02</text>
+<text x="50" y="415" font-size="13">Studies in line and space</text><text x="318" y="415" font-size="13" text-anchor="end">2026</text></g>
+<g clip-path="url(#drawing)"><rect x="49" y="128" width="271" height="264" fill="#ff4d1c"/>
+<g fill="none" stroke="#181816" stroke-width="4">
+<path d="M30 142C140 130 176 468 240 240S296 146 360 125"/>
+<path d="M30 151C140 141 176 456 240 246S296 150 360 133"/>
+<path d="M30 160C140 152 176 444 240 252S296 154 360 141"/>
+<path d="M30 169C140 163 176 432 240 258S296 158 360 149"/>
+<path d="M30 178C140 174 176 420 240 264S296 162 360 157"/>
+<path d="M30 187C140 185 176 408 240 270S296 166 360 165"/>
+<path d="M30 196C140 196 176 396 240 276S296 170 360 173"/>
+<path d="M30 205C140 207 176 384 240 282S296 174 360 181"/>
+<path d="M30 214C140 218 176 372 240 288S296 178 360 189"/>
+<path d="M30 223C140 229 176 360 240 294S296 182 360 197"/>
+<path d="M30 232C140 240 176 348 240 300S296 186 360 205"/>
+<path d="M30 241C140 251 176 336 240 306S296 190 360 213"/>
+<path d="M30 250C140 262 176 324 240 312S296 194 360 221"/>
+<path d="M30 259C140 273 176 312 240 318S296 198 360 229"/>
+<path d="M30 268C140 284 176 300 240 324S296 202 360 237"/>
+<path d="M30 277C140 295 176 288 240 330S296 206 360 245"/>
+<path d="M30 286C140 306 176 276 240 336S296 210 360 253"/>
+<path d="M30 295C140 317 176 264 240 342S296 214 360 261"/>
+<path d="M30 304C140 328 176 252 240 348S296 218 360 269"/>
+<path d="M30 313C140 339 176 240 240 354S296 222 360 277"/>
+<path d="M30 322C140 350 176 228 240 360S296 226 360 285"/>
+<path d="M30 331C140 361 176 216 240 366S296 230 360 293"/>
+<path d="M30 340C140 372 176 204 240 372S296 234 360 301"/>
+<path d="M30 349C140 383 176 192 240 378S296 238 360 309"/>
+<path d="M30 358C140 394 176 180 240 384S296 242 360 317"/>
+<path d="M30 367C140 405 176 168 240 390S296 246 360 325"/>
+<path d="M30 376C140 416 176 156 240 396S296 250 360 333"/>
+<path d="M30 385C140 427 176 144 240 402S296 254 360 341"/>
+<path d="M30 394C140 438 176 132 240 408S296 258 360 349"/>
+<path d="M30 403C140 449 176 120 240 414S296 262 360 357"/>
+<path d="M30 412C140 460 176 108 240 420S296 266 360 365"/>
+</g></g></g>
+</svg>

@@ -81,11 +81,12 @@ export async function openFiles(folder, { each = 50 * mega, all = 5 * 1e3 * mega
       return gone;
     },
     // A stored file never changes, so on the same disk a copy is only a second name for it and takes no room.
-    async backup(to) {
+    async backup(to, independent = false) {
       for (const id of await list()) {
         await mkdir(join(to, id.slice(0, 2)), { recursive: true, mode: 0o700 });
         const copy = join(to, id.slice(0, 2), id);
-        await link(place(id), copy).catch(() => copyFile(place(id), copy));
+        if (independent) await copyFile(place(id), copy);
+        else await link(place(id), copy).catch(() => copyFile(place(id), copy));
       }
     },
   };

@@ -1,0 +1,56 @@
+#edition { width: 1080px; height: 1920px; color: #16151a; }
+#edition * { box-sizing: border-box; }
+#edition .copy {
+  position: absolute; width: 624px; height: 816px; transform-origin: 0 0;
+  border-radius: 3px 9px 9px 3px; overflow: hidden; background: #fff5cd;
+  box-shadow: 0 2px #998d67, 1px 5px #fffbed, 0 6px #c5bb97, 1px 9px #fffbed, 1px 11px #9e946f,
+    1px 15px #f4e9c5, 1px 17px #756645, 2px 22px 18px #290f4255, 12px 40px 65px #2c103c66;
+}
+.copy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#0003, #fff3 1%, #0001 2%, transparent 4%, #fff1 70%, transparent); }
+#phone {
+  position: absolute; left: 280px; top: 453px; width: 520px; height: 1140px; border: 12px solid #0e0d12;
+  padding: 0 20px; background: #1d1d20; border-radius: 80px; color: white;
+  box-shadow: 0 0 0 3px #55545d, 0 0 0 6px #141419, 0 28px 60px #6c390657;
+}
+#phone header, #phone nav, .due, .job { display: flex; align-items: center; }
+#phone header { padding: 8px 12px; font-size: 28px; gap: 10px; }
+#phone header b { font-weight: 500; }
+#phone header .k-faces { margin-left: auto; zoom: 2; }
+#phone h2 { font-size: 56px; font-weight: 600; letter-spacing: -.045em; line-height: 1.1; margin: 22px 10px; }
+#phone .summary { height: 274px; border-radius: 36px; padding: 48px 28px 24px 204px; background: #bfa1ff; color: #16151a; }
+#count { font-weight: 600; font-size: 28px; }
+#percent { display: block; font-weight: 650; font-size: 82px; letter-spacing: -.07em; line-height: 1.22; }
+#phone .meter { height: 17px; margin-top: 16px; background: #19181a33; border-radius: 99px; }
+#phone .meter div { height: 100%; background: #16151a; border-radius: inherit; }
+#phone .due { justify-content: space-between; padding: 28px 10px 20px; font-size: 32px; letter-spacing: -.03em; font-weight: 600; }
+.due span { font-size: 26px; font-weight: 500; color: #cac9ce; }
+#phone .job { height: 115px; border-radius: 32px; gap: 8px; padding: 0 22px; margin-bottom: 12px; color: #16151a; }
+.job b { font-size: 32px; letter-spacing: -.03em; font-weight: 650; white-space: nowrap; }
+.job small { display: block; font-size: 24px; font-weight: 500; margin-bottom: 3px; }
+.job i { position: relative; margin-left: auto; background: #fff; border-radius: 50%; flex: 0 0 60px; height: 60px; }
+.job i::before { content: ''; position: absolute; inset: 0; border: 4px solid white; border-radius: 50%; transform: scale(calc(1 + 1.25 * var(--wave))); opacity: calc(1 - var(--wave)); }
+.job.checked i { background: #009a60; }
+.job.checked b { text-decoration: line-through; text-decoration-thickness: 2px; }
+#phone nav { position: absolute; bottom: 0; left: 0; right: 0; height: 132px; padding-bottom: 20px; border-radius: 36px 36px 60px 60px; background: #0e0d12; justify-content: space-evenly; }
+#phone nav b { display: grid; place-items: center; background: #ffdf5d; color: #16151a; width: 84px; height: 84px; border-radius: 50%; }
+
+#phone .status { height: 58px; display: flex; align-items: center; justify-content: space-between; font-size: 21px; padding: 0 26px; font-weight: 650; }
+.status i { width: 24px; height: 24px; border-radius: 50%; background: #06060a; box-shadow: inset 0 0 0 5px #000; }
+#phone nav::after { content: ''; position: absolute; bottom: 12px; width: 136px; height: 6px; border-radius: 8px; background: #fff; }
+#open-map { position: absolute; top: 500px; left: 23px; width: 538px; height: 156px; display: flex; align-items: center; gap: 22px; padding: 18px 25px; border-radius: 20px; color: #fff; background: #1d1d20; }
+#open-map section { flex: 1; font-size: 30px; }
+#open-map small { display: block; font-size: 17px; color: #ccc; }
+#open-map svg:first-child { width: 90px; }
+#page { background: #f4f3f2; }
+#page img { clip-path: inset(0 0 26% 0); }
+#canvas { background: radial-gradient(#424147 1.1px, transparent 1.2px) 0 0/16px 16px,#1d1d20; }
+.map-top, .map-tools { position: absolute; display: flex; align-items: center; background: #111113; color: #fff; gap: 12px; }
+.map-top { inset: 0 0 auto; height: 74px; padding: 0 22px; font-size: 20px; }
+.map-top .k-faces { margin-left: auto; zoom: 1.4; }
+.map-top b:last-child { color: #19191b; background: #ffe173; padding: 7px 17px; border-radius: 25px; font-size: 16px; }
+.map-tools { bottom: 10px; left: 193px; border-radius: 22px; gap: 26px; padding: 12px 24px; border: 1px solid #555; }
+#map-links { position: absolute; inset: 0; width: 100%; }
+#map-art { position: absolute; top: 257px; left: 232px; width: 180px; outline: 2px solid #75b8ff; }
+#map-art svg { display: block; width: 100%; }
+#map-art b { position: absolute; top: -25px; left: 0; color: #9acfff; font-size: 15px; }
+#map-art i { position: absolute; width: 8px; height: 8px; background: white; top: -4px; left: -4px; box-shadow: 180px 0 white, 0 235px white, 180px 235px white; }

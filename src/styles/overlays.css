@@ -19,8 +19,8 @@ dialog[data-kind="panel"] .dialog-body { flex: 1; align-content: start; }
 .checklist label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row-compact); }
 .checklist label:has(:checked) span { color: var(--muted); text-decoration: line-through; }
 
-.search-head { position: sticky; top: 0; z-index: var(--z-raised); padding: var(--space-3); border-bottom: 1px solid var(--line); background: var(--panel); }
-.search-head .search-box { border: 0; outline: 0; background: none; }
+.search-head { display: flex; align-items: center; gap: var(--space-2); position: sticky; top: 0; z-index: var(--z-raised); padding: var(--space-3); border-bottom: 1px solid var(--line); background: var(--panel); }
+.search-head .search-box { flex: 1; min-width: 0; border: 0; outline: 0; background: none; }
 .search-head input { font-size: var(--text-lg); }
 .search-results { padding: var(--space-2); }
 .search-results h3 { padding: var(--space-2); color: var(--quiet); font-size: var(--text-xs); }
@@ -35,14 +35,18 @@ dialog[data-kind="panel"] .dialog-body { flex: 1; align-content: start; }
 .menu-item:is(:hover, :focus-visible, [data-active]) { outline: 0; background: var(--hover); }
 .menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
 .menu-item[data-danger] { color: var(--danger); }
+@media (pointer: coarse) {
+  .popover[data-kind="menu"] .menu-item { min-height: var(--control-lg); }
+}
 .menu hr { margin: var(--space-1) 0; border: 0; border-top: 1px solid var(--line); }
 #toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-6); translate: -50% 0; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100% - var(--space-6)); min-height: var(--control-lg); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-radius: var(--radius-md); background: var(--inverse); color: var(--inverse-text); box-shadow: var(--shadow-2); font-size: var(--text-sm); }
 #toast .button { --hover: color-mix(in srgb, currentColor 14%, transparent); text-decoration: underline; text-underline-offset: 3px; }
-#toast > span { padding-right: var(--space-2); }
+#toast > span { min-width: 0; padding-right: var(--space-2); overflow-wrap: anywhere; }
 .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); }
 .shortcuts > div { display: flex; align-items: center; justify-content: space-between; min-height: var(--row-compact); font-size: var(--text-sm); }
 .tour { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: var(--z-drawer); display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-3); width: min(360px, calc(100% - 2 * var(--space-3))); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--raised); color: var(--text); box-shadow: var(--shadow-3); }
-.tour[data-corner="top"] { top: var(--space-5); bottom: auto; }
+.tour { max-height: calc(100dvh - 2 * var(--space-5) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain; }
+.tour[data-corner="top"] { top: calc(var(--space-5) + env(safe-area-inset-top)); bottom: auto; }
 .tour > :not(.tour-count, .icon-button) { grid-column: 1 / -1; }
 .tour > p { color: var(--muted); }
 .tour > .tour-count { align-self: center; font-size: var(--text-xs); }
@@ -52,9 +56,39 @@ dialog[data-kind="panel"] .dialog-body { flex: 1; align-content: start; }
 [data-spotlight] { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-lg); }
 /* The tour sits where messages do, so they move to the top. */
 body:has(.tour) #toast { top: var(--space-6); bottom: auto; }
+body:has(.tour[data-corner="top"]) #toast { top: auto; bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); }
 .room { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); }
 @media (max-width: 560px) {
   dialog, dialog[data-kind] { inset: auto 0 0; width: 100%; height: auto; max-height: 92dvh; margin: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding-bottom: env(safe-area-inset-bottom); }
   .shortcuts { grid-template-columns: minmax(0, 1fr); }
-  .tour, .tour[data-corner="top"] { top: auto; right: var(--space-3); bottom: var(--space-3); }
+}
+@media (max-width: 860px) {
+  body:has(.pocket-nav):not(:has(.tour)) #toast { bottom: calc(var(--pocket-nav) + var(--space-8) + env(safe-area-inset-bottom)); }
+  #toast { width: max-content; }
+  /* An Undo message from the previous action must not cover a new form. */
+  dialog[data-kind="form"] #toast { position: static; translate: none; margin: 0 auto var(--space-2); }
+  .tour { right: var(--space-3); bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); padding: var(--space-3); gap: var(--space-1) var(--space-2); }
+  .tour[data-corner="top"] { top: calc(var(--space-3) + env(safe-area-inset-top)); }
+  .pocket-list[data-spotlight] { scroll-margin-bottom: calc(var(--pocket-nav) + var(--space-8) + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 560px) {
+  .tour { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+  .tour-actions { margin-top: 0; }
+}
+@media (max-width: 860px) and (max-height: 560px) and (orientation: landscape) {
+  /* Show both the instruction and its target in the available width. */
+  .pocket:has(.pocket-list[data-spotlight]) { max-width: 100%; }
+  .pocket-list[data-spotlight], .tour[data-corner="top"] { width: 45vw; }
+}
+
+/* Keep the pull target away from the scroll area and the Close button. */
+@media (max-width: 560px) and (pointer: coarse) {
+  dialog:is([data-kind="panel"], [data-kind="form"]) { transition: translate var(--dur-enter) var(--ease); }
+  dialog:is([data-kind="panel"], [data-kind="form"])[data-pulling] { transition: none; }
+  dialog:is([data-kind="panel"], [data-kind="form"]) > .dialog-header { touch-action: pinch-zoom; padding-top: var(--space-5); }
+  dialog:is([data-kind="panel"], [data-kind="form"]) > .dialog-header::before {
+    content: ""; position: absolute; top: var(--space-2); left: 50%; translate: -50% 0;
+    width: var(--space-8); height: var(--space-1); border-radius: var(--radius-full);
+    background: currentColor; opacity: .4;
+  }
 }

@@ -14,14 +14,14 @@ const numbers = [
   [Object.keys(JSON.parse(read('package.json')).dependencies).length, 'packages ship', 'Astro, Idiomorph, and ical.js'],
   [new Set([...read('src/styles/tokens.css').matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1])).size, 'design tokens', 'Every color, size, and duration'],
   [units + desktop, 'unit and file tests', 'Plus the browser suite, in three engines'],
-  [0, 'servers', 'Nothing to host, nothing to break'],
+  [1, "optional team server", "Node and SQLite for shared work"],
 ];
 const url = (slug: string) => `${base}docs/${slug}/`;
 const path = [
   ['You click', 'A button carries data-action="status".', 'app.js'],
   ['It becomes an action', 'The function with that name decides what should change.', 'actions.js'],
   ['It is committed', 'Records are compared before and after. Only the difference is kept, for Undo.', 'runtime.js'],
-  ['It is saved', 'To this browser, or to files in your folder.', 'data/'],
+  ['It is saved', 'To this browser, to a team server or to files in your folder.', 'data/'],
   ['The page follows', 'The screen is drawn again, and only what differs is touched.', 'screens.js'],
 ];
 const latest = [...(read('CHANGELOG.md').split('### Added')[1] || '').split('###')[0].matchAll(/^- (.+)$/gm)].slice(0, 4).map(match => match[1].replace(/`/g, ''));
@@ -33,22 +33,22 @@ const starts = [
 ---
 <Docs title="How we build" description="How Daymark is designed, built, tested, and released.">
   <div class="docs-home">
-    <header><img class="docs-toolbox" src={`${base}assets/toolbox.webp`} width="312" height="573" alt=""><h1>How we build <em>Daymark.</em></h1><p>Plain JavaScript, plain CSS, and files you can read. This is how the parts fit, and how to change them without breaking a promise.</p><div class="actions" set:html={button('Set up', { variant: 'primary', trailing: 'right', href: url('setup') }) + button('See the design system', { href: `${base}design/` })} /></header>
+    <header><img class="docs-toolbox" src={`${base}assets/toolbox.webp`} width="312" height="573" alt=""><h1>How we build <em>Daymark.</em></h1><p>Plain JavaScript, plain CSS, and files you can read. This is how the parts fit, and how to change them without breaking a promise.</p><div class="actions" set:html={button('Set up', { variant: 'primary', trailing: 'right', href: url('setup') }) + button('Team API', { href: url('api') }) + button('See the design system', { href: `${base}design/` })} /></header>
 
     <section aria-labelledby="start"><h2 id="start">Start here</h2><div class="card-grid" set:html={starts.map(([slug, title, note, glyph]) => card({ title, note, glyph, href: url(slug), open: ' ', heading: 'h3', size: 'md' })).join('')} /></section>
 
     <section aria-labelledby="path"><h2 id="path">The path of one click</h2><p>Every change takes the same path, so every change can be undone.</p>
       <ol class="docs-path">{path.map(([title, text, file]) => <li><strong>{title}</strong><p>{text}</p><code>{file}</code></li>)}</ol></section>
 
-    <section aria-labelledby="homes"><h2 id="homes">One interface, two homes</h2><p>The same functions draw both. Only the last step differs.</p>
+    <section aria-labelledby="homes"><h2 id="homes">One interface, three ways to work</h2><p>A browser can keep its own copy or connect to a team. The desktop app works in a folder.</p>
       <div class="docs-homes"><div><h3>In a browser</h3><ul><li>Static files, on any host</li><li>Saves in this browser</li><li>Links to web pages</li></ul></div>
-        <div class="docs-shared"><h3>Shared</h3><p>Records, screens, components, actions, and Undo</p></div>
+        <div class="docs-shared"><h3>Team server</h3><p>SQLite, invitations, shared files and live updates. Teams is in development.</p></div>
         <div><h3>On the desktop</h3><ul><li>A Tauri window, with a short list of commands in Rust</li><li>Saves Markdown, JSON, and canvas files</li><li>Links to real files, and follows them when they move</li></ul></div></div></section>
 
     <section aria-labelledby="numbers"><h2 id="numbers">Kept small on purpose</h2><dl class="docs-numbers">{numbers.map(([value, label, note]) => <div><dt>{label}</dt><dd>{value}</dd><dd>{note}</dd></div>)}</dl></section>
 
     <section aria-labelledby="promises"><h2 id="promises">Promises a change must keep</h2>
-      <ul class="docs-promises">{['Linked files are never moved, renamed, or deleted.', 'The app writes only inside the chosen folder, and keeps what it replaces.', 'Nothing is sent anywhere. The one use of the network is a calendar address someone entered.', 'A folder written by an older version still opens.'].map(text => <li><Fragment set:html={icon('check', 20)} />{text}</li>)}</ul></section>
+      <ul class="docs-promises">{['Linked files are never moved, renamed, or deleted.', 'The app writes only inside the chosen folder, and keeps what it replaces.', 'Team changes go to your own server. A local workspace stays on this device.', 'A folder written by an older version still opens.'].map(text => <li><Fragment set:html={icon('check', 20)} />{text}</li>)}</ul></section>
 
     <section aria-labelledby="latest"><h2 id="latest">Latest</h2><ul class="docs-promises">{latest.map(text => <li>{text}</li>)}</ul><p><a class="text-link" href={url('changelog')}>All changes</a></p></section>
 

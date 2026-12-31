@@ -18,9 +18,10 @@ Generated from `src/scripts/help-content.js` by `npm run docs:guide`. Do not edi
 
 A project is one thing you are making. It holds its own tasks, files, board, mind maps, canvases, pages, and log.
 
-1. Select “New project” and name it.
-2. Say what it is for. Add a due date if there is one.
-3. Pick a color. The project keeps it everywhere.
+1. On your first visit to Today, select “Start my own” for an empty workspace. You can also keep the examples and add a project from Projects.
+2. Select “New project” and name it.
+3. Say what it is for. Add a due date if there is one.
+4. Pick a color. The project keeps it everywhere.
 
 Daymark makes a short key from the name, such as GS for Garden shed. Tasks are numbered with it: GS-1, GS-2.
 
@@ -39,11 +40,12 @@ A repeating task makes its next one when you finish it. If you finish late, the 
 
 The calendar shows a week or a day, from 7 AM to 11 PM.
 
-1. Select an empty hour to plan something there.
-2. Drag a task to move it. With the keyboard, focus its grip and use the arrow keys.
-3. Use the options button to show a day, the workweek, or the whole week.
+1. Use the button beside Search on any desktop screen to minimise or expand the sidebar. This device remembers your choice. Calendar opens with a ribbon to leave room for the week. The task button shows the list. Choose No date to schedule a task, or Done to reopen one.
+2. Select an empty hour to plan something there.
+3. Drag a grip or hold a task on a touch screen. Follow the preview in 30-minute steps. Hold near the top or bottom to scroll. In day view, drop on another day above to keep the time.
+4. Use the options button to show a day, the workweek, or the whole week.
 
-On a touch screen, open the task’s menu and choose “Edit or reschedule”.
+For an exact time, open the task and select Edit. On a grip, use Up or Down for half an hour, Left or Right for a day, or Enter to edit.
 
 ### See what today holds
 
@@ -109,7 +111,7 @@ A group carries the cards inside it. With the keyboard, arrow keys move a card a
 
 ### Think in a mind map
 
-A mind map is for getting ideas out before they have a place. It arranges itself while you type.
+A mind map is for getting ideas out before they have a place. It arranges itself while you type. Pick Pencil to draw on the map, the eraser to remove a stroke and Done to move around again.
 
 1. Open a project, choose “Mind map”, and name the idea in the middle.
 2. Press Tab for a branch under the chosen one, and Enter for one beside it.
@@ -120,14 +122,14 @@ Press Escape to stop writing, and Shift+Tab to leave the map with the keyboard. 
 
 ### Write a page
 
-A page is made of blocks: writing, headings, lists, to-dos, toggles, pictures, and things from Daymark.
+Write in blocks, turn them into headings or lists, and link pages. Select words to format them. Sketch opens a linked canvas with the pencil ready.
 
 1. Select “New page” and give it a title.
 2. Type / for every kind of block, or type “# ”, “- ”, or “[] ” at the start of a line.
 3. Type [[ to link to another page. The other page shows the link too.
 4. Drag a block by the dots beside it, or press Alt with the up and down arrows.
 
-Tab puts a block under the one above. Ctrl+B and Ctrl+I make words bold and italic. The desktop app keeps each page as a Markdown file.
+Tab puts a block under the one above. Ctrl+B and Ctrl+I make words bold and italic. The desktop app keeps each page as a Markdown file. On a team, open the page menu and select “Page history” to preview a saved version from the past 90 days. Restoring it creates a new change.
 
 ### Draw on a canvas
 
@@ -181,9 +183,9 @@ Search covers projects, tasks, pages, canvases, files, your log, and this help.
 
 ### Undo
 
-Nothing asks “are you sure?”. Deleting happens at once, and you can take it back.
+Review the name and impact before deleting a record. Cancel keeps it. For small changes, use Undo right after the action.
 
-1. Select “Undo” in the message, or press Ctrl+Z.
+1. Select “Undo” in the message, or press Ctrl+Z. On a phone, open Everything else and choose Undo even after the message disappears.
 2. Press it again to go further back.
 
 Daymark remembers the last 50 changes until you close it. Typing on a page has its own undo.
@@ -200,6 +202,16 @@ Single-letter shortcuts can be turned off in Settings if you use dictation or a 
 
 ## Your data
 
+### Change the look and pointer
+
+Open Settings from your name in the sidebar. On a phone, open Everything else first.
+
+1. Choose Light or Dark, System to follow your device, or Auto for light on phones and dark on larger screens.
+2. Choose an accent. Turn on Accent pointer for matching mouse cursors.
+3. Turn off Motion to stop animated transitions. Your device’s reduced-motion preference also applies.
+
+Changing appearance leaves the first-visit sample available. You can still choose Start my own on Today.
+
 ### Show another calendar
 
 Events from other calendars appear beside your tasks. Daymark never changes them.
@@ -215,8 +227,8 @@ Daymark shows events from three months back to about a year ahead. Reading a cal
 Your work is yours to copy.
 
 1. Desktop: copy the Daymark folder. That is the whole backup.
-2. Browser: in Settings, select “Export” to save everything you wrote in one file. Files you added are not in it.
-3. To restore, choose the folder again, or select “Import” in the browser.
+2. In Solo, choose “Export ZIP” in Settings for projects and attachments. The limit is 128 MB in a browser and 25 MB in the Android preview. “Export JSON” saves your work without attachments.
+3. To restore in Solo, select “Import” and choose the original ZIP or JSON. On desktop, unzip the ZIP and choose that folder.
 
 Clearing the browser’s site data deletes the demo. Export first if you want to keep it. On a team server, whoever runs it makes the backups.
 

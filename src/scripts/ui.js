@@ -15,7 +15,7 @@ export function iconButton(label, glyph, { attrs = '', size = 'md', variant = 'g
 }
 
 export function segments(options, active, action, label) {
-  return `<div class="segments" role="group" aria-label="${safe(label)}">${options.map(([value, text]) => `<button type="button" data-action="${action}" data-value="${value}" aria-pressed="${value === active}">${safe(text)}</button>`).join('')}</div>`;
+  return `<div class="segments" role="group" aria-label="${safe(label)}">${options.map(([value, text]) => `<button type="button" data-action="${action}" data-value="${value}"${action === 'palette' ? ` data-palette="${safe(value)}"` : ''} aria-pressed="${value === active}">${safe(text)}</button>`).join('')}</div>`;
 }
 
 // `stage` is for progress: an outline to do, filled while in progress, and a plain tick when done.

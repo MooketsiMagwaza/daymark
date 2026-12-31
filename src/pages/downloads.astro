@@ -1,0 +1,32 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import Document from '../layouts/Document.astro';
+import { button, card } from '../scripts/ui.js';
+import { version } from '../../package.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const previews = [
+  { title: 'Windows', file: `Daymark-${version}-x64-setup.exe`, tone: 'lilac', label: 'Windows x64 · EXE', note: 'Work in a folder on your PC. This preview installer is unsigned. Windows may warn you before it opens.' },
+  { title: 'Android', file: `Daymark-${version}.apk`, tone: 'mint', label: 'Android 8+ · APK', note: 'A test build for offline use. Projects live inside the app. Export a copy before you uninstall it. There is no cloud sync.' },
+].map(item => {
+  const path = `public/downloads/${item.file}`;
+  const bytes = existsSync(path) ? readFileSync(path) : null;
+  return { ...item, size: bytes ? (bytes.length / 1e6).toFixed(1) : null, digest: bytes ? createHash('sha256').update(bytes).digest('hex') : null };
+});
+---
+<Document title="Get Daymark" description="Try it solo in a browser or download a preview for Windows or Android.">
+  <main id="main" class="get-app on-paper">
+    <header><a class="brand" href={base}><img src={base + 'assets/mark.svg'} width="32" height="32" alt="">daymark</a><a class="text-link" href={base+'docs/'}>Developer docs</a></header>
+    <h1>Get Daymark</h1>
+    <p>Try the Form 01 project in your browser. Your changes stay on this device. Teams is in development. Solo works without a server or account.</p>
+    <div class="actions" set:html={button('Try it solo', {variant:'inverse', size:'lg', trailing:'right', href:base+'dashboard/?demo=1'})+button('Try Form 01',{size:'lg',href:base+'project/?id=form-01&demo=1'})} />
+    <h2>Preview builds · {version}</h2>
+    <div class="card-grid">{previews.map(({title,file,tone,label,note,size,digest}) =>
+      <section>
+        <Fragment set:html={card({title, surface:'tone', heading:'h3', overline:label, tone, note, size:'lg', footer:size ? button(`Download · ${size} MB`,{variant:'inverse', href:base+'downloads/'+file,attrs:'download'}) : 'Build unavailable'})} />
+        {digest && <details><summary>SHA-256 checksum</summary><code>{digest}</code></details>}
+      </section>)}</div>
+    <nav class="actions"><a class="text-link" href={base+'help/'}>User guide</a><a class="text-link" href={base+'docs/server/'}>Teams in development</a><a class="text-link" href={base+'docs/api/'}>API reference</a></nav>
+  </main>
+</Document>

@@ -11,7 +11,8 @@
     "test": "node --test 'tests/*.test.mjs'",
     "server": "node server/main.js",
     "test:team": "node tests/team.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/tools.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/tools.mjs && npm run test:interactions",
+    "test:interactions": "node --test --test-concurrency=1 'tests/*-interactions.mjs'",
     "check": "npm run check:design && npm test",
     "prebuild": "npm run check:design",
     "docs:tokens": "node scripts/tokens-doc.mjs",
@@ -28,6 +29,7 @@
   },
   "dependencies": {
     "astro": "7.5.3",
+    "fflate": "^0.8.4",
     "ical.js": "^2.2.1",
     "idiomorph": "^0.8.0"
   },
@@ -39,5 +41,11 @@
     "axe-core": "^4.14.1",
     "playwright-core": "^1.66.1"
   },
-  "license": "AGPL-3.0-or-later"
+  "license": "AGPL-3.0-or-later",
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  }
 }

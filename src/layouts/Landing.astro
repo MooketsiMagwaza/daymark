@@ -1,0 +1,151 @@
+---
+import Document from './Document.astro';
+import HomeScript from './HomeScript.astro';
+import ProjectStory from '../components/ProjectStory.astro';
+import SoloActions from '../components/SoloActions.astro';
+import WorkspaceLayers from '../components/WorkspaceLayers.astro';
+import { icon } from '../scripts/core.js';
+import { createSample } from '../scripts/data/seed.js';
+import { questions } from '../scripts/help-content.js';
+import { files, lines, screens, without } from '../scripts/landing.js';
+import { projectStats } from '../scripts/records.js';
+import { textLink } from '../scripts/ui.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const projectHref = id => base + 'project/?id=' + encodeURIComponent(id);
+const sample = createSample();
+const projects = sample.projects.map(project => ({ ...project, ...projectStats(sample, project.id) }));
+const faq = questions.flatMap(group => group.items).filter(item => item.front);
+---
+<Document title="Daymark · A place for work to land" description="Plan your week, write a brief and sketch ideas alongside your project files. Try Daymark Solo in your browser without an account." themeColor="#f7f7f3">
+  <div id="app">
+    <div class="landing on-daylight" data-landing>
+      <header class="landing-header">
+        <a class="brand" href={base} aria-label="Daymark home">
+          <img src={base + 'assets/mark.svg'} width="32" height="32" alt="" /><span>daymark</span>
+        </a>
+        <nav aria-label="Product">
+          <a class="nav-link" href="#how">How it works</a>
+          <a class="nav-link" href="#film">Film</a>
+          <a class="nav-link" href="#screens">Screens</a>
+          <a class="nav-link landing-download" href={base + 'downloads/'}>Download</a>
+          <a class="nav-link" href="#questions">Questions</a>
+        </nav>
+        <time class="landing-clock" aria-hidden="true">6:40 AM</time>
+        <SoloActions compact />
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="landing-hero" data-progress>
+          <div class="landing-intro">
+            <h1 tabindex="-1">Your work,<br/>in one place.</h1>
+            <p>Plan your week, write a brief and sketch ideas alongside your project files. Solo saves your work in this browser.</p>
+            <SoloActions />
+            <small>Try a sample or start fresh. No account needed.</small>
+          </div>
+          <a class="print-preview" href={projectHref('form-01')} data-route="project" data-record="form-01">
+            <div class="print-table" aria-hidden="true">
+              <div class="print-proof">
+                <span>Studio North</span><span>Proof</span>
+                <div class="print-study"></div><span>100 copies</span><span>32 pp.</span>
+              </div>
+              <div class="print-book"><img src={base + 'assets/project-form.svg'} width="624" height="816" alt="" fetchpriority="high" /></div>
+            </div>
+            <span class="print-caption">
+              <span>Form 01 <small> / &nbsp; Zine project</small></span>
+              <strong>Preview project <Fragment set:html={icon('upRight', 16)} /></strong>
+            </span>
+          </a>
+        </section>
+
+        <ProjectStory />
+
+        <section class="bands" id="projects" aria-labelledby="projects-title">
+          <h2 id="projects-title" class="landing-title">Try a project.</h2>
+          {projects.map(({ id, name, tasks, completed }, i) => (
+            <a class="band" href={projectHref(id)} data-route="project" data-record={id}>
+              <small>0{i + 1}</small><h3>{name}</h3><p>{lines[id]}</p>
+              <span>{completed} of {tasks.length} done</span><Fragment set:html={icon('upRight', 20)} />
+            </a>
+          ))}
+        </section>
+
+        <section class="landing-film" id="film" aria-labelledby="film-title">
+          <div class="film-heading"><h2 class="landing-title" id="film-title">From idea to print.</h2><small>Form 01 &nbsp; / &nbsp; 00:37</small></div>
+          <div class="film-stage">
+            <video controls preload="none" playsinline width="1920" height="1080" poster={base + 'assets/film/form-01.webp'} aria-label="Form 01, a 37-second film about making a zine">
+              <source media="(max-width: 860px)" src={base + 'assets/film/form-01-mobile.mp4'} type="video/mp4" />
+              <source src={base + 'assets/film/form-01.mp4'} type="video/mp4" />
+              <track kind="captions" srclang="en" label="English" src={base + 'assets/film/form-01.vtt'} />
+            </video>
+          </div>
+          <div class="film-credit">
+            <p>Follow the yellow card as Studio North takes a zine from chat to print.</p>
+            <Fragment set:html={textLink('Open the sample project', projectHref('form-01'), 'data-route="project" data-record="form-01"')} />
+          </div>
+        </section>
+
+        <section class="landing-screens" id="screens">
+          <h2 class="landing-title">Inside Daymark.</h2>
+          {screens.map(([name, height, title, text]) => (
+            <figure data-screen={name}>
+              <img src={base + 'assets/screens/' + name + '.webp'} width="1440" height={height} alt={title + ', in the Daymark app'} loading="lazy" />
+              <figcaption><h3>{title}</h3><p>{text}</p></figcaption>
+            </figure>
+          ))}
+        </section>
+
+        <section class="landing-files on-paper" id="files">
+          <div>
+            <h2 class="landing-title">Your files<br/><em>stay yours.</em></h2>
+            <p>In Solo, export a ZIP with your projects and attachments from Settings. The desktop app writes ordinary files in a folder you choose. Open them without Daymark or copy the folder for a backup.</p>
+          </div>
+          <ul class="file-tree" aria-label="What Daymark keeps in your folder">
+            {files.map(([name, note, level]) => (
+              <li style={`--level:${level}`}>
+                <Fragment set:html={icon(name.endsWith('/') ? 'folder' : 'file', 20)} />
+                <code>{name}</code>{note && <span>{note}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="landing-without" aria-label="What Daymark leaves out">
+          <ul>{without.map(([thing, note]) => <li><strong>No {thing}</strong><span>{note}</span></li>)}</ul>
+        </section>
+
+        <div class="landing-evening">
+          <section class="landing-questions" id="questions">
+            <div>
+              <h2 class="landing-title">Before<br/><em>you start.</em></h2>
+              <Fragment set:html={textLink('All questions and guides', base + 'help/')} />
+            </div>
+            <div class="faq">{faq.map(({ q, a }) => <details><summary class="disclosure">{q}</summary><p>{a}</p></details>)}</div>
+          </section>
+          <section class="landing-close">
+            <h2>Start your first project.</h2>
+            <SoloActions variant="primary" />
+          </section>
+          <footer class="landing-footer">
+            <p>Daymark is free and open source. Solo is available now. Teams is in development.</p>
+            <nav aria-label="Product pages">
+              <strong>Use it</strong>
+              <a href={base + 'dashboard/'} data-route="dashboard">Solo</a>
+              <a href={base + 'downloads/'}>Windows and Android</a>
+              <a href={base + 'help/'}>Help</a>
+              <a href="#questions">Questions</a>
+            </nav>
+            <nav aria-label="How it is built">
+              <strong>See how it is built</strong>
+              <a href={base + 'docs/'}>Developer docs</a>
+              <a href={base + 'docs/api/'}>Team API</a>
+              <a href={base + 'design/'}>Design system</a>
+              <a href={base + 'docs/changelog/'}>Changelog</a>
+            </nav>
+          </footer>
+        </div>
+      </main>
+    </div>
+  </div>
+  <WorkspaceLayers />
+  <HomeScript />
+</Document>

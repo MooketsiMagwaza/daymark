@@ -95,7 +95,7 @@ let hold = null;
 const under = (x, y) => document.elementsFromPoint(x, y).map(element => element.closest('[data-into]')).find(target => target && target !== hold.source && !hold.source.contains(target));
 document.addEventListener('pointerdown', event => {
   const source = event.target.closest?.('.shelf [data-doc]');
-  if (source && event.button === 0 && event.pointerType !== 'touch') hold = { source, ref: source.dataset.doc, pointer: event.pointerId, x: event.clientX, y: event.clientY };
+  if (source && event.button === 0 && event.pointerType !== 'touch' && !event.target.closest('[data-popover]')) hold = { source, ref: source.dataset.doc, pointer: event.pointerId, x: event.clientX, y: event.clientY };
 });
 document.addEventListener('pointermove', event => {
   if (hold?.pointer !== event.pointerId) return;

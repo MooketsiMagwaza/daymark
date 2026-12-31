@@ -25,3 +25,5 @@ i { font-style: normal; }
 .skip-link { position: fixed; top: var(--space-2); left: var(--space-2); z-index: var(--z-toast); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); }
 /* Saved work and today’s date are read before the first frame is shown. */
 :root[data-loading] #app { visibility: hidden; }
+.boot-help { display: none; }
+:root[data-loading="slow"] .boot-help { display: grid; position: fixed; inset: 0; place-items: center; padding: var(--gutter); }

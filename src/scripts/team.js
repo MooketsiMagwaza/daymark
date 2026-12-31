@@ -1,5 +1,6 @@
 // The bridge to a team server. On the demo and in the desktop app `available` is false and nothing here runs.
 import { newId } from './core.js';
+import { createTeamCache } from './data/team-cache.js';
 import { createTeamStore } from './data/team-store.js';
 import { emptyWorkspace } from './data/workspace.js';
 import { announce, closeDialog, isDialogOpen, popoverAnchor, toast } from './overlays.js';
@@ -8,7 +9,7 @@ import { app, base, forgetUndo, navigate, render, showRoute, state, store, useSt
 const demoKey = 'daymark.demo';
 const unsentKey = 'daymark.unsent';
 const client = newId();
-const asked = () => { try { return new URLSearchParams(location.search).has('tour') || sessionStorage.getItem(demoKey) === '1'; } catch { return false; } };
+const asked = () => { try { return new URLSearchParams(location.search).has('tour') || new URLSearchParams(location.search).has('demo') || sessionStorage.getItem(demoKey) === '1'; } catch { return false; } };
 const served = 'server' in document.body.dataset;
 // Someone in the middle of writing or dragging should not have the page change under them.
 const busy = () => Boolean(popoverAnchor()) || document.body.classList.contains('is-dragging') || Boolean(document.activeElement?.closest('#note-form, #studio-write, #studio-title')) || Boolean(state.studio.editing);
@@ -18,21 +19,23 @@ let waiting = false;
 let live = null;
 let next = 'dashboard';
 
-export async function ask(method, path, body) {
+export async function ask(method, path, body, signal) {
   let response;
-  try { response = await fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) }); }
+  try { response = await fetch(path, { method, signal, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) }); }
   catch { throw Object.assign(new Error('The server cannot be reached. Check your connection.'), { status: 0 }); }
   const answer = await response.json().catch(() => ({}));
   if (response.ok) return answer;
   if (response.status === 401 && state.team && !path.startsWith('/api/password')) signedOut('Your session has ended. Sign in again.');
   throw Object.assign(new Error(answer.error || 'The server did not answer properly. Try again.'), { status: response.status });
 }
+const workspace = createTeamCache(ask);
 const unsent = {
   read: user => { try { const kept = JSON.parse(localStorage.getItem(unsentKey)); return kept?.user === user ? kept.batches : []; } catch { return []; } },
   write(batches) { try { if (batches.length) localStorage.setItem(unsentKey, JSON.stringify({ user: state.team?.user.id, batches })); else localStorage.removeItem(unsentKey); } catch { /* They are still sent while this window is open. */ } },
 };
 
 function signedOut(message) {
+  workspace.clear();
   live?.close();
   live = null;
   store.stop?.();
@@ -61,10 +64,10 @@ const status = () => {
 };
 
 async function enter() {
-  const answer = await ask('GET', '/api/workspace');
+  const answer = await workspace.load();
   state.team = { name: answer.team, user: answer.user, members: answer.members, here: answer.here, storage: answer.storage, status: 'saved', invites: [], emails: {} };
   useStore(createTeamStore(ask, {
-    client,
+    loadWorkspace: workspace.load, client,
     onStatus(next) { state.team.status = next; status(); if (next === 'saved' && live && live.readyState !== EventSource.OPEN) listen(); if (next === 'offline') announce('Offline. Your changes are kept in this window.'); },
     keep: unsent.write,
     async onRefused(error) { toast(`${error.message} That change was taken back.`); await reload(); },
@@ -133,7 +136,7 @@ export const team = {
         return false;
       }
       const session = await ask('GET', '/api/session');
-      if (!session.user) { show(session.setup ? 'setup' : 'sign-in', { team: session.team, code: kind === 'setup' ? token : '' }); return false; }
+      if (!session.user) { workspace.clear(); show(session.setup ? 'setup' : 'sign-in', { team: session.team, code: kind === 'setup' ? token : '' }); return false; }
       await enter();
       return true;
     } catch (error) { show('sign-in', { problem: error.message }); return false; }

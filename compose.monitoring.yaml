@@ -1,0 +1,54 @@
+# Optional overlay. Prepare credentials with node deploy/monitoring/init.mjs.
+services:
+  daymark:
+    environment:
+      DAYMARK_METRICS_HOST: 0.0.0.0
+      DAYMARK_METRICS_TOKEN_FILE: /run/secrets/daymark_metrics
+    secrets: [daymark_metrics]
+
+  prometheus:
+    image: docker.io/prom/prometheus:v3.9.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=21d
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    secrets: [daymark_metrics]
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    security_opt: ["no-new-privileges:true"]
+
+  grafana:
+    image: docker.io/grafana/grafana:12.3.5
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED: "true"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/daymark/traffic.json
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    secrets: [grafana_password]
+    volumes:
+      - ./deploy/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/dashboards:/var/lib/daymark:ro
+      - grafana:/var/lib/grafana
+    security_opt: ["no-new-privileges:true"]
+
+secrets:
+  daymark_metrics:
+    file: ./.env.monitoring/daymark_metrics
+  grafana_password:
+    file: ./.env.monitoring/grafana_password
+volumes:
+  prometheus:
+  grafana:

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daymark · Film review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f2;color:#1c1b1e;font:16px/1.5 system-ui,sans-serif}
+button,select,.file{font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:inherit;padding:8px 13px;border:0;border-radius:11px;background:#e8e6e1}
+button:hover,.file:hover{filter:brightness(.94)}
+button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #9063ff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(360px,40%) 1fr}
+aside{position:sticky;top:0;height:100dvh;display:flex;flex-flow:column;align-items:center;gap:13px;background:#19181c;padding:20px;color:white;overflow:auto}
+aside button,aside select,.file{background:#36353b;color:white}
+.row{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}
+#film{max-width:100%;min-width:0}
+.stage{height:0;min-height:214px;flex:1;width:100%;position:relative}
+video{width:100%;height:100%;object-fit:contain}
+#guides{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#ff724853 0 13.02%, transparent 13.02% 82.29%, #ff724853 82.29%);border:1px solid #fa9a71}
+aside button[aria-pressed=true],#marks button[aria-pressed=true]{background:#ffe173;color:#141416}
+output{font:14px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#marks button{font-size:13px;padding:5px 9px;border-radius:18px;color:#eee}
+#marks{max-width:450px;gap:6px}
+article{width:100%;min-width:0;padding:0 clamp(18px,4vw,76px) 100px;max-width:1000px}
+nav{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:5px;padding:14px 0;background:#f7f6f2;border-bottom:1px solid #ddd}
+nav button[aria-pressed=true]{background:#1c1b1e;color:white}
+#score{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+h1,h2{font-weight:650;letter-spacing:-.048em;line-height:1.08}
+h1{font-size:clamp(36px,4vw,68px);margin:48px 0 20px}
+h2{font-size:26px;margin:38px 0 14px;padding-top:24px;border-top:1px solid #d8d6d0}
+p,li{max-width:72ch;margin:12px 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;text-align:left}
+td,th{padding:13px 12px;vertical-align:top;border-bottom:1px solid #ddd}
+td:first-child{font-weight:600;min-width:100px}
+th{background:#eae8e3}
+.test{background:white;border-radius:14px;display:flex;padding:14px;margin:6px 0;gap:14px;font-size:15px;cursor:pointer}
+.test:has(:checked){background:#dbf6dd}
+.test input{flex:none;accent-color:#1a714d;width:19px;height:19px}
+.primary{background:#ffe173;color:#1c1b1e}
+textarea{width:100%;height:36vh;padding:20px;resize:vertical;border:1px solid #ccc;border-radius:14px;font:inherit}
+small{display:block;margin-top:14px;color:#626068}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#warning{color:#ffdf75}
+@media(max-width:870px){
+main{display:block}aside{position:relative;height:81dvh;gap:9px;padding:12px}
+nav{gap:4px}nav button{padding:8px;font-size:13px}
+td,th{padding:10px 6px;font-size:13px;min-width:110px}
+#score{font-size:12px}h1{margin-top:26px}
+}
+</style>
+<main>
+<aside>
+<div class="row"><select id="film" aria-label="Film"></select><label class="file">Open local file<input id="local" type="file" accept="video/*"></label></div>
+<div class="stage"><video id="player" controls playsinline preload="auto"></video><div id="guides" hidden></div></div>
+<div id="warning" hidden>Choose an MP4 with Open local file.</div>
+<div class="row"><button id="prev" aria-label="Previous frame">−1</button><output id="time"></output><button id="next" aria-label="Next frame">+1</button>
+<select id="rate" aria-label="Playback rate"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></div>
+<div id="marks" class="row"></div>
+<div class="row"><button id="mask" aria-pressed="false">Safe area</button><button class="primary" id="stamp">Add timed note</button><button id="save">Save report</button></div>
+</aside>
+<article>
+<nav><button data-tab="guide">Checklist</button><button data-tab="examples">Cut review</button><button data-tab="notes">Notes</button><span id="score"></span></nav>
+<section id="guide"><!-- guide --></section>
+<section id="examples" hidden><!-- observations --></section>
+<section id="notes" hidden><h1>Review notes</h1>
+<p>Mark what you saw, what you expected and what to replay. Save a separate report for each cut.</p>
+<textarea id="memo" aria-label="Review notes"></textarea>
+<small>Checks and notes stay in this tab until you close or reload it. Save your report before leaving. Frame steps use 60 fps for the included cuts. Choose the source rate for other files.</small>
+</section>
+</article>
+</main>
+<script>
+const clips=/* clips */;
+const $=id=>document.getElementById(id);
+const v=$('player'), boxes=[...document.querySelectorAll('.test input')];
+const tabs=[...document.querySelectorAll('[data-tab]')];
+let active, cue;
+function bounds(){
+  const k=Math.min(v.clientWidth/v.videoWidth,v.clientHeight/v.videoHeight);
+  $('guides').style.width=k*v.videoWidth+'px'; $('guides').style.height=k*v.videoHeight+'px';
+}
+new ResizeObserver(bounds).observe(v);
+$('mask').onclick=()=>{
+  $('guides').hidden=!$('guides').hidden;
+  $('mask').setAttribute('aria-pressed',String(!$('guides').hidden));
+};
+function show(name){
+  for(const tab of tabs){
+    const on=tab.dataset.tab===name;
+    tab.setAttribute('aria-pressed',String(on));
+    $(tab.dataset.tab).hidden=!on;
+  }
+  document.querySelector('article').scrollIntoView();
+}
+for(const tab of tabs)tab.onclick=()=>show(tab.dataset.tab);
+function update(){
+  $('score').textContent=boxes.filter(b=>b.checked).length+' / '+boxes.length;
+  active.checked=boxes.map(b=>b.checked);
+}
+for(const b of boxes)b.onchange=update;
+const frame=()=>Math.floor(v.currentTime*active.fps+.0001);
+const stamp=()=>(frame()/active.fps).toFixed(2)+' s · f '+frame();
+function jump(n){
+  v.pause();
+  v.currentTime=Math.min(Math.max(0,v.duration-.5/active.fps),Math.max(0,(n+.25)/active.fps));
+}
+function choose(i){
+  if(!Object.hasOwn(clips[i].marks,cue))cue=null;
+  active=clips[i]; $('film').selectedIndex=i;
+  v.src=active.src; $('warning').hidden=true;
+  $('memo').value=active.notes||'';
+  boxes.forEach((b,j)=>b.checked=active.checked?.[j]||false);
+  update(); $('marks').replaceChildren();
+  for(const [label,n] of Object.entries(active.marks)){
+    const b=document.createElement('button'); b.textContent=label;
+    b.setAttribute('aria-pressed',String(cue===label));
+    b.onclick=()=>{
+      cue=label;
+      for(const other of $('marks').children)other.setAttribute('aria-pressed',String(b===other));
+      jump(n);
+    };
+    $('marks').append(b);
+  }
+  if(active.local){
+    const s=document.createElement('select');
+    s.setAttribute('aria-label','Frame rate');
+    for (const fps of [23.976,24,25,29.97,30,50,59.94,60])s.add(new Option(fps+' fps',fps));
+    s.value=active.fps;
+    s.onchange=()=>{active.fps=Number(s.value);$('time').textContent=stamp()};
+    $('marks').append(s);
+  }
+}
+v.onerror=()=>$('warning').hidden=false;
+v.onloadedmetadata=()=>{bounds();if(cue)jump(active.marks[cue]);v.playbackRate=Number($('rate').value);$('time').textContent=stamp()};
+v.onplay=()=>{
+  cue=null;
+  for(const b of $('marks').querySelectorAll('button'))b.setAttribute('aria-pressed','false');
+};
+v.ontimeupdate=v.onseeked=()=>$('time').textContent=stamp();
+$('prev').onclick=()=>jump(frame()-1);
+$('next').onclick=()=>jump(frame()+1);
+$('rate').onchange=()=>v.playbackRate=Number($('rate').value);
+$('film').onchange=e=>choose(e.target.selectedIndex);
+$('local').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  clips.push({name:f.name,src:URL.createObjectURL(f),marks:{},fps:60,local:true});
+  $('film').add(new Option(f.name)); choose(clips.length-1);
+};
+$('memo').oninput=e=>active.notes=e.target.value;
+$('stamp').onclick=()=>{
+  v.pause(); show('notes');
+  active.notes=(active.notes||'')+'\n['+stamp()+'] ';
+  $('memo').value=active.notes; $('memo').focus(); $('memo').selectionStart=active.notes.length;
+};
+$('save').onclick=()=>{
+  const list=boxes.map(b=>(b.checked?'[x] ':'[ ] ')+b.parentElement.textContent);
+  const text=[active.name,new Date().toISOString(),active.notes||'',...list].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download=active.name+' - review.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+clips.forEach(c=>$('film').add(new Option(c.name)));
+choose(0);tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tab==='guide')));
+</script>
+</html>

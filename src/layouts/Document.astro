@@ -24,10 +24,21 @@ const share = Astro.site ? new URL(`${base}assets/brand/share.png`, Astro.site).
     <link rel="preload" href={base + 'fonts/figtree.woff2'} as="font" type="font/woff2" crossorigin>
     <script is:inline define:vars={{ wait }}>
       // Saved projects and today’s date are drawn in the first frame, never swapped in after it.
-      if (wait || window.__TAURI__) { document.documentElement.dataset.loading = ''; setTimeout(() => delete document.documentElement.dataset.loading, 3000); }
+      if (wait || window.__TAURI__) {
+        const root = document.documentElement;
+        root.dataset.loading = '';
+        // Never reveal an inert sample in place of a slow or failed workspace.
+        setTimeout(() => { if ('loading' in root.dataset) {
+          root.dataset.loading = 'slow';
+          const retry = document.querySelector('[data-reload]');
+          if (retry) retry.href = location.href;
+        } }, 1500);
+      }
       // Apply the saved theme before the first paint, so it never flashes.
       try {
-        const { theme = 'auto', palette = 'daymark', look } = (JSON.parse(localStorage.getItem('daymark.workspace')) || {}).settings || {};
+        const workspace = JSON.parse(localStorage.getItem('daymark.workspace'));
+        const { theme = 'auto', palette = 'daymark', look = workspace ? 0 : 2, motion = true } = workspace?.settings || JSON.parse(localStorage.getItem('daymark.appearance')) || {};
+        document.documentElement.dataset.motion = motion ? 'on' : 'off';
         Object.assign(document.documentElement.dataset, { palette, theme: look !== 2 || theme === 'auto' ? (matchMedia('(max-width: 860px)').matches ? 'light' : 'dark') : theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme });
       } catch { document.documentElement.dataset.theme = 'dark'; }
     </script>

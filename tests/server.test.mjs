@@ -75,6 +75,19 @@ test('each role can do its own part and no more', async () => {
   assert.equal((await ask('GET', '/api/workspace', null, { cookie: people.vic })).body.records.projects[0].name, 'Shed');
   for (const [method, path, body] of [['GET', '/api/team'], ['POST', '/api/invites', { role: 'owner' }], ['POST', '/api/members/role', { id: people.moId, role: 'owner' }], ['POST', '/api/members/reset', { id: people.ownerId }], ['DELETE', '/api/members', { id: people.vicId }]]) assert.equal((await ask(method, path, body, { cookie: people.mo })).status, 403, path);
 });
+test('metrics are aggregate, uncached and restricted to an owner', async () => {
+  assert.equal((await ask('GET', '/api/health')).body.ok, true);
+  assert.equal((await ask('GET', '/api/metrics')).status, 401);
+  for (const cookie of [people.mo, people.vic]) assert.equal((await ask('GET', '/api/metrics', null, { cookie })).status, 403);
+  const { body, status, headers } = await ask('GET', '/api/metrics', null, { cookie: people.owner });
+  assert.equal(status, 200);
+  assert.equal(headers.get('cache-control'), 'no-store');
+  assert.equal(body.schema, 3);
+  assert.ok(body.rejected >= 3 && body.requests > body.rejected);
+  assert.equal(body.failed, 0);
+  assert.equal(body.revision, store.rev());
+  assert.doesNotMatch(JSON.stringify(body), /example.com|Shed|Studio|cookie|token/i);
+});
 test('another site cannot make a change with someone’s cookie', async () => {
   const patches = [{ table: 'projects', id: 'p2', isNew: true, set: { name: 'Bad' } }];
   assert.equal((await ask('POST', '/api/changes', { patches }, { cookie: people.owner, headers: { origin: 'https://evil.example' } })).status, 403);

@@ -102,3 +102,26 @@ export async function readStored(id) {
     show(kind === 'table' ? { kind, rows: parseTable(text), cut: cut || text.trim().split('\n').length > 60 } : { kind, text, cut });
   } catch { /* A file that cannot be read simply has no preview. */ }
 }
+
+// Backups include the original bytes, not a preview or the path to IndexedDB.
+export async function readForBackup(file) {
+  if (isOwn(file)) return readOwn(file);
+  const address = addressOf(file, where());
+  if (!address) return null;
+  const response = await fetch(address);
+  return response.ok ? response.blob() : null;
+}
+
+// New keys protect the previous workspace and Undo, even if an imported copy
+// uses the same keys as this browser. One transaction commits all files or none.
+export async function restoreFiles(files) {
+  if (!files.length) return;
+  await inBrowser('readwrite', store => {
+    let request;
+    for (const { item, bytes } of files) {
+      item.store = `own-${newId()}`;
+      request = store.add({ bytes: bytes.buffer, at: Date.now() }, item.store);
+    }
+    return request;
+  });
+}

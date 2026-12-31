@@ -1,5 +1,6 @@
 // Working on a canvas: every tool, handle, key, and paste. Records change only when a gesture ends; until then only the drawing does.
 import { newId } from '../core.js';
+import { confirmChange } from '../confirm.js';
 import { ignoreNextClick } from '../drag.js';
 import { find } from '../data/workspace.js';
 import { announce, isDialogOpen, popoverAnchor, toast } from '../overlays.js';
@@ -439,7 +440,13 @@ export function patchPicked(patch) {
   })));
 }
 export const studioActions = {
-  delete() { const ids = picked(); if (!ids.size) return; const count = ids.size; save(remove(items(), withCompanyOfGroups(ids)), count > 1 ? `Removed ${count} things` : 'Removed', []); },
+  async delete({ cut = false } = {}) {
+    const ids = withCompanyOfGroups(picked());
+    const count = items().filter(item => ids.has(item.id) && !item.locked).length;
+    if (!count) return;
+    if (!cut && count > 1 && !await confirmChange({ label: 'Delete selection', name: design().title || 'Untitled canvas', detail: `This removes ${count} items from the canvas. Linked records stay in the project.` }, stage())) return;
+    save(remove(items(), ids), count > 1 ? `Removed ${count} things` : 'Removed', []);
+  },
   duplicate() { const ids = withCompany(items(), picked()); const fresh = copies(items().filter(item => ids.has(item.id)), newId); if (fresh.length) save([...items(), ...fresh], null, fresh.map(item => item.id)); },
   group() { if (studio().picked.length < 2) { toast('Select two or more things to group them'); return; } const group = newId(); act('Grouped', (list, ids) => { const taken = list.filter(item => ids.has(item.id)); const last = list.lastIndexOf(taken.at(-1)); return [...list.slice(0, last + 1).filter(item => !ids.has(item.id)), ...taken.map(item => ({ ...item, group })), ...list.slice(last + 1)]; }); },
   ungroup: () => act('Ungrouped', (list, ids) => list.map(item => { if (!ids.has(item.id)) return item; const { group, ...rest } = item; return rest; })),
@@ -631,7 +638,7 @@ export function setupStudio() {
   const mine = event => isOpen() && !event.target.closest?.('input, textarea, #dialog') && !String(getSelection());
   const take = event => { const ids = withCompany(items(), picked()); clipboard = items().filter(item => ids.has(item.id)); if (!clipboard.length) return false; event.clipboardData.setData('text/plain', JSON.stringify({ daymark: 'canvas', items: clipboard })); event.preventDefault(); return true; };
   document.addEventListener('copy', event => { if (mine(event) && take(event)) announce('Copied'); });
-  document.addEventListener('cut', event => { if (mine(event) && !isViewer() && take(event)) studioActions.delete(); });
+  document.addEventListener('cut', event => { if (mine(event) && !isViewer() && take(event)) studioActions.delete({ cut: true }); });
   document.addEventListener('paste', event => {
     if (!mine(event) || isViewer()) return;
     const data = event.clipboardData;

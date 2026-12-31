@@ -63,10 +63,10 @@
 /* The picture lies on a paler half, and the words on a sheet that overlaps it. */
 .event-art { position: relative; flex: none; display: block; height: var(--art); margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; overflow: hidden; background: color-mix(in srgb, var(--tone) 55%, var(--card-paper)); }
 .event-art::after { content: ""; position: absolute; inset: auto 0 0; height: var(--space-3); border-radius: var(--radius-event) var(--radius-event) 0 0; background: var(--tone); }
-.event-art[data-object] { background: var(--object) center / contain no-repeat color-mix(in srgb, var(--tone) 55%, var(--card-paper)); }
-.event-art[data-object="launch"] { --object: url('/assets/project-launch.webp'); }
-.event-art[data-object="design"] { --object: url('/assets/project-design.webp'); }
-.event-art[data-object="ops"] { --object: url('/assets/project-ops.webp'); }
+.event-art[data-object] { background: var(--object) center / contain no-repeat var(--tone); }
+.event-art[data-object="launch"] { --object: url('/assets/project-launch.svg'); }
+.event-art[data-object="design"] { --object: url('/assets/project-design.svg'); }
+.event-art[data-object="ops"] { --object: url('/assets/project-ops.svg'); }
 :root[data-artwork="off"] .event-art[data-object] { background-image: none; }
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .poster [data-ink="1"] { fill: color-mix(in srgb, var(--tone) 74%, var(--card-paper)); }
@@ -115,12 +115,20 @@
 .event-add:hover i { transform: scale(1.1); }
 .card.drag-preview { transition: none; } /* it is held, so it is where the hand is */
 .drag-preview { position: fixed; z-index: var(--z-drag); top: 0; left: 0; pointer-events: none; rotate: 2deg; box-shadow: var(--shadow-3); }
-.drag-target { position: absolute; z-index: var(--z-raised); inset-inline: var(--space-0); border: 1px dashed var(--focus); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--focus) 16%, transparent); pointer-events: none; }
+.card.drag-preview[data-calendar] { width: min(18rem, calc(100vw - var(--space-4))); gap: var(--space-1); padding: var(--space-3); rotate: none; font-size: var(--text-sm); }
+.drag-preview[data-calendar] .card-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-md); }
+.drag-preview[data-calendar] small { font-size: var(--text-xs); }
+.calendar[data-moving] .day-column { isolation: isolate; background-image: repeating-linear-gradient(180deg, var(--line) 0 1px, transparent 1px calc(var(--slot) / 2)); }
+.day-head[data-drop], .day-picker .segments button[data-drop] { box-shadow: inset 0 -3px var(--focus); color: var(--focus); }
+.day-head[data-drop] strong { color: var(--focus); }
+.day-picker .segments button[data-drop] { outline: 2px solid var(--focus); outline-offset: var(--space-0); }
+.drag-target { position: absolute; z-index: var(--z-sticky); inset-inline: var(--space-0); border: 1px dashed var(--focus); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--focus) 16%, transparent); pointer-events: none; }
 .is-dragging, .is-dragging * { cursor: grabbing !important; user-select: none; }
+.hold-tip { display: none; }
+.event .card-open { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 @media (pointer: coarse) {
-  /* Touch reschedules from the menu; a small grip over text is hard to hit. */
+  .day-head .hold-tip { display: block; position: absolute; bottom: var(--space-1); font-size: var(--text-2xs); font-weight: var(--weight-body); color: var(--muted); }
   .event .card-controls { opacity: 1; }
-  
   .event .drag-handle { display: none; }
 }
 @container workspace (max-width: 1140px) { .timeline-header p { display: none; } }
@@ -131,4 +139,102 @@
   .timeline-main { padding-inline: var(--space-3); }
   .timeline-header h1 { font-size: var(--text-xl); }
 }
-@container workspace (max-width: 560px) { .day-picker { margin: var(--space-3) 0 0; } }
+@media (max-width: 860px) and (max-height: 560px) {
+  /* Keep the scrollable hours above the dock, even when the device is sideways.
+     If a filter or a second header needs more space, let the page grow. */
+  .timeline:not([data-queue]) .timeline-main:has(.calendar) {
+    height: calc(100dvh - var(--pocket-nav) - env(safe-area-inset-bottom));
+    min-height: min-content; padding-block: var(--space-1) 0;
+  }
+  .timeline-main .calendar { --day-head: var(--control-md); flex: 1 0 0; height: auto; min-height: calc(var(--day-head) + var(--space-24)); }
+  .timeline-main .calendar-grid { padding-bottom: var(--space-10); }
+  .timeline-main .calendar:has(.hold-tip) { --day-head: var(--control-xl); }
+  .timeline-main .day-head { padding-top: var(--space-1); }
+  .timeline-main .day-head strong { font-size: var(--text-xl); }
+  .timeline-main .event-art, .timeline-main .event-line .faces { display: none; }
+  .timeline-main .day-picker { margin-block: var(--space-1); }
+  .timeline-main .day-picker .segments button { height: var(--control-lg); }
+  .timeline-main .event:not(.event-short) .card-overline { padding-right: var(--space-6); }
+}
+@container workspace (max-width: 560px) {
+  .day-picker { margin: var(--space-3) 0 0; }
+  .timeline-header .month-tail { display: none; }
+  .timeline-header .month-nav h1 { min-width: var(--space-10); text-align: center; }
+  .timeline-header .button[data-action="week"], .timeline-header .button[data-popover="timeline-settings"] { padding-inline: var(--space-1); }
+}
+
+/* The week is paper. Its task list keeps the same ink surface in both themes. */
+.timeline-main { background: var(--card-paper); --bg: var(--card-paper); --today: var(--well); }
+.calendar-heading { display: flex; align-items: center; gap: var(--space-1); }
+.timeline-header .segments { border-radius: var(--radius-full); background: var(--well); }
+.timeline-header .segments button { border-radius: var(--radius-full); }
+.timeline-header [data-action="calendar-queue"][aria-pressed="true"] { background: var(--inset); color: var(--inset-text); }
+.timeline-main .dock { background: var(--well); margin-top: var(--space-2); }
+.timeline-main .dock :is(.search-box, .dock-make, select.input) { background-color: var(--card-paper); }
+.timeline .day-head.is-today strong { box-shadow: inset 0 -0.24em var(--ribbon); }
+.timeline .day-column.is-today { background-color: color-mix(in srgb, var(--ribbon) 9%, transparent); }
+.task-queue { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: var(--space-4); padding: var(--space-6) var(--space-3) 0; background: var(--inset); color: var(--text); }
+.task-queue header { display: flex; align-items: center; justify-content: space-between; padding-inline: var(--space-2); gap: var(--space-2); }
+.task-queue header > div { min-width: 0; }
+.task-queue header small, .task-queue h2 span { font-weight: var(--weight-body); color: var(--muted); }
+.task-queue h2 { margin-top: var(--space-1); font-size: var(--text-2xl); overflow-wrap: anywhere; }
+.task-queue header .icon-button { border-radius: var(--radius-full); background: var(--ribbon); color: var(--inset); }
+.task-queue > .segments { flex: none; background: var(--inset-hover); border-radius: var(--radius-full); }
+.task-queue > .segments button { flex: 1; border-radius: var(--radius-full); padding-inline: var(--space-2); }
+.task-queue > .segments button[aria-pressed="true"] { color: var(--inset); background: var(--card-paper); }
+.queue-scroll { display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; padding: var(--space-1) var(--space-1) var(--space-5); overflow: auto; scrollbar-width: thin; }
+.queue-scroll > .card { flex: none; }
+.queue-scroll .card-steps, .queue-scroll .card-status small { min-width: 0; }
+.queue-scroll .card :is(.card-steps, .card-status) small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.queue-empty { display: grid; justify-items: center; padding: var(--space-10) var(--space-3); gap: var(--space-4); color: var(--muted); text-align: center; }
+@media not (max-width: 860px) {
+  .timeline[data-queue] { grid-template-columns: minmax(0, 1fr) clamp(286px, 23vw, 356px); }
+}
+@container workspace (max-width: 1140px) {
+  .timeline-header p, .timeline[data-queue] .dock-make { display: none; }
+  .timeline[data-queue] .timeline-header { flex-wrap: wrap; gap: var(--space-1); }
+  .timeline-header h1 { font-size: var(--text-xl); }
+  .timeline-header .segments button { padding-inline: var(--space-2); }
+  .timeline-main .dock-kinds small { display: none; }
+}
+@container workspace (max-width: 860px) {
+  .timeline[data-queue] .timeline-header { align-items: flex-start; }
+  .timeline[data-queue] .dock-kinds { display: none; }
+}
+@media (max-width: 860px) {
+  .timeline-header { flex-wrap: wrap; gap: var(--space-1); }
+  .timeline-header.page-header > .calendar-heading { min-width: max-content; }
+  .timeline-header .month-nav { gap: 0; }
+  .timeline-header .page-actions { gap: var(--space-1); margin-inline-start: auto; }
+  .timeline-header .year { display: none; }
+  .timeline[data-queue] .timeline-main > :is(.calendar, .table-wrap) { display: none; }
+  .timeline[data-queue] .timeline-main { padding-bottom: var(--space-3); }
+  .timeline[data-queue] .task-queue { border-radius: var(--radius-window); margin-inline: var(--space-2); }
+  .queue-scroll { overflow: visible; }
+}
+.timeline-main { color: var(--text); }
+.timeline-main .calendar { --bg: var(--card-paper); }
+.timeline-header { row-gap: var(--space-2); flex-wrap: wrap; }
+.timeline-header .page-actions { flex-wrap: wrap; }
+.event-line { flex-wrap: wrap; overflow: hidden; }
+.event-line .card-when { flex: none; line-height: 26px; }
+@container workspace (max-width: 1140px) {
+  .timeline[data-queue] .dock-kinds { display: none; }
+}
+.event-art[data-object="form"] { --object: url('/assets/project-form.svg'); }
+
+.schedule-insights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+.schedule-insights > button { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: var(--space-1); height: clamp(116px, 17vh, 180px); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--inset); color: var(--text); }
+.schedule-insights > button:hover { background: var(--inset-hover); }
+.schedule-insights strong { justify-self: start; font-size: var(--text-md); font-weight: var(--weight-medium); }
+.schedule-insights small { color: var(--muted); font-size: var(--text-xs); }
+.schedule-insights :is(.gauge, .bubbles) { height: 100%; --gauge: var(--ribbon); }
+.time-bars { display: flex; justify-content: center; gap: var(--space-2); width: 100%; }
+.time-bars span { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end; justify-items: center; gap: var(--space-1); width: min(10%, 20px); color: var(--muted); font-size: var(--text-2xs); }
+.time-bars i { height: var(--share); min-height: 2px; width: 100%; background: var(--print-violet); border-radius: var(--radius-full); }
+.time-bars i[style="--share:100%"] { background: var(--ribbon); }
+@container workspace (max-width: 860px) {
+  .schedule-insights > button { padding-inline: var(--space-1); }
+  .schedule-insights strong { justify-self: center; font-size: var(--text-xs); }
+  .time-bars { gap: var(--space-1); }
+}

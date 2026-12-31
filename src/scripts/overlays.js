@@ -9,6 +9,7 @@ let opener = null;
 let openedAt = 0;
 let anchor = null;
 let toastTimer;
+let pendingDecision;
 let onDismissForm = () => {};
 
 export const isDialogOpen = () => dialog.open;
@@ -22,14 +23,29 @@ export function announce(message) {
   announcement.textContent = message;
 }
 
-/* kind: form (centred), panel (record, right edge), search (near the top). */
+// A replacement dialog, browser Back, Escape and a backdrop click all mean Cancel.
+export function ask({ label, title = label + '?', name, detail }, trigger) {
+  openDialog({
+    kind: 'confirm', title: safe(title),
+    body: `<section id="confirmation-impact"><p><strong>${safe(name)}</strong></p><p>${safe(detail)}</p></section>`,
+    footer: button('Cancel', { attrs: 'data-action="dismiss" autofocus' }) +
+      button(label, { variant: 'danger', attrs: 'data-action="confirm-delete"' }),
+  }, trigger);
+  return new Promise(resolve => { pendingDecision = resolve; });
+}
+
+/* kind: form or confirmation (centred), panel (record, right edge), search (near the top). */
 export function openDialog({ kind = 'form', title, kicker = '', tone = '', body, footer = '', bare = false }, trigger) {
+  pendingDecision?.(false);
+  pendingDecision = null;
   closePopover(false);
   for (const element of [toastElement, announcement]) if (dialog.contains(element)) document.body.append(element);
   const swap = dialog.open && dialog.dataset.kind === kind;
   if (dialog.open && !swap) dialog.close();
   if (trigger && !dialog.contains(trigger)) opener = trigger;
   dialog.dataset.kind = kind;
+  if (kind === 'confirm') dialog.setAttribute('aria-describedby', 'confirmation-impact');
+  else dialog.removeAttribute('aria-describedby');
   dialog.innerHTML = bare ? body : `<header class="dialog-header ${tone}"><div>${kicker ? `<p>${kicker}</p>` : ''}<h2 id="dialog-title">${title}</h2></div>${iconButton('Close', 'close', { attrs: 'data-action="dismiss"' })}</header><div class="dialog-body">${body}</div>${footer ? `<footer class="dialog-footer">${footer}</footer>` : ''}`;
   // Orca keeps the first name it heard for an element. Putting the dialog in the page again makes it a new one.
   if (!dialog.open) document.body.append(dialog);
@@ -37,13 +53,16 @@ export function openDialog({ kind = 'form', title, kicker = '', tone = '', body,
   if (!dialog.open) dialog.showModal();
   openedAt = performance.now();
   // A message left over from before would cover the dialog's buttons. One with Undo is still useful.
-  if (!toastElement.querySelector('button')) hideToast();
+  if (kind === 'confirm' || !toastElement.querySelector('button')) hideToast();
   if (!toastElement.hidden) dialog.append(toastElement);
   (dialog.querySelector('[autofocus]') || dialog.querySelector('button, a'))?.focus({ preventScroll: true });
 }
 
-export function closeDialog({ returnFocus = true, dismissed = false } = {}) {
+export function closeDialog({ returnFocus = true, dismissed = false, confirmed = false } = {}) {
   if (!dialog.open) return;
+  pendingDecision?.(confirmed);
+  pendingDecision = null;
+  closePopover(false);
   const form = dialog.querySelector('form');
   dialog.close();
   // WebKit can leave focus on a field that is no longer shown, which would swallow the next shortcut.
@@ -72,13 +91,17 @@ export function openPopover(trigger, { body, label, kind = 'info', point }) {
   closePopover(repeat);
   if (repeat) return;
   anchor = trigger;
-  trigger.setAttribute('aria-expanded', 'true');
+  // A modal makes every element outside it inert. Keep its menu in the same layer.
+  if (dialog.open) dialog.append(popover);
+  // A tree item's expanded state describes its children, never its context menu.
+  if (trigger.hasAttribute('data-popover')) trigger.setAttribute('aria-expanded', 'true');
   popover.className = 'popover';
   popover.dataset.kind = kind;
   popover.setAttribute('role', kind === 'menu' ? 'presentation' : 'region');
   popover.setAttribute('aria-label', label);
   popover.innerHTML = body;
   popover.hidden = false;
+  popover.scrollTop = 0;
   placePopover(point);
   openedFrom = place(trigger);
   popover.querySelector('button, a')?.focus({ preventScroll: true });
@@ -103,7 +126,8 @@ function placePopover(point) {
 export function closePopover(returnFocus = true) {
   if (popover.hidden) return;
   popover.hidden = true;
-  if (anchor?.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'false');
+  if (dialog.contains(popover)) document.body.append(popover);
+  if (anchor?.hasAttribute('data-popover')) anchor.setAttribute('aria-expanded', 'false');
   if (returnFocus && anchor?.isConnected) anchor.focus({ preventScroll: true });
   anchor = null;
 }

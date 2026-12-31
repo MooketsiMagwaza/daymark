@@ -1,6 +1,6 @@
 # Architecture
 
-Astro builds static HTML. The same functions render that HTML and every later update in the page. There is no framework. The same build runs three ways: as a demo that saves in the browser, on a [team server](build/SERVER.md) in Node, and in a desktop app with a short list of commands written in Rust.
+Astro builds the product page from `Landing.astro`, `ProjectStory.astro` and `SoloActions.astro`. Its links work before scripts run. Plain JavaScript updates the workspace after it opens. The same build runs three ways: as a demo that saves in the browser, on a [team server](build/SERVER.md) in Node, and in a desktop app with a short list of commands written in Rust.
 
 ![One interface, three ways to save](images/system.svg)
 
@@ -19,7 +19,9 @@ Astro builds static HTML. The same functions render that HTML and every later up
 | `data/patch.js` | The difference between two versions of a record. Undo, the browser, and the server share it |
 | `data/browser-store.js`, `data/desktop-store.js`, `data/team-store.js` | Saving: in a browser, as files, or on a team server |
 | `ui.js`, `records.js` | Components; tasks, projects, and files drawn with them |
-| `screens.js`, `timeline.js`, `board.js`, `mindmap.js`, `map.js`, `landing.js` | Screens |
+| `screens.js`, `timeline.js`, `board.js`, `mindmap.js`, `map.js` | Screens |
+| `landing.js`, `history.js` | Landing page content and the team page history dialog, respectively |
+| `data/backup.js`, `data/team-cache.js` | Solo ZIP archives and encrypted Team snapshots |
 | `pages.js`, `page-edit.js` | The Pages screen; writing, the `/` and `[[` menus, dragging blocks |
 | `library.js`, `library-edit.js` | The Library screen; opening, moving, dragging |
 | `studio/geometry.js`, `studio/model.js` | A canvas as numbers: bounds, connectors, ink, snapping; what an item holds and every change to a selection. No page needed |

@@ -22,3 +22,31 @@
 @media (max-width: 860px) { .shell[data-view="mindmap"] .content { min-height: 100dvh; } }
 @media (pointer: coarse) { .branch-fold { opacity: 1; min-width: var(--space-6); height: var(--space-6); } .mind-hint { display: none; } }
 @media (max-width: 860px) { .mind-hint { display: none; } .mind-frame { min-height: 56dvh; } }
+.branch[data-level="0"]:has(.branch-art) { flex-direction: column; padding-block: var(--space-3); }
+.branch-art { height: 124px; max-width: 100%; object-fit: contain; pointer-events: none; }
+.branch-art + .branch-text { flex: none; width: 100%; }
+.mind-frame { border-radius: var(--radius-lg); }
+.mind-lines path { stroke-width: 3; }
+.branch[data-picture] { flex-direction: column; justify-content: center; text-align: center; }
+.branch[data-picture] .branch-text { flex: none; width: 100%; }
+.idea-art { height: 48px; display: grid; place-items: center; font-size: var(--text-3xl); letter-spacing: var(--track-display); line-height: 1; pointer-events: none; }
+.idea-art svg { height: 100%; max-height: 48px; }
+.branch[data-small] { padding-inline: var(--space-1); gap: var(--space-1); font-size: var(--text-sm); line-height: 16px; }
+.branch[data-small] .idea-art, .branch[data-small] .idea-art svg { height: 28px; font-size: var(--text-2xl); }
+.mind-surface:has([data-small]) .branch-art { height: 68px; }
+@media (max-width: 860px) {
+  .mind-frame:has([data-small]) { min-height: 510px; }
+  .shell[data-view="mindmap"] .content { min-height: 0; }
+  .shell[data-view="mindmap"] .project-header { min-height: 0; padding: var(--space-3); gap: var(--space-2); }
+  .shell[data-view="mindmap"] .project-header :is(.project-facts, .ring, p) { display: none; }
+  .shell[data-view="mindmap"] .project-header > div:nth-child(2) { flex: 1; }
+  .shell[data-view="mindmap"] .project-header h1 { font-size: var(--text-lg); }
+}
+
+.mind-tools { position: absolute; right: var(--space-3); top: var(--space-3); z-index: calc(var(--z-raised) + 2); display: flex; align-items: center; padding: var(--space-1); background: var(--inset); color: var(--inset-text); border-radius: var(--radius-full); box-shadow: var(--shadow-1); }
+.mind-tools button[aria-pressed="true"] { background: var(--ribbon); color: var(--inset); }
+.mind-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mind-ink polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke: var(--text); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.mind-frame:is([data-ink="pencil"], [data-ink="eraser"]) .mind-ink { pointer-events: all; touch-action: none; cursor: crosshair; z-index: var(--z-raised); }
+.mind-frame[data-ink="eraser"] polyline { pointer-events: stroke; stroke-width: 8; }
+.mind-frame[data-ink="eraser"] polyline:hover { opacity: .5; }

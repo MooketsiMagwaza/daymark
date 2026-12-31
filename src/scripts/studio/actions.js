@@ -1,5 +1,6 @@
 // The canvas commands named in the markup, its menus, and the dialogs it opens.
 import { icon, newId, safe } from '../core.js';
+import { afterConfirmation } from '../confirm.js';
 import { activeProjects, activeTasks, find, nextNumber, projectOf, removeRecord, resolveRef } from '../data/workspace.js';
 import { closeDialog, isDialogOpen, openDialog, toast } from '../overlays.js';
 import { refGlyph, refTitle } from '../records.js';
@@ -67,7 +68,7 @@ export const studioCommands = {
     if (!project || !projectOf(state.db, project)) { toast('A canvas belongs to a project. Start with one.'); return; }
     newDesign(project, value || '', '', control?.dataset.folder || '');
   },
-  'delete-design'(control, value, id) { if (state.route === 'canvas' && studio().id === id) navigate('canvas'); commit('Canvas deleted', db => removeRecord(db, 'designs', id)); },
+  'delete-design': afterConfirmation('designs', id => { if (state.route === 'canvas' && studio().id === id) navigate('canvas'); commit('Canvas deleted', db => removeRecord(db, 'designs', id)); }),
   'copy-design'(control, value, id) { const from = find(state.db, 'designs', id); const copy = { ...structuredClone(from), id: newId(), title: `${from.title || 'Untitled'} copy`, edited: new Date().toISOString(), items: copies(from.items, newId, 0, 0) }; commit('Canvas copied', db => db.designs.unshift(copy)); },
   'studio-tool': (control, value) => setTool(value, ['pen', 'pencil', 'marker', 'eraser', 'lasso'].includes(value) ? { ink: value } : {}),
   'studio-shape': (control, value) => setTool('shape', { shape: value }),

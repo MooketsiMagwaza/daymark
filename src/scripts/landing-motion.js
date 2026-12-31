@@ -31,3 +31,33 @@ function update() {
 export function moveLanding() { if (!queued) { queued = true; requestAnimationFrame(update); } }
 addEventListener('scroll', moveLanding, { passive: true });
 addEventListener('resize', moveLanding, { passive: true });
+
+// A visitor who has already saved work should know where to find it.
+// Re-read on Back, when the home page can be restored without reloading.
+function updateEntry() {
+  const page = document.querySelector('[data-landing]');
+  if (!page) return;
+  let saved = false;
+  try { saved = Boolean(localStorage.getItem('daymark.workspace')); } catch { /* Storage may be blocked. */ }
+  for (const label of page.querySelectorAll('.button[data-route="dashboard"] span')) label.textContent = saved ? 'Open solo' : 'Try it solo';
+  page.querySelector('.landing-intro > small').textContent = saved ? 'Continue on this device. No account needed.' : 'Try a sample or start fresh. No account needed.';
+  page.querySelector('.landing-close h2').textContent = saved ? 'Pick up where you left off.' : 'Start your first project.';
+}
+// On a team host the same paths normally open the signed-in workspace.
+// Keep requests from this public entry point explicitly in Solo.
+if ('server' in document.body.dataset) {
+  for (const link of document.querySelectorAll('.landing a[data-route], .landing a[href$="/help/"]')) {
+    const url = new URL(link.href);
+    url.searchParams.set('demo', '1');
+    link.href = url.href;
+  }
+  const signIn = document.createElement('a');
+  signIn.className = 'nav-link landing-signin';
+  signIn.href = document.body.dataset.base + 'signin/';
+  signIn.textContent = 'Sign in';
+  signIn.addEventListener('click', () => { try { sessionStorage.removeItem('daymark.demo'); } catch { /* Storage may be blocked. */ } });
+  document.querySelector('.landing-clock').before(signIn);
+}
+updateEntry();
+addEventListener('pageshow', updateEntry);
+addEventListener('storage', event => { if (!event.key || event.key === 'daymark.workspace') updateEntry(); });

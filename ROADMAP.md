@@ -28,15 +28,17 @@ Dates are targets for one person with a few evenings a week. If one slips, the m
 
 ## 0.8 Harbour: nothing gets lost
 
-- [ ] Data that knows its own version (DM-46)
-- [ ] The history of a record, and a way back (DM-47)
-- [ ] Copies kept somewhere else, and restored in one step (DM-48)
-- [ ] Everything out in one file, attachments too (DM-49)
+- [x] Data that knows its own version (DM-46)
+- [x] Team page history and restoring a revision (DM-47)
+- [x] Optional daily copies on a separate mount and verified one-step restore (DM-48)
+- [ ] Complete Team export with attachments. Solo already exports a ZIP (DM-49)
 
 ## 0.9 Islet: quick at any size
 
-- [ ] Only what changed is sent on opening (DM-50), one project at a time (DM-51)
-- [ ] Search on the server (DM-53), and inside files (DM-54)
+- [x] Eligible repeat visits fetch changes since the saved revision (DM-50)
+- [ ] Load one project at a time (DM-51)
+- [x] Search team pages on the server (DM-53)
+- [ ] Index text inside uploads (DM-54)
 
 ## 0.10 Jetty: a way in from outside
 

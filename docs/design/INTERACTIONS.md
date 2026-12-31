@@ -1,6 +1,6 @@
 # Interaction contract
 
-Each input means one thing everywhere. The behaviours marked ✓ are covered by `tests/browser.mjs`.
+Each input means one thing everywhere. The behaviours marked ✓ are covered by `tests/browser.mjs` and `tests/*-interactions.mjs`.
 
 ## Pointer
 
@@ -8,7 +8,7 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | --- | --- |
 | Click a card or row | Opens the record in the side panel |
 | Click a checkbox | Completes or reopens. Toast with Undo |
-| Click navigation | Shows the screen in the same frame. The drop falls to it ✓ |
+| Click navigation | Opens the screen and updates the current place in the same frame ✓ |
 | Click a segment or chip | Changes the view in place |
 | Click a number | Opens the records behind it |
 | Click outside | Closes the top layer. An edited form keeps a draft |
@@ -17,7 +17,7 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 | Right-click text, inputs, or empty space | The browser's own menu ✓ |
 | Ctrl/Cmd-click or middle-click a link | New tab |
 | Start, then Finish, on a task card | Marks it in progress, then done, without opening it. Undo restores ✓ |
-| Hover | Card rises 2 px, controls appear. Nothing is available only on hover |
+| Hover | Reveals secondary controls. Each action also has a keyboard or tap path |
 | Drag a calendar card by its grip | Starts after 6 px, snaps to half hours, Escape cancels, Undo restores ✓ |
 | Click an empty calendar slot | New task at that time |
 | Drag a board card | Moves it on a 16 px grid. Dropped on a day, it is scheduled and returns to its place ✓ |
@@ -36,7 +36,7 @@ Each input means one thing everywhere. The behaviours marked ✓ are covered by 
 
 ## Touch
 
-Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On the board, drag cards; select list items to add them. Dialogs and panels become bottom sheets. The timeline starts with one day ✓. Three places stay at the bottom, calendar, today, and everything else, which opens the side column as a sheet ✓.
+Aim for touch targets at least 44 px high. Swipe a task to scroll. Hold a scheduled task still for 360 ms to pick it up. The preview shows its destination and time range in half-hour steps. Stay near a visible edge to scroll. Drop on a day button to preserve the original time. Releasing outside a destination cancels. Tap and choose Edit for exact times. On the board, drag cards; select list items to add them. Dialogs and panels become bottom sheets. The timeline starts with one day ✓. The dock opens Calendar, Projects, Today, Search and Everything else. Pull down a phone panel or form by its header to dismiss it. A short pull returns it to its place. Close and Escape stay available. Drafts follow the same rules as closing with the button.
 
 ## Keyboard
 
@@ -70,11 +70,15 @@ Controls are at least 44 px high. The grip is hidden; reschedule from ⋯. On th
 | Press | 98% scale, 100 ms |
 | Page, dialog, menu, toast enters | Fade and 8 px, 160 ms |
 | Side panel, drawer enters | Fade and slide, 240 ms |
-| The drop moves | Its front arrives in 300 ms and its end in 520 ms ✓ |
+| Change the color mode or accent | The indicator slides to the selection in 160 ms. Labels stay put |
 | Anything leaves | Immediately |
 | Reduced motion, or motion off in Settings | No animation. ✓ |
 | Invalid field | Message in a reserved line; the form does not change size ✓ |
 | Browser storage blocked or full, or a file cannot be written | A message that changes will not be kept |
+
+## Recovery
+
+Record deletion, subtree removal, workspace replacement and loss of access ask for a second decision. The dialog names the item and what will change. Cancel has initial focus. Escape, Back or closing the dialog never approves the action. Access changes that cannot be undone say so. Small edits keep immediate Undo. On a phone, open Everything else to undo a recent change after its message has gone. The history is local to the current session.
 
 ## Real waits
 

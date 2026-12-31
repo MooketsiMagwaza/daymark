@@ -88,8 +88,9 @@ export function sizeOfBranch(text, root = false) {
   }
   return { w: Math.max(root ? 128 : 72, Math.min(widest, Math.ceil(longest) + padding)), h: (root ? 28 : 20) * Math.min(lines, 4) + (root ? 24 : 16), lines: Math.min(lines, 4) };
 }
-export function layout(map, folded = {}) {
+export function layout(map, folded = {}, { artwork = false, phone = false } = {}) {
   const root = { id: '', depth: 0, item: null, ...sizeOfBranch(map.title, true), children: [] };
+  if (artwork) { root.h += 136; root.w = Math.max(root.w, 160); }
   const path = [root];
   let hiddenBelow = Infinity;
   for (const [index, item] of map.items.entries()) {
@@ -101,6 +102,23 @@ export function layout(map, folded = {}) {
     path[item.depth - 1].children.push(node);
     path[item.depth] = node;
     Object.assign(node, { parent: path[item.depth - 1], left: item.depth === 1 ? Boolean(item.left) : path[item.depth - 1].left, tone: item.depth === 1 ? item.tone : path[item.depth - 1].tone });
+  }
+  // A shallow map of short ideas can fit in one portrait frame. Longer trees
+  // keep the free-scrolling arrangement, including during a branch edit.
+  const illustrated = artwork && root.children.length <= 6 && map.items.every(item => item.depth === 1);
+  if (illustrated && phone && root.w <= 256 && root.children.every(node => node.w <= 192 && node.h <= 56)) {
+    Object.assign(root, { x: (280 - root.w) / 2, y: 8, h: root.h - 56 });
+    const rows = [0, 0];
+    for (const node of root.children) {
+      const side = node.left ? 0 : 1;
+      Object.assign(node, { below: true, illustrated: true, x: side * 156 + 2, y: root.h + 32 + rows[side]++ * 88, w: 120, h: 76, lines: 2 });
+    }
+    return { nodes: [root, ...root.children], width: 280, height: root.h + 40 + Math.max(...rows) * 88 };
+  }
+  if (illustrated) for (const node of root.children) {
+    node.illustrated = true;
+    node.w = Math.max(node.w, 152);
+    node.h += 60;
   }
   const space = node => node === root ? gap.main : gap.y;
   const tall = (node, children) => { node.tall = Math.max(node.h, children.reduce((sum, child, index) => sum + tall(child, child.children) + (index ? space(node) : 0), 0)); return node.tall; };
@@ -127,6 +145,21 @@ export function layout(map, folded = {}) {
 /* ---------- As a Markdown file ---------- */
 
 const marker = /\s*\[(task|note|file):([^\]\s\\]+)\]$/;
+// Pencil marks use a 1000 × 1000 viewBox, independent of device pixels and zoom.
+export function cleanInk(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const line of raw.slice(0, 256)) {
+    if (!line || typeof line.id !== 'string' || !/^[\w:.-]{1,80}$/.test(line.id) || seen.has(line.id) || !Array.isArray(line.points)) continue;
+    const points = line.points.slice(0, 2048);
+    if (points.length < 4 || points.length % 2 || !points.every(n => Number.isInteger(n) && n >= 0 && n <= 1000)) continue;
+    seen.add(line.id);
+    result.push({ id: line.id, points });
+  }
+  return result;
+}
+
 export function mindmapToMarkdown(map) {
   const mains = map.items.filter(item => item.depth === 1);
   const lines = map.items.map(item => {
@@ -136,7 +169,7 @@ export function mindmapToMarkdown(map) {
   // A line across the page separates the right side from the left.
   const left = map.items.findIndex(item => item.left);
   if (left >= 0) lines.splice(left, 0, ...(left ? [''] : []), '---', '');
-  return `${['---', `id: ${map.id}`, ...(mains.length ? [`tones: [${mains.map(item => item.tone).join(', ')}]`] : []), '---', '', `# ${map.title.replace(/\s+/g, ' ')}`, '', ...lines].join('\n').trimEnd()}\n`;
+  return `${['---', `id: ${map.id}`, ...(map.ink?.length ? [`ink: ${JSON.stringify(cleanInk(map.ink))}`] : []), ...(mains.length ? [`tones: [${mains.map(item => item.tone).join(', ')}]`] : []), '---', '', `# ${map.title.replace(/\s+/g, ' ')}`, '', ...lines].join('\n').trimEnd()}\n`;
 }
 // Reads any nested list. Other lines are kept as branches, so nothing in the file goes missing.
 export function markdownToMindmap(source, path) {
@@ -147,6 +180,8 @@ export function markdownToMindmap(source, path) {
   if (front) {
     rest = rest.slice(front[0].length);
     map.id = front[1].match(/^id:\s*(.+)$/m)?.[1].trim() || map.id;
+    const ink = front[1].match(/^ink: (.+)$/m)?.[1];
+    if (ink) try { map.ink = cleanInk(JSON.parse(ink)); } catch { /* A damaged drawing still leaves the list readable. */ }
     colors = (front[1].match(/^tones:\s*\[?([^\]\n]*)\]?$/m)?.[1] || '').split(',').map(tone => tone.trim());
   }
   const indents = [];

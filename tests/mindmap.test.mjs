@@ -83,3 +83,12 @@ test('mind map: a deleted task leaves the words, and copies bring maps along', (
   assert.equal(empty.mindmaps.length, 1);
   assert.equal(repair({ mindmaps: [{ id: 'q', project: 'gone', title: 'Lost', items: [{ id: 'a', depth: 9, text: 'x' }, null] }] }).mindmaps[0].project, 'recovered');
 });
+
+test('pencil strokes survive Markdown and malformed points cannot become SVG', () => {
+  const map = make([['paper',1]]);
+  map.ink = [{ id: 'draw-1', points: [0, 5, 250, 350, 1000, 900] }];
+  const saved = mindmapToMarkdown(map);
+  assert.deepEqual(markdownToMindmap(saved, 'notes.md').ink, map.ink);
+  assert.deepEqual(markdownToMindmap(saved.replace('250', '"bad"'), 'notes.md').ink, []);
+  assert.equal(markdownToMindmap(saved.replace('ink: [', 'ink: !'), 'notes.md').items[0].text, 'paper');
+});

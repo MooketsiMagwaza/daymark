@@ -12,6 +12,9 @@ function link(html, file, base) {
   return html
     .replace(/<a href="(?!https?:|#|mailto:)([^"#]*)(#[^"]*)?">([\s\S]*?)<\/a>/g, (whole, path, hash = '', label) => {
       const target = posix.normalize(posix.join(posix.dirname(file), decodeURIComponent(path)));
+      if (/^public\/assets\/film\/[\w-]+\.(mp4|vtt)$/.test(target)) {
+        return `<a href="${base}${target.slice('public/'.length)}${hash}">${label}</a>`;
+      }
       const page = docsPages.find(item => item.file === target);
       return page ? `<a href="${base}docs/${page.slug}/${hash}">${label}</a>` : target === 'docs/README.md' ? `<a href="${base}docs/">${label}</a>` : `<span title="${target}">${label}</span>`;
     })

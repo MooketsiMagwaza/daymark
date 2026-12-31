@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { openFiles } from '../server/files.js';
+import { restore, rotate } from '../server/recovery.js';
+import { openStore } from '../server/store.js';
+
+test('an independent daily copy restores a new installation and refuses missing or corrupt bytes', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'daymark-recovery-'));
+  t.after(() => rm(root, { recursive: true }));
+  const store = openStore(join(root, 'team.db'));
+  const files = await openFiles(join(root, 'files'));
+  const { id } = store.addUser({ name: 'Test', email: 'test@example.com', role: 'owner', password: 'x' });
+  const { store: hash } = await files.add(Readable.from([Buffer.from('print')]));
+  store.write([{ table: 'projects', id: 'p', isNew: true, set: { name: 'Print' } },
+    { table: 'files', id: 'f', isNew: true, set: { name: 'file.txt', project: 'p', store: hash } }], { by: id });
+  const mount = join(root, 'external');
+  const destination = join(mount, 'daymark-backups');
+  await assert.rejects(rotate(destination, 1, store, files, true), /ENOENT/);
+  await mkdir(mount);
+  for (const day of ['2026-12-30', '2026-12-31']) assert.ok(await rotate(destination, 1, store, files, true, day));
+  await assert.rejects(stat(join(destination, '2026-12-30')), /ENOENT/);
+  const copy = join(destination, '2026-12-31');
+  const target = join(root, 'new-machine');
+  const restoreCommand = () => promisify(execFile)(process.execPath, ['server/main.js', 'restore', copy], { env: { ...process.env, DAYMARK_DATA: target } });
+  await restoreCommand();
+  await assert.rejects(restoreCommand(), /already there/);
+  const other = openStore(join(target, 'daymark.db'));
+  assert.equal(other.rev(), store.rev());
+  assert.equal(other.user(id).email, 'test@example.com');
+  assert.deepEqual(other.workspace(), store.workspace());
+  other.close();
+  store.close();
+  const path = join('files', hash.slice(0, 2), hash);
+  const failed = join(root, 'failed');
+  await writeFile(join(copy, path), 'wrong');
+  await assert.rejects(restore(copy, failed), /Damaged/);
+  await rm(join(copy, path));
+  await assert.rejects(restore(copy, failed), /Missing/);
+  await assert.rejects(stat(failed), /ENOENT/);
+  for (const dir of [target, root]) assert.equal(await readFile(join(dir, path), 'utf8'), 'print');
+});

@@ -6,12 +6,13 @@ import { anyRow, contents, eventTime, fileFacts, fileGlyph, isLate, projectStats
 import { resolveNode } from './board.js';
 import { openMap, refOf } from './mindmap.js';
 import { allTopics } from './help-content.js';
-import { isNow, timelineRecords } from './timeline.js';
+import { isNow, timelineRecords, weekOf } from './timeline.js';
 import { canvasTone } from './data/format.js';
 import { formatted, plain } from './markdown.js';
 import { formatDuration } from './parse.js';
 import { isDialogOpen, keepDraftsWith, openDialog, openPopover, toast } from './overlays.js';
 import { navigate, pathFor, projectHref, state } from './runtime.js';
+import { ask } from './team.js';
 import { studioMenus } from './studio/actions.js';
 import { pageMenus } from './page-edit.js';
 import { icons } from './pages.js';
@@ -215,7 +216,13 @@ export function openMetric(key, value, trigger) {
   let tasks;
   let title;
   let detail;
-  if (key.startsWith('schedule-')) {
+  if (key === 'week') {
+    const dates = weekOf({ week: 0 });
+    tasks = sorted(all.filter(task => dates.includes(task.date)));
+    const done = tasks.filter(task => task.status === 'done');
+    title = 'This week';
+    detail = tasks.length ? facts([['Tasks done', `${done.length} of ${tasks.length}`], ['Time planned', minutesOf(tasks)], ['Time left', minutesOf(tasks.filter(task => task.status === 'open'))]]) : 'No tasks planned this week.';
+  } else if (key.startsWith('schedule-')) {
     const { tasks: visible } = timelineRecords(state);
     tasks = key === 'schedule-day' ? visible.filter(task => task.date === value) : visible;
     title = { 'schedule-progress': 'Progress', 'schedule-mix': 'Work mix', 'schedule-plan': 'Planned time', 'schedule-day': friendlyDate(value || today) }[key];
@@ -239,7 +246,9 @@ export function openShortcuts(trigger) {
   openDialog({ title: 'Keyboard shortcuts', body: `<div class="shortcuts">${shortcuts.map(([label, keys]) => `<div><span>${label}</span>${kbd(keys)}</div>`).join('')}</div>` }, trigger);
 }
 
-export function searchResults(query = '') {
+const searchPage = note => row({ title: safe(note.title || 'Untitled'), caption: safe(projectOf(state.db, note.project)?.name || ''), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: `data-route="notes" data-record="${safe(note.id)}"` });
+
+function searchResults(query) {
   const { db } = state;
   const term = query.trim().toLowerCase();
   const has = text => text.toLowerCase().includes(term);
@@ -248,7 +257,14 @@ export function searchResults(query = '') {
   const group = (title, rows) => rows.length ? `<section><h3>${title}</h3><div class="list list-plain">${rows.join('')}</div></section>` : '';
   const projects = activeProjects(db).filter(project => has(`${project.name} ${project.key} ${project.summary}`)).slice(0, 4);
   const tasks = activeTasks(db).filter(task => has(`${taskKey(db, task)} ${task.title} ${task.description} ${tags(task)}`)).slice(0, term ? 6 : 3);
-  const notes = term ? db.notes.filter(note => visible.has(note.project) && has(`${note.title} ${note.blocks.map(block => plain(block.text)).join(' ')} ${tags(note)}`)).slice(0, 4) : [];
+  const notes = [];
+  // Avoid rendering every block as Markdown on each keystroke in large teams.
+  const indexed = state.team?.status === 'saved' && db.notes.length > 1000;
+  if (term) for (const note of db.notes) {
+    if (!visible.has(note.project)) continue;
+    if (has(note.title) || has(tags(note)) || (indexed ? note.blocks.some(block => has(block.text)) : has(note.blocks.map(block => plain(block.text)).join(' ')))) notes.push(note);
+    if (notes.length === 4) break;
+  }
   const files = term ? db.files.filter(file => visible.has(file.project) && has(`${file.name} ${file.url} ${file.note} ${tags(file)}`)).slice(0, 5) : [];
   const maps = term ? db.mindmaps.filter(map => visible.has(map.project) && has(`${map.title} ${map.items.map(entry => entry.text).join(' ')}`)).slice(0, 4) : [];
   const designs = term ? db.designs.filter(design => visible.has(design.project) && has(`${design.title} ${design.items.map(entry => entry.text || entry.name || '').join(' ')}`)).slice(0, 4) : [];
@@ -258,7 +274,7 @@ export function searchResults(query = '') {
   const nameOf = item => safe(projectOf(db, item.project)?.name || '');
   return group('Projects', projects.map(project => row({ title: safe(project.name), caption: safe(project.summary), lead: `<span class="dot ${project.tone}"></span>`, href: projectHref(project.id), attrs: `data-route="project" data-record="${safe(project.id)}"` }))) +
     group('Tasks', tasks.map(task => row({ title: safe(task.title), caption: `${safe(taskKey(db, task))} · ${nameOf(task)}`, lead: icon(types[task.type].icon, 16), attrs: `data-task="${safe(task.id)}"` }))) +
-    group('Pages', notes.map(note => row({ title: safe(note.title || 'Untitled'), caption: nameOf(note), lead: icon('doc', 16), href: `${pathFor('notes')}?id=${encodeURIComponent(note.id)}`, attrs: `data-route="notes" data-record="${safe(note.id)}"` }))) +
+    `<section id="search-pages" ${notes.length ? '' : 'hidden'}><h3>Pages</h3><div class="list list-plain">${notes.map(searchPage).join('')}</div></section>` +
     group('Canvases', designs.map(design => row({ title: safe(design.title || 'Untitled'), caption: nameOf(design), lead: icon('canvas', 16), href: `${pathFor('canvas')}?id=${encodeURIComponent(design.id)}`, attrs: `data-route="canvas" data-record="${safe(design.id)}"` }))) +
     group('Mind maps', maps.map(map => row({ title: safe(map.title || 'Untitled'), caption: nameOf(map), lead: icon('mindmap', 16), href: projectHref(map.project, 'mindmap'), attrs: `data-mindmap="${safe(map.id)}" data-record="${safe(map.project)}"` }))) +
     group('Files', files.map(file => row({ title: safe(file.name), caption: nameOf(file), lead: icon(fileGlyph(file), 16), attrs: `data-file="${safe(file.id)}"` }))) +
@@ -267,9 +283,47 @@ export function searchResults(query = '') {
     group('Go to', pages.map(route => row({ title: routeLabels[route], lead: icon('right', 16), href: pathFor(route), attrs: `data-route="${route}"` }))) +
     (term && !term.startsWith('#') ? group('Create', [row({ title: `New task “${safe(query.trim())}”`, lead: icon('plus', 16), attrs: `data-action="new-named" data-value="${safe(query.trim())}"` })]) : '');
 }
+
+// Keep local hits and keyboard focus intact when additional team matches arrive.
+let pendingSearch;
+export function updateSearch(input) {
+  pendingSearch?.abort();
+  const query = input.value.trim();
+  const results = document.querySelector('#search-results');
+  results.innerHTML = searchResults(query);
+  const session = state.team;
+  if (!session || session.status === 'offline' || query.length < 2 || query.length > 120 || query.startsWith('#')) return;
+  const request = new AbortController();
+  pendingSearch = request;
+  const { signal } = request;
+  const current = () => !signal.aborted && isDialogOpen() && input.isConnected && input.value.trim() === query && session === state.team;
+  const timer = setTimeout(async () => {
+    if (!current()) return;
+    const timeout = setTimeout(() => request.abort(), 4000);
+    try {
+      const { ids } = await ask('POST', '/api/search', { query }, signal);
+      if (!current() || !ids?.length) return;
+      const pages = results.querySelector('#search-pages');
+      const extra = new Set(ids);
+      for (const hit of pages.querySelectorAll('[data-record]')) extra.delete(hit.dataset.record);
+      if (!extra.size) return;
+      const active = new Set(activeProjects(state.db).map(project => project.id));
+      const notes = state.db.notes.filter(note => extra.has(note.id) && active.has(note.project));
+      if (notes.length) {
+        pages.querySelector('.list').insertAdjacentHTML('beforeend', notes.map(searchPage).join(''));
+        pages.hidden = false;
+      }
+    } catch { /* The local results still work when the team server is unavailable. */ }
+    finally { clearTimeout(timeout); }
+  }, 160);
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+  input.closest('dialog').addEventListener('close', () => request.abort(), { once: true, signal });
+}
+
 export function openSearch(trigger, query = '') {
   if (isDialogOpen()) return;
-  openDialog({ kind: 'search', bare: true, body: `<h2 class="sr-only" id="dialog-title">Search</h2><div class="search-head"><label class="search-box">${icon('search', 20)}<input id="search-input" type="search" aria-label="Search projects, tasks, pages, canvases, and files" placeholder="Search everything" autocomplete="off" value="${safe(query)}" autofocus></label></div><div id="search-results" class="search-results">${searchResults(query)}</div>` }, trigger);
+  openDialog({ kind: 'search', bare: true, body: `<h2 class="sr-only" id="dialog-title">Search</h2><div class="search-head"><label class="search-box">${icon('search', 20)}<input id="search-input" type="search" aria-label="Search projects, tasks, pages, canvases, and files" placeholder="Search everything" autocomplete="off" value="${safe(query)}" autofocus></label>${iconButton('Close search', 'close', { size: 'lg', attrs: 'data-action="dismiss"' })}</div><div id="search-results" class="search-results"></div>` }, trigger);
+  updateSearch(document.querySelector('#search-input'));
 }
 
 /* ---------- Menus: the ⋯ button and right-click open the same one ---------- */
@@ -287,11 +341,14 @@ const menus = {
     const project = projectOf(state.db, id);
     return project && [{ label: 'Open board', glyph: 'board', attrs: `data-route="project" data-record="${safe(id)}" data-view="board"` }, item('Show in calendar', 'calendar', 'project-timeline', id), { label: 'New task here', glyph: 'plus', attrs: `data-action="new" data-project="${safe(id)}"` }, item('Edit project', 'settings', 'edit-project', id), '-', ...(project.archived ? [] : [item('Finish project', 'flag', 'finish-project', id)]), item(project.finishedOn ? 'Reopen' : project.archived ? 'Restore' : 'Archive', project.finishedOn ? 'undo' : 'archive', 'archive-project', id), item('Delete', 'trash', 'delete-project', id, { danger: true })];
   },
-  note: id => [item('Copy as Markdown', 'copy', 'page-copy', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="note:${safe(id)}"` }), item('Edit tags', 'tag', 'edit-tags', id), item('Plan time for it', 'calendar', 'note-task', id), item('Put on board', 'board', 'note-to-board', id), '-', item('Delete page', 'trash', 'delete-note', id, { danger: true })],
+  note: id => [...(state.team ? [item('Page history', 'log', 'page-history', id)] : []), item('Copy as Markdown', 'copy', 'page-copy', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="note:${safe(id)}"` }), item('Edit tags', 'tag', 'edit-tags', id), item('Plan time for it', 'calendar', 'note-task', id), item('Put on board', 'board', 'note-to-board', id), '-', item('Delete page', 'trash', 'delete-note', id, { danger: true })],
   file(id) {
     const file = find(state.db, 'files', id);
     if (!file) return null;
-    return [...(file.kind === 'link' || (state.desktop ? file.path : file.store) ? [item('Open', 'upRight', 'open-file', id)] : []), ...(state.desktop && file.path ? [item('Show in file manager', 'folder', 'reveal-file', id)] : []), item('Edit details', 'settings', 'edit-file', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="file:${safe(id)}"` }), item('Copy location', 'link', 'copy-path', id), item('Plan time for it', 'calendar', 'file-task', id), item('Put on board', 'board', 'file-to-board', id), '-', item(file.store ? 'Delete' : 'Remove from Daymark', 'trash', 'delete-file', id, { danger: true })];
+    const open = [];
+    if (file.kind === 'folder') open.push(item('Open folder', 'folder', 'shelf-open', file.project, { attrs: `data-value="${safe(id)}"` }));
+    if (file.kind === 'link' || (state.desktop ? file.path : file.store)) open.push(item(file.kind === 'folder' ? 'Open on computer' : 'Open', 'upRight', 'open-file', id));
+    return [...open, ...(state.desktop && file.path ? [item('Show in file manager', 'folder', 'reveal-file', id)] : []), item('Edit details', 'settings', 'edit-file', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="file:${safe(id)}"` }), item('Copy location', 'link', 'copy-path', id), item('Plan time for it', 'calendar', 'file-task', id), item('Put on board', 'board', 'file-to-board', id), '-', item(file.store ? 'Delete' : 'Remove from Daymark', 'trash', 'delete-file', id, { danger: true })];
   },
   node(id) {
     const board = boardOf(state.db, state.projectId);
@@ -300,7 +357,7 @@ const menus = {
     const edges = board.edges.filter(edge => edge.from === id || edge.to === id);
     return [item('Connect to…', 'link', 'connect-form', id), ...edges.slice(0, 5).map(edge => { const other = board.nodes.find(entry => entry.id === (edge.from === id ? edge.to : edge.from)); return item(`Disconnect ${(resolveNode(state.db, other)?.title || 'card').slice(0, 24)}`, 'minus', 'disconnect', edge.id); }), ...(node.kind === 'group' ? [item('Edit group', 'layers', 'edit-card', id), '-', item('Remove group, keep cards', 'trash', 'remove-node', id, { danger: true })] : [item(node.kind === 'task' ? 'Give it a day' : 'Plan time for it', 'calendar', 'node-task', id), ...(node.kind === 'text' ? [item('Edit card', 'doc', 'edit-card', id)] : []), ...(node.w ? [item('Usual size', 'minus', 'usual-size', id)] : []), '-', item(node.kind === 'text' ? 'Delete card' : 'Take off the board', 'trash', 'remove-node', id, { danger: true })])];
   },
-  mindmap: id => [item('Rename', 'doc', 'rename-mindmap', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="mindmap:${safe(id)}"` }), item('Put on board', 'board', 'branch-board', ''), '-', item('Delete mind map', 'trash', 'delete-mindmap', id, { danger: true })],
+  mindmap: id => [item('Rename', 'doc', 'rename-mindmap', id), item('Move to…', 'folder', 'move-doc', id, { attrs: `data-value="mindmap:${safe(id)}"` }), item('Put on board', 'board', 'branch-board', '', { attrs: `data-value="${safe(id)}"` }), '-', item('Delete mind map', 'trash', 'delete-mindmap', id, { danger: true })],
   branch(id) {
     const map = openMap(state);
     const branch = map?.items.find(entry => entry.id === id);
@@ -332,8 +389,9 @@ const infos = {
 export function openFor(kind, trigger, id, point) {
   if (menus[kind]) {
     const entries = menus[kind](id);
-    if (entries) openPopover(trigger, { kind: 'menu', label: 'Actions', body: menu('Actions', entries), point });
-    return;
+    if (!entries?.length) return false;
+    openPopover(trigger, { kind: 'menu', label: 'Actions', body: menu('Actions', entries), point });
+    return true;
   }
   const [label, body] = infos[kind](trigger);
   openPopover(trigger, { label, body });

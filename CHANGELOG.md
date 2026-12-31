@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+- **Solo hosting.** Docker checks a static file in Solo mode so HTTPS can start without the optional monitoring services.
+
+- **Move a task on a phone.** Hold, drag and follow the half-hour preview. Stay near an edge to scroll or drop on another day to keep its time. Tap Edit for an exact time.
+- **Confirm deletions.** Review what will be removed, with Cancel selected first. Undo is also available from the phone menu.
+- **Menus and gestures.** Use right-click, Shift+F10 or visible action buttons. Pull down a phone sheet to close it. Search has its own Close button.
+- **Appearance.** Try a pointer that matches the accent, change modes with a sliding indicator and retain the first-visit sample. Both device and in-app motion limits apply.
+
+- **A safer start in Solo.** Preview projects before adding them, keep existing work through the tour and pick up saved projects from the Astro home page. Open This week to see the tasks behind each count.
+- **Backups.** Export Solo projects with attachments as a ZIP. See a warning if storage fills, a saved copy is unreadable or another tab changes the workspace.
+- **Local Teams.** Restore a page revision, search team pages, load changes on repeat visits and verify a backup in a new folder. Optional Prometheus metrics feed two Grafana dashboards and six alert rules.
+
+- **From idea to print.** Watch the widescreen Form 01 film on the home page with recorded keyboard sounds and English captions. Smaller screens get a lighter video on demand.
+
+- **Try it solo.** The Astro home opens a browser workspace without an account. Add the Form 01 zine to try the tasks, printer brief, board and cover map from the film. The [preview guide](docs/build/OPERATIONS.md) covers Windows and Android downloads.
+- **Project previews.** Open the Form 01 print cover from the home page. Project cards show a portfolio, a sketchbook and a timer. Library folders have brighter colours on neutral tiles.
+- **Navigation.** Use the button beside Search to minimise the sidebar on any desktop page. The ribbon keeps the sidebar colour and remembers your choice on this device.
+- **Calendar.** The navigation slides into a ribbon when you open the calendar. A task queue and three live summaries follow the visible dates and filters. On phones, switch between the day and its tasks.
+- **Pages and maps.** Format selected text, start a linked sketch, follow a page to its mind map, and draw and erase pencil strokes. Map ink travels with Markdown exports.
+- **Teams in development.** Added [API documentation](docs/build/API.md), owner-only request metrics and transactional SQLite migrations. Teams remains separate from the public trial.
+
+- **Three object studies.** A launch ticket, a mechanical clock and a split-flap board. The [film notes](docs/build/FILM.md#three-object-studies) explain how to test framing and camera holds.
+
+- **Film review.** A [production guide](docs/build/FILM-QA.md), an offline player with timed notes and checks for phone layout and export quality. Three alternate timings include a 50-second cut where a printed zine opens in 3D.
+- **Five motion studies.** A race, a radio show, a sunrise, a camera and a supper club. Each has its own [storyboard and animation](docs/build/FILM.md#five-directions-for-the-second-story).
+- **A story for a phone.** A team turns a message into three tasks, chooses a cover together, and sends a zine to print. The same cover travels from the canvas to the phone. [How it was made](docs/build/FILM.md#the-story).
+
 ## 0.7.0 Gong · 2026-12-29
 
 A frame of its own, and three new places to work.

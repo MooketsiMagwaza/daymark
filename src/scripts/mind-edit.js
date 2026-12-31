@@ -1,9 +1,10 @@
 // Writing, moving, and folding branches: the keys people know from other mind map tools, and dragging.
 import { newId } from './core.js';
+import { confirmChange } from './confirm.js';
 import { find } from './data/workspace.js';
 import { cut, endOf, indexOf, insert, moveTo, parentOf, shift, spotFor } from './data/mindmap.js';
 import { openMap } from './mindmap.js';
-import { announce } from './overlays.js';
+import { announce, toast } from './overlays.js';
 import { app, commit, render, setView, state } from './runtime.js';
 
 export const current = () => openMap(state);
@@ -57,12 +58,14 @@ export function finishWriting({ keep = true, focus = true } = {}) {
   if (focus) focusBranch(id);
   return save ? id : null;
 }
-export function removeBranch(id = state.branch) {
+export async function removeBranch(id = state.branch) {
   const map = current();
   const at = indexOf(map, id);
   if (at < 0) return;
   const { items } = map;
-  const next = items[endOf(items, at)];
+  const end = endOf(items, at);
+  if (end > at + 1 && !await confirmChange({ label: 'Delete branch', name: items[at].text, detail: `This removes ${end - at} branches, including any folded beneath this one. Linked items stay in the project.` }, element(id))) return;
+  const next = items[end];
   const parent = parentOf(items, at);
   state.branch = next && next.depth === items[at].depth && Boolean(next.left) === Boolean(items[at].left) ? next.id : items[parent]?.id || '';
   change('Branch removed', entry => cut(entry, id));
@@ -129,6 +132,7 @@ export function mindKey(event) {
 /* ---------- Dragging a branch onto another ---------- */
 
 export function setupMindmap() {
+  setupPencil();
   let drag = null;
   const over = event => document.elementsFromPoint(event.clientX, event.clientY).map(item => item.closest('.branch')).find(item => item && item !== drag.item);
   const end = drop => {
@@ -167,4 +171,53 @@ export function setupMindmap() {
   document.addEventListener('dblclick', event => { const item = event.target.closest('.branch'); if (item && !event.target.closest('input, button')) editBranch(item.dataset.branch); });
   document.addEventListener('focusin', event => { const item = event.target.closest?.('.branch'); if (item && !state.mindEdit && item.dataset.branch !== state.branch) { setView({ branch: item.dataset.branch }); } });
   document.addEventListener('focusout', event => { if (state.mindEdit && event.target.matches?.('#mind input') && event.target.isConnected) finishWriting({ focus: false }); });
+}
+
+// Keep pointer samples out of workspace history until the whole stroke is ready.
+function setupPencil() {
+  let drawing;
+  document.addEventListener('pointerdown', event => {
+    const svg = event.target.closest('.mind-ink');
+    if (!svg || !state.mapTool || event.button || drawing || state.team?.user.role === 'viewer') return;
+    event.preventDefault();
+    if (state.mapTool === 'eraser') {
+      const id = event.target.dataset.stroke;
+      if (id) change('Stroke erased', map => { map.ink = map.ink.filter(line => line.id !== id); });
+      return;
+    }
+    if (current().ink?.length >= 256) { toast('This map is full. Erase a stroke to draw another.'); return; }
+    const line = document.createElementNS(svg.namespaceURI, 'polyline');
+    svg.append(line);
+    svg.setPointerCapture(event.pointerId);
+    drawing = { svg, line, points: [], rect: svg.getBoundingClientRect(), pointer: event.pointerId, map: current().id };
+    sample(event);
+  });
+  function sample(event) {
+    if (!drawing || event.pointerId !== drawing.pointer) return;
+    const { rect, points, line } = drawing;
+    const scaled = n => Math.max(0, Math.min(1000, Math.round(n * 1000)));
+    const x = scaled((event.clientX - rect.left) / rect.width);
+    const y = scaled((event.clientY - rect.top) / rect.height);
+    if (points.length >= 2048 || (points.at(-2) === x && points.at(-1) === y)) return;
+    points.push(x, y);
+    line.setAttribute('points', points.join(' '));
+  }
+  document.addEventListener('pointermove', sample);
+  document.addEventListener('pointerup', event => {
+    if (!drawing || event.pointerId !== drawing.pointer) return;
+    sample(event);
+    const { svg, line, map, points } = drawing;
+    drawing = null;
+    line.remove();
+    if (!svg.isConnected || current()?.id !== map || points.length < 4) return;
+    change('Stroke added', entry => (entry.ink ||= []).push({ id: newId(), points }), map);
+  });
+  const cancel = event => {
+    if (!drawing || (event.pointerId != null && drawing.pointer !== event.pointerId)) return;
+    drawing.line.remove();
+    drawing = null;
+  };
+  document.addEventListener('pointercancel', cancel);
+  document.addEventListener('lostpointercapture', cancel);
+  window.addEventListener('blur', cancel);
 }

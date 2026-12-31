@@ -99,6 +99,15 @@
   --icon-lg: 20px;
 
   /* Layout. */
+  --stock: #f7f7f3; /* uncoated paper on the product home */
+  --print-table: #232425; /* table under the print specimen */
+  --proof: #d8d8d2; /* back sheet */
+  --shadow-print: 0 2px 2px #0006, 0 8px 12px #0004, 0 26px 32px #0004;
+  --text-cover: clamp(56px, 7.2vw, 112px); /* product headline */
+  --text-cover-mobile: clamp(44px, 15vw, 80px); /* narrow product headline */
+  --ribbon: #ffe173; /* calendar highlights and printed yellow */
+  --print-violet: #bfa1ff; /* project progress on a phone */
+  --print-lime: #d5ff43; /* ink swatch on the cover map */
   --rail-width: 252px; /* the column on the left */
   --window-gap: clamp(8px, 1.3vw, 20px); /* the ground around the app */
   --pocket-nav: 76px; /* the bar at the bottom of a phone */
@@ -186,7 +195,7 @@
 }
 
 /* Colour roles. Light is what a phone shows: pale grey, pastel blocks, black for what you press. */
-:root, .on-daylight {
+:root, .on-daylight, .timeline-main.on-paper {
   color-scheme: light;
   --ground: #d5d7da; /* what the app stands on */
   --bg: #f2f2f3;
@@ -309,3 +318,10 @@
 :root[data-theme="dark"] .mint:not(.on-daylight *)   { --tone: #0acf83; --tone-line: #14ae5c; }
 :root[data-theme="dark"] .yellow:not(.on-daylight *) { --tone: #ffcd29; --tone-line: #d9a514; }
 :root[data-theme="dark"] .sky:not(.on-daylight *)    { --tone: #1abcfe; --tone-line: #0d99ff; }
+
+/* Printed task and folder colours stay consistent from calendar to project and map. */
+:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).lilac { --tone: #ff86b6; }
+:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).peach { --tone: #ff9682; }
+:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).mint { --tone: #84f7a4; }
+:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).yellow { --tone: var(--ribbon); }
+:root :is(.card-task, .event, .print-job, .branch, .mind-lines path, .schedule-insights g, .dock-kinds .chip, .doc-tile, .doc-art[data-kind="folder"], .project-deck > .card, .project-header:not(.pocket-project)).sky { --tone: #7be8ff; }

@@ -10,8 +10,9 @@ const tokens = readFileSync('src/styles/tokens.css', 'utf8');
 const defined = new Set([...tokens.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]));
 const all = readdirSync('src/styles').filter(name => name.endsWith('.css'));
 const scripts = readdirSync('src/scripts', { recursive: true }).filter(name => name.endsWith('.js'));
+const templates = readdirSync('src', { recursive: true }).filter(name => name.endsWith('.astro'));
 const runtime = new Set();
-for (const file of [...all.map(name => `src/styles/${name}`), ...scripts.map(name => `src/scripts/${name}`), 'src/pages/design.astro']) {
+for (const file of [...all.map(name => `src/styles/${name}`), ...scripts.map(name => `src/scripts/${name}`), ...templates.map(name => `src/${name}`)]) {
   for (const match of readFileSync(file, 'utf8').matchAll(/(--[\w-]+)\s*:/g)) runtime.add(match[1]);
 }
 

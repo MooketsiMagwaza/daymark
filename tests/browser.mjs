@@ -167,6 +167,7 @@ const checks = [
     await page.click('#row-wire', { button: 'right' });
     assert.equal(await page.locator('.menu [role="menuitem"]').count(), 7);
     await page.click('.menu >> text=Delete');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal(await page.locator('#row-wire').count(), 0);
     await page.click('#toast >> text=Undo');
     assert.equal(await page.locator('#row-wire').count(), 1);
@@ -379,6 +380,57 @@ const checks = [
     await page.goBack();
     assert.match(page.url(), /tasks/);
   }],
+  ['Solo starts even when the localStorage getter throws and warns on every save', '/tasks/', async page => {
+    await page.click('#row-wire [data-action="status"]');
+    assert.match(await page.innerText('#toast'), /storage is blocked/i);
+    assert.equal(await page.textContent('#save-state'), 'Not saved');
+    await page.click('#toast [data-action="undo"]');
+    assert.match(await page.innerText('#toast'), /storage is blocked/i);
+  }, { before: page => page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } })) }],
+  ['Solo quota errors outrank success and recover on the next save', '/tasks/', async page => {
+    await page.evaluate(() => {
+      window.originalSave = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'daymark.workspace') throw new DOMException('Full', 'QuotaExceededError');
+        window.originalSave.call(this, key, value);
+      };
+    });
+    await page.click('#row-wire [data-action="status"]');
+    assert.match(await page.innerText('#toast'), /not being saved/);
+    assert.equal(await page.textContent('#save-state'), 'Not saved');
+    assert.equal(await stored(page), null);
+    await page.evaluate(() => { Storage.prototype.setItem = window.originalSave; });
+    await page.click('#toast [data-action="undo"]');
+    assert.equal((await stored(page)).tasks.find(item => item.id === 'wire').status, 'open');
+    assert.equal(await page.textContent('#save-state'), 'Solo · This browser');
+  }],
+  ['Solo ZIP restores an attached file and profile into a separate browser', '/library/?id=zine', async page => {
+    await page.click('.page-header [data-popover="add-doc"]');
+    const [upload] = await Promise.all([page.waitForEvent('filechooser'), page.click('#popover [data-action="upload-files"]')]);
+    await upload.setFiles({ name: 'backup.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Price\nPaper,38\n') });
+    await page.waitForSelector('.preview-table');
+    await page.goto(origin + '/settings/');
+    await page.fill('#profile-form [name="name"]', 'Ari');
+    await page.click('#profile-form [type="submit"]');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-zip"]')]);
+    assert.match(download.suggestedFilename(), /\.zip$/);
+    const other = await browser.newPage();
+    other.setDefaultTimeout(5000 * pace);
+    try {
+      await other.goto(origin + '/settings/');
+      assert.equal(await stored(other), null);
+      const [open] = await Promise.all([other.waitForEvent('filechooser'), other.click('[data-action="import"]')]);
+      await open.setFiles({ name: 'daymark.zip', mimeType: 'application/zip', buffer: await readFile(await download.path()) });
+      await other.click('#dialog[open] [data-action="confirm-delete"]');
+      await other.waitForSelector('#toast >> text=Copy opened');
+      await other.reload();
+      assert.equal(await other.inputValue('#profile-form [name="name"]'), 'Ari');
+      await other.goto(origin + '/project/?id=zine&view=files');
+      await other.click('.card:has-text("backup.csv") [data-shelf]');
+      await other.waitForSelector('.preview-table');
+      assert.deepEqual(await other.locator('.preview-table td').allTextContents(), ['Paper', '38']);
+    } finally { await other.close(); }
+  }],
   ['damaged storage still opens the demo', '/tasks/', async page => {
     await page.evaluate(() => localStorage.setItem('daymark.workspace', '{"projects":7,"tasks":[null,{"id":"x"}],"notes":5}'));
     await page.reload();
@@ -388,6 +440,7 @@ const checks = [
     await page.click('#row-wire [data-action="status"]');
     await page.click('.sidebar [data-route="settings"]');
     await page.click('[data-action="reset-demo"]');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'open');
     await page.click('#toast >> text=Undo');
     assert.equal((await stored(page)).tasks.find(task => task.id === 'wire').status, 'done');
@@ -411,10 +464,10 @@ const checks = [
   }],
   ['the film waits to be played, and has its captions and picture', '/', async page => {
     const film = page.locator('#film video');
-    assert.equal(await film.evaluate(video => video.controls && video.paused && !video.autoplay), true);
-    const files = await film.evaluate(video => [video.poster, video.querySelector('source').src, video.querySelector('track').src]);
+    assert.equal(await film.evaluate(video => video.controls && video.paused && !video.autoplay && !video.muted && video.preload === 'none'), true);
+    const files = await film.evaluate(video => [video.poster, ...Array.from(video.querySelectorAll('source'), source => source.src), video.querySelector('track').src]);
     for (const file of files) assert.equal((await page.request.get(file)).status(), 200, file);
-    const times = [...(await (await page.request.get(files[2])).text()).matchAll(/(\d+):(\d+):([\d.]+) --> (\d+):(\d+):([\d.]+)/g)].map(cue => [cue[1] * 3600 + cue[2] * 60 + +cue[3], cue[4] * 3600 + cue[5] * 60 + +cue[6]]);
+    const times = [...(await (await page.request.get(files.at(-1))).text()).matchAll(/(\d+):(\d+):([\d.]+) --> (\d+):(\d+):([\d.]+)/g)].map(cue => [cue[1] * 3600 + cue[2] * 60 + +cue[3], cue[4] * 3600 + cue[5] * 60 + +cue[6]]);
     assert.ok(times.length >= 8 && times.at(-1)[1] <= await film.evaluate(video => new Promise(done => { if (video.duration) done(video.duration); video.onloadedmetadata = () => done(video.duration); video.preload = 'metadata'; })), 'captions run past the film');
     times.forEach(([from, to], index) => assert.ok(from < to && (!index || from >= times[index - 1][1]), `caption ${index + 1} overlaps`));
   }],
@@ -494,6 +547,7 @@ const checks = [
   }],
   ['empty screens offer one main action and no odd numbers', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     for (const path of ['/dashboard/', '/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/']) {
       await page.goto(origin + path);
       assert.ok(await page.locator('#main .button[data-variant="primary"]').count() <= 1, `${path} has two main actions`);
@@ -529,6 +583,7 @@ const checks = [
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
   ['every empty screen says what to do and leads there', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     for (const path of ['/projects/', '/timeline/', '/tasks/', '/notes/', '/map/', '/log/']) {
       await page.goto(origin + path);
       assert.ok(await page.locator('#main .empty .steps-list li').count() >= 2, `${path} has no steps`);
@@ -548,6 +603,7 @@ const checks = [
   }],
   ['the first steps can be hidden and brought back', '/settings/', async page => {
     await page.click('[data-action="clear-workspace"]');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     await page.goto(`${origin}/projects/`);
     await page.click('.page-header [data-action="new-project"]');
     await page.fill('#dialog [name="name"]', 'Shed');
@@ -599,6 +655,7 @@ const checks = [
     assert.equal((await kept(page, 'tasks', id)).archived, false);
     await page.goto(`${origin}/tasks/`);
     await choose(page, line, 'Delete');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal((await stored(page)).tasks.some(task => task.id === id), false);
     await undo(page);
     assert.equal((await kept(page, 'tasks', id)).title, 'Oil the door');
@@ -612,6 +669,7 @@ const checks = [
     await page.click('#dialog [type="submit"]');
     assert.equal((await kept(page, 'log', entry)).text, 'It leaks');
     await choose(page, `#entry-${entry}`, 'Delete');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal(await page.locator(`#entry-${entry}`).count(), 0);
     await undo(page);
     assert.equal((await kept(page, 'log', entry)).text, 'It leaks');
@@ -621,8 +679,9 @@ const checks = [
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('daymark.workspace')).notes.some(note => note.title === 'Hinges'));
     const note = (await stored(page)).notes.find(item => item.title === 'Hinges').id;
     await page.goto(`${origin}/notes/?id=${note}`);
-    await page.click('#main [data-popover="note"]');
+    await page.click('.page-bar [data-popover="note"]');
     await page.click('.menu >> text=Delete page');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal((await stored(page)).notes.some(item => item.id === note), false);
     await undo(page);
     assert.equal((await kept(page, 'notes', note)).title, 'Hinges');
@@ -640,6 +699,7 @@ const checks = [
     await page.click('#dialog [type="submit"]');
     assert.equal((await stored(page)).files.at(-1).name, 'Display datasheet');
     await pick('Remove from Daymark');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal((await stored(page)).files.some(item => item.id === file), false);
     await undo(page);
     assert.equal((await kept(page, 'files', file)).name, 'Display datasheet');
@@ -655,6 +715,7 @@ const checks = [
     await page.click('#dialog [type="submit"]');
     assert.equal((await nodes()).at(-1).text, 'Bought the relay');
     await choose(page, `#node-${id}`, 'Delete card');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal((await nodes()).some(node => node.id === id), false);
     await undo(page);
     await page.reload();
@@ -672,6 +733,7 @@ const checks = [
     await pick('Show events');
     assert.equal((await calendars())[0].hidden, false);
     await pick('Remove from Daymark');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.equal((await calendars()).length, 0);
     await undo(page);
     await page.reload();
@@ -846,6 +908,7 @@ const checks = [
     assert.equal(await page.textContent('h1'), 'Garden shed');
     await page.click('.page-header [data-popover="project"]');
     await page.click('.menu >> text=Delete');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.match(page.url(), /projects/);
     assert.equal(await page.locator('.project-deck .card').count(), 3);
     await page.click('#toast >> text=Undo');
@@ -867,6 +930,7 @@ const checks = [
     assert.match(await page.textContent('.shelf-detail h2'), /example\.org/);
     await page.click('.file-head [data-popover="file"]');
     await page.click('.menu >> text=Remove from Daymark');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     assert.match(await page.textContent('#toast'), /untouched/);
   }],
   ['the map opens what it shows', '/map/', async page => {
@@ -1120,6 +1184,7 @@ const checks = [
     await audit('finished project');
     await page.goto(`${origin}/settings/`);
     await page.click('[data-action="clear-workspace"]');
+    await page.click('#dialog[open] [data-action="confirm-delete"]');
     for (const path of ['/dashboard/', '/tasks/', '/timeline/', '/map/']) { await page.goto(origin + path); await audit(`empty ${path}`); }
     assert.deepEqual(faults, []);
   }, { viewport: { width, height: 900 }, reducedMotion: 'reduce', only: ['chromium'] }]),
