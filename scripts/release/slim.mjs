@@ -1,4 +1,4 @@
-// The desktop app opens on Overview and never shows the product home, so its film stays out of the installers.
+// The desktop app opens on Today. Skip the home film and avoid nesting installers inside each other.
 import { rmSync } from 'node:fs';
 
-rmSync('dist/assets/film', { recursive: true, force: true });
+for (const folder of ['dist/assets/film', 'dist/downloads']) rmSync(folder, { recursive: true, force: true });
