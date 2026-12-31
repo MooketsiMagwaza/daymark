@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **A story for a phone.** Thirty-eight seconds, upright, cut to a beat: pointers take a message from a chat, stretch it into tasks, carry one from place to place through the app, and write the name. [How it was made](docs/build/FILM.md#the-story).
+- **A story for a phone.** A team turns a message into three tasks, chooses a cover together, and sends a zine to print. The same cover travels from the canvas to the phone. [How it was made](docs/build/FILM.md#the-story).
 
 ## 0.7.0 Gong · 2026-12-29
 

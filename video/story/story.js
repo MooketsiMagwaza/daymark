@@ -1,6 +1,7 @@
 // The story film: 1080 × 1920. draw(frame) paints any moment, whole or in between, and always the same way.
-// The cards are the app's own markup under the app's own styles. Hands lead, and cards follow them on springs.
-import { CROWD, FILMS, LENGTH, REACH, TICKS, PLACE, QUIET, STOPS, T, TRIO, W, H, WORDS, beat } from './time.js';
+// The film's cards share the app's styles. Hands lead, and cards follow them on springs.
+import { CROWD, FILMS, LENGTH, TICKS, PLACE, QUIET, STOPS, T, TRIO, W, H, WORDS, beat } from './time.js';
+import { edition, showEdition } from './edition.js';
 import { goo } from './goo.js';
 import { CARD, CHAT, COLOUR, FACES, HOUR, LEFT, STEP, TOP, TYPED, alone, board, chat, moveBoard, moveChat } from './board.js';
 
@@ -40,11 +41,9 @@ const SHOTS = [
   [T.stops[2] - 8, T.slam - 80, by(3030, 640), 1110, 1.5, -.12, .2, .01],
   [T.slam - 78, T.slam - 4, by(3030, 640), 1110, 1.38, .16, .3, -.03],
   [T.slam - 3, T.slam + 22, by(3030, 640), 1110, 1.52, 0, .05, 0],
-  [T.lifts[3] + 2, T.stops[3] - 10, by(3965, 345), 1105, 1.76, .6, .2, -.07],
-  [T.stops[3] - 6, T.stops[3] + 110, by(3965, 345), 1105, 1.84, -.1, .07, .012],
-  [T.stops[3] + 112, T.lifts[4] - 4, by(3965, 345), 1105, 1.9, .06, .03, 0],
-  [T.lifts[4] + 2, T.stops[4] - 14, by(5020, 430), 1110, 1.44, .4, .3, -.05],
-  [T.stops[4] - 8, T.gather - 4, by(5020, 430), 1110, 1.55, -.04, .07, 0],
+  // Hold the board under the chosen cover. Return to the original angle for the ring.
+  [T.reveal, T.reveal + 44, by(3030, 640), 1110, 1.36, 0, 0, 0],
+  [T.cover, T.pocket, by(5020, 430), 1110, 1.55, -.04, .07, 0],
   [T.gather, T.gather + 62, by(5020, 430), 1120, 1.6, 0, 0, 0],
 ];
 /** The picture nods with the beat, where there is one. */
@@ -90,10 +89,6 @@ const off = (i, n) => { const a = i / n * Math.PI * 2 + .4; return [540 + Math.c
 const near_ = (i, n) => { const a = i / n * Math.PI * 2 - .6; return [540 + Math.cos(a) * 1040, 1020 + Math.sin(a) * 1480]; };
 const ring = (i, n) => { const a = i / n * Math.PI * 2 + .4; return f => { const r = 212 * (1 - over(f, T.melt + 30, T.done - 3) * .52) + Math.sin(f * .9 + i) * 5 * over(f, T.melt + 20, T.done - 4), spin = a + over(f, T.gather, T.done + 10) * 3.4; return [540 + Math.cos(spin) * r, 1020 + Math.sin(spin) * r]; }; };
 
-/** What is left today, lifted off the phone. They are the sample's own three tasks. */
-const ROW = { x: -10, y: 436, step: 72, tall: 66 };
-const ROWS = [['Settle the homepage layout', 'Portfolio site', '9:30 AM', '#ff86b6'], ['Write the first case study', 'Portfolio site', '2:00 PM', '#84f7a4'], ['Solder the display board', 'Darkroom timer', '7:00 PM', '#c9a2ff']];
-const DAY = [125, 290]; // today's bar
 const hands = [];
 const inChat = ([x, y]) => world(IDEA_AT[0] + x, IDEA_AT[1] + y);
 /** Where the three are pulled to: the middle of each card, and where on it the hand holds. */
@@ -114,13 +109,15 @@ TRIO.forEach((who, i) => {
   walk.push([246, 284, HOLD[id], .1 * (i - 1)], [drop - 26, drop - 3, homeGrip(id), i === 1 ? -.16 : .16]);
   if (i < 2) walk.push([drop + 10, drop + 42, [[200, 1500], [900, 1500]][i], .2]);
   // Alex carries one on, to every place it can be.
-  if (id === 'print') { STOPS.forEach(({ card }, n) => { const to = world(card[0] + grip[0], card[1] + grip[1]), a = T.lifts[n]; walk.push([a + 4, T.stops[n] - 5, to, n % 2 ? -.16 : .16]);
-    if (n === 3) { // on the phone the same hand does the tapping
-      const { at } = STOPS[n], spots = ROWS.map((_, i) => [ROW.x + 30, ROW.y + i * ROW.step + 6]); let last = 8;
-      TICKS.forEach((when, i) => { walk.push([T.stops[n] + Math.max(last, when - 22), T.stops[n] + when - 1, world(at[0] + spots[i][0], at[1] + spots[i][1]), i ? 0 : .16]); last = when + 6; });
-      walk.push([T.stops[n] + last + 24, T.lifts[n + 1] - 4, to, .1]);
-    } }); }
-  hands.push({ ...who, walk, held: [[T.grab, drop], ...(id === 'print' ? T.stops.map((stop, n) => [T.lifts[n], stop]) : []), [T.gather, T.done]], show: i === 2 ? 60 : 128, clicks: i === 2 ? [[T.send - 3, T.send + 6], ...TICKS.map(at => [T.stops[3] + at, T.stops[3] + at + 5])] : [] });
+  if (id === 'print') {
+    STOPS.forEach(({ card }, n) => {
+      const to = world(card[0] + grip[0], card[1] + grip[1]);
+      walk.push([T.lifts[n] + 4, T.stops[n] - 5, to, n % 2 ? -.16 : .16]);
+    });
+    // Rejoin the others at the completed project when it folds into the ring.
+    walk.push([T.cover, T.pocket, [748, 1414]]);
+  }
+  hands.push({ ...who, walk, held: [[T.grab, drop], ...(id === 'print' ? T.stops.map((stop, n) => [T.lifts[n], stop]) : []), [T.gather, T.done]], show: i === 2 ? 60 : 128, clicks: i === 2 ? [[T.send - 3, T.send + 6]] : [] });
 });
 // Five come in from all sides, each with a note, and hold them up close together. When the song is back, every note goes down on its place.
 CROWD.forEach((who, i) => {
@@ -155,7 +152,7 @@ const simulate = () => { for (const card of cards) {
     if (f >= born - 1) {
       const view = camera(f), palm = view.take(...along(hand.walk, f)), held = hand.held.some(([a, b]) => f >= a && f < b);
       let to;
-      if (id !== 'print' && f >= T.gather && f - 1 / STEPS < T.gather) { [x, y] = palm; grip = [0, 0]; vx = vy = 0; was = true; } // the others come in from outside
+      if (f >= T.gather && f - 1 / STEPS < T.gather) { [x, y] = palm; grip = [0, 0]; vx = vy = 0; was = true; } // the others come in from outside
       if (x === undefined) {
         grip = who ? [44, 34] : PULLED[id].grip;
         [x, y] = quiet ? slot(id) : who ? [palm[0] - 44, palm[1] - 34] : [IDEA_AT[0] + CHAT.at[0], IDEA_AT[1] + CHAT.at[1]]; if (quiet) size = 0; last = view;
@@ -210,7 +207,7 @@ function gatherFlock() {
 const ARROW = new Path2D('M1 1 15 8 8.5 10 5.5 17Z');
 const [ground, melt, hold] = ['ground', 'goo', 'hands'].map(id => { const it = $(id); it.width = W; it.height = H; return it; });
 const floor = ground.getContext('2d'), top = hold.getContext('2d'), pour = goo(melt);
-const FLOODS = [[T.snap - 2, '#ff7262', [540, 1110]], ...[['#ffcd29', [1080, 1100]], ['#1abcfe', [1080, 1100]], ['#a259ff', [1080, 1300]], ['#1abcfe', [1080, 700]], ['#ffcd29', [1080, 1100]]].map(([paint, from], n) => [T.lifts[n] + 8, paint, from]), [T.done - 2, '#0acf83', MIDDLE], [T.home, '#a259ff', MIDDLE]];
+const FLOODS = [[T.snap - 2, '#ff7262', [540, 1110]], ...[['#ffcd29', [1080, 1100]], ['#1abcfe', [1080, 1100]], ['#a259ff', [1080, 1300]]].map(([paint, from], n) => [T.lifts[n] + 8, paint, from]), [T.pocket - 33, '#ffcd29', [540, 970]], [T.done - 2, '#0acf83', MIDDLE], [T.home, '#a259ff', MIDDLE]];
 function paintGround(f) {
   floor.fillStyle = '#a259ff'; floor.fillRect(0, 0, W, H);
   for (const [at, paint, [x, y]] of FLOODS) if (f > at) { floor.fillStyle = paint; floor.beginPath(); floor.arc(x, y, 2300 * (1 - (1 - clamp((f - at) / 40)) ** 2.4), 0, 7); floor.fill(); if (f > at + 40) floor.fillRect(0, 0, W, H); }
@@ -342,7 +339,6 @@ function burst(x, y, f, at, big, seed) {
   }
 }
 function paintStamps(f, view) {
-  const [px, py] = STOPS[3].at; TICKS.forEach((at, i) => burst(...view.put(px + DAY[0], py + DAY[1] - i * 24), f, T.stops[3] + at + REACH, i === 2 ? 1.5 : .7, 60 + i));
   CROWD.forEach(({ id, d }, i) => burst(...view.put(...slot(id)), f, d + 1, .9, 20 + i));
   STAMPS.forEach(({ at, big, place, until }, seed) => {
     if (f < at - 5 || f > T.gather + 12) return;
@@ -377,21 +373,6 @@ function paintLine(f, view) {
 
 let parts;
 /** In the column of tasks the carried card is as wide as the others. */
-/** On the phone it is a row under the others. */
-const rowOf = (name, project, time, paint, day = 'Today') => `<div class="p-row" style="background: ${paint}"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9" stroke-dasharray="24" stroke-dashoffset="24"/></svg></i><span><b>${name}</b><small>${project}</small></span><span><b>${time}</b><small>${day}</small></span></div>`;
-const inRow = f => over(f, T.stops[3] - 22, T.stops[3] + 2) * (1 - over(f, T.lifts[4] + 4, T.lifts[4] + 26));
-function moveRows(f) {
-  parts.rows.forEach((row, i) => {
-    const up = boing((f - T.stops[3] + 26 - i * 8) / 60 * 1.5, 8, 6), t = f - T.stops[3] - TICKS[i], go = clamp((t - 16) / (REACH - 16)) ** 2.2, y = ROW.y + i * ROW.step;
-    row.style.display = up > 0 && go < 1 ? '' : 'none';
-    // Ticked, it draws back a little, and then it is gone into the day's bar.
-    const press = Math.sin(clamp((t + 3) / 12) * Math.PI) * .04, back = Math.sin(clamp((t - 6) / 14) * Math.PI) * 9;
-    row.style.transform = `translate(${ROW.x + (DAY[0] - ROW.x - 175) * go + back}px, ${y - ROW.tall / 2 + (DAY[1] - y) * go + (1 - up) * 26}px) scale(${mix((.8 + .2 * up) * (1 - press), .07, go)}) rotate(${go * -14}deg)`;
-    row.style.opacity = clamp(up * 3);
-    row.firstChild.style.background = t >= 0 ? '#0acf83' : '#fff'; row.firstChild.style.transform = `scale(${1 + .35 * Math.sin(clamp(t / 14) * Math.PI)})`;
-    row.querySelector('path').style.strokeDashoffset = 24 * (1 - over(f, T.stops[3] + TICKS[i], T.stops[3] + TICKS[i] + 9));
-  });
-}
 const inList = f => over(f, T.stops[0] - 20, T.stops[0] + 2) * (1 - over(f, T.lifts[1] + 4, T.lifts[1] + 28));
 export function draw(f) {
   const view = camera(f), [blobs, soft] = bodies(f, view), isGoo = blobs.length > 0;
@@ -401,8 +382,11 @@ export function draw(f) {
   if (f < T.snap + 10) { moveChat(f); const drop = over(f, T.grab + 2, T.snap - 4); $('chat').style.transform = `translateY(${drop * 760}px) rotate(${drop * -7}deg)`; }
   if (f > 240 && f < T.melt) moveBoard(f);
   parts.far.style.display = f > T.lifts[0] && f < T.done ? '' : 'none';
-  STOPS.slice(1).forEach(({ id }, n) => { const now = FILMS[id].filter(step => f >= T.stops[n + 1] + step).length; const near = f > T.lifts[n + 1] - 10 && f < (T.lifts[n + 2] || T.done) + 70; $(id).style.display = near ? '' : 'none'; [...$(id).querySelectorAll('img')].forEach((picture, i) => { picture.style.display = near && i === now ? '' : 'none'; }); }); // one picture at a time: together they fill the memory
-  if (f > T.lifts[3] && f < T.lifts[4] + 80) moveRows(f);
+  STOPS.slice(1).forEach(({ id }, n) => { const now = FILMS[id].filter(step => f >= T.stops[n + 1] + step).length; const near = f > T.lifts[n + 1] - 10 && f < (T.lifts[n + 2] || T.reveal) + 70; $(id).style.display = near ? '' : 'none'; [...$(id).querySelectorAll('img')].forEach((picture, i) => { picture.style.display = near && i === now ? '' : 'none'; }); }); // one picture at a time: together they fill the memory
+  const behind = 1 - over(f, T.reveal + 6, T.reveal + 37);
+  parts.far.style.opacity = behind;
+  parts.cards.style.opacity = behind;
+  showEdition(f, view);
   const fall = over(f, T.gather + 2, T.melt - 18); for (const panel of [...parts.far.children, $('board')]) panel.style.transform = `translateY(${fall * 1700}px)`;
   pour(blobs, soft, { back: view.back, lean: view.lean.map(v => v * (1 - over(f, T.gather, T.gather + 14))), unit: clamp(3.2 / view.s, .6, 2) });
   parts.cards.style.transform = view.css;
@@ -411,7 +395,11 @@ export function draw(f) {
     if (f < born || card.who?.pop || f > T.melt) { el.style.display = 'none'; continue; }
     const [x, y, turn, size] = read(card, f), held = card.hand.held.some(([a, b]) => f >= a && f < b);
     el.style.display = ''; el.classList.toggle('goo', isGoo);
-    if (card.id === 'print') { const k = inList(f), row = inRow(f); el.style.width = `${mix(mix(CARD, 314, k), 350, row)}px`; el.style.height = `${mix(mix(card.tall, 150, k), ROW.tall, row)}px`; el.querySelector('.k-slim').style.opacity = over(row, .35, .8); el.querySelector('.k-more').style.opacity = over(k, .7, 1); }
+    if (card.id === 'print') {
+      const k = inList(f);
+      el.style.width = `${mix(CARD, 314, k)}px`; el.style.height = `${mix(card.tall, 150, k)}px`;
+      el.querySelector('.k-more').style.opacity = over(k, .7, 1);
+    }
     el.style.zIndex = held ? 5 : 1;
     el.style.opacity = card.who ? 1 - over(f, T.gather + 2, T.gather + 20) : Math.min(over(f, T.snap - 4, T.snap + 12), 1 - over(f, T.gather + 2, T.gather + 20));
     const aside = !card.who && card.id !== 'print' && f < T.gather ? alone(f) : 0; if (aside) el.style.opacity = 1 - over(aside, .4, .95);
@@ -431,10 +419,12 @@ export function draw(f) {
   const it = ball(f);
   paintMark(f, it);
   paintFlock(f);
-  paintLine(f, view); paintStamps(f, view);
+  if (f < T.reveal) paintLine(f, view);
+  paintStamps(f, view);
+  burst(740, 1414, f, TICKS[2] + 4, 1.7, 67);
   burst(MIDDLE[0], MIDDLE[1], f, T.done, 3.4, 40);
   burst(TILE[0], TILE[1], f, T.let + 4, 1.6, 41);
-  for (const hand of [...hands.slice(3), ...hands.slice(0, 3)]) paintHand(hand, f);
+  if (f < T.reveal || f >= T.gather) for (const hand of [...hands.slice(3), ...hands.slice(0, 3)]) paintHand(hand, f);
   for (const [id, at, y] of [['line', T.name + 14, 1108], ['print', T.name + 40, 1476]]) { const k = out((f - at) / 30); $(id).style.opacity = k * (id === 'print' ? .8 : 1); $(id).style.transform = `translateY(${y + (1 - k) * 40}px)`; }
 }
 
@@ -443,9 +433,9 @@ window.ready = (async () => {
   $('world').innerHTML = `<div id="chat" style="left: ${IDEA_AT[0] - CHAT.w / 2}px; top: ${IDEA_AT[1] - CHAT.h / 2}px; width: ${CHAT.w}px; height: ${CHAT.h}px">${chat()}</div><div id="board">${board()}</div>`;
   $('cards').innerHTML = `<div id="note">${TYPED}</div>${names.map(id => `<div class="hold" data-card="${id}" style="width: ${wideOf(id)}px; height: ${tallOf(id)}px"><article class="event kard k-${id}" style="background: ${COLOUR[id] || '#1abcfe'}">${FACES[id] || ''}</article></div>`).join('')}`;
   for (const word of WORDS) { const el = document.createElement('div'); el.className = 'words'; el.style.color = word.ink; el.innerHTML = word.lines.map(line => `<div><span>${line}</span></div>`).join(''); $('film').insertBefore(el, hold); }
-  $('far').innerHTML = STOPS.slice(1).map(({ id, at, size }) => `<div class="panel" id="${id}" style="left: ${at[0]}px; top: ${at[1]}px; width: ${size[0]}px; height: ${size[1]}px">${wanted.films[id].map((_, n) => `<img decoding="sync" src="/story/view/${id}-${n}">`).join('')}${id === 'phone' ? ROWS.map(([name, project, time, paint]) => rowOf(name, project, time, paint)).join('') : ''}</div>`).join('');
-  $('cards').querySelector('.k-print').insertAdjacentHTML('beforeend', `<div class="k-slim">${rowOf('Call the print shop', 'Sketchbook zine', '9:30 AM', COLOUR.print, 'Fri')}</div>`);
-  parts = { rows: [...document.querySelectorAll('#phone > .p-row')], far: $('far'), world: $('world'), cards: $('cards'), note: $('note'), words: [...document.querySelectorAll('.words')], each: Object.fromEntries(names.map(id => [id, document.querySelector(`[data-card="${id}"]`)])) };
+  $('far').innerHTML = STOPS.slice(1).map(({ id, at, size }) => `<div class="panel" id="${id}" style="left: ${at[0]}px; top: ${at[1]}px; width: ${size[0]}px; height: ${size[1]}px">${wanted.films[id].map((_, n) => `<img decoding="sync" src="/story/view/${id}-${n}">`).join('')}</div>`).join('');
+  $('edition').innerHTML = edition();
+  parts = { far: $('far'), world: $('world'), cards: $('cards'), note: $('note'), words: [...document.querySelectorAll('.words')], each: Object.fromEntries(names.map(id => [id, document.querySelector(`[data-card="${id}"]`)])) };
   await Promise.all(['300', '400', '500', '600', '700'].map(weight => document.fonts.load(`${weight} 40px Story`)));
   // The screens are only fetched here. All unpacked at once they are more than a small computer holds.
   await Promise.all([...document.images].map(image => image.closest('#far') ? image.complete || new Promise(done => { image.onload = image.onerror = done; }) : image.decode()));

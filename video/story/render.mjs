@@ -2,14 +2,14 @@
 //   node story/render.mjs --stills 100,300 out/look   a few frames only
 //   node story/render.mjs --serve                     watch it live in a browser
 //   node story/render.mjs --song some.mp3 folder      also a cut with the song it was timed to, from 0:00. Never put that one in Git: the song is not ours
-// It needs the built app (npm run build), Chromium and ffmpeg. The cards are taken from the app itself each time.
+// It needs the built app (npm run build), Chromium and ffmpeg. The page and canvas are captured from the app.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import playwright from 'playwright-core';
-import { FPS, H, LENGTH, ROLL, STOPS, W } from './time.js';
+import { FPS, H, LENGTH, STOPS, W } from './time.js';
 
 const root = new URL('../..', import.meta.url).pathname, here = join(root, 'video/story'), out = join(root, 'video/out/story');
 const SHUTTER = 4; // moments in one picture, over half of its time
@@ -36,9 +36,9 @@ const at = `http://127.0.0.1:${server.address().port}`;
 const launch = () => playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
 
 /** Real screens while they are used: a picture after each thing that is done, and where it was done, for the hand. */
-async function film(browser, id, path, { side = 0, top = 0, wide: around = 0, tall: under = 0, shown = 1.14, phone = false }, act) {
+async function film(browser, id, path, { side = 0, top = 0, wide: around = 0, tall: under = 0, shown = 1.14 }, act) {
   const [wide, tall] = STOPS.find(stop => stop.id === id).size;
-  const context = await browser.newContext({ viewport: { width: Math.round(side + wide * shown + around), height: Math.round(top + tall * shown + under) }, deviceScaleFactor: 2, colorScheme: 'light', isMobile: phone, hasTouch: phone });
+  const context = await browser.newContext({ viewport: { width: Math.round(side + wide * shown + around), height: Math.round(top + tall * shown + under) }, deviceScaleFactor: 2, colorScheme: 'light' });
   const page = await context.newPage(), clip = { x: side, y: top, width: wide * shown, height: tall * shown }, places = [];
   page.setDefaultTimeout(5000); page.on('pageerror', error => console.error(path, error.message));
   await page.clock.setFixedTime(new Date(2026, 9, 14, 9, 10));
@@ -64,32 +64,6 @@ const FILMED = [
   browser => film(browser, 'canvas', '/canvas/?id=c-cover', { side: 232, top: 16, wide: 24, tall: 16 }, async (page, shot) => {
     await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(400);
     await page.mouse.move(640, 500); await page.mouse.wheel(0, 150); await page.waitForTimeout(400); await shot();
-  }),
-  // What is left today, while three things are ticked. After each, the app's own numbers are run from the old to the new in a few steps.
-  browser => film(browser, 'phone', '/dashboard/', { shown: 390 / 330, phone: true }, async (page, shot, go) => {
-    const read = () => page.evaluate(() => { const [h = 0, m = 0] = ['h', 'm'].map(unit => Number(document.querySelector('.pocket-sum strong').textContent.match(new RegExp(`(\\d+)${unit}`))?.[1] || 0)); return { left: h * 60 + m, bar: parseFloat(document.querySelector('.pocket-bars [data-now] [data-done]').style.getPropertyValue('--bar')) }; });
-    // What is lifted off the screen is not on it as well.
-    const lift = () => page.addStyleTag({ content: '.pocket-list > * { visibility: hidden; }' });
-    let old = await read(); await lift(); await shot();
-    for (let n = 0; n < 3; n += 1) {
-      await go('/tasks/'); await page.locator('#main .check[aria-pressed="false"]').first().dispatchEvent('click'); await page.waitForTimeout(350); await go('/dashboard/');
-      const now = await read(); if (n < 2) await lift();
-      for (let step = 1; step <= ROLL; step += 1) {
-        const k = 1 - (1 - step / ROLL) ** 2, left = step === ROLL ? now.left : Math.round((old.left + (now.left - old.left) * k) / 5) * 5;
-        await page.evaluate(([left, bar]) => { const it = document.querySelector('.pocket-sum strong'), h = Math.floor(left / 60), m = left % 60; it.innerHTML = h && m ? `${h}h <span>${m}m</span>` : h ? `${h}h` : `${m}m`; const day = document.querySelector('.pocket-bars [data-now] [data-done]'); day.style.transition = 'none'; day.style.setProperty('--bar', `${bar}%`); }, [left, old.bar + (now.bar - old.bar) * k]);
-        await shot();
-      }
-      old = now;
-    }
-  }),
-  // The projects, while the zine gets done.
-  browser => film(browser, 'projects', '/projects/', { shown: .95 }, async (page, shot, go) => {
-    await shot();
-    for (let n = 0; n < 4; n += 1) {
-      await go('/tasks/');
-      await page.locator('#main .row').filter({ hasText: 'Sketchbook zine' }).locator('.check[aria-pressed="false"]').first().click(); await page.waitForTimeout(300);
-      await go('/projects/'); await shot();
-    }
   }),
 ];
 async function stage(browser) {

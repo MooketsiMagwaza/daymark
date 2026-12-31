@@ -53,23 +53,23 @@ The laptops, the lamps, and the way of filming come from [Tandem](https://github
 
 ## The story
 
-Thirty-eight seconds, 1080 × 1920, 60 frames a second, for a phone. The film above is calm and follows one card. Here pointers do everything, and nothing is cut: the camera flies from one place to the next, and stays long enough to look.
+A team takes a sketchbook zine from a chat to the printer in 38 seconds. The frame is 1080 × 1920 at 60 frames a second.
 
 | Time | Picture | Words |
 |---|---|---|
 | 0:00 | A message is typed in a group chat, sent, and liked | Got an idea? |
 | 0:02.7 | Three take hold of it and it stretches. It snaps, and the pieces are tasks | Pull it apart. |
 | 0:04.5 | All three land on their days in one rattle, and the numbers under the week move | Give it a day. |
-| 0:07 | One card is carried on. First to the tasks: the list makes room, and people join | See what's next. |
-| 0:10 | To a page: two boxes are ticked and a line is typed | Write it down. |
-| 0:13 | To a canvas. Five people bring a note each and hold them up while the song is silent. All land together at 0:16.8 | Make it together. |
-| 0:18 | To a phone. What is left today is lifted off the screen. Three are ticked, each flies into the day's bar, and 5h 45m runs down to 0m | Take it with you. |
-| 0:23.5 | To the projects, where the zine goes from 25% to 75% | Watch it grow. |
-| 0:28 | Every card is pulled into one ring, and squeezed | |
-| 0:30.5 | It lets go: one large tick | Done. |
+| 0:07 | The list of zine tasks makes room for “Send to print” | Set priorities. |
+| 0:10 | On the printer's page, Jun ticks two boxes and adds a note about blue ink | Plan the print. |
+| 0:13 | Five people bring their ideas to the canvas. All five notes land at 0:16.8 | Pick a cover. |
+| 0:18 | The winning sketch lifts off the canvas. Three copies of *Rain* fan out | The rain one. |
+| 0:20.5 | The cover becomes the project thumbnail on the phone. The same three tasks from the calendar are ticked two beats apart | Off to print. |
+| 0:28 | At 100%, the cards gather into a ring | |
+| 0:30.5 | The ring snaps into one large tick | Done. |
 | 0:32 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
 
-The page, canvas, phone, and projects are the built app, photographed after each thing that is done in it. On the phone, the hours and the bar are run between the app's own values, and the tasks that float in front are drawn. **The week, its cards, the column of tasks, the chat, and the five notes are not the app.** They are drawn for this film, the week after the reference the board was designed from, with sample data and made-up numbers. Daymark has no chat.
+The printer's page and the canvas are pictures of the built app. The chat, calendar, task list, five notes, cover and phone screen are drawn for the film. The phone uses the same colours and tasks as the calendar. Daymark's mobile dashboard has its own layout, and Daymark has no chat.
 
 | File | |
 |---|---|
@@ -77,6 +77,7 @@ The page, canvas, phone, and projects are the built app, photographed after each
 | [`story/story.js`](../../video/story/story.js) | The camera, the hands, the springs, and the drawing of a frame |
 | [`story/goo.js`](../../video/story/goo.js) | Shapes that melt together, drawn as distances so that they end as exactly the card |
 | [`story/board.js`](../../video/story/board.js) | The week, the column of tasks, the numbers, and the chat |
+| [`story/edition.js`](../../video/story/edition.js) | The illustrated cover, the stack of copies and the phone checklist |
 | [`story/render.mjs`](../../video/story/render.mjs) | Uses the app and photographs it, draws four moments for each picture, and writes the files |
 
 ```sh
