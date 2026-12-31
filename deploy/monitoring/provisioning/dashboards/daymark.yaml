@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Daymark
+    folder: Daymark
+    type: file
+    options:
+      path: /var/lib/daymark

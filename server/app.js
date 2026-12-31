@@ -1,13 +1,14 @@
 // The team server: serves the built site, signs people in, saves changes, and tells everyone else about them at once.
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { checkPassword, createLimiter, fingerprint, hashPassword, newToken, sameToken } from './auth.js';
+import { createMetrics, createMonitor } from './metrics.js';
 import { Refused, roles } from './store.js';
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.csv': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.ino': 'text/plain; charset=utf-8' };
+const types = { '.apk': 'application/vnd.android.package-archive', '.exe': 'application/octet-stream', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.csv': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.ino': 'text/plain; charset=utf-8' };
 // What a person added may open in the browser only if it cannot run anything there. The rest is saved to their computer.
 const harmless = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.txt', '.csv', '.md', '.ino'];
 const minute = 60e3;
@@ -23,7 +24,12 @@ export async function readSite(folder, { demo = false } = {}) {
     let body = await readFile(path);
     if (extname(path) === '.html') {
       // This one mark tells the page there is a server to talk to. Without it the same page is the demo.
-      const page = demo ? body.toString() : body.toString().replace('<body', '<body data-server');
+      let page = demo ? body.toString() : body.toString().replace('<body', '<body data-server');
+      // A link can be opened before the landing script loads, even in a new tab.
+      if (!demo && page.includes('data-landing')) {
+        page = page.replace(/href="(\/[^"]*?\b(?:dashboard|help|project)\/(?:\?[^"]*)?)"/g,
+          (_, href) => `href="${href}${href.includes('?') ? '&amp;' : '?'}demo=1"`);
+      }
       for (const [, source] of page.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) scripts.add(`'sha256-${createHash('sha256').update(source).digest('base64')}'`);
       body = Buffer.from(page);
     }
@@ -33,9 +39,12 @@ export async function readSite(folder, { demo = false } = {}) {
 }
 
 // `files` keeps what people add; without it the server refuses files. `demo` serves the pages and nothing else.
-export function createApp({ store, site, files = null, demo = false, address = '', proxy = false, setupCode = newToken().slice(0, 12), log = () => {} }) {
+export function createApp({ store, site, files = null, demo = false, monitor = null, address = '', proxy = false, setupCode = newToken().slice(0, 12), log = () => {} }) {
   const allowed = address ? new URL(address) : null;
   const secure = allowed?.protocol === 'https:';
+  // Ephemeral by design. A restart (including a restored backup) must force
+  // a fresh snapshot even if the revision and account are identical.
+  const cacheSeed = newToken();
   const cookieName = secure ? '__Host-daymark' : 'daymark';
   const headers = {
     'content-security-policy': `default-src 'self'; script-src 'self' ${site.scripts.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
@@ -46,7 +55,16 @@ export function createApp({ store, site, files = null, demo = false, address = '
   const perPair = createLimiter({ limit: 8, span: 15 * minute });
   const perPlace = createLimiter({ limit: 40, span: 15 * minute });
   const perAccount = createLimiter({ limit: 200, span: 15 * minute });
+  const metrics = createMetrics();
   const streams = new Set(); // everyone who has the app open
+  const workspaceStats = () => ({
+    streams: streams.size, schema: store.schema(), revision: store.rev(),
+    storageBytes: files?.used() ?? 0, capacityBytes: files?.limits.all ?? 0,
+  });
+  const collector = monitor && createMonitor(monitor.token, async () => metrics.render(demo ? null : {
+    ...await monitor.system?.(), ...workspaceStats(), ready: store.healthy(), people: new Set([...streams].map(stream => stream.user)).size,
+  }));
+  const expire = monitor && !demo ? setInterval(metrics.expire, 1000).unref() : null;
 
   /* ---------- Live ---------- */
 
@@ -101,7 +119,7 @@ export function createApp({ store, site, files = null, demo = false, address = '
   const person = user => user && ({ id: user.id, email: user.email, role: user.role });
   const begin = (id, response) => { response.setHeader('set-cookie', cookie(store.startSession(id))); return person(store.user(id)); };
   const open = { // no account needed
-    'GET /api/health': () => { store.healthy(); return { ok: true }; },
+    'GET /api/health': () => { if (!store.healthy()) throw new Refused('Database not ready.', 503); return { ok: true }; },
     'GET /api/session': ({ user }) => ({ user: person(user), setup: store.isNew(), team: store.isNew() ? '' : store.team() }),
     'POST /api/setup': ({ request, response, body }) => limited(request, 'setup', async () => {
       if (!store.isNew()) throw new Refused('This server already has an owner.', 409);
@@ -140,7 +158,28 @@ export function createApp({ store, site, files = null, demo = false, address = '
     }),
   };
   const signedIn = {
-    'GET /api/workspace': ({ user }) => ({ rev: store.rev(), team: store.team(), user: person(user), records: store.workspace(), personal: store.personal(user.id), members: membersNow(), here: presence(), storage: files ? { used: files.used(), ...files.limits } : { used: 0, each: 0, all: 0 } }),
+    'POST /api/search': ({ body }) => ({ ids: store.searchPages(words(body.query, 'a search term', 120)) }),
+    'GET /api/history': ({ request }) => {
+      const query = new URL(request.url, 'http://local').searchParams;
+      return store.history(query.get('id') || '', Number(query.get('rev')), Number(query.get('before')));
+    },
+    'GET /api/workspace': ({ user, token, url }) => {
+      const rev = store.rev();
+      const result = { rev, team: store.team(), user: person(user), personal: store.personal(user.id), members: membersNow(), here: presence(), storage: files ? { used: files.used(), ...files.limits } : { used: 0, each: 0, all: 0 } };
+      const query = url.searchParams;
+      if (query.get('cache') === '1') {
+        const since = query.get('since');
+        if (since !== null && (!/^(0|[1-9]\d*)$/.test(since) || !Number.isSafeInteger(Number(since)))) throw new Refused('Invalid workspace revision.');
+        const key = createHmac('sha256', cacheSeed).update(JSON.stringify([user.id, user.role, token])).digest('base64');
+        const scope = fingerprint(key);
+        result.cache = { scope, key };
+        if (since !== null && Number(since) <= rev && query.get('scope') === scope) {
+          return { ...result, since: Number(since), changes: store.changedSince(Number(since)) };
+        }
+        result.sequence = {};
+      }
+      return { ...result, records: store.workspace(result.sequence) };
+    },
     'PUT /api/personal': ({ user, body }) => { store.savePersonal(user.id, { settings: body.settings, calendars: body.calendars }); return { ok: true }; },
     'POST /api/here': ({ user, body, token }) => {
       const place = String(body.place || '').slice(0, 120);
@@ -175,11 +214,13 @@ export function createApp({ store, site, files = null, demo = false, address = '
       try { written = store.write(body.patches, { by: user.id, batch }); }
       catch (error) { throw error instanceof TypeError ? new Refused('That change could not be read.') : error; }
       const { repeated, ...result } = written;
+      if (monitor) metrics.changed(written, user.id);
       if (!repeated) tellAll('change', { ...result, by: user.id, client: String(body.client || '').slice(0, 80), batch });
       return { rev: result.rev };
     },
   };
   const owners = {
+    'GET /api/metrics': () => ({ ...metrics.snapshot(), ...workspaceStats() }),
     'GET /api/team': () => ({ members: store.members(), invites: store.invites() }),
     'POST /api/invites': ({ body }) => ({ token: store.createInvite(body.role) }),
     'DELETE /api/invites': ({ body }) => { store.removeInvite(String(body.id)); return { ok: true }; },
@@ -244,12 +285,13 @@ export function createApp({ store, site, files = null, demo = false, address = '
     if (allowedRoles.length && !allowedRoles.includes(user.role)) throw new Refused(user.role === 'viewer' ? 'You can look at everything, but not change it.' : 'Only an owner can do this.', 403);
     if (name === 'POST /api/files') {
       const kept = await receive(request);
+      if (monitor) metrics.uploaded(kept.size);
       response.writeHead(200, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(kept));
       return;
     }
     const large = ['POST /api/changes', 'PUT /api/personal'].includes(name);
     const body = request.method === 'GET' ? {} : await bodyOf(request, large ? 8 * 1024 * 1024 : 16 * 1024);
-    const result = await found[name]({ request, response, body, user, token });
+    const result = await found[name]({ request, response, body, user, token, url });
     response.writeHead(200, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(result));
   }
 
@@ -280,6 +322,8 @@ export function createApp({ store, site, files = null, demo = false, address = '
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://local');
+      if (monitor && request.method === 'GET') metrics.page(response, url.pathname);
+      if (!demo && url.pathname.startsWith('/api/') && url.pathname !== '/api/events') metrics.track(response);
       if (demo && url.pathname.startsWith('/api/')) throw new Refused('This is the demo. It has no server.', 404);
       // People come to a team server to work, not to read about Daymark.
       if (!demo && url.pathname === '/') { response.writeHead(302, { ...headers, location: '/dashboard/' }).end(); return; }
@@ -293,5 +337,13 @@ export function createApp({ store, site, files = null, demo = false, address = '
   });
   // Long enough for a large file over a slow connection.
   server.requestTimeout = 10 * minute;
-  return { server, setupCode, async stop() { clearInterval(beat); for (const { response } of streams) response.end(); await new Promise(done => { server.close(done); server.closeIdleConnections(); }); } };
+  return { server, setupCode, collector, async stop() {
+    clearInterval(beat);
+    clearInterval(expire);
+    for (const { response } of streams) response.end();
+    await Promise.all([server, collector].filter(Boolean).map(listener => new Promise(done => {
+      listener.close(done);
+      listener.closeIdleConnections();
+    })));
+  } };
 }

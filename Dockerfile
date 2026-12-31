@@ -20,5 +20,6 @@ USER node
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4330 DAYMARK_DATA=/data
 VOLUME /data
 EXPOSE 4330
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -qO- http://127.0.0.1:4330/api/health || exit 1
+# Solo serves static files only. Keep its probe out of page analytics.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD case "$DAYMARK_DEMO" in 1|true|yes) path=/robots.txt ;; *) path=/api/health ;; esac; wget -qO- "http://127.0.0.1:4330$path" >/dev/null || exit 1
 CMD ["node", "server/main.js"]

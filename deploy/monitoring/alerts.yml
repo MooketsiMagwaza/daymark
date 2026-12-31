@@ -1,0 +1,43 @@
+groups:
+  - name: daymark
+    rules:
+      - alert: DaymarkUnavailable
+        expr: up{job="daymark"} == 0 or absent(up{job="daymark"}) or daymark_database_ready{job="daymark"} == 0
+        for: 45s
+        labels: { severity: critical }
+        annotations:
+          summary: Check the Daymark process, metrics credentials and database schema.
+      - alert: DaymarkErrors
+        expr: rate(daymark_api_requests_total{job="daymark",status="5xx"}[5m]) / ignoring(status) group_left sum without(status) (rate(daymark_api_requests_total{job="daymark"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: More than 5% of API requests failed. Check server errors and disk space.
+      - alert: DaymarkSlow
+        expr: rate(daymark_api_slow_total{job="daymark"}[5m]) / rate(daymark_api_request_duration_seconds_count{job="daymark"}[5m]) > 0.1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Over 10% of API responses took a second or longer. Check uploads and host load.
+      - alert: DaymarkUploadCapacity
+        expr: daymark_storage_bytes{job="daymark"} / daymark_capacity_bytes{job="daymark"} > 0.80
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Team uploads exceed 80% of the configured capacity.
+      - alert: DaymarkDiskSpace
+        expr: daymark_disk_available_bytes{job="daymark"} / daymark_disk_size_bytes{job="daymark"} < 0.1
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Less than 10% of the data disk remains available.
+      - alert: DaymarkBackupOverdue
+        expr: |
+          ((time() - (daymark_last_backup_timestamp_seconds{job="daymark"} > 0) > 36 * 3600)
+            or ((daymark_last_backup_timestamp_seconds{job="daymark"} == 0) and (daymark_uptime_seconds{job="daymark"} > 6 * 3600)))
+            and (daymark_backup_enabled{job="daymark"} == 1)
+            and (daymark_workspace_revision{job="daymark"} > 0)
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: No recent daily backup observed. Inspect the backup job and test a restore.
