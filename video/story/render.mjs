@@ -115,7 +115,7 @@ else if (process.argv.includes('--qa')) {
 }
 const song = process.argv.indexOf('--song');
 if (song > 0) {
-  const [gain, fade, limit] = { vogue: [.6,1.4,.74], kt: [.78,.92,.77], original: [.76,1.16,.77], press: [1.45,.22,.77] }[cut];
+  const [gain, fade, limit] = { vogue: [.6,1.4,.74], kt: [.78,.92,.77], original: [.76,1.16,.77], press: [1.72,.22,.77] }[cut];
   const long = LENGTH / FPS, folder = process.argv[song + 2];
   await mkdir(folder, { recursive: true });
   await run('-i', join(out, 'daymark-story-silent.mp4'), '-i', process.argv[song + 1], '-i', join(out, 'sound.wav'), '-filter_complex', `[1:a]atrim=0:${long},aresample=48000,volume=${gain},afade=t=out:st=${long - fade}:d=${fade}[s];[2:a]volume=.55[c];[s][c]amix=inputs=2:normalize=0,alimiter=limit=${limit}:level=false:latency=true[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', String(long), '-movflags', '+faststart', join(folder, 'daymark-story.mp4'));
