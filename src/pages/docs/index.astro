@@ -11,7 +11,7 @@ const count = (path: string, pattern: RegExp) => (read(path).match(pattern) || [
 const units = readdirSync('tests').filter(name => name.endsWith('.test.mjs')).reduce((sum, name) => sum + count(`tests/${name}`, /^test\(/gm), 0);
 const desktop = count('src-tauri/src/workspace.rs', /#\[test\]/g);
 const numbers = [
-  [Object.keys(JSON.parse(read('package.json')).dependencies).length, 'packages ship', 'Astro, Idiomorph, and ical.js'],
+  [Object.keys(JSON.parse(read('package.json')).dependencies).length, 'packages', 'Astro, fflate, Idiomorph and ical.js'],
   [new Set([...read('src/styles/tokens.css').matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1])).size, 'design tokens', 'Every color, size, and duration'],
   [units + desktop, 'unit and file tests', 'Plus the browser suite, in three engines'],
   [1, "optional team server", "Node and SQLite for shared work"],

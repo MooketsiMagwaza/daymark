@@ -10,6 +10,7 @@ import { questions } from '../scripts/help-content.js';
 import { files, lines, screens, without } from '../scripts/landing.js';
 import { projectStats } from '../scripts/records.js';
 import { textLink } from '../scripts/ui.js';
+import { version } from '../../package.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const projectHref = id => base + 'project/?id=' + encodeURIComponent(id);
@@ -37,6 +38,11 @@ const faq = questions.flatMap(group => group.items).filter(item => item.front);
       <main id="main" tabindex="-1">
         <section class="landing-hero" data-progress>
           <div class="landing-intro">
+            <div class="landing-build">
+              <a href={base + 'docs/changelog/'}>Daymark v{version}</a>
+              <span aria-hidden="true">·</span>
+              <a href={base + 'docs/'}>Built with Astro</a>
+            </div>
             <h1 tabindex="-1">Your work,<br/>in one place.</h1>
             <p>Plan your week, write a brief and sketch ideas alongside your project files. Solo saves your work in this browser.</p>
             <SoloActions />

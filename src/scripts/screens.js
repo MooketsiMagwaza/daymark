@@ -1,4 +1,5 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
+import manifest from '../../package.json' with { type: 'json' };
 import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, sorted, today, types } from './core.js';
 import { find, activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
 import { anyRow, contents, face, fileFacts, fileGlyph, more, projectCard, projectDot, projectImage, projectStats, startFirst, tagList, checklistTask, taskCard, taskRow, taskRows } from './records.js';
@@ -246,7 +247,8 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${setting('Reset the sample', 'Replaces all your work with three sample projects. Export first. Undo lasts until reload.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
       ${panel('Help', `${setting('Guide and questions', 'How everything works, from start to finish.', button('Open Help', { href: pathFor('help'), attrs: 'data-route="help"' }))}
         ${toggle('guide', 'First steps on Today', 'Shown until each one is done.', preferences.guide)}
-        ${setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { attrs: 'data-action="shortcuts"' }))}`)}
+        ${setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { attrs: 'data-action="shortcuts"' }))}
+        ${setting('Daymark v' + safe(manifest.version), 'Built with Astro.', button('Changelog', { href: pathFor('docs/changelog') }))}`)}
     </div></div>`;
   }
 

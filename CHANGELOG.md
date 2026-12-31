@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Build information.** Find the Daymark version and Astro links above the home page title. Settings also links to the changelog.
+
 - **Solo hosting.** Docker checks a static file in Solo mode so HTTPS can start without the optional monitoring services.
 
 - **Move a task on a phone.** Hold, drag and follow the half-hour preview. Stay near an edge to scroll or drop on another day to keep its time. Tap Edit for an exact time.

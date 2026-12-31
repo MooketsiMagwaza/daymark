@@ -6,7 +6,7 @@ The Windows preview is unsigned. Windows may show an unknown publisher or SmartS
 
 ## By hand
 
-1. Set the version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. `npm test` checks that they agree.
+1. Set the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the README build label. Refresh the lockfile. The Astro home page, downloads and Settings use the package version. `npm test` checks that the labels and desktop versions agree.
 2. Run every suite in [Testing](TESTING.md).
 3. Move the entries under "Unreleased" in the [changelog](../../CHANGELOG.md) to the new version.
 4. Build the installers, one after the other. Both need podman.
