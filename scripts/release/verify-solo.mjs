@@ -75,6 +75,9 @@ async function checkBrowser() {
 }
 
 try {
+  const missing = site.files.get(base + '404.html')?.body.toString();
+  assert.match(missing, /name="robots" content="noindex"/);
+  assert.doesNotMatch(missing, /rel="canonical"/);
   const home = await openPage('');
   const downloads = await openPage('downloads/');
   const dashboard = await openPage('dashboard/');
@@ -82,7 +85,10 @@ try {
   assert.match(home, /name="generator" content="Astro v?\d/);
   assert.ok(home.includes(`href="${base}docs/changelog/">Daymark v${version}</a>`));
   assert.ok(home.includes(`href="${base}docs/">Built with Astro</a>`));
-  assert.ok(downloads.includes(`Preview builds · v${version}`));
+  assert.ok(downloads.includes(`Daymark v${version}`));
+  assert.ok(downloads.includes(`https://github.com/MooketsiMagwaza/daymark/archive/refs/tags/v${version}.zip`));
+  assert.ok(downloads.includes(`${base}docs/operations/#build-the-previews`));
+  assert.ok((await openPage('docs/operations/')).includes('id="build-the-previews"'));
   assert.ok((await openPage('settings/')).includes(`Daymark v${version}`));
   await openPage('docs/changelog/');
   const links = Array.from(home.matchAll(/<a\b[^>]*\shref="([^"]+)"/g), ([, href]) => new URL(href.replaceAll('&amp;', '&'), origin + base));

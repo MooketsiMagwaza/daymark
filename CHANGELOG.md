@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 · Solo web release · 2027-01-01
+
+[Open Daymark](https://mooketsimagwaza.github.io/daymark/) or [start the tour](https://mooketsimagwaza.github.io/daymark/dashboard/?tour=1). Solo saves projects on this device. Use Settings to export a backup.
 
 - **Build information.** Find the Daymark version and Astro links above the home page title. Settings also links to the changelog.
 
@@ -30,7 +32,7 @@
 - **Five motion studies.** A race, a radio show, a sunrise, a camera and a supper club. Each has its own [storyboard and animation](docs/build/FILM.md#five-directions-for-the-second-story).
 - **A story for a phone.** A team turns a message into three tasks, chooses a cover together, and sends a zine to print. The same cover travels from the canvas to the phone. [How it was made](docs/build/FILM.md#the-story).
 
-## 0.7.0 Gong · 2026-12-29
+### Gong · 2026-12-29
 
 A frame of its own, and three new places to work.
 

@@ -12,7 +12,7 @@ The public scope is the Astro site and browser Solo. The [operations guide](buil
 
 | Orders | Evidence and remaining work |
 | --- | --- |
-| DM-01, 03, 04, 05 | Root and subpath builds checked locally. Still need the chosen public origin, a real two-week project, an independent install, physical phones, Safari and screen reader checks. |
+| DM-01, 03, 04, 05 | Root and subpath builds checked locally. The public origin is [GitHub Pages](https://mooketsimagwaza.github.io/daymark/). A real two-week project, an independent install, physical phones, Safari and screen reader checks remain open. |
 | DM-15, 19, 23 | Windows and Android previews rebuilt. CI includes a subpath browser journey. Signing warnings are documented in [Releasing](build/RELEASING.md). Hosted runners, a macOS build and native installation checks remain open. |
 | DM-46, 47 | Transactional schema upgrades, a pre-upgrade SQLite copy, rollback tests and 90 days of team page versions. Restoring a page creates another edit. Deleted pages lose their history. |
 | DM-48, 49 | Tested recovery into a new directory, optional mounted backups and Solo ZIP round trips with attachments. Object storage, a full Team export and a native installer import still need work. |
@@ -21,7 +21,7 @@ The public scope is the Astro site and browser Solo. The [operations guide](buil
 | DM-55, 56 | Verified the overlap counter with two test accounts. Measure a real team for two weeks before deciding on shared typing. |
 | DM-57 to 61 | Future team integrations and permissions. No project-level isolation, guest links, subscribed calendar, API keys or team desktop sync are advertised. |
 
-The latest hosted run checked on 31 December passed seven jobs on commit `435bc2a`, before these local changes. WebKit checks are now split between two CI jobs. Track hosted timing in [#33](https://github.com/MooketsiMagwaza/daymark/issues/33). For [#34](https://github.com/MooketsiMagwaza/daymark/issues/34), scoped SVGO dependency overrides cleared all five npm warnings in the local lockfile. Recheck them on the next Astro upgrade. Earlier releases and withdrawn orders retain their recorded status below.
+All eight hosted checks passed on [main at cd35c2a](https://github.com/MooketsiMagwaza/daymark/actions/runs/53045985080) before the Pages setup. WebKit checks are now split between two CI jobs. Track hosted timing in [#33](https://github.com/MooketsiMagwaza/daymark/issues/33). For [#34](https://github.com/MooketsiMagwaza/daymark/issues/34), scoped SVGO dependency overrides cleared all five npm warnings in the local lockfile. Recheck them on the next Astro upgrade. Earlier releases and withdrawn orders retain their recorded status below.
 
 ## 0.6.0
 
@@ -57,8 +57,8 @@ The latest hosted run checked on 31 December passed seven jobs on commit `435bc2
 | # | Work | Priority | Done when |
 | --- | --- | --- | --- |
 | 1 | **[DM-01](https://github.com/MooketsiMagwaza/daymark/issues/29)** Use it for one real project for two weeks | P1 | There is a list of what got in the way |
-| 2 | **DM-03** Choose the public address, then build with `SITE_URL` (and `BASE_PATH`). The settings are built and tested | P1 | Link previews show the image |
-| 3 | **DM-04** Publish the draft release. The repository has been public since 2026-12-29 | P1 | Someone else installs it unaided |
+| 2 | **DM-03** Verify the public social preview for the GitHub Pages site | P1 | Link previews show the image |
+| 3 | **DM-04** Verify independent installation from the release source | P1 | Someone else installs it unaided |
 | 4 | **[DM-05](https://github.com/MooketsiMagwaza/daymark/issues/30)** Try a real iPhone or Android phone, Safari on a Mac, and VoiceOver or NVDA. Orca was tried on Linux: it reads a form error when you return to the field, but not the moment it appears, because WebKitGTK sends no event for it | P1 | Findings fixed or listed |
 
 ## Next: work
