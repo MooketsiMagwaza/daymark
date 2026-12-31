@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Three object studies.** A launch ticket, a mechanical clock and a split-flap board. The [film notes](docs/build/FILM.md#three-object-studies) explain how to test framing and camera holds.
+
 - **Film review.** A [production guide](docs/build/FILM-QA.md), an offline player with timed notes and checks for phone layout and export quality. Three alternate timings include a 50-second cut where a printed zine opens in 3D.
 - **Five motion studies.** A race, a radio show, a sunrise, a camera and a supper club. Each has its own [storyboard and animation](docs/build/FILM.md#five-directions-for-the-second-story).
 - **A story for a phone.** A team turns a message into three tasks, chooses a cover together, and sends a zine to print. The same cover travels from the canvas to the phone. [How it was made](docs/build/FILM.md#the-story).

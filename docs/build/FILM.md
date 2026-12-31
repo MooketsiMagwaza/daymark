@@ -142,6 +142,27 @@ node video/field/boards.mjs
 
 The silent masters are in `video/out/field`. Put the five films named `A-Night-Run.mp4`, `B-Night-Shift.mp4`, `C-First-Light.mp4`, `D-In-an-Instant.mp4` and `E-Room-for-Two.mp4` next to `Storyboards.html` to enable playback. Keep the music and mixed films outside the repository.
 
+## Three object studies
+
+Three 12-second studies use a shared [lighting and camera setup](../../video/objects/stage.js). Each starts 22.10 seconds into the local recording, with the first impact at frame 300. These are imaginary machines for a portfolio film. They have no connection to user data.
+
+Run from the root with dependencies installed here and in `video`. Use Chromium with WebGL 2 and FFmpeg. Give the mixer a recording you have locally and a private output directory outside this checkout.
+
+```sh
+node video/objects/render.mjs press --audit
+node video/objects/render.mjs flip --audit
+node video/objects/render.mjs orbit --audit
+node video/objects/render.mjs press --frames 0.5,4.9,5.1,7.7,11
+for id in press flip orbit; do
+  node video/objects/render.mjs "$id"
+done
+node video/objects/mix.mjs "$TRACK" "$PRIVATE_OUTPUT"
+```
+
+Silent renders go to `video/out/objects`. The [framing check](../../video/objects/audit.js) walks all three animations at 60 fps. It projects the corners of the selected subject and the moving edges of the paper through the lens. The margins in each row are the closest side, top and bottom distances in pixels. A held shot also checks that the projected subject moves less than 0.05 pixels from the first held frame.
+
+For Print, follow the dial, the press through release, then the full receipt. For Departures, the hinge detail gives way to a stationary view of the entire board before it changes. For Midnight, the test checks the displayed date throughout the sequence and the alignment of all three hands at frame 426. Inspect the actual exports for obscured type, lighting, panel motion and the timing of the first impact.
+
 ## The pictures in the walkthrough
 
 `npm run demo` runs [the journey test](../../tests/journey.mjs) slowly and takes the pictures for [the walkthrough](../guide/README.md). It can also speak: the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model that runs on your computer. Its setup is at the top of [`voice.py`](../../scripts/voice.py). The narrated film was on the product home until 0.7; it showed too much at once.

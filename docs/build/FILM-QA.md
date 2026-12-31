@@ -56,6 +56,10 @@ Establish the geography before an extreme close-up. Move closer to reveal inform
 - [ ] Scrub the start, fastest frame and landing. Check for accidental drift, sudden changes of scale, missing edges and conflicting screen direction.
 - [ ] If the shot promises physical depth, look for changing occlusion, contact shadows, material response and parallax. If the work is graphic, check silhouettes, spacing and timing instead.
 
+For a physical prop, mark the frames when the audience needs the whole object and the frames when a detail can fill the picture. Put the close-up on the mechanism before its decisive action. Try a version with the lens parked through the result. Compare both at phone size with Story controls masked. Sweep a highlight across a rim or a moving part and check whether it helps the eye find the action. Keep it away from type while the viewer is reading.
+
+Record the observed worst frame, the correction and the repeat measurement. A camera check can catch a framing error in a scene whose encoder passes every test. A final pass over the actual movie can catch compositing errors that a camera check misses. Keep those results separate, alongside any untested conditions.
+
 ## 07 · Protect continuity
 
 Keep a short record of anything that persists across cuts. Follow the same project, person, date, angle or prop. When an action changes a value, the next scene inherits it. Distinguish hover, placement, approval and completion. A time jump, alternate proposal or reset needs a readable cue.
