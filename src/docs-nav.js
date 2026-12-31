@@ -20,6 +20,8 @@ export const docsNav = [
   { group: 'Quality and release', pages: [
     { slug: 'testing', title: 'Testing', file: 'docs/build/TESTING.md', about: 'Five suites and what each one covers' },
     { slug: 'film', title: 'The film', file: 'docs/build/FILM.md', about: 'One card in twenty-five seconds, and how it was filmed' },
+    { slug: 'film-qa', title: 'Film production and review', file: 'docs/build/FILM-QA.md', about: 'A flexible checklist from the first idea to the exported cut' },
+    { slug: 'film-review', title: 'Comparing cuts', file: 'docs/build/FILM-REVIEW.md', about: 'What changed across the stories and how to check a new shot' },
     { slug: 'releasing', title: 'Releasing', file: 'docs/build/RELEASING.md', about: 'Versions, installers, and the website' },
     { slug: 'changelog', title: 'Changelog', file: 'CHANGELOG.md', about: 'What changed' },
     { slug: 'dev-log', title: 'Dev log', file: 'DEVLOG.md', about: 'Why it changed, and how it was checked' },

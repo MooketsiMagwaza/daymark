@@ -1,7 +1,7 @@
 // The story film: 1080 × 1920. draw(frame) paints any moment, whole or in between, and always the same way.
 // The film's cards share the app's styles. Hands lead, and cards follow them on springs.
-import { CROWD, FILMS, LENGTH, TICKS, PLACE, QUIET, STOPS, T, TRIO, W, H, WORDS, beat } from './time.js';
-import { edition, showEdition } from './edition.js';
+import { CROWD, FILMS, LENGTH, TICKS, PLACE, QUIET, STOPS, T, TRIO, W, H, WORDS, beat, beatAt, cut } from './time.js';
+import { edition, showEdition, map, tile } from './edition.js';
 import { goo } from './goo.js';
 import { CARD, CHAT, COLOUR, FACES, HOUR, LEFT, STEP, TOP, TYPED, alone, board, chat, moveBoard, moveChat } from './board.js';
 
@@ -47,7 +47,7 @@ const SHOTS = [
   [T.gather, T.gather + 62, by(5020, 430), 1120, 1.6, 0, 0, 0],
 ];
 /** The picture nods with the beat, where there is one. */
-const pulse = f => { let n = Math.floor((f / 60 - .088) / .8573); if (n < 4 || n > 33 || (n > 17 && n < 20)) return 1; const t = f - beat(n); return 1 + .016 * Math.exp(-Math.max(0, t) / 8) * Math.min(1, Math.max(0, t) / 2); };
+const pulse = f => { let n = beatAt(f); if (n < 4 || n > beatAt(T.melt + 1) || (n >= beatAt(T.slam) && n <= beatAt(T.reveal))) return 1; const t = f - beat(n); return 1 + .016 * Math.exp(-Math.max(0, t) / 8) * Math.min(1, Math.max(0, t) / 2); };
 const kept = new Map();
 function camera(f) {
   if (kept.has(f)) return kept.get(f);
@@ -115,13 +115,13 @@ TRIO.forEach((who, i) => {
       walk.push([T.lifts[n] + 4, T.stops[n] - 5, to, n % 2 ? -.16 : .16]);
     });
     // Rejoin the others at the completed project when it folds into the ring.
-    walk.push([T.cover, T.pocket, [748, 1414]]);
+    walk.push([T.cover, T.pocket, [716, 1382]]);
   }
   hands.push({ ...who, walk, held: [[T.grab, drop], ...(id === 'print' ? T.stops.map((stop, n) => [T.lifts[n], stop]) : []), [T.gather, T.done]], show: i === 2 ? 60 : 128, clicks: i === 2 ? [[T.send - 3, T.send + 6]] : [] });
 });
 // Five come in from all sides, each with a note, and hold them up close together. When the song is back, every note goes down on its place.
 CROWD.forEach((who, i) => {
-  const [x, y] = slot(who.id), up = f => camera(f).put(mix(STOPS[2].at[0] + 300, x, .72) + Math.sin(f / 19 + i * 2) * 7 + 44, mix(STOPS[2].at[1] + 560, y, .72) - 46 + Math.cos(f / 23 + i) * 8 + 34);
+  const [x, y] = slot(who.id), up = f => camera(f).put(mix(STOPS[2].at[0] + 330, x, .94) + Math.sin(f / 19 + i * 2) * 7 + 44, mix(STOPS[2].at[1] + 390, y, .94) - 18 + Math.cos(f / 23 + i) * 8 + 34);
   hands.push({ ...who, held: [[who.c, who.d], [T.gather, T.done]], show: who.c - 1, clicks: [], walk: [[0, 0, [[-260, 700], [1340, 560], [-260, 1500], [420, 2180], [1340, 1700]][i]], [who.c, who.c + 40, up, i % 2 ? .2 : -.2], [who.d - 7, who.d - 1, world(x + 44, y + 34)]] });
 });
 for (const { id } of QUIET) hands.push({ id, name: '', tone: 'sky', quiet: true, held: [[T.gather, T.done]], show: T.gather, clicks: [], walk: [[0, 0, world(...slot(id))]] });
@@ -134,7 +134,7 @@ const use = (name, tone, n, taps) => {
   for (const [at, x, y] of taps) { walk.push([T.stops[n] + Math.max(last + 5, at - 24), T.stops[n] + at - 1, on(x, y), .16]); last = at; }
   hands.push({ name, tone, held: [], show: T.stops[n] - 14, clicks: taps.map(([at]) => [T.stops[n] + at, T.stops[n] + at + 5]), walk });
 };
-use('Jun', 'mint', 1, [[18, 52, 396], [34, 52, 425], [92, 250, 520]]);
+use('Jun', 'mint', 1, [[18, 52, 396], [34, 52, 425], [T.lifts[2] - T.stops[1], 509, 582]]);
 /** The last hand asks you in. */
 const TILE = [540, 700];
 hands.push({ name: 'You', tone: 'yellow', held: [], show: T.name + 14, clicks: [[T.pull, T.let]], walk: [[0, 0, [1240, 1460]], [T.name + 16, T.pull - 4, [592, 752], .16], [T.pull + 3, T.let - 6, [704, 612], -.1], [T.let + 14, T.let + 56, [842, 1322], .2]] });
@@ -340,6 +340,7 @@ function burst(x, y, f, at, big, seed) {
 }
 function paintStamps(f, view) {
   CROWD.forEach(({ id, d }, i) => burst(...view.put(...slot(id)), f, d + 1, .9, 20 + i));
+  if (cut === 'press') return; // The checklist owns the first completion marks.
   STAMPS.forEach(({ at, big, place, until }, seed) => {
     if (f < at - 5 || f > T.gather + 12) return;
     const [x, y] = view.put(...place()); if (x < -200 || x > 1280) return;
@@ -371,7 +372,7 @@ function paintLine(f, view) {
   top.restore();
 }
 
-let parts;
+let parts, press;
 /** In the column of tasks the carried card is as wide as the others. */
 const inList = f => over(f, T.stops[0] - 20, T.stops[0] + 2) * (1 - over(f, T.lifts[1] + 4, T.lifts[1] + 28));
 export function draw(f) {
@@ -386,7 +387,11 @@ export function draw(f) {
   const behind = 1 - over(f, T.reveal + 6, T.reveal + 37);
   parts.far.style.opacity = behind;
   parts.cards.style.opacity = behind;
+  $('open-map').style.transform = `scale(${1 - .04 * Math.sin(over(f, T.lifts[2] - 4, T.lifts[2] + 9) * Math.PI)})`;
+  $('map-links').style.strokeDashoffset = 420 * (1 - over(f,T.stops[2] + 5,T.slam-23));
+  $('map-art').style.transform = `scale(${.76 + .24 * over(f,T.stops[2],T.slam)})`;
   showEdition(f, view);
+  press?.(f / 60);
   const fall = over(f, T.gather + 2, T.melt - 18); for (const panel of [...parts.far.children, $('board')]) panel.style.transform = `translateY(${fall * 1700}px)`;
   pour(blobs, soft, { back: view.back, lean: view.lean.map(v => v * (1 - over(f, T.gather, T.gather + 14))), unit: clamp(3.2 / view.s, .6, 2) });
   parts.cards.style.transform = view.css;
@@ -421,7 +426,7 @@ export function draw(f) {
   paintFlock(f);
   if (f < T.reveal) paintLine(f, view);
   paintStamps(f, view);
-  burst(740, 1414, f, TICKS[2] + 4, 1.7, 67);
+  burst(716, 1382, f, TICKS[2] + 4, 1.7, 67);
   burst(MIDDLE[0], MIDDLE[1], f, T.done, 3.4, 40);
   burst(TILE[0], TILE[1], f, T.let + 4, 1.6, 41);
   if (f < T.reveal || f >= T.gather) for (const hand of [...hands.slice(3), ...hands.slice(0, 3)]) paintHand(hand, f);
@@ -433,13 +438,16 @@ window.ready = (async () => {
   $('world').innerHTML = `<div id="chat" style="left: ${IDEA_AT[0] - CHAT.w / 2}px; top: ${IDEA_AT[1] - CHAT.h / 2}px; width: ${CHAT.w}px; height: ${CHAT.h}px">${chat()}</div><div id="board">${board()}</div>`;
   $('cards').innerHTML = `<div id="note">${TYPED}</div>${names.map(id => `<div class="hold" data-card="${id}" style="width: ${wideOf(id)}px; height: ${tallOf(id)}px"><article class="event kard k-${id}" style="background: ${COLOUR[id] || '#1abcfe'}">${FACES[id] || ''}</article></div>`).join('')}`;
   for (const word of WORDS) { const el = document.createElement('div'); el.className = 'words'; el.style.color = word.ink; el.innerHTML = word.lines.map(line => `<div><span>${line}</span></div>`).join(''); $('film').insertBefore(el, hold); }
-  $('far').innerHTML = STOPS.slice(1).map(({ id, at, size }) => `<div class="panel" id="${id}" style="left: ${at[0]}px; top: ${at[1]}px; width: ${size[0]}px; height: ${size[1]}px">${wanted.films[id].map((_, n) => `<img decoding="sync" src="/story/view/${id}-${n}">`).join('')}</div>`).join('');
+  $('far').innerHTML = STOPS.slice(1).map(({ id, at, size }) => `<div class="panel" id="${id}" style="left: ${at[0]}px; top: ${at[1]}px; width: ${size[0]}px; height: ${size[1]}px">${(wanted.films[id] || []).map((_, n) => `<img decoding="sync" src="/story/view/${id}-${n}">`).join('')}</div>`).join('');
   $('edition').innerHTML = edition();
+  $('canvas').innerHTML = map();
+  $('page').insertAdjacentHTML('beforeend', tile());
   parts = { far: $('far'), world: $('world'), cards: $('cards'), note: $('note'), words: [...document.querySelectorAll('.words')], each: Object.fromEntries(names.map(id => [id, document.querySelector(`[data-card="${id}"]`)])) };
   await Promise.all(['300', '400', '500', '600', '700'].map(weight => document.fonts.load(`${weight} 40px Story`)));
   // The screens are only fetched here. All unpacked at once they are more than a small computer holds.
   await Promise.all([...document.images].map(image => image.closest('#far') ? image.complete || new Promise(done => { image.onload = image.onerror = done; }) : image.decode()));
   await Promise.all([...document.querySelectorAll('#film *')].map(el => getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]).filter(Boolean).map(src => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); }));
+  if (cut === 'press') press = (await import('./press.js')).makePress();
   simulate(); gatherFlock(); draw(0);
 })();
 window.draw = draw;

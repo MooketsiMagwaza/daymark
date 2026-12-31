@@ -2,17 +2,18 @@
 //   node story/render.mjs --stills 100,300 out/look   a few frames only
 //   node story/render.mjs --serve                     watch it live in a browser
 //   node story/render.mjs --song some.mp3 folder      also a cut with the song it was timed to, from 0:00. Never put that one in Git: the song is not ours
-// It needs the built app (npm run build), Chromium and ffmpeg. The page and canvas are captured from the app.
+// It needs the built app (npm run build), Chromium and ffmpeg. The page is captured from the app. The cover map is drawn for the film.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import playwright from 'playwright-core';
-import { FPS, H, LENGTH, STOPS, W } from './time.js';
+import { inspect } from './qa.mjs';
+import { cut, FPS, H, LENGTH, STOPS, T, TICKS, W } from './time.js';
 
-const root = new URL('../..', import.meta.url).pathname, here = join(root, 'video/story'), out = join(root, 'video/out/story');
-const SHUTTER = 4; // moments in one picture, over half of its time
+const root = new URL('../..', import.meta.url).pathname, here = join(root, 'video/story'), out = join(root, 'video/out', cut === 'vogue' ? 'story' : 'story-' + cut);
+const SHUTTER = Number(process.env.SHUTTER || 4); // moments in one picture, over half of its time
 const WORKERS = Number(process.env.WORKERS || 4);
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2' };
 let parts = {}; const views = {};
@@ -23,7 +24,9 @@ const server = createServer(async (request, response) => {
     let body;
     if (path === '/story/parts.json') body = JSON.stringify(parts);
     else if (path.startsWith('/story/view/')) { body = views[path.slice(12)]; response.setHeader('content-type', 'image/jpeg'); }
-    else if (path === '/story/') {
+    else if (path === '/story/three.module.js' || path === '/story/three.core.js') {
+      body = await readFile(join(root, 'video/node_modules/three/build', file.slice(7)));
+    } else if (path === '/story/') {
       const page = await readFile(join(root, 'dist/timeline/index.html'), 'utf8');
       const styles = [...page.matchAll(/<link[^>]+rel="stylesheet"[^>]*>|<style[\s\S]*?<\/style>/g)].map(([tag]) => tag).join('');
       body = (await readFile(join(here, 'index.html'), 'utf8')).replace('<!--app-styles-->', styles);
@@ -58,19 +61,15 @@ const FILMED = [
     for (const spot of spots) { await page.mouse.click(...spot); await shot(...spot); }
     const line = page.getByText('Budget is for one hundred'), box = await line.boundingBox();
     await line.click(); await page.keyboard.press('End'); await page.keyboard.press('Enter');
-    for (const part of ['Ask', ' for', ' the', ' rain', ' cover', ' in', ' blue.']) { await page.keyboard.type(part); await shot(box.x + 260, box.y + 60); }
-  }),
-  // The covers, moved up, so that there is room under them.
-  browser => film(browser, 'canvas', '/canvas/?id=c-cover', { side: 232, top: 16, wide: 24, tall: 16 }, async (page, shot) => {
-    await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(400);
-    await page.mouse.move(640, 500); await page.mouse.wheel(0, 150); await page.waitForTimeout(400); await shot();
+    for (const part of ['Use', ' black', ' ink', ' on', ' lime', ' stock', '.']) { await page.keyboard.type(part); await shot(box.x + 260, box.y + 60); }
   }),
 ];
 async function stage(browser) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   page.on('pageerror', error => console.error('page:', error.message));
-  await page.goto(`${at}/story/`);
+  await page.goto(`${at}/story/?cut=${cut}`);
   await page.evaluate(() => window.ready);
+  if (process.argv.includes('--qa')) return page.evaluate(inspect, { T, TICKS, W, H });
   const shoot = await page.context().newCDPSession(page);
   return async (f, quality = 95) => { await page.evaluate(f => window.draw(f), f); for (let go = 0; ; go += 1) try { return Buffer.from((await shoot.send('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); } catch (error) { if (go > 3) throw error; await page.waitForTimeout(500); } };
 }
@@ -83,8 +82,11 @@ const saved = join(out, 'parts.json');
 if (process.argv.includes('--again')) { const last = JSON.parse(await readFile(saved, 'utf8')); parts = last.parts; for (const [id, data] of Object.entries(last.views)) views[id] = Buffer.from(data, 'base64'); }
 else { parts = { films: {} }; await Promise.all(FILMED.map(take => take(browser))); await writeFile(saved, JSON.stringify({ parts, views: Object.fromEntries(Object.entries(views).map(([id, view]) => [id, view.toString('base64')])) })); }
 const stills = process.argv.indexOf('--stills');
-if (process.argv.includes('--serve')) { await browser.close(); console.log(`${at}/story/?play`); await new Promise(() => {}); }
-else if (stills > 0) {
+if (process.argv.includes('--serve')) { await browser.close(); console.log(`${at}/story/?play&cut=${cut}`); await new Promise(() => {}); }
+else if (process.argv.includes('--qa')) {
+  try { console.log(cut, await stage(browser)); }
+  finally { await browser.close(); server.close(); }
+} else if (stills > 0) {
   const folder = process.argv[stills + 2]; await mkdir(folder, { recursive: true });
   const shoot = await stage(browser);
   for (const f of process.argv[stills + 1].split(',')) await writeFile(join(folder, `${f.padStart(4, '0')}.jpg`), await shoot(Number(f)));
@@ -113,8 +115,9 @@ else if (stills > 0) {
 }
 const song = process.argv.indexOf('--song');
 if (song > 0) {
+  const [gain, fade, limit] = { vogue: [.6,1.4,.74], kt: [.78,.92,.77], original: [.76,1.16,.77], press: [1.45,.22,.77] }[cut];
   const long = LENGTH / FPS, folder = process.argv[song + 2];
   await mkdir(folder, { recursive: true });
-  await run('-i', join(out, 'daymark-story-silent.mp4'), '-i', process.argv[song + 1], '-i', join(out, 'sound.wav'), '-filter_complex', `[1:a]atrim=0:${long},aresample=48000,volume=.8,afade=t=out:st=${long - 1.4}:d=1.4[s];[2:a]volume=.42[c];[s][c]amix=inputs=2:normalize=0,alimiter=limit=.74:level=false[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', String(long), '-movflags', '+faststart', join(folder, 'daymark-story.mp4'));
+  await run('-i', join(out, 'daymark-story-silent.mp4'), '-i', process.argv[song + 1], '-i', join(out, 'sound.wav'), '-filter_complex', `[1:a]atrim=0:${long},aresample=48000,volume=${gain},afade=t=out:st=${long - fade}:d=${fade}[s];[2:a]volume=.55[c];[s][c]amix=inputs=2:normalize=0,alimiter=limit=${limit}:level=false:latency=true[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', String(long), '-movflags', '+faststart', join(folder, 'daymark-story.mp4'));
 }
 await browser.close(); server.close();

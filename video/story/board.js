@@ -1,9 +1,9 @@
 // The sets: a group chat, and the board. The board follows a reference the owner chose: a white week, black panels of numbers under it,
 // a black column of tasks in full colour, and a yellow dock. It is drawn for this film; the app's own board is close to it but not the same.
-import { FILLED, T, beat } from './time.js';
+import { FILLED, T, votes } from './time.js';
 
 export const CARD = 172, LEFT = 84, STEP = 182, TOP = 262, HOUR = 118;
-export const COLOUR = { rain: '#ffe173', ink: '#7be8ff', fold: '#84f7a4', title: '#ff86b6', vote: '#ffc36b', scan: '#ff86b6', proof: '#84f7a4', print: '#ffe173', knob: '#ffc36b', grid: '#7fc2ff', wire: '#b684ff', images: '#ff9682', case: '#7be8ff', feedback: '#ff86b6', second: '#0acf83', solder: '#b47aff', firmware: '#1abcfe' };
+export const COLOUR = { shape: '#ff86b6', ink: '#84f7a4', fold: '#7be8ff', title: '#b684ff', vote: '#ff9682', scan: '#ff86b6', proof: '#84f7a4', print: '#ffe173', knob: '#ffc36b', grid: '#7fc2ff', wire: '#b684ff', images: '#ff9682', case: '#7be8ff', feedback: '#ff86b6', second: '#0acf83', solder: '#b47aff', firmware: '#1abcfe' };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const over = (f, a, b) => { const x = clamp((f - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); };
 const boing = (x, swing = 9, calm = 5) => x <= 0 ? 0 : 1 - Math.exp(-calm * x) * Math.cos(swing * x);
@@ -17,11 +17,11 @@ const swirl = `<svg class="k-art" viewBox="0 0 172 120" preserveAspectRatio="xMi
 
 /** What is on each card of the week, and on each note the five bring. */
 export const FACES = {
-  rain: `<svg class="n-art" viewBox="0 0 148 128"><path d="M22 74l10-26M46 86l12-32M74 72l9-24M98 88l13-34M124 74l8-22" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/></svg><h4>Rain on the cover</h4>`,
-  ink: `<div class="n-inks"><i style="background: #2f6bff"></i><i style="background: #ff5a4d"></i></div><h4>Two inks only</h4>`,
+  shape: `<svg class="n-art" viewBox="0 0 148 128"><path d="M22 74l10-26M46 86l12-32M74 72l9-24M98 88l13-34M124 74l8-22" stroke="#101012" stroke-width="6" stroke-linecap="round"/></svg><h4>Optical study</h4>`,
+  ink: `<div class="n-inks"><i style="background: #101012"></i><i style="background: #ceff36"></i></div><h4>Lime + black</h4>`,
   fold: `<svg class="n-art" viewBox="0 0 148 124"><path d="M74 28v52M74 28 26 18v52l48 10 48-10V18z" fill="#fff" stroke="#16151a" stroke-width="4" stroke-linejoin="round"/></svg><h4>32 pages, folded</h4>`,
-  title: `<b class="n-big">Aa</b><h4>Big, soft title</h4>`,
-  vote: `<b class="n-big">❤️ 5</b><h4>The rain one wins</h4>`,
+  title: `<b class="n-big">Aa</b><h4>Grotesk bold</h4>`,
+  vote: `<b class="n-big">♥ 5</b><h4>Team approval</h4>`,
   scan: `<h4>Scan the sketchbook ${dots}</h4><small>9:30 – 11:15</small><p class="k-pair">Complete: <b>1/3</b></p><i class="k-bar"><u></u></i><ul>${box('Clean the glass', 1)}${box('14 spreads')}${box('Fix the greys')}</ul>`,
   proof: `<div class="k-photo"><i></i><i></i><i></i><span class="k-tag">${icon(I.file, 11)} Paper</span></div><h4>Check the paper</h4><small>11:30 – 12:45</small>`,
   print: `<div class="k-row"><span class="k-faces">${AM}${JL}</span><span class="k-round">${icon(I.video, 13)}</span></div><h4>Send to print</h4><small>9:30 – 10:30</small><p class="k-more"><span class="u-pill">● Next</span> 100 copies, uncoated</p>`,
@@ -88,8 +88,8 @@ export function moveBoard(f) {
   urgent.forEach((one, i) => { const k = boing((f - T.lifts[0] - 8 - i * 9) / 60 * 1.5, 8, 5.5); $(one.id).style.transform = `translateY(${(1 - k) * 260 + (i ? open * HOLE : 0)}px) rotate(${(1 - k) * 5}deg)`; $(one.id).style.opacity = clamp(k * 3); });
   $('l-count').textContent = f >= at && f < T.lifts[1] + 60 ? 5 : 4;
   const part = 40 + 27 * over(f, at + 10, at + 50); $('u1').querySelector('u').style.width = `${part}%`; $('u1').querySelector('.u-now').textContent = `${Math.round(part)}%`;
-  const press = Math.sin(clamp((f - beat(9.75)) / 18) * Math.PI); $('u2').querySelector('.u-join').style.cssText = `transform: scale(${1 - press * .12}); ${f > beat(9.75) + 8 ? 'background: #16151a; color: #fff' : ''}`; if (f > beat(9.75) + 8) $('u2').querySelector('.u-join').textContent = 'Joined'; else $('u2').querySelector('.u-join').textContent = 'Join meeting';
-  $('u3').querySelectorAll('.u-dials i').forEach((dial, i) => dial.classList.toggle('on', f > beat(9.5 + i * .25))); $('u3').querySelector('.u-votes').textContent = 7 + Math.round(over(f, at + 20, at + 110) * 5);
+  const press = Math.sin(clamp((f - votes[2]) / 18) * Math.PI); $('u2').querySelector('.u-join').style.cssText = `transform: scale(${1 - press * .12}); ${f > votes[2] + 8 ? 'background: #16151a; color: #fff' : ''}`; if (f > votes[2] + 8) $('u2').querySelector('.u-join').textContent = 'Joined'; else $('u2').querySelector('.u-join').textContent = 'Join meeting';
+  $('u3').querySelectorAll('.u-dials i').forEach((dial, i) => dial.classList.toggle('on', f > votes[i])); $('u3').querySelector('.u-votes').textContent = 7 + Math.round(over(f, at + 20, at + 110) * 5);
 }
 /** The chat: it is typed, sent, and liked. */
 export function moveChat(f) {

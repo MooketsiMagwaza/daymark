@@ -9,7 +9,7 @@ Easier to read at `/docs/`, with search. `src/docs-nav.js` decides what appears 
 | [product/DIRECTION.md](product/DIRECTION.md) | The problem, the solution, and what we optimise for. Set 2026-12-28 |
 | [product/DIRECTION-0.5.md](product/DIRECTION-0.5.md) | The direction before that, and its research |
 | [product/MINDMAP.md](product/MINDMAP.md) | Plan for mind maps, a future surface |
-| [build/](build/) | [Set up](build/SETUP.md), [recipes](build/RECIPES.md), [testing](build/TESTING.md), [the film](build/FILM.md), [releasing](build/RELEASING.md) |
+| [build/](build/) | [Set up](build/SETUP.md), [recipes](build/RECIPES.md), [testing](build/TESTING.md), [the film](build/FILM.md), [film QA](build/FILM-QA.md), [comparing cuts](build/FILM-REVIEW.md), [releasing](build/RELEASING.md) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the code is organised and runs |
 | [design/](design/) | [Token values](design/TOKENS.md), [components](design/COMPONENTS.md), [interactions](design/INTERACTIONS.md), [assets](design/ASSETS.md) |
 | [architecture/DEMO_DATABASE.md](architecture/DEMO_DATABASE.md) | The earlier plan for demo data. Replaced by the data layer in [ARCHITECTURE.md](ARCHITECTURE.md) |
