@@ -487,3 +487,7 @@ The release source includes the captioned Form 01 film with its keyboard recordi
 ## 2026-12-31 · Visible build information
 
 The repository had an Astro home page, but its README opened directly on the film and its local preview example skipped the home page. Show the build version and framework at the top of both. Link the version to the changelog and include it in Settings and Downloads. A build number identifies the software independently of whether GitHub has a published release. Check it against both desktop manifests and the HTML of the root and subpath builds.
+
+## 2027-01-01 · Solo on GitHub Pages
+
+The public project path is `/daymark/`. A manual workflow builds the site from main, verifies the version, canonical URLs, local assets and a saved task after reload, then uploads only `dist/`. The deploy job alone can publish Pages. The web release has its own scope so tagging v0.7.0 cannot replace the Teams image or start a native installer release.

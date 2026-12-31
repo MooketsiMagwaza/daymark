@@ -24,7 +24,13 @@ They end up in `src-tauri/target/box/`. The Linux packages are built on Ubuntu 2
 
 Pushing a tag such as `v0.6.0` builds the installers for all three systems and attaches them to a draft release, and puts the team server's container in the repository's packages. The draft is public only when someone publishes it.
 
+The v0.7.0 tag is reserved for Solo on the web and the corresponding source. It is excluded from the installer and container workflow.
+
 ## The website
+
+The public [Daymark site](https://mooketsimagwaza.github.io/daymark/) uses GitHub Pages. To publish a verified main commit, run **Publish Solo** from Actions on `main`. The workflow tests the site on its project path before uploading only the Astro output. A merge alone does not start a deployment.
+
+For a different host, set the origin and path when building.
 
 ```sh
 SITE_URL=https://example.com BASE_PATH=/daymark npm run build

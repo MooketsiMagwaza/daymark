@@ -1,0 +1,50 @@
+name: Publish Solo
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    env:
+      SITE_URL: https://mooketsimagwaza.github.io
+      BASE_PATH: /daymark
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Test the static site at the published path
+        run: |
+          npx playwright-core install --with-deps chromium
+          export CHROMIUM=$(node -p "require('playwright-core').chromium.executablePath()")
+          node scripts/release/verify-solo.mjs --web-only --browser
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Deploy the verified Astro build
+        id: publish
+        uses: actions/deploy-pages@v5.0.1

@@ -1,6 +1,6 @@
 <p align="center"><img src="public/assets/mark.svg" width="72" height="72" alt=""></p>
 <h1 align="center">Daymark</h1>
-<p align="center"><a href="CHANGELOG.md"><strong>Build v0.7.0</strong></a> · Built with <a href="src/layouts/Landing.astro"><strong>Astro</strong></a> · <a href="docs/build/RELEASING.md">Release guide</a></p>
+<p align="center"><a href="https://mooketsimagwaza.github.io/daymark/"><strong>Open Daymark</strong></a> · <a href="https://mooketsimagwaza.github.io/daymark/dashboard/">Try Solo</a> · <a href="CHANGELOG.md"><strong>Build v0.7.0</strong></a> · Built with <a href="src/layouts/Landing.astro"><strong>Astro</strong></a> · <a href="docs/build/RELEASING.md">Release guide</a></p>
 <p align="center"><strong>A calendar, a design canvas, pages, and a library in one window. It opens on your week.</strong></p>
 
 <p align="center"><a href="public/assets/film/daymark.mp4"><img src="docs/images/film.webp" width="880" alt="A sticky note that says Print the cover becomes a task, is carried to Friday on a calendar, and is ticked off on a second laptop"></a></p>
@@ -31,13 +31,13 @@ Larger pictures of eight screens are in [docs/portfolio](docs/portfolio/).
 
 ## Try it
 
-**Try Solo** in your browser. The public trial saves on this device. Try the sample, take the tour or choose **Start my own** on Today. Export a ZIP with your attachments before clearing site storage. Open `/project/?id=form-01` to work on the zine from the phone story. For the local build, use Node 22.23.4 or newer.
+**[Try Solo](https://mooketsimagwaza.github.io/daymark/dashboard/)** in your browser. The public trial saves on this device. Try the sample, take the tour or choose **Start my own** on Today. Export a ZIP with your attachments before clearing site storage. Open `/project/?id=form-01` to work on the zine from the phone story. For the local build, use Node 22.23.4 or newer.
 
 ```sh
 npm ci && npm run build && npm run preview      # http://localhost:4321/
 ```
 
-**Get the previews.** Open `/downloads/` for Windows and Android. The [build and launch guide](docs/build/OPERATIONS.md) explains how to package the installers and verify the site. A fresh checkout omits generated binaries.
+**Local previews.** The web release includes the browser app and source. Windows and Android previews can be built locally. The [build and launch guide](docs/build/OPERATIONS.md) explains how to package the installers and verify the site. A fresh checkout omits generated binaries.
 
 **Teams is in development.** There is no public team service. The optional [Prometheus and Grafana setup](docs/build/OPERATIONS.md) reports aggregate server traffic and health. Static Solo sends no telemetry. For local testing, see [the setup guide](docs/build/SERVER.md) and the [API reference](docs/build/API.md).
 

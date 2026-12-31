@@ -13,18 +13,22 @@ const previews = [
   const path = `public/downloads/${item.file}`;
   const bytes = existsSync(path) ? readFileSync(path) : null;
   return { ...item, size: bytes ? (bytes.length / 1e6).toFixed(1) : null, digest: bytes ? createHash('sha256').update(bytes).digest('hex') : null };
-});
+}).filter(item => item.size);
+const source = `https://github.com/MooketsiMagwaza/daymark/archive/refs/tags/v${version}.zip`;
 ---
-<Document title="Get Daymark" description="Try it solo in a browser or download a preview for Windows or Android.">
+<Document title="Get Daymark" description="Open Daymark Solo in your browser or download the source code.">
   <main id="main" class="get-app on-paper">
     <header><a class="brand" href={base}><img src={base + 'assets/mark.svg'} width="32" height="32" alt="">daymark</a><a class="text-link" href={base+'docs/'}>Developer docs</a></header>
     <h1>Get Daymark</h1>
     <p>Try the Form 01 project in your browser. Your changes stay on this device. Teams is in development. Solo works without a server or account.</p>
     <div class="actions" set:html={button('Try it solo', {variant:'inverse', size:'lg', trailing:'right', href:base+'dashboard/?demo=1'})+button('Try Form 01',{size:'lg',href:base+'project/?id=form-01&demo=1'})} />
-    <h2>Preview builds · v{version}</h2>
+    <h2>Daymark v{version}</h2>
+    <p>Solo runs in your browser. To build your own copy for Windows or Android, download the source and follow the build guide.</p>
+    <div class="actions" set:html={button('Download source ZIP', {href:source})+button('Build guide',{href:base+'docs/operations/#build-the-previews'})} />
+    {previews.length > 0 && <h2>Preview builds</h2>}
     <div class="card-grid">{previews.map(({title,file,tone,label,note,size,digest}) =>
       <section>
-        <Fragment set:html={card({title, surface:'tone', heading:'h3', overline:label, tone, note, size:'lg', footer:size ? button(`Download · ${size} MB`,{variant:'inverse', href:base+'downloads/'+file,attrs:'download'}) : 'Build unavailable'})} />
+        <Fragment set:html={card({title, surface:'tone', heading:'h3', overline:label, tone, note, size:'lg', footer:button(`Download · ${size} MB`,{variant:'inverse', href:base+'downloads/'+file,attrs:'download'})})} />
         {digest && <details><summary>SHA-256 checksum</summary><code>{digest}</code></details>}
       </section>)}</div>
     <nav class="actions"><a class="text-link" href={base+'help/'}>User guide</a><a class="text-link" href={base+'docs/server/'}>Teams in development</a><a class="text-link" href={base+'docs/api/'}>API reference</a></nav>
