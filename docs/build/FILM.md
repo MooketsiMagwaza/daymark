@@ -51,6 +51,38 @@ npm run render && npm run loop   # needs Chromium and ffmpeg
 
 The laptops, the lamps, and the way of filming come from [Tandem](https://github.com/MooketsiMagwaza/tandem), another project of mine. Remotion is free for one person and for small companies; [its licence](https://remotion.dev/license) says who has to pay. Nothing of it is in the app.
 
+## The story
+
+Twenty-four seconds, 1080 × 1920, 60 frames a second, for a phone. The film above is calm and follows one card. This one is quick: pointers do everything, and nothing is cut. The camera flies from one place to the next.
+
+| Time | Picture | Words |
+|---|---|---|
+| 0:00 | A pointer pulls a note out of nothing. It is written on, seen from the side | Got an idea? |
+| 0:02.7 | Three take hold and it stretches. It snaps, and the pieces are tasks | Pull it apart. |
+| 0:04 | Each is put down on its day | Give it a day. |
+| 0:07 | Thirteen people move the whole week | Do it together. |
+| 0:11 | One card is carried on, with a tick at each stop | On a page. On a canvas. In its project. |
+| 0:14 | Every card is pulled into one ring, and squeezed | |
+| 0:16.8 | It lets go: one large tick | Done. |
+| 0:18 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
+
+The cards are the app's own markup under the app's own styles, taken from the built app each time, and the page, canvas, and project are pictures of the real screens. The sample is the demo's, before anything in it is done. What is staged: in the app, the pointers of others show on a canvas, not on the calendar, and a note becomes one task, not three.
+
+| File | |
+|---|---|
+| [`story/time.js`](../../video/story/time.js) | The one timeline, which picture and sound both read. It is counted in beats |
+| [`story/story.js`](../../video/story/story.js) | The camera, the hands, the springs, and the drawing of a frame |
+| [`story/goo.js`](../../video/story/goo.js) | Shapes that melt together, drawn as distances so that they end as exactly the app's card |
+| [`story/render.mjs`](../../video/story/render.mjs) | Takes the cards from the app, draws four moments for each picture, and writes the files |
+
+```sh
+npm run build && cd video && npm ci
+npm run story                       # to video/out/story, with the desk's sounds, and silent
+npm run story -- --serve            # or watch it live
+```
+
+It is timed to a song of 70 beats a minute that is not in this repository, because it is not mine to share. `--song` adds one to a copy outside it.
+
 ## The pictures in the walkthrough
 
 `npm run demo` runs [the journey test](../../tests/journey.mjs) slowly and takes the pictures for [the walkthrough](../guide/README.md). It can also speak: the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model that runs on your computer. Its setup is at the top of [`voice.py`](../../scripts/voice.py). The narrated film was on the product home until 0.7; it showed too much at once.

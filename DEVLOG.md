@@ -349,3 +349,11 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - In the film the two laptops stood so close that their inner corners went through each other. They stand 41 cm apart instead of 33, and the camera is further back. The film and the pictures are in light mode, with one picture in dark.
 - GitHub had no Mac to give the desktop check, twice, and cancelled it after 15 minutes. No step had run.
 - The files test that failed now and then had found a real fault: an upload refused at its first byte was cleaned up before the disk had made its draft, which then stayed. The server waits for the draft to close first. The test refuses 200 at once.
+
+## 2026-12-31 · A story for a phone
+
+- The owner found the film nice but too still for Instagram, and asked for pointers that pull things about, shapes that melt, camera angles, anticipation, and green ticks, timed to a song.
+- The two references were Tandem's tall film (one line of large words above, flat colour that floods in) and Tingdong's (words held long enough to read). An earlier film of Tandem's with redrawn screens was rejected, so nothing is redrawn here: the cards are the app's markup with the app's stylesheet.
+- The song stops twice. The first stop is where the note is stretched, the second where everything is squeezed into a ring. Both let go on the first sound after it.
+- Cards that melt are drawn as distances in a shader, on the same tilted sheet as the page. With no melting they are exactly the app's rounded card, so the two change places unseen.
+- The springs are worked out once for the whole film, eight steps to a picture, so any frame can be drawn alone and always looks the same.
