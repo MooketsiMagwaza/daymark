@@ -1,5 +1,11 @@
 # The film
 
+## On the home page
+
+[From idea to print](../../public/assets/film/form-01.mp4) follows Studio North's yellow card from a chat to a finished zine. It uses the 2,206-frame widescreen Form 01 edit with the effects from `video/story/sound.mjs`. The desktop picture is 1080p at 60 fps. At widths up to 860 pixels the player offers a [720p copy](../../public/assets/film/form-01-mobile.mp4) at 30 fps. Both use the same 48 kHz stereo effects, [English captions](../../public/assets/film/form-01.vtt) and a cover frame at 17.4 seconds. The music mix stays in local review.
+
+## Original landscape film
+
 Start with the [production and QA guide](FILM-QA.md) and the [timestamped cut review](FILM-REVIEW.md). The rules below describe the original landscape film. Other treatments can use different staging.
 
 Twenty-five seconds, 1920 × 1080, 60 frames a second. It follows one card: an idea on a canvas becomes a task, gets a day, and is finished by someone else. Everything in it was filmed from the real app, with two people on a real team server. Only the laptops are drawn.

@@ -4,8 +4,9 @@ import { mixer } from '../tools/mixer.mjs';
 import { CROWD, FILMS, FPS, LENGTH, T, TICKS, TRIO, votes, cut } from './time.js';
 
 const { play, wav } = mixer(LENGTH / FPS);
-// It is typed, sent, and liked.
-[...'Let’s make a zine'].forEach((letter, i) => letter !== ' ' && play(i % 2 ? 'release' : 'press', T.type + i * T.each, .3, { speed: 1.3 + (i * 7 % 5) * .06, pan: -.2 + i * .02 }));
+// Whole keyboard takes retain natural gaps, key returns and desk resonance.
+// Both have the mixer's 20 ms lead-in before the first key lands.
+play('typing-chat', T.type, .39);
 play('press', T.send - 3, .55, { pan: .2 }); play('lift', T.send, .4, { speed: 1.2 }); play('drop', T.send + 8, .4, { speed: 1.3 }); play('release', T.send + 18, .35, { speed: 1.5 }); play('release', T.send + 29, .35, { speed: 1.7 });
 // Three take hold, it stretches, it gives.
 [0, 1, 2].forEach(i => play('press', T.grab + i * 3, .5, { pan: [-.4, .4, 0][i] }));
@@ -20,7 +21,7 @@ T.stops.forEach((stop, i) => { play('press', T.lifts[i], .4); play('lift', T.lif
 [0, 1, 2].forEach(i => play('release', votes[i], .28, { speed: 1.2 + i * .12 }));
 const tap = (at, pan, speed = 1) => { play('press', at, .36, { pan, speed }); play('release', at + 5, .32, { pan, speed }); };
 FILMS.page.slice(0, 2).forEach(at => tap(T.stops[1] + at, -.4));
-for (let i = 0; i < 14; i += 1) play(i % 2 ? 'press' : 'release', T.stops[1] + 50 + i * 3, .16, { speed: 1.3 + (i * 7 % 5) * .06, pan: -.2 });
+play('typing-brief', T.stops[1] + FILMS.page[2], .30, { pan: -.1 });
 // The proof lifts out of the board. Two more copies fan open behind it.
 play('lift', T.reveal + 6, .36);
 play('sheet', T.reveal + 18, .42);
