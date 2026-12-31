@@ -16,7 +16,7 @@ const tried = new Map(); // when each calendar address was last asked, so a brok
 const busy = () => isDialogOpen() || Boolean(popoverAnchor()) || document.body.classList.contains('is-dragging') || Boolean(document.activeElement?.closest('textarea, input'));
 
 async function readRoot(root) {
-  useStore(createDesktopStore(invoke, { onProblem: saveProblem }));
+  useStore(createDesktopStore(invoke, { root, onProblem: saveProblem }));
   const { db, unreadable } = await store.load();
   Object.assign(state, { db, desktop: { root, label: label(root) }, folders: {}, openFolders: {}, fileId: '', noteId: '', projectId: '', project: '', preview: null });
   forgetUndo();

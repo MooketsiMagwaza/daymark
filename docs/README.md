@@ -5,6 +5,8 @@ Easier to read at `/docs/`, with search. `src/docs-nav.js` decides what appears 
 | Folder or file | Contents |
 | --- | --- |
 | [guide/](guide/) | For people using Daymark: [walkthrough](guide/README.md), [help](guide/HELP.md), [questions](guide/FAQ.md), [life of each record](guide/LIFECYCLE.md) |
+| [Team API](build/API.md) | Sessions, access levels, files, live events and error handling |
+| [Launch and operations](build/OPERATIONS.md) | Solo previews, mobile checks, observability, schema changes and recovery |
 | [WORK_ORDERS.md](WORK_ORDERS.md) | What to do next, by priority and dependency |
 | [product/DIRECTION.md](product/DIRECTION.md) | The problem, the solution, and what we optimise for. Set 2026-12-28 |
 | [product/DIRECTION-0.5.md](product/DIRECTION-0.5.md) | The direction before that, and its research |

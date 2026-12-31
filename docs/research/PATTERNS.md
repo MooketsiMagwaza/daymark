@@ -271,3 +271,18 @@ Licences were read from the LICENSE file on each repository's default branch. Re
 | Motion | 100ms feedback, 200ms popover/dialog/panel in, 150ms out, 300ms largest movement; one ease-out curve |
 
 DESIGN.md currently lists 150, 180, 220, 240, 280 and 330ms; collapsing these to the set above is what makes transitions feel alike.
+
+## Release interaction review · 2026-12-31
+
+We consulted author and publisher material for the following books. The applications and checks are Daymark design decisions. The scores in the [development log](../../DEVLOG.md) are engineering judgments.
+
+| Source | Question for the product | What we changed and tested |
+| --- | --- | --- |
+| Don Norman, [The Design of Everyday Things](https://jnd.org/preface-design-of-everyday-things-revised-edition/) | Can someone tell what a gesture will do before committing? | Show the destination, start and end times, snap interval and cancellation state during a move. Confirm that a release outside the grid leaves the task intact. |
+| Jeff Johnson, [Designing with the Mind in Mind](https://www.sciencedirect.com/book/monograph/9780128182024/designing-with-the-mind-in-mind), chapters on attention and memory | What would a distracted user have to remember? | Keep the record name and consequences visible through deletion. Make Undo available from the phone menu even after a temporary message expires. |
+| Jon Yablonski, [Laws of UX](https://lawsofux.com/book/) and [Fitts’s law](https://lawsofux.com/fittss-law/) | Can a thumb land on the intended target? | Use the task surface for touch pickup, enlarge View all and appearance choices, and separate the narrow calendar header controls. Test edge scrolling and the area occupied by the dock. |
+| Steve Krug, [Don’t Make Me Think](https://sensible.com/dont-make-me-think/) | Can a new visitor work out the next action without reading the guide? | Pair desktop context menus with visible action buttons. Add a search close button, mark Settings, and shorten the project header so the first task fits a short phone. |
+
+We compared immediate drag, a dedicated grip and a short hold. The grip is useful with a mouse or keyboard. On touch, an ordinary swipe should scroll, so a stationary hold picks up the task. A tap followed by Edit also works without dragging. This is the alternative described by [WCAG 2.2 on dragging movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements).
+
+We chose an explicit confirmation with Cancel focused for deletion. A hold-only delete would require another path for keyboard and assistive input. Ordinary reversible actions still give immediate feedback with Undo. A system cursor remains the default. The optional accent cursor uses the device pointer directly, so no decorative follower lags behind the hand.

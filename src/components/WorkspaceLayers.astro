@@ -1,0 +1,9 @@
+---
+import { button, empty } from '../scripts/ui.js';
+---
+  <dialog id="dialog"></dialog>
+  <div id="popover" hidden></div>
+  <div id="announcement" class="sr-only" role="status"></div>
+  <section id="toast" aria-label="Message" hidden></section>
+  <section class="boot-help" role="status" set:html={empty('Still opening Daymark', 'If this takes too long, check your connection and reload this page.', button('Reload', { variant: 'primary', href: Astro.url.pathname, attrs: 'data-reload' }), 'clock')} />
+  <noscript>Enable JavaScript to use the interactive controls.</noscript>

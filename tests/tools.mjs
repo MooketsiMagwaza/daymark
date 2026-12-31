@@ -239,7 +239,196 @@ check('library: find by name, as a list, and select', '/library/', async page =>
 
 /* ---------- One screen that fits the window ---------- */
 
-const screens = ['/dashboard/', '/timeline/', '/tasks/', '/notes/', '/canvas/', '/canvas/?id=c-home', '/library/', '/library/?id=portfolio', '/map/', '/people/', '/projects/', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'mindmap', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)];
+check('launch: Solo opens from a lightweight public homepage with no team API', '/', async page => {
+  await page.waitForFunction(() => document.querySelector('.landing-hero')?.style.getPropertyValue('--p') !== '');
+  const assets = await page.evaluate(() => performance.getEntriesByType('resource').map(row => new URL(row.name).pathname));
+  assert.deepEqual(assets.filter(path => /\/(app\.|seed\.|ical\.)|\.wasm$|^\/api\//.test(path)), []);
+  const calls = [];
+  page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url()); });
+  await page.click('.landing-hero [data-route=dashboard]');
+  await page.waitForSelector('.pocket-nav');
+  assert.deepEqual(calls, []);
+}, { viewport: { width: 360, height: 740 }, hasTouch: true });
+
+check('launch: the sidebar keeps its colour and preference across pages', '/projects/', async page => {
+  const sidebar = page.locator('#sidebar');
+  const toggle = sidebar.locator('[data-action="sidebar-toggle"]');
+  const colour = () => sidebar.evaluate(async item => {
+    await Promise.allSettled(item.getAnimations().map(animation => animation.finished));
+    return getComputedStyle(item).backgroundColor;
+  });
+  for (const mode of ['light', 'dark']) {
+    await page.click(`#sidebar [data-action=theme][data-value=${mode}]`);
+    const original = await colour();
+    await toggle.click();
+    await page.waitForSelector('.shell[data-ribbon]');
+    assert.equal(await colour(), original);
+    await sidebar.locator('[data-route=library]').click();
+    await page.reload();
+    await page.waitForSelector('.shell[data-ribbon]');
+    assert.equal(await colour(), original);
+    await toggle.click();
+    await page.waitForSelector('.shell:not([data-ribbon])');
+    assert.equal(await colour(), original);
+    await sidebar.locator('[data-route=projects]').click();
+  }
+  const media = await page.locator('.project-deck .card-media').evaluateAll(images => images.map(img => img.getAttribute('src')));
+  assert.deepEqual(media, ['launch', 'design', 'ops'].map(name => `/assets/project-${name}.svg`));
+  await page.waitForFunction(() => [...document.querySelectorAll('.project-deck .card-media')].every(img => img.naturalWidth > 0));
+});
+
+check('launch: Astro delivers the home, preview links and captions without JavaScript', '/', async page => {
+  for (const address of ['/', '/home/']) {
+    await page.goto(origin + address);
+    assert.equal(await page.locator('.landing .story-chapter').count(), 5);
+    assert.equal(await page.locator('a.band').count(), 3);
+    assert.equal(await page.locator('.landing-hero [data-route="dashboard"]').getAttribute('href'), '/dashboard/');
+    assert.equal(await page.locator('.print-preview').getAttribute('href'), '/project/?id=form-01');
+    assert.equal(await page.locator('#film track').count(), 1);
+    assert.equal(await page.locator('.shell').count(), 0);
+  }
+}, { javaScriptEnabled: false });
+
+check('launch: from a blank Solo project through the tour and back, with no account traffic', '/', async page => {
+  const requests = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/api/') || (url.protocol.startsWith('http') && url.origin !== origin)) requests.push(url.pathname);
+  });
+  await page.click('.landing-hero [data-route="dashboard"]');
+  await page.click('[data-action="start-own"]');
+  await page.click('.guide [data-action="new-project"]');
+  await page.fill('#dialog [name="name"]', 'My own edition');
+  await page.click('#dialog [type="submit"]');
+  await page.waitForSelector('.project-header');
+  const original = (await db(page)).projects;
+  assert.equal(original.length, 1);
+  await page.goto(origin + '/');
+  await page.waitForSelector('.landing-hero >> text=Open solo');
+  await page.click('.landing-hero >> text=Take the tour');
+  for (let i = 1; i < 10; i++) await page.click('#tour [data-value="1"]');
+  assert.equal(await page.innerText('#tour [data-action="start-own"]'), 'New project');
+  await page.click('#tour [data-action="start-own"]');
+  await page.waitForSelector('#dialog[open] [name="name"]');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  assert.deepEqual((await db(page)).projects, original);
+  for (const id of ['timer', 'zine', 'portfolio', 'form-01']) {
+    await page.goto(origin + '/project/?id=' + id);
+    await page.waitForSelector('.solo-preview [data-action="print-sample"]');
+    assert.deepEqual((await db(page)).projects, original);
+  }
+  await page.click('[data-action="print-sample"]');
+  await page.reload();
+  await page.waitForSelector('#row-form-scan');
+  const copy = await db(page);
+  assert.deepEqual(copy.projects.map(item => item.id), [original[0].id, 'form-01']);
+  assert.deepEqual(requests, []);
+}, { viewport: { width: 390, height: 844 }, hasTouch: true });
+
+check('launch: small phones keep long task titles in bounds and open the week behind the chart', '/dashboard/', async page => {
+  await page.click('[data-metric="week"]');
+  await page.waitForSelector('#dialog .row-main');
+  assert.equal(await page.textContent('#dialog-title'), 'This week');
+  await page.keyboard.press('Escape');
+  await page.click('.pocket-pair [data-action="new"]');
+  await page.fill('#dialog [name="title"]', 'A very long title for a task that should never cover the navigation');
+  await page.click('#dialog [type="submit"]');
+  await page.waitForSelector('#dialog:not([open])', { state: 'attached' });
+  await page.evaluate(() => {
+    const copy = JSON.parse(localStorage.getItem('daymark.workspace'));
+    for (const task of copy.tasks) task.title = 'LongTitle'.repeat(10);
+    localStorage.setItem('daymark.workspace', JSON.stringify(copy));
+  });
+  await page.reload();
+  await page.waitForSelector('.pocket-task');
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.pocket-task, .pocket-nav > *')].every(el => el.getBoundingClientRect().right <= innerWidth)), true);
+  }
+}, { viewport: { width: 320, height: 568 }, hasTouch: true });
+
+check('launch: the print cover opens the sample without silently importing it', '/', async page => {
+  await page.tap('.print-preview');
+  await page.waitForSelector('[data-action=print-sample]');
+  assert.equal(await db(page), null);
+  await page.tap('[data-action=print-sample]');
+  await page.waitForSelector('.pocket-project');
+  assert.ok((await db(page)).projects.some(item => item.id === 'form-01'));
+}, { viewport: { width: 390, height: 844 }, hasTouch: true });
+
+check('launch: calendar slides to a ribbon, filters the queue and opens insights', '/dashboard/', async page => {
+  await page.evaluate(() => {
+    document.addEventListener('transitionrun', event => {
+      if (event.propertyName === 'grid-template-columns' && event.target.matches('.shell')) window.sliding = true;
+    });
+  });
+  await page.click('#sidebar [data-route="timeline"]');
+  await page.waitForFunction(() => document.querySelector('#sidebar').getBoundingClientRect().width < 90);
+  assert.equal(await page.evaluate(() => window.sliding), true);
+  await page.click('[data-action="sidebar-toggle"]');
+  await page.waitForFunction(() => document.querySelector('#sidebar').getBoundingClientRect().width > 190);
+  await page.fill('#timeline-search', 'Settle the homepage layout');
+  await page.waitForSelector('#queue-wire');
+  assert.equal(await page.locator('.queue-scroll .card').count(), 1);
+  await page.click('[data-metric="schedule-progress"]');
+  await page.waitForSelector('dialog[open]');
+  await page.keyboard.press('Escape');
+  await page.click('[data-action="calendar-queue"]');
+  assert.equal(await page.locator('#task-queue').count(), 0);
+  await page.click('#sidebar [data-route="dashboard"]');
+  await page.click('#sidebar [data-route="timeline"]');
+  await page.waitForFunction(() => document.querySelector('#sidebar').getBoundingClientRect().width < 90);
+});
+
+check('launch: a phone can follow Form 01 from a task to a page to a pencil mark', '/project/?id=form-01', async page => {
+  await page.tap('[data-action=print-sample]');
+  await page.tap('#row-form-scan .check');
+  await page.reload();
+  await page.waitForSelector('.pocket-project');
+  assert.equal((await db(page)).tasks.find(item => item.id === 'form-scan').status, 'done');
+  await page.tap('.pocket-project [data-action=project-timeline]');
+  await page.waitForSelector('.mobile-project-filter');
+  await page.waitForSelector('.calendar .event');
+  await page.tap('[data-action=calendar-queue]');
+  await page.waitForSelector('.queue-scroll .card');
+  await page.goBack();
+  await page.tap('[data-value=notes][data-action=project-view]');
+  await page.tap('#note-form-printer .row-main');
+  await page.tap('.linked-map');
+  await page.waitForSelector('#mind .branch');
+  const fit = await page.locator('#mind .branch').evaluateAll(list => list.map(item => item.getBoundingClientRect()).filter(box => box.left < 0 || box.right > innerWidth));
+  assert.deepEqual(fit, []);
+  assert.equal(await page.locator('#mind .branch').count(), 7);
+  await page.tap('[data-action=map-tool][data-value=pencil]');
+  const area = await page.locator('.mind-ink').boundingBox();
+  await drag(page, [area.x + 25, area.y + 90], [area.x + 115, area.y + 130]);
+  await page.waitForSelector('.mind-ink polyline');
+  await page.reload();
+  await page.waitForSelector('.mind-ink polyline');
+  await page.tap('[data-action=map-tool][data-value=eraser]');
+  const point = await page.locator('.mind-ink polyline').evaluate(line => {
+    const p = line.getPointAtLength(line.getTotalLength()/2).matrixTransform(line.getScreenCTM());
+    return [p.x,p.y];
+  });
+  await page.touchscreen.tap(...point);
+  await page.waitForSelector('.mind-ink polyline', { state: 'detached' });
+}, { viewport: { width: 390, height: 844 }, hasTouch: true });
+
+check('launch: on a tablet a page selection takes formatting and a sketch stays linked', '/notes/?id=n-build', async page => {
+  const box = page.locator('.note-text textarea').first();
+  await box.fill('Paper');
+  await box.selectText();
+  await page.tap('[data-action=page-format][data-value=bold]');
+  assert.equal(await box.inputValue(), '**Paper**');
+  await page.tap('[data-action=page-sketch]');
+  await page.waitForSelector('#studio-stage[data-tool="pencil"]');
+  await page.goBack();
+  await page.waitForSelector('.block-embed[data-kind=canvas]');
+  assert.equal(await box.inputValue(), '**Paper**');
+}, { viewport: { width: 768, height: 1024 }, hasTouch: true });
+
+const screens = ['/dashboard/', '/timeline/', '/tasks/', '/notes/', '/canvas/', '/canvas/?id=c-home', '/library/', '/library/?id=portfolio', '/map/', '/people/', '/projects/', '/project/?id=form-01', '/log/', '/settings/', '/help/', ...['tasks', 'files', 'board', 'mindmap', 'notes', 'log'].map(view => `/project/?id=portfolio&view=${view}`)];
 for (const [width, height] of [[1440, 900], [1280, 720], [1920, 1080], [1024, 768]]) check(`every screen fits ${width} × ${height}`, '/dashboard/', async page => {
   const bad = [];
   for (const path of screens) {
@@ -251,10 +440,10 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1920, 1080], [1024, 76
 }, { viewport: { width, height } });
 check('no screen is wider than a phone', '/dashboard/', async page => {
   const bad = [];
-  for (const path of screens) { await page.goto(origin + path); const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 1) bad.push(`${path} ${over}`); }
+  for (const path of [...screens, "/downloads/", "/docs/api/", "/docs/operations/"]) { await page.goto(origin + path); const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 1) bad.push(`${path} ${over}`); }
   assert.deepEqual(bad, []);
 }, { viewport: { width: 390, height: 844 }, hasTouch: true });
-for (const theme of ['light', 'dark']) for (const path of ['/notes/', '/library/?id=portfolio', '/canvas/', '/canvas/?id=c-home', '/people/', '/dashboard/']) check(`axe: ${path} ${theme}`, path, async page => {
+for (const theme of ['light', 'dark']) for (const path of ["/downloads/", "/docs/api/", "/notes/", '/library/?id=portfolio', '/canvas/', '/canvas/?id=c-home', '/people/', '/dashboard/']) check(`axe: ${path} ${theme}`, path, async page => {
   await page.evaluate(() => Promise.allSettled(document.getAnimations().filter(item => item.effect.getComputedTiming().endTime < 5000).map(item => item.finished)).then(() => {}));
   await page.evaluate(axe);
   const found = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }).then(({ violations }) => violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 3).map(node => `${node.target} ${node.any[0]?.data?.contrastRatio || ''}`).join(', ')}`)));

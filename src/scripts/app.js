@@ -3,6 +3,7 @@ import { addDays, localDate, timelineEnd, timelineStart, today, toTime } from '.
 import { find } from './data/workspace.js';
 import { timelineRecords } from './timeline.js';
 import { boardPoint } from './board-drag.js';
+import { setupSheets } from './sheets.js';
 import { setupDrop } from './drop.js';
 import { readStored, tidyKept } from './keep.js';
 import { checkField, checkForm, tidyField } from './forms.js';
@@ -10,9 +11,10 @@ import { finishDrag, isDragging, keyboardSlot, setupDrag } from './drag.js';
 import { finishBoardDrag, isBoardDragging, setupBoardDrag } from './board-drag.js';
 import { grid } from './board.js';
 import { sizeOf } from './data/format.js';
-import { announce, closeDialog, closePopover, dialogOpener, isDialogOpen, popoverAnchor } from './overlays.js';
-import { app, base, currentRoute, navigate, openAddress, openFile, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
-import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, searchResults } from './dialogs.js';
+import { announce, closeDialog, closePopover, dialogOpener, isDialogOpen, openDialog, popoverAnchor, toast } from './overlays.js';
+import { button } from './ui.js';
+import { app, base, currentRoute, forgetUndo, isViewer, navigate, openAddress, openFile, render, selectFile, setView, showRoute, state, store, undoLast, whenSelected, whenShown } from './runtime.js';
+import { draftKey, formValues, openEvent, openFor, openMapItem, openMetric, openSearch, openShortcuts, openTask, openTaskForm, updateSearch } from './dialogs.js';
 import { actions, addFiles, connect, currentBoard, moveNode, moveTask, openRef, renameDesign, patchTask, place, preference, schedule, submit } from './actions.js';
 import { desktop } from './desktop.js';
 import { team } from './team.js';
@@ -21,7 +23,6 @@ import { openedCanvas, receiveCursor, setupStudio, studioKey, whenPointing } fro
 import { studioChange } from './studio/actions.js';
 import { pageKey, pageTyped, previewBlock, saveNote } from './page-edit.js';
 import { tourSteps } from './help.js';
-import { moveLanding } from './landing-motion.js';
 
 const task = id => find(state.db, 'tasks', id);
 
@@ -41,7 +42,7 @@ document.addEventListener('click', event => {
     return;
   }
   // The second click of a double-click never acts twice.
-  if (event.detail > 1 && /^(new|status|undo|place|add-)/.test(control.dataset.action || '')) return;
+  if (event.detail > 1 && /^(new|status|undo|place|add-|confirm-delete)/.test(control.dataset.action || '')) return;
   if (control.classList.contains('skip-link')) { event.preventDefault(); app.querySelector('#main')?.focus(); return; }
   const { action, value, id, route, record, view, metric, task: taskId, file, tree, drag, map } = control.dataset;
   if (route) {
@@ -56,28 +57,42 @@ document.addEventListener('click', event => {
   const source = inPopover ? popoverAnchor() || control : control.closest('#dialog') ? dialogOpener() || control : control;
   if (control.dataset.popover) { openFor(control.dataset.popover, control, id); return; }
   if (inPopover) closePopover(false);
-  if (control.dataset.mindmap) { event.preventDefault(); closeDialog({ returnFocus: false }); navigate('project', { record, view: 'mindmap' }); setView({ mindId: control.dataset.mindmap, branch: '' }); centerMap(); return; }
+  if (control.dataset.mindmap) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    closeDialog({ returnFocus: false });
+    navigate('project', { record, view: 'mindmap', map: control.dataset.mindmap });
+    return;
+  }
   if (metric) openMetric(metric, value, source);
   else if (map) { if (openMapItem(map, control) === 'file') openFile(map); }
   else if (tree) selectFile(tree);
   else if (control.dataset.event) openEvent(control.dataset.event, source);
   else if (file) openFile(file);
   else if (taskId && task(taskId)) openTask(task(taskId), source);
-  else if (drag && !isDragging()) openTask(task(drag), source);
+  else if (drag && !isDragging() && !isViewer()) openTaskForm(task(drag), source);
   else if (action) actions[action]?.(control, value, id, source);
 });
 
 /* ---------- Right-click, Shift+F10, and long-press ---------- */
 
-document.addEventListener('contextmenu', event => {
-  const target = event.target.closest('[data-context], [data-edge]');
-  if (!target || event.target.closest('input, textarea') || String(getSelection()).trim()) return;
-  event.preventDefault();
+function recordMenu(event) {
+  const keyboard = event.type === 'keydown' || (event.clientX === 0 && event.clientY === 0);
+  // Reserve Shift + right click for the browser. Drag handlers can also claim a long press.
+  if (event.defaultPrevented || (!keyboard && event.shiftKey) || event.target.isContentEditable
+    || event.target.closest('input, textarea, select, a[href]:not([data-route])') || String(getSelection()).trim()) return;
+  const target = event.target.closest('[data-context], [data-edge], [data-popover][aria-haspopup="menu"]');
+  if (!target) return;
   finishDrag(false);
   finishBoardDrag(false);
-  const trigger = target.matches('button, a') ? target : target.querySelector('.card-open, .row-main, button') || target;
-  const keyboard = event.clientX === 0 && event.clientY === 0;
-  openFor(target.dataset.context || 'edge', trigger, target.dataset.id || target.dataset.edge, keyboard ? undefined : { x: event.clientX, y: event.clientY });
+  const trigger = event.target.closest('button, a, [role="treeitem"]') || target.querySelector('.card-open, .row-main, button') || target;
+  const { context, popover, id, edge } = target.dataset;
+  if (openFor(context || popover || 'edge', trigger, id || edge, keyboard ? undefined : { x: event.clientX, y: event.clientY })) event.preventDefault();
+}
+document.addEventListener('contextmenu', recordMenu);
+// Some engines don't dispatch contextmenu for these keys.
+document.addEventListener('keydown', event => {
+  if (!event.metaKey && !event.ctrlKey && !event.altKey && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) recordMenu(event);
 });
 
 // Resting on the map shows what an item is connected to.
@@ -91,7 +106,7 @@ for (const type of ['pointerover', 'focusin']) document.addEventListener(type, e
 
 document.addEventListener('input', event => {
   const { target } = event;
-  if (target.id === 'search-input') document.querySelector('#search-results').innerHTML = searchResults(target.value);
+  if (target.id === 'search-input') updateSearch(target);
   if (target.id === 'timeline-search') setView({ timelineQuery: target.value });
   if (target.form?.id === 'note-form') saveNote(target.form);
   if (target.dataset.block) { previewBlock(target); pageTyped(target); }
@@ -138,6 +153,11 @@ document.addEventListener('keydown', event => {
   const { target, key } = event;
   const command = event.metaKey || event.ctrlKey;
   const typing = target.closest('input:not([type="checkbox"]), textarea, select');
+  if (document.querySelector('#dialog[open][data-kind="confirm"]')) {
+    if (key === 'Escape') { event.preventDefault(); actions.dismiss(); }
+    else if ((command && ['k', 'z'].includes(key.toLowerCase())) || (event.repeat && ['Enter', ' '].includes(key))) event.preventDefault();
+    return;
+  }
   if (command && key.toLowerCase() === 'k') { event.preventDefault(); openSearch(document.activeElement); return; }
   if (pageKey(event)) return;
   if (command && key === 'Enter' && target.form) { event.preventDefault(); target.form.requestSubmit(); return; }
@@ -166,12 +186,13 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (target.dataset.map && ['Enter', ' '].includes(key)) { event.preventDefault(); if (openMapItem(target.dataset.map, target) === 'file') openFile(target.dataset.map); return; }
-  if (target.dataset.drag && arrows[key]) {
+  if (target.dataset.drag && arrows[key] && !isViewer() && !isDragging()) {
     event.preventDefault();
     const item = task(target.dataset.drag);
     const date = addDays(item.date, arrows[key][0]);
-    if (!timelineRecords(state).dates.includes(date)) { announce('That is the edge of what is shown'); return; }
-    moveTask(item, date, keyboardSlot(item, key));
+    if (state.scheduleView !== 'day' && !timelineRecords(state).dates.includes(date)) { announce('That is the edge of what is shown'); return; }
+    reschedule(item, date, keyboardSlot(item, key));
+    document.getElementById(`event-${item.id}`)?.querySelector('[data-drag]')?.focus();
     return;
   }
   const node = target.closest('[data-node]');
@@ -203,7 +224,13 @@ document.addEventListener('keydown', event => {
 
 /* ---------- Start ---------- */
 
-setupDrag({ findTask: task, onMove: moveTask });
+function reschedule(item, date, time) {
+  const changeDay = state.scheduleView === 'day' && item.date !== date;
+  moveTask(item, date, time);
+  if (changeDay) actions['timeline-day'](null, date);
+}
+setupDrag({ findTask: id => isViewer() ? null : task(id), onMove: reschedule });
+setupSheets(() => actions.dismiss());
 setupMindmap();
 setupStudio();
 document.addEventListener('daymark:menu', event => openFor('studio-item', document.querySelector('#studio-stage'), '', event.detail));
@@ -213,7 +240,6 @@ team.onCursor = receiveCursor;
 state.served = team.served;
 setupBoardDrag(currentBoard, { move: moveNode, connect, schedule, place, cancel: render });
 whenShown(({ route, record }) => {
-  if (route === 'home') moveLanding();
   if (state.view === 'mindmap') centerMap();
   if (route === 'canvas') openedCanvas();
   team.here();
@@ -222,7 +248,7 @@ whenShown(({ route, record }) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) store.flush?.();
   // A new day started while the app was open.
-  else if (localDate() !== today && !isDialogOpen()) Promise.resolve(store.flush?.()).then(() => location.reload());
+  else if (localDate() !== today && !state.saveIssue && !isDialogOpen()) Promise.resolve(store.flush?.()).then(() => location.reload());
 });
 addEventListener('pagehide', () => store.flush?.());
 
@@ -236,7 +262,7 @@ if (desktop.available) for (const type of ['focusout', 'pointerup', 'close']) do
 const ready = () => delete document.documentElement.dataset.loading;
 if (desktop.available) {
   desktop.start().then(route => {
-    if (route === 'welcome' || ['home', 'welcome'].includes(state.route) || location.pathname === base) { history.replaceState({}, '', `${base}${route}/`); showRoute(route, { focus: false }); }
+    if (route === 'welcome' || ['home', 'welcome'].includes(currentRoute()) || location.pathname === base) { history.replaceState({}, '', `${base}${route}/`); showRoute(route, { focus: false }); }
     else openAddress({ focus: false });
   }).finally(ready);
   addEventListener('focus', () => desktop.refresh());
@@ -246,12 +272,25 @@ if (desktop.available) {
   team.start(currentRoute()).then(inside => { if (!inside) return; if (['welcome', 'signin'].includes(currentRoute())) navigate('dashboard'); else openAddress({ focus: false }); }).finally(ready);
 } else {
   state.db = store.load();
+  state.fresh = store.fresh;
+  state.saveIssue = store.issue;
   openAddress({ focus: false });
   if (['welcome', 'signin'].includes(state.route)) navigate('dashboard');
-  // The landing page links straight into the tour.
-  if (new URLSearchParams(location.search).has('tour')) { history.replaceState({}, '', location.pathname); actions[tourSteps(state.db).length ? 'tour' : 'sample-tour'](null, 'start'); }
+  // Expose the workspace before the tour moves keyboard focus into it.
   ready();
+  if (new URLSearchParams(location.search).has('tour')) {
+    history.replaceState({}, '', location.pathname);
+    // Only an explicit request inside the workspace may add sample records.
+    if (tourSteps(state.db).length) actions.tour(null, 'start');
+    else openDialog({
+      title: 'Take the tour',
+      body: `<p id="tour-sample-info">The tour needs an open project. Add sample work to this browser?${state.db.projects.length ? ' Your archived projects will stay as they are.' : ''}</p>`,
+      footer: button('Cancel', { attrs: 'data-action="dismiss"' }) + button('Add and start tour', { variant: 'primary', attrs: 'data-action="sample-tour" aria-describedby="tour-sample-info" autofocus' }),
+    }, app.querySelector('#main h1'));
+  }
   // Another tab saved: take its version unless this one is mid-edit.
-  tidyKept(state.db);
-  store.watch(db => { if (isDialogOpen() || document.activeElement?.closest('textarea, input')) return; state.db = db; render(); });
+  if (store.issue) toast(store.issue);
+  else tidyKept(state.db);
+  store.watch(db => { state.db = db; state.fresh = false; forgetUndo(); render(); },
+    () => state.saveIssue || isDialogOpen() || document.activeElement?.closest('textarea, input, select') || document.body.classList.contains('is-dragging'));
 }

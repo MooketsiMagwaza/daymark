@@ -38,22 +38,24 @@ Measured with `npm run measure` on one laptop (Core i7-13620H, Node 26), 25 peop
 
 This was without a network in between, and it does not count the time the browser needs to read what it gets.
 
-**What it says:** saving is far from its limit, so SQLite and one process stay. Opening is the weak spot, because every window asks for everything. That is why loading comes before search in the plan.
+These are baseline figures for a full response. First visits still need all records. Repeat visits with an eligible encrypted snapshot can ask for changes since its revision.
+
+For the separate search measurement, run `node scripts/measure-search.mjs`. In 50 authenticated localhost requests over 50,000 synthetic pages, median response time was 1.42 ms, p95 was 4.10 ms and the slowest request took 32.29 ms. This excludes startup indexing, the 160 ms browser debounce, network transit to a remote host and rendering.
 
 ## The parts
 
 | Part | Today | Missing |
 | --- | --- | --- |
-| **Records** | SQLite, one table, a revision on each record | Steps from one data version to the next. Today there is only a check that refuses newer data |
+| **Records** | SQLite revisions, schema 3, a pre-upgrade copy and transactional migrations | Exercise upgrades on production-sized copies |
 | **Changes** | Merged by field, by card, and by block. Offline changes wait and are sent once | Two people typing in the same block: the later save wins |
-| **History** | Undo in your own window. The project log | Who changed what, and bringing back an earlier version |
+| **History** | Undo, project log and 90 days of team page versions | Versions of other record types |
 | **Files** | Stored once, limits, ranges, safe headers, removed a week after the last use | Pictures of PDF pages, small copies of large photos |
-| **Loading** | The whole workspace at once | Only what changed since last time, then project by project |
-| **Search** | In the browser, over what is loaded | On the server, with the words inside documents |
+| **Loading** | Full initial load, then changes for an eligible snapshot | Project by project |
+| **Search** | Local results plus SQLite FTS5 for current team pages | Text inside attachments |
 | **Jobs** | One timer: daily copy, unused files | A queue that survives a restart |
 | **Live** | Server-sent events, who is here, pointers | Enough for this plan |
 | **People** | Invitations, roles for the whole team, limits on guessing | Roles for one project, links for guests, signing in with an existing account |
-| **Copies** | One a day, the last seven, on the same disk | A copy somewhere else, and a command to restore |
+| **Copies** | Daily copies, optional mounted destination and verified restore | Object storage |
 | **Connections** | Reads calendar files | A calendar address other apps can follow, access keys, calls to other services |
 | **Desktop** | Its own folder, alone | Joining a team, with files on disk |
 
@@ -65,8 +67,8 @@ Each phase can be released on its own. Order follows what hurts first: losing wo
 
 | Work | How | Done when |
 | --- | --- | --- |
-| **DM-46** Data versions | Numbered steps in `server/steps/`, each run once inside a transaction, after a copy is made | Data from 0.7 opens in the next version, and a step that fails leaves the old data as it was |
-| **DM-47** History | A `changes` table: revision, person, time, record, what differed, and what was there before. `write()` fills it in the same transaction. Kept for 90 days | A page shows who changed it and when, and an earlier version can be brought back as a new change |
+| **DM-46** Data versions | Numbered steps in `server/store.js`, each run once inside a transaction, after a copy is made | Data from 0.7 opens in the next version, and a step that fails leaves the old data as it was |
+| **DM-47** History | The `page_versions` table stores the revision, author, time and page snapshot in the same transaction for up to 90 days | A page shows who changed it and when, and an earlier version can be brought back as a new change |
 | **DM-48** Copies elsewhere | `restore <folder>`, and a second place for the daily copy: a mounted folder first, S3-style storage second | A server is rebuilt on an empty machine from the copy alone, in a test |
 | **DM-49** Leave with everything | Export as a zip: the desktop folder format with the files in it | The zip opens in the desktop app with nothing missing |
 
@@ -117,7 +119,7 @@ Each phase can be released on its own. Order follows what hurts first: losing wo
 
 | Risk | What stands against it |
 | --- | --- |
-| The machine is lost | Today: only copies somebody took away. DM-48 closes this, so it is in the first phase |
+| The machine is lost | Enable the independent mounted copy and rehearse restore (DM-48) |
 | A bad update | Copies before each step (DM-46), and one image for each version |
 | A closed project leaks through a side door, such as search or a file address | One function decides who may see what, and one test asks in every way (DM-57) |
 | A harmful file | Only pictures, PDFs, and plain text open in the browser; the rest is downloaded. Reading them runs apart (DM-54) |

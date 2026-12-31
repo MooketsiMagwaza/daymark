@@ -5,12 +5,13 @@ import { blockKinds, blocksToMarkdown, branchEnd, cleanBlocks, foldedIds, listTy
 import { ignoreNextClick } from './drag.js';
 import { formatted, inline, useNames } from './markdown.js';
 import { announce, isDialogOpen, toast } from './overlays.js';
+import { confirmChange } from './confirm.js';
 import { openPage, templates } from './pages.js';
 import { refGlyph, refTitle } from './records.js';
 import { app, commit, isViewer, navigate, pathFor, persist, state, undoLast } from './runtime.js';
 import { choosePicture, findRecords, openRecordPicker } from './studio/actions.js';
 import { cleanDesign } from './studio/model.js';
-import { shrink } from './studio/edit.js';
+import { setTool, shrink } from './studio/edit.js';
 import { icon, menu } from './ui.js';
 
 const current = () => openPage(state).note;
@@ -326,7 +327,48 @@ export function makePage(title = '', open = true, project = '', folder = '') {
   if (open) { navigate('notes', { record: note.id, focus: false }); if (title) focusBlock(note.blocks[0].id); else app.querySelector('.note-title')?.focus(); }
   return note;
 }
+// A toolbar tap should preserve the caret or selection, even when a keyboard button receives focus.
+let activeBlock = '';
+document.addEventListener('focusin', event => {
+  if (event.target.dataset?.block) activeBlock = event.target.dataset.block;
+});
+document.addEventListener('mousedown', event => {
+  if (event.target.closest('.page-format button')) event.preventDefault();
+});
+const chosenBlock = () => field(activeBlock) || app.querySelector('.note-block:not([hidden]) [data-block]');
+
 export const pageCommands = {
+  'page-format'(control, value) {
+    if (isViewer()) return;
+    let box = chosenBlock();
+    if (value === 'insert' || !box) {
+      const [made] = insertAfter(box?.dataset.block, [fresh('text')]);
+      box = field(made.id);
+    }
+    box.focus({ preventScroll: true });
+    if (value === 'insert') { typeText(box, '/'); return; }
+    if (value === 'link') {
+      const name = box.value.slice(box.selectionStart, box.selectionEnd);
+      typeText(box, name ? `[[${name}]]` : '[[');
+      return;
+    }
+    toggleMark(box, { bold: '**', italic: '*', code: '`' }[value]);
+  },
+  'page-sketch'() {
+    document.activeElement?.blur?.();
+    if (isViewer()) return;
+    const note = current();
+    const id = chosenBlock()?.dataset.block;
+    const design = cleanDesign({ id: newId(), project: note.project, title: `${note.title || 'Page'} sketch`, paper: 'dots', edited: new Date().toISOString(), items: [] });
+    commit('Sketch added', db => {
+      const page = find(db, 'notes', note.id);
+      db.designs.unshift(design);
+      page.blocks.splice(id ? at(page.blocks, id) + 1 : page.blocks.length, 0, fresh('embed', { ref: `design:${design.id}` }));
+      page.edited = design.edited;
+    });
+    navigate('canvas', { record: design.id, focus: false });
+    setTool('pencil', { ink: 'pencil' });
+  },
   'page-make': (control, value) => makePage(value),
   'page-icon'(control, value, id) { commit(null, db => { find(db, 'notes', id).icon = value; }); },
   'page-cover'(control, value, id) { const order = ['lilac', 'peach', 'mint', 'sky', 'yellow', '']; commit(null, db => { const note = find(db, 'notes', id); note.cover = order[(order.indexOf(note.cover) + 1) % order.length]; }); },
@@ -335,7 +377,14 @@ export const pageCommands = {
   'block-last'() { const last = current().blocks.at(-1); if (last.type === 'text' && !last.text && field(last.id)) focusBlock(last.id); else insertAfter(last.id, [fresh('text')]); },
   'block-type'(control, value, id) { const [type, level] = value.split('.'); turnInto(id, type, level ? { level: Number(level) } : {}); },
   'block-copy'(control, value, id) { const { blocks } = current(); const part = structuredClone(blocks.slice(at(blocks, id), branchEnd(blocks, at(blocks, id)))).map(block => ({ ...block, id: newId() })); reshape(list => { const end = branchEnd(list, at(list, id)); return [...list.slice(0, end), ...part, ...list.slice(end)]; }, part[0].id); },
-  'block-delete'(control, value, id) { reshape(blocks => { const from = at(blocks, id); const end = branchEnd(blocks, from); return [...blocks.slice(0, from), ...blocks.slice(end)]; }, null, null, 'Block deleted'); },
+  async 'block-delete'(control, value, id, source) {
+    const { blocks } = current();
+    const from = at(blocks, id);
+    if (from < 0) return;
+    const end = branchEnd(blocks, from);
+    if (end > from + 1 && !await confirmChange({ label: 'Delete blocks', name: blocks[from].text.slice(0, 160) || current().title, detail: `This removes ${end - from} blocks, including those nested under this one.` }, source)) return;
+    reshape(items => [...items.slice(0, from), ...items.slice(end)], null, null, 'Block deleted');
+  },
   'block-shift': (control, value, id) => shiftBlock(id, Number(value)),
   'block-fold': (control, value, id) => reshape(blocks => blocks.map(block => block.id === id ? { ...block, closed: !block.closed } : block)),
   'block-tone'(control, value, id) { const order = ['yellow', 'sky', 'mint', 'peach', 'lilac']; reshape(blocks => blocks.map(block => block.id === id ? { ...block, tone: order[(order.indexOf(block.tone) + 1) % order.length] } : block)); },

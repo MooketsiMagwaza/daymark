@@ -1,7 +1,7 @@
 // Saves the workspace as files through the desktop shell (src-tauri). Same shape as browser-store.js.
 import { fromFiles, planWrites, toFiles } from './format.js';
 
-export function createDesktopStore(invoke, { onProblem = () => {}, delay = 400 } = {}) {
+export function createDesktopStore(invoke, { onProblem = () => {}, delay = 400, root = '' } = {}) {
   let last = new Map();   // what the workspace looked like when it was last saved
   let disk = new Map();   // the exact text on disk, to notice edits made in other apps
   let broken = new Set(); // files that could not be read; a copy is kept if one is ever replaced
@@ -10,19 +10,36 @@ export function createDesktopStore(invoke, { onProblem = () => {}, delay = 400 }
   let timer;
   let queue = Promise.resolve();
 
+  // A Solo ZIP can be unpacked anywhere. Resolve its stored copies against
+  // the chosen folder for desktop commands, but keep portable paths on disk.
+  const separator = root.includes('\\') ? '\\' : '/';
+  const prefix = root.replace(/[\\/]$/, '') + separator;
+  const portable = path => /^[\p{L}\p{N} _-]+\/files\/\d+-[\p{L}\p{N} _-]+(?:\.[a-z0-9]{1,5})?$/u.test(path);
+  const asFiles = db => {
+    if (!root) return toFiles(db, reserved);
+    const files = db.files.map(file => {
+      if (file.mode !== 'kept' || !file.path.startsWith(prefix)) return file;
+      const path = file.path.slice(prefix.length).replaceAll(separator, '/');
+      return portable(path) ? { ...file, path } : file;
+    });
+    return toFiles({ ...db, files }, reserved);
+  };
   const adopt = entries => {
     disk = new Map(entries.map(entry => [entry.path, entry.text]));
     const { db, unreadable } = fromFiles(entries);
+    if (root) for (const file of db.files) {
+      if (file.mode === 'kept' && portable(file.path)) file.path = prefix + file.path.replaceAll('/', separator);
+    }
     broken = new Set(unreadable);
     reserved = unreadable.filter(path => path.endsWith('/project.json')).map(path => path.split('/')[0].toLowerCase());
-    last = toFiles(db, reserved);
+    last = asFiles(db);
     return { db, unreadable };
   };
   const write = async () => {
     const db = pending;
     pending = null;
     if (!db) return;
-    const next = toFiles(db, reserved);
+    const next = asFiles(db);
     const operations = planWrites(last, next).map(step => step.kind === 'write' ? { ...step, was: broken.has(step.path) ? null : disk.get(step.path) ?? disk.get([...last].find(([, entry]) => entry.id === next.get(step.path).id)?.[0]) ?? null } : step);
     if (!operations.length) return;
     try {

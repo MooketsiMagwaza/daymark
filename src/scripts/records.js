@@ -7,13 +7,22 @@ import { formatDuration, formatSize } from './parse.js';
 const context = (kind, id) => `data-context="${kind}" data-id="${safe(id)}"`;
 export const more = (kind, id, name, { size = 'sm' } = {}) => iconButton(`Actions for ${name}`, 'more', { size, attrs: `data-popover="${kind}" data-id="${safe(id)}" aria-haspopup="menu" aria-expanded="false"` });
 // One idea on a mind map. `place` is where the layout put it; `record` is the task, note, or file it became.
-export function branch({ id, text, level, tone = '', record, kind, place, at = 1, of = 1, folded = false, below = 0, left = false, selected = false, editing = null }) {
+export function branch({ id, art = '', illustrated, compact, text, level, tone = '', record, kind, place, at = 1, of = 1, folded = false, below = 0, left = false, selected = false, editing = null }) {
   const done = kind === 'task' && record?.status === 'done';
   const mark = record ? icon(done ? 'check' : { task: 'task', note: 'doc', file: record.kind === 'link' ? 'globe' : 'file' }[kind], 14) : '';
+  const illustration = illustrated ? {
+    lilac: '<svg viewBox="0 0 148 80" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M20 52l10-26M45 66l12-32M72 50l9-24M97 65l13-34M123 52l8-22"/></svg>',
+    mint: '<svg viewBox="0 0 130 80"><circle cx="46" cy="40" r="36" fill="currentColor"/><circle cx="86" cy="40" r="36" fill="var(--print-lime)"/></svg>',
+    sky: '<svg viewBox="0 0 148 80"><path d="M74 19 26 9v52l48 10 48-10V9L74 19v52" fill="var(--card-paper)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>',
+    peach: record ? icon('doc', 42) : '<b>Aa</b>',
+    yellow: done ? icon('check', 42) : icon('plane', 42),
+  }[tone] : '';
   const says = record ? `<span class="sr-only">, ${done ? 'finished task' : { task: 'task', note: 'page', file: 'file' }[kind]}</span>` : '';
-  return `<div class="branch ${tone}" role="treeitem" id="branch-${safe(id || 'root')}" data-branch="${safe(id)}" data-level="${level}" data-side="${level ? left ? 'left' : 'right' : 'middle'}" data-parent="${safe(place.parent?.id || '')}" data-context="${id ? 'branch' : 'mindmap'}" data-id="${safe(id || place.map || '')}" ${done ? 'data-done' : ''}
+  return `<div class="branch ${tone}" role="treeitem" ${illustrated ? 'data-picture' : ''} ${compact ? 'data-small' : ''} id="branch-${safe(id || 'root')}" data-branch="${safe(id)}" data-level="${level}" data-side="${level ? left ? 'left' : 'right' : 'middle'}" data-parent="${safe(place.parent?.id || '')}" data-context="${id ? 'branch' : 'mindmap'}" data-id="${safe(id || place.map || '')}" ${done ? 'data-done' : ''}
     tabindex="${selected && !editing ? 0 : -1}" aria-level="${level + 1}" aria-posinset="${at}" aria-setsize="${of}" aria-selected="${selected}" ${below ? `aria-expanded="${!folded}"` : ''} style="--x:${place.x}px;--y:${place.y}px;--w:${place.w}px;--h:${place.h}px;--lines:${place.lines}">
-    ${editing ? `<input id="branch-input-${editing.key}" value="${safe(editing.text)}" aria-label="${id ? 'Idea' : 'Idea in the middle'}" placeholder="New idea" maxlength="200" autocomplete="off">` : `${mark}<span class="branch-text">${safe(text || 'Untitled')}</span>${says}`}
+    ${illustration ? `<span class="idea-art" aria-hidden="true">${illustration}</span>` : ''}
+    ${art ? `<img class="branch-art" src="${art}" draggable="false" alt="">` : ''}
+    ${editing ? `<input id="branch-input-${editing.key}" value="${safe(editing.text)}" aria-label="${id ? 'Idea' : 'Idea in the middle'}" placeholder="New idea" maxlength="200" autocomplete="off">` : `${illustrated ? '' : mark}<span class="branch-text">${safe(text || 'Untitled')}</span>${says}`}
     ${below ? `<button type="button" class="branch-fold" tabindex="-1" data-action="branch-fold" data-id="${safe(id)}" aria-label="${folded ? `Open ${below} below` : 'Fold'}" title="${folded ? 'Open' : 'Fold'}">${folded ? below : icon('minus', 14)}</button>` : ''}</div>`;
 }
 const highPriority = `${icon('flag', 14)}<span class="sr-only">High priority</span>`;
@@ -83,7 +92,8 @@ export function taskCard(db, task, density, extra = {}) {
   const progress = total ? Math.round(done * 100 / total) : undefined;
   // A screen reader hears these one after another, so each says which task it is for.
   const act = word => `data-id="${safe(task.id)}" aria-label="${word}: ${safe(task.title)}" data-action=`;
-  const move = task.url && task.status !== 'done' ? button('Open link', { size: 'sm', variant: 'inverse', glyph: 'link', href: safe(task.url), attrs: `target="_blank" rel="noreferrer" aria-label="Open link: ${safe(task.title)}"` })
+  const move = density === 'queue' && !task.date && task.status === 'open' ? button('Schedule', { size: 'sm', variant: 'inverse', glyph: 'calendar', attrs: `${act('Schedule')}"edit"` })
+    : task.url && task.status !== 'done' ? button('Open link', { size: 'sm', variant: 'inverse', glyph: 'link', href: safe(task.url), attrs: `target="_blank" rel="noreferrer" aria-label="Open link: ${safe(task.title)}"` })
     : task.status === 'done' ? button('Reopen', { size: 'sm', glyph: 'undo', attrs: `${act('Reopen')}"status"` })
     : task.stage === 'progress' ? button('Finish', { size: 'sm', variant: 'inverse', glyph: 'check', attrs: `${act('Finish')}"status"` })
     : button('Start', { size: 'sm', variant: 'inverse', trailing: 'right', attrs: `${act('Start')}"start"` });
@@ -93,10 +103,18 @@ export function taskCard(db, task, density, extra = {}) {
       footer: `<span class="card-steps">${facesOf(db, task, { size: 'md' })}${total ? `<small>${project}</small>` : ''}</span>${move}` }),
     board: () => ({ surface: 'tone', size: 'sm', className: 'card-task', overline: `${safe(taskKey(db, task))} · ${project}`, note: safe(task.description), percent: progress, controls: more('task', task.id, task.title),
       footer: `<span class="card-steps">${facesOf(db, task)}<span>${time(task)}</span></span>${stageChip(task)}` }),
-    event: () => ({ surface: 'tone', size: 'xs', style: extra.style, glyph: undefined, ...eventBody(db, task, extra.height, extra.letters),
-      controls: `${iconButton(`Move ${task.title}`, 'grip', { size: 'sm', className: 'drag-handle', attrs: `data-drag="${safe(task.id)}" aria-describedby="timeline-keys"` })}${roomy(extra.height) ? more('task', task.id, task.title) : ''}` }),
+    event: () => ({ surface: 'tone', size: 'xs', style: extra.style, open: base.open + (extra.editable ? ' aria-describedby="timeline-edit"' : ''), glyph: undefined, ...eventBody(db, task, extra.height, extra.letters),
+      controls: `${extra.editable ? iconButton(`Move ${task.title}`, 'grip', { size: 'sm', className: 'drag-handle', attrs: `data-drag="${safe(task.id)}" aria-describedby="timeline-keys"` }) : ''}${roomy(extra.height) ? more('task', task.id, task.title) : ''}` }),
   };
   return card({ ...base, ...variants[density]() });
+}
+
+// A one-tap checklist. Opening the title still goes to the full record.
+export function checklistTask(task) {
+  const done = task.status === 'done';
+  return `<div class="print-job ${types[task.type].tone}" id="row-${safe(task.id)}" ${context('task', task.id)} ${done ? 'data-done' : ''}>
+    <button type="button" data-task="${safe(task.id)}"><small>${task.date ? `${friendlyDate(task.date, dateFormat)} · ${friendlyTime(task.time)}` : 'No date'}</small><strong>${safe(task.title)}</strong></button>
+    ${more('task', task.id, task.title, { size: 'md' })}${checkControl(`Mark ${task.title} ${done ? 'open' : 'complete'}`, done, `data-action="status" data-id="${safe(task.id)}"`)}</div>`;
 }
 
 export function taskRow(db, task, { check = false, scope = 'row', project = true, day = true } = {}) {
@@ -121,12 +139,14 @@ export const contents = (db, id) => [[db.files, 'file'], [db.notes, 'page'], [db
 // Shown wherever something needs a project and there is none.
 export const startFirst = (what, glyph) => empty('Start with a project', `${what} belong to a project: one thing you are making.`, button('New project', { glyph: 'plus', attrs: 'data-action="new-project"' }), glyph, { steps: ['Name the thing you want to make.', 'Add its files, notes, and tasks.', 'Give a task a day, and it shows up on Today.'], topic: 'project' });
 
+export const projectImage = (base, art) => `${base}assets/project-${art}.svg`;
+
 export function projectCard(db, project, { base, href }) {
   const { tasks, completed, percent } = projectStats(db, project.id);
   const coming = sorted(tasks.filter(task => task.status === 'open' && task.date))[0];
   return card({
     title: safe(project.name), surface: 'tone', size: 'lg', tone: project.tone, glyph: 'spark', overline: `${safe(project.key)} · ${tasks.length ? `${completed} of ${plural(tasks.length, 'task')}` : 'No tasks yet'}`,
-    caption: coming ? `Next: ${safe(coming.title)}` : contents(db, project.id), percent: tasks.length ? percent : undefined, media: project.art ? `<img class="card-media" src="${base}assets/project-${project.art}.webp" width="560" height="500" alt="">` : '',
+    caption: coming ? `Next: ${safe(coming.title)}` : contents(db, project.id), percent: tasks.length ? percent : undefined, media: project.art ? `<img class="card-media" src="${projectImage(base, project.art)}" width="560" height="500" alt="">` : '',
     tab: project.target ? { label: project.target < today ? 'Was due' : 'Due', value: friendlyDate(project.target, dateFormat) } : { label: 'Open', value: String(tasks.length - completed) },
     href: href(project.id), open: `data-route="project" data-record="${safe(project.id)}"`, attrs: `id="project-${safe(project.id)}" ${context('project', project.id)}`, controls: more('project', project.id, project.name),
   });

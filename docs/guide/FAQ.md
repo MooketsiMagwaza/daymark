@@ -10,7 +10,7 @@ Two to six people making something together: a site, a zine, a synth. It works f
 
 **Can my team use it?**
 
-Yes. Someone runs the server, which takes one command, and invites the others with a link. Everyone sees changes as they happen.
+Teams is in development. The public trial is for one person and saves in this browser. Developers can test a team on a local server.
 
 **What does it cost?**
 
@@ -36,11 +36,11 @@ In this browser, on this device. Other browsers and devices do not see it, and c
 
 **Can I start my own work in the demo?**
 
-Yes. Select “Clear everything” in Settings to start empty. Export a copy now and then.
+Yes. Select “Start my own” before editing the sample. If you have already saved work, use “New project” in Projects. Export a ZIP in Settings before clearing this browser.
 
 **Can I move from the demo to the desktop app?**
 
-Yes. Select “Export” in the demo’s Settings, then “Bring in work from the demo” in the desktop app’s Settings. It adds your projects and changes nothing that is already there.
+Yes. Choose “Export ZIP” in Settings, unzip the copy and choose that folder on desktop. To add projects to an existing folder without attachments, export JSON and use “Bring in work from the demo”.
 
 **Which systems does the desktop app run on?**
 
@@ -52,7 +52,7 @@ The installer is not signed yet, so Windows does not recognize the publisher.
 
 **Is there a phone app?**
 
-No. The demo fits a phone screen, but it saves separately in that phone’s browser.
+Yes. There is an offline Android preview on the downloads page. Each app or browser saves its own projects, so export before switching.
 
 ## Privacy and files
 
@@ -74,7 +74,7 @@ Yes, with a synced folder. Use one at a time: if both save at the same moment, t
 
 **What happens to my work if I stop using Daymark?**
 
-It stays in your folder as Markdown, JSON, and canvas files. Uninstalling does not remove it.
+Solo saves in this browser. Export a ZIP in Settings before clearing site data or changing devices. The desktop app keeps Markdown, JSON and canvas files in your folder.
 
 ## Everyday use
 

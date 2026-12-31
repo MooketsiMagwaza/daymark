@@ -1,8 +1,9 @@
 // Every screen except the landing page, board, map, and timeline. Each one arranges components; none defines its own.
 import { addDays, colorModes, dateFormat, defaults, friendlyDate, friendlyTime, icon, localDate, minutes, palettes, plural, safe, sorted, today, types } from './core.js';
 import { find, activeProjects, activeTasks, connections, eventsOn, initialsOf, meIn, needsSomeone, nextFor, projectOf } from './data/workspace.js';
-import { anyRow, contents, face, fileFacts, fileGlyph, more, projectCard, projectDot, projectStats, startFirst, tagList, taskCard, taskRow, taskRows } from './records.js';
+import { anyRow, contents, face, fileFacts, fileGlyph, more, projectCard, projectDot, projectImage, projectStats, startFirst, tagList, checklistTask, taskCard, taskRow, taskRows } from './records.js';
 import { renderFirstSteps, showsFirstSteps } from './help.js';
+import { sampleProject } from './data/seed.js';
 import { createHome } from './home.js';
 import { renderBoard } from './board.js';
 import { createLibrary } from './library.js';
@@ -12,7 +13,7 @@ import { renderMap } from './map.js';
 import { renderTimeline } from './timeline.js';
 import { formatDuration, formatSize } from './parse.js';
 import { formatted, plain } from './markdown.js';
-import { dayGroup, avatar, banner, button, card, chip, empty, emblem, faces, field, figure, iconButton, input, pageHeader, panel, ring, row, sectionHeader, segments, select, shares, textLink, toggle, toolbar, toolDock } from './ui.js';
+import { dayGroup, avatar, banner, button, card, chip, empty, emblem, faces, field, figure, iconButton, input, pageHeader, panel, progress, ring, row, sectionHeader, segments, select, shares, textLink, toggle, toolbar, toolDock } from './ui.js';
 
 const longDay = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
@@ -29,7 +30,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
   const split = (label, rows, main, { mainClass = '', mainId = '', bare = false } = {}) => `<div class="split"><aside class="split-list" aria-label="${label}">${bare ? rows : `<div class="list list-plain">${rows}</div>`}</aside><section class="split-main ${mainClass}" ${mainId ? `id="${mainId}"` : ''}>${main}</section></div>`;
   // A screen is as tall as the window: its head stays, and the list under it scrolls.
   const scroller = body => `<div class="screen-scroll">${body}</div>`;
-  const savedText = () => state.team ? 'Saved for everyone' : state.desktop ? 'Saved as a Markdown file' : 'Saved in this browser';
+  const savedText = () => state.team ? 'Saved for everyone' : state.desktop ? 'Saved as a Markdown file' : state.saveIssue ? 'Not saved' : 'Saved in this browser';
 
   // Who is here, what each is doing, and where the hours go.
   function team() {
@@ -66,7 +67,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const coming = sorted(db.tasks.filter(task => task.status === 'open' && !task.archived && task.date >= today && active.some(project => project.id === task.project))).slice(0, 5);
     const finished = db.projects.filter(project => project.archived && project.finishedOn).sort((left, right) => right.finishedOn.localeCompare(left.finishedOn));
     const shelf = (title, list, caption) => list.length ? `<section class="after">${sectionHeader(title)}<div class="list">${list.map(project => row({ title: safe(project.name), caption: caption(project), lead: projectDot(project), href: projectHref(project.id), attrs: routeAttrs('project', project.id), context: `id="archived-${safe(project.id)}" data-context="project" data-id="${safe(project.id)}"`, after: more('project', project.id, project.name) })).join('')}</div></section>` : '';
-    return `${pageHeader('Projects', { caption: 'Each one holds its files, pages, canvases, and plan.', actions: primary('New project', 'new-project') })}
+    return `${pageHeader('Projects', { caption: 'Each one holds its files, pages, canvases, and plan.', actions: (!state.desktop && !state.team && !projectOf(db, 'form-01') ? button('Try Form 01', { attrs: 'data-action="print-sample"' }) : '') + primary('New project', 'new-project') })}
       ${scroller(`${active.length ? `<div class="project-deck">${active.map(project => projectCard(db, project, { base, href: projectHref })).join('')}</div>${coming.length ? `<section class="deck-next">${sectionHeader('Coming up')}${taskRows(db, coming, 'coming')}</section>` : ''}` : (db.projects.length ? empty('No open projects', 'The ones you closed are below.', adding('New project', 'new-project'), 'folder') : empty('No projects yet', 'A project keeps the files, notes, and plan for one thing you are making.', adding('New project', 'new-project'), 'folder', { steps: ['Name the thing you want to make.', 'Link the files you already have.', 'Plan the first task.'], topic: 'project' }))}
       ${shelf('Finished', finished, project => `Finished ${friendlyDate(project.finishedOn, dateFormat)} · ${contents(db, project.id)}`)}
       ${shelf('Archived', archived, project => contents(db, project.id))}`)}`;
@@ -86,6 +87,7 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       return empty(title, copy, button('Show all tasks', { attrs: 'data-action="clear-filters"' }));
     }
     if (!tasks.length) return empty('No tasks yet', 'A task is a piece of work you can finish in one sitting.', create, 'task', { steps: ['Give it a title. A date is optional.', 'Give it a day when you know when.', 'Tick its box when it is done.'], topic: 'tasks' });
+    if (!project && state.phone && state.taskMode === 'list') return `<section class="print-list" aria-label="Project checklist">${tasks.map(checklistTask).join('')}</section>`;
     return state.taskMode === 'list' ? `<section class="day-groups" aria-label="Tasks">${taskDays(tasks, project)}</section>` : `<section class="card-grid" aria-label="Tasks">${tasks.map(task => taskCard(state.db, task, 'board')).join('')}</section>`;
   }
   // The list reads like the calendar turned on its side: a large date, then what is on it. Work without a day comes after, and finished work last.
@@ -122,9 +124,29 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       ${shown.length ? `<div class="day-groups">${logEntries(shown, options)}</div>` : empty(...{ note: ['No entries of yours yet', 'Write one above: what you did, or what you decided and why.'], change: ['No changes yet', 'Finished tasks and added files appear here by themselves.'], all: ['Nothing here yet', 'Write one sentence above when something happens. Finished tasks appear by themselves.'] }[state.logKind], '', 'log', { topic: 'log' })}`;
   }
 
+  function preview(sample) {
+    const [item] = sample.projects;
+    const tasks = sorted(sample.tasks.filter(task => task.status === 'open')).slice(0, 3);
+    const detail = [plural(sample.tasks.length, 'task'), plural(sample.notes.length, 'page'), 'Board', ...(sample.mindmaps.length ? ['Mind map'] : [])];
+    return scroller(`<div class="solo-preview">
+      <div class="sample-art ${item.tone}"><img src="${projectImage(base, item.art)}" alt=""></div>
+      <section>
+        <p class="quiet">Solo · Sample project</p>
+        <h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary)}</p>
+        <p class="quiet">${detail.join(' · ')}</p>
+        <div class="actions">${button(`Try ${item.name}`, { variant: 'primary', size: 'lg', trailing: 'right', attrs: `data-action="print-sample" data-id="${item.id}"` })}${button('All projects', { href: pathFor('projects'), attrs: 'data-route="projects"', size: 'lg' })}</div>
+        <small>Adds an editable copy in this browser. Your existing projects stay here.</small>
+        ${panel('First tasks', tasks.map(task => row({ title: safe(task.title), lead: emblem(types[task.type].icon, { size: 'sm', tone: types[task.type].tone }), caption: task.date ? friendlyDate(task.date, dateFormat) : 'No date' })).join(''))}
+      </section></div>`);
+  }
+
   function project() {
     const { db, view } = state;
     const item = projectOf(db, state.projectId);
+    if (!item && !state.team && !state.desktop) {
+      const sample = sampleProject(state.projectId);
+      if (sample) return preview(sample);
+    }
     if (!item) return empty('This project isn’t here', 'It may have been deleted, or the link is from another workspace.', button('All projects', { variant: 'primary', href: pathFor('projects'), attrs: 'data-route="projects"' }), 'folder');
     const { percent, completed, tasks } = projectStats(db, item.id);
     const actions = { tasks: primary('New task', 'new', `data-project="${safe(item.id)}"`), files: button('New', { variant: 'primary', glyph: 'plus', attrs: 'data-popover="add-doc" aria-haspopup="menu" aria-expanded="false"' }), board: button('Open in calendar', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` }), mindmap: primary('New mind map', 'new-mindmap'), notes: primary('New page', 'new-note'), log: '' };
@@ -136,17 +158,28 @@ export function createScreens(state, { pathFor, projectHref, base }) {
       tasks: () => `${tasks.length ? taskTools('') : ''}${taskCollection(openFirst(tasks.filter(byStatus)), { project: false, create: adding('New task', 'new', `data-project="${safe(item.id)}"`) })}`,
       files: () => shelf(item),
       board: () => renderBoard(db, item, state),
-      mindmap: () => renderMindmaps(db, item, state),
+      mindmap: () => renderMindmaps(db, item, state, base),
       notes: () => notes.length ? `<div class="list">${notes.map(note => pageRow(db, note, { pathFor, words: true })).join('')}</div>` : noPages(),
       log: () => logView(db.log.filter(entry => entry.project === item.id), { project: false }, item.id),
     };
     const crew = db.people.filter(person => tasks.some(task => task.people.includes(person.id)));
     const left = item.target && Math.round((Date.parse(item.target) - Date.parse(today)) / 864e5);
     const due = !item.target ? '' : item.archived ? friendlyDate(item.target, dateFormat) : left < 0 ? `${plural(-left, 'day')} late` : left ? plural(left, 'day') : 'Today';
-    return `<header class="page-header project-header ${item.tone}">${ring(percent, `${percent}%`, { size: 'lg', label: 'Done' })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div>
+    const calendar = button('Calendar', { glyph: 'calendar', attrs: `data-action="project-timeline" data-id="${safe(item.id)}"` });
+    const pocket = state.phone;
+    const header = pocket ? `<header class="page-header project-header pocket-project">
+      <div class="project-back"><a href="${pathFor('projects')}" data-route="projects">${icon('left', 18)}Projects</a>${faces(crew.map(face), { size: 'md', max: 4 })}${more('project', item.id, item.name, { size: 'md' })}</div>
+      <h1 tabindex="-1">${safe(item.name)}</h1>
+      ${view === 'tasks' ? `<div class="project-progress ${item.tone}">
+        ${item.art && db.settings.artwork ? `<img src="${projectImage(base, item.art)}" alt="" width="120" height="154">` : emblem('folder', { size: 'lg', tone: item.tone })}
+        <div><span>${completed} of ${tasks.length} done</span><strong>${percent}%</strong>${progress(percent, false)}</div>
+      </div>` : ''}
+      ${!item.archived && !actions[view] ? '' : `<div class="page-actions">${item.archived ? button(item.finishedOn ? 'Reopen' : 'Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : (view === 'tasks' ? calendar : '') + actions[view]}</div>`}
+    </header>` : `<header class="page-header project-header ${item.tone}">${ring(percent, `${percent}%`, { size: 'lg', label: 'Done' })}<div><h1 tabindex="-1">${safe(item.name)}</h1><p>${safe(item.summary || 'No summary yet.')}</p></div>
         <dl class="project-facts"><div><dt>Tasks done</dt><dd>${tasks.length ? `${completed} of ${tasks.length}` : 'None yet'}</dd></div>${due ? `<div><dt>${left < 0 && !item.archived ? 'Due' : 'Due in'}</dt><dd>${due}</dd></div>` : ''}${crew.length ? `<div><dt>People</dt><dd>${faces(crew.map(face), { size: 'md' })}</dd></div>` : ''}</dl>
-        ${item.art ? `<img class="project-object" src="${base}assets/project-${item.art}.webp" width="560" height="500" alt="">` : ''}
-        <div class="page-actions">${item.archived ? button(item.finishedOn ? 'Reopen' : 'Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : actions[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>
+        ${item.art ? `<img class="project-object" src="${projectImage(base, item.art)}" width="560" height="500" alt="">` : ''}
+        <div class="page-actions">${item.archived ? button(item.finishedOn ? 'Reopen' : 'Restore', { attrs: `data-action="archive-project" data-id="${safe(item.id)}"` }) : (view === 'tasks' ? calendar : '') + actions[view]}${more('project', item.id, item.name, { size: 'md' })}</div></header>`;
+    return `${header}
       <div class="project-bar">${segments([['tasks', 'Tasks'], ['files', 'Files'], ['board', 'Board'], ['mindmap', 'Mind map'], ['notes', 'Pages'], ['log', 'Log']], view, 'project-view', 'Project sections')}</div>
       ${status}${['board', 'mindmap', 'files'].includes(view) ? views[view]() : scroller(views[view]())}`;
   }
@@ -188,11 +221,12 @@ export function createScreens(state, { pathFor, projectHref, base }) {
     const { settings: preferences } = state.db;
     const { calendars } = state.db;
     const calendarRows = calendars.map(calendar => row({ title: safe(calendar.name), caption: `${plural(calendar.events.length, 'event')} · ${calendar.hidden ? 'Hidden' : calendar.url ? `Updated ${friendlyDate(calendar.updated ? localDate(new Date(calendar.updated)) : today, dateFormat)}` : `Read ${friendlyDate(calendar.updated ? localDate(new Date(calendar.updated)) : today, dateFormat)}`}`, lead: icon('calendar', 16), context: `id="calendar-${safe(calendar.id)}" data-context="calendar" data-id="${safe(calendar.id)}"`, after: more('calendar', calendar.id, calendar.name) })).join('');
-    return `${pageHeader('Settings', { caption: 'Saved as you change them.' })}<div class="screen-scroll"><div class="settings">
+    return `${pageHeader('Settings', { caption: state.saveIssue ? safe(state.saveIssue) : 'Saved as you change them.' })}<div class="screen-scroll"><div class="settings">
       ${panel('You', `<form id="profile-form">${field('Name', input('name', { value: state.drafts['profile-form:']?.name ?? preferences.name, attrs: 'maxlength="42" autocomplete="name"' }), { name: 'name' })}${button('Save', { type: 'submit' })}</form>`)}
       ${state.team ? people() : ''}
       ${panel('Appearance', `${setting('Color mode', 'Auto is dark on a computer and light on a phone. System follows your device.', segments(colorModes, preferences.theme, 'theme', 'Color mode'))}
         ${setting('Accent', 'Used for the main action and selection.', segments(palettes, preferences.palette, 'palette', 'Accent'))}
+        ${toggle('accentPointer', 'Accent pointer', 'Use your accent color for the mouse pointer. Text, drawing and drag tools keep their own cursors.', preferences.accentPointer)}
         ${toggle('motion', 'Motion', 'Your device’s reduced-motion setting always wins.', preferences.motion)}
         ${toggle('artwork', 'Artwork', 'The landscape, and objects on projects.', preferences.artwork)}
         ${toggle('compact', 'Compact lists', 'Show more rows in the same space.', preferences.compact)}
@@ -202,13 +236,14 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${state.desktop ? setting('Follow a calendar address', 'Read again a few times a day. Daymark contacts only that address.', button('Add address', { attrs: 'data-action="calendar-address"' })) : ''}`)}
       ${state.desktop && !state.desktop.root ? panel('Your files', setting('You are looking at the sample', 'Nothing here is saved. Choose a folder to start your own.', button('Choose folder', { variant: 'primary', attrs: 'data-action="choose-root"' }))) : state.desktop ? panel('Your files', `${setting('Daymark folder', `<span class="path">${safe(state.desktop.root)}</span>`, button('Open folder', { attrs: 'data-action="open-root"' }))}
         ${setting('Use a different folder', 'Nothing is moved. Daymark reads the folder you choose.', button('Choose folder', { attrs: 'data-action="choose-root"' }))}
-        ${setting('Bring in work from the demo', 'Adds the projects from an exported copy to this folder.', button('Choose copy', { attrs: 'data-action="merge"' }))}`)
+        ${setting('Bring in work from the demo', 'Adds projects from JSON without attached files. For a ZIP, unzip it and choose its folder instead.', button('Choose copy', { attrs: 'data-action="merge"' }))}`)
         : state.team ? `${panel('Your account', `${setting('Signed in', safe(state.team.user.email), button('Sign out', { attrs: 'data-action="sign-out"' }))}${setting('Password', 'Changing it signs you out everywhere else.', button('Change password', { attrs: 'data-action="password"' }))}`)}
         ${panel('The team’s work', `${state.team.storage?.all ? setting('Files', `${formatSize(state.team.storage.used) || 'Nothing'} of ${formatSize(state.team.storage.all)} used. One file can be up to ${formatSize(state.team.storage.each)}.`, '') : ''}${setting('Save a copy', 'Everything written here, in one file. Files people added stay on the server.', button('Export', { attrs: 'data-action="export"' }))}${state.team.user.role === 'viewer' ? '' : `${setting('Bring in a copy', 'Adds the projects from an exported file. What is here stays.', button('Choose copy', { attrs: 'data-action="merge"' }))}${setting('Add the sample', 'Three projects with a week of work. You can undo it.', button('Add sample', { attrs: 'data-action="add-sample"' }))}`}`)}`
-        : panel('This demo', `${state.served ? setting('Work with your team', 'Leaves the demo. What you did here stays in this browser.', button('Sign in', { variant: 'primary', attrs: 'data-action="leave-demo"' })) : ''}${setting('Save a copy', 'Everything you wrote, in one file. Files you added stay in this browser.', button('Export', { attrs: 'data-action="export"' }))}
-        ${setting('Open a copy', 'Replaces what is here. You can undo it.', button('Import', { attrs: 'data-action="import"' }))}
-        ${setting('Start empty', 'Removes the sample projects. You can undo it.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
-        ${setting('Reset the sample', 'Brings back the original projects. You can undo it.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
+        : panel('Solo in this browser', `${state.served ? setting('Work with your team', 'Leaves the demo. What you did here stays in this browser.', button('Sign in', { variant: 'primary', attrs: 'data-action="leave-demo"' })) : ''}${setting('Back up with files', 'A ZIP of your projects and attached files. Open it here or unzip it for the desktop app.', button('Export ZIP', { attrs: 'data-action="backup-zip"' }))}
+        ${setting('Save without files', 'A smaller JSON copy of your work. Attached files stay in this browser.', button('Export JSON', { attrs: 'data-action="export"' }))}
+        ${setting('Open a copy', 'A Daymark ZIP or JSON replaces your projects and settings. You can undo it.', button('Import', { attrs: 'data-action="import"' }))}
+        ${setting('Start empty', 'Removes all projects, files and calendars, including your own. Export first. Undo lasts until reload.', button('Clear everything', { variant: 'danger', attrs: 'data-action="clear-workspace"' }))}
+        ${setting('Reset the sample', 'Replaces all your work with three sample projects. Export first. Undo lasts until reload.', button('Reset demo', { variant: 'danger', attrs: 'data-action="reset-demo"' }))}`)}
       ${panel('Help', `${setting('Guide and questions', 'How everything works, from start to finish.', button('Open Help', { href: pathFor('help'), attrs: 'data-route="help"' }))}
         ${toggle('guide', 'First steps on Today', 'Shown until each one is done.', preferences.guide)}
         ${setting('Keyboard shortcuts', 'See every shortcut.', button('View shortcuts', { attrs: 'data-action="shortcuts"' }))}`)}
@@ -239,5 +274,5 @@ export function createScreens(state, { pathFor, projectHref, base }) {
         ${card({ title: 'Look around first', note: 'Opens three sample projects. Nothing is saved, and you can choose a folder later in Settings.', surface: 'glass', size: 'md', glyph: 'spark', open: 'data-action="use-sample"' })}</div></div>`;
   }
 
-  return { dashboard: createHome(state, { pathFor }), people: team, projects, project, tasks, notes: () => renderPages(state, { pathFor, savedText }), library, log, settings, welcome, signin, map: () => renderMap(state.db, state), timeline: () => renderTimeline(state) };
+  return { dashboard: createHome(state, { pathFor }), people: team, projects, project, tasks, notes: () => renderPages(state, { pathFor, projectHref, base, savedText }), library, log, settings, welcome, signin, map: () => renderMap(state.db, state), timeline: () => renderTimeline(state) };
 }

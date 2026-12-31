@@ -16,24 +16,29 @@ const shots = [
   ['today', '/dashboard/', 1440, 900],
   ['project', '/project/?id=zine', 1440, 900],
   ['timeline', '/timeline/', 1440, 900],
-  ['mindmap', '/project/?id=zine&view=mindmap', 1440, 900],
+  ['mindmap', '/project/?id=form-01&view=mindmap', 1440, 900],
   ['board', '/project/?id=portfolio&view=board', 1440, 900],
   ['canvas', '/canvas/?id=c-home', 1440, 900],
   ['page', '/notes/?id=n-brief', 1440, 900],
-  ['library', '/library/?id=portfolio', 1440, 900],
+  ['library', '/library/', 1440, 900],
   ['people', '/people/', 1440, 900],
 ];
 const folder = 'public/assets/screens';
 await mkdir(folder, { recursive: true });
 const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
 try {
-  await Promise.all(shots.map(async ([name, path, width, height]) => {
+  for (const [name, path, width, height] of shots) {
     // Noon on a Wednesday, so the week is full on both sides whatever day this runs.
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, reducedMotion: 'no-preference' });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(2026, 9, 14, 12, 10));
     await page.goto(`http://127.0.0.1:${server.address().port}/dashboard/`);
-    await page.click('.look [data-value="light"]');
+    if (name === 'mindmap') {
+      await page.goto(`http://127.0.0.1:${server.address().port}/project/?id=form-01`);
+      await page.click('[data-action="print-sample"]');
+    } else {
+      await page.click('.look [data-value="dark"]');
+    }
     await page.waitForTimeout(400);
     await page.goto(`http://127.0.0.1:${server.address().port}${path}`);
     await page.waitForSelector('#main');
@@ -46,11 +51,12 @@ try {
     const { status, stderr } = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${folder}/${name}.png`, '-vf', 'scale=1680:-1', '-quality', '84', `${folder}/${name}.webp`], { encoding: 'utf8' });
     if (status) throw new Error(stderr);
     await rm(`${folder}/${name}.png`);
-  }));
+    await context.close();
+  }
   // The picture shown when a link to Daymark is shared: the first screen, without its buttons.
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.addStyleTag({ content: '.landing-header nav, .landing-header time, .landing-header .button, .landing-hero p, .landing-hero .landing-actions { display: none !important } .landing-header { background: none; box-shadow: none; border-color: transparent; justify-content: center } html { scrollbar-gutter: auto; overflow: hidden } .landing-hero { height: 630px; min-height: 0 }' });
+  await page.addStyleTag({ content: '.landing-header nav, .landing-header time, .landing-header .button, .landing-intro > small, .print-caption, .landing-hero .landing-actions { display: none !important } .landing-header { background: none; box-shadow: none; border-color: transparent; justify-content: flex-start } html { scrollbar-gutter: auto; overflow: hidden } .landing-hero { height: 530px; min-height: 0; padding-block: 0 }' });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'public/assets/brand/share.png' });
 } finally { await browser.close(); server.close(); }

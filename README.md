@@ -30,21 +30,15 @@ Larger pictures of eight screens are in [docs/portfolio](docs/portfolio/).
 
 ## Try it
 
-**Look around**, in your browser. Needs Node 22.23.4 or newer.
+**Try Solo** in your browser. The public trial saves on this device. Try the sample, take the tour or choose **Start my own** on Today. Export a ZIP with your attachments before clearing site storage. Open `/project/?id=form-01` to work on the zine from the phone story. For the local build, use Node 22.23.4 or newer.
 
 ```sh
 npm ci && npm run build && npm run preview      # http://localhost:4321/dashboard/?tour=1
 ```
 
-**Work as a team**, on your own server. Needs Docker or Podman.
+**Get the previews.** Open `/downloads/` for Windows and Android. The [build and launch guide](docs/build/OPERATIONS.md) explains how to package the installers and verify the site. A fresh checkout omits generated binaries.
 
-```sh
-./setup.sh                                      # asks who may open it, then gives you a link
-```
-
-Name your team, make your account, and send the others a link. It can also get a certificate for your domain, and it keeps a copy of everything each day. [How it is run](docs/build/SERVER.md).
-
-The first one is the demo: three sample projects, saved in your browser. The second is the actual thing: accounts, shared files, live changes, and an empty workspace. [What sets them apart, and what comes next](docs/product/ENGINE.md).
+**Teams is in development.** There is no public team service. The optional [Prometheus and Grafana setup](docs/build/OPERATIONS.md) reports aggregate server traffic and health. Static Solo sends no telemetry. For local testing, see [the setup guide](docs/build/SERVER.md) and the [API reference](docs/build/API.md).
 
 **Work alone, offline**, with ordinary files in a folder you choose. Needs [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 

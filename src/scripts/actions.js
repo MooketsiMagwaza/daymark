@@ -1,20 +1,21 @@
 // What each data-action does. The name in the markup is the name here.
 import { artworks, defaults, friendlyDate, friendlyTime, newId, plural, today, tones } from './core.js';
-import { activeProjects, boardOf, cleanTags, closeProject, emptyWorkspace, find, finishTask, logChange, mergeWorkspace, newKey, nextDate, nextNumber, projectOf, removeProject, removeRecord, reopenProject, repair, tables } from './data/workspace.js';
+import { activeProjects, boardOf, cleanTags, closeProject, emptyWorkspace, find, finishTask, logChange, mergeWorkspace, newKey, nextDate, nextNumber, projectOf, removeProject, removeRecord, reopenProject, tables } from './data/workspace.js';
+import { historyCommands } from './history.js';
 import { tourSteps } from './help.js';
-import { createSample, sampleName } from './data/seed.js';
+import { createSample, sampleProject, sampleName, tourSample } from './data/seed.js';
 import { freeSpot, membersOf, resolveNode, zooms } from './board.js';
 import { readCalendar } from './data/calendar.js';
 import { canvasColor, canvasTone, groupSize, sizeOf } from './data/format.js';
-import { changeSpan } from './timeline.js';
+import { changeSpan, projectDates } from './timeline.js';
 import { calendarUrl } from './forms.js';
 import { same } from './data/patch.js';
 import { linkFor, team } from './team.js';
 import { parseDuration, parseTime, parseUrl } from './parse.js';
 import { announce, closeDialog, isDialogOpen, toast } from './overlays.js';
-import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, undoLast } from './runtime.js';
+import { app, commit, navigate, openFile, pathFor, persist, render, selectFile, setView, state, store, toggleSidebar, undoLast } from './runtime.js';
 import { draftKey, freeTime, likelyProject, openCalendarForm, openBranchForm, openCardForm, openConnectForm, openEntryForm, openFileForm, openFinishForm, openFoundFiles, openInviteForm, openLink, openPasswordForm, openPersonForm, openProjectForm, openSearch, openShortcuts, openTagForm, openTask, openTaskForm } from './dialogs.js';
-import { keepAll, openStored } from './keep.js';
+import { keepAll, openStored, readForBackup, restoreFiles } from './keep.js';
 import { desktop } from './desktop.js';
 import { under } from './data/mindmap.js';
 import { addBranch, centerMap, change as changeMap, current as currentMap, editBranch, focusBranch, foldBranch, removeBranch, shiftBranch } from './mind-edit.js';
@@ -22,6 +23,7 @@ import { makePage, pageCommands } from './page-edit.js';
 import { shelfCommands } from './library-edit.js';
 import { resolveRef } from './data/workspace.js';
 import { studioCommands } from './studio/actions.js';
+import { afterConfirmation, confirmChange, replaceAfterConfirmation } from './confirm.js';
 
 const get = (table, id) => find(state.db, table, id);
 // The project whose files are on the screen.
@@ -48,7 +50,13 @@ export function openRef(ref, source) {
 }
 export const renameDesign = title => commit(null, db => { find(db, 'designs', state.studio.id).title = title.trim(); });
 const branchOf = id => currentMap().items.find(item => item.id === id);
-const setPreference = (key, value) => { state.db.settings[key] = value; persist(); render(); };
+const setPreference = (key, value) => {
+  state.db.settings[key] = value;
+  try {
+    if (!state.fresh || !store.saveAppearance?.(key, state.db.settings)) persist();
+  } catch { toast('Appearance changed for this tab. Browser storage is unavailable.'); }
+  render();
+};
 export const preference = setPreference;
 
 /* ---------- Board ---------- */
@@ -150,6 +158,14 @@ const replaceWorkspace = (message, next, also = () => {}) => {
   commit(message, db => { for (const table of tables) db[table] = next[table]; also(db); });
 };
 
+function downloadCopy(blob, extension) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `daymark-${today}.${extension}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
 function chooseFile(accept, use, multiple = false) {
   const picker = document.createElement('input');
   Object.assign(picker, { type: 'file', accept, multiple });
@@ -157,13 +173,31 @@ function chooseFile(accept, use, multiple = false) {
   picker.click();
 }
 
+const timelineDefaults = { project: '', timelineQuery: '', timelineType: 'all', priorityOnly: false, timelineMode: 'cards', timelineArchive: false, timelineDensity: 'regular' };
+
 export const actions = {
+  'print-sample'(control, value, id = 'form-01') {
+    if (state.desktop || state.team) return;
+    const copy = sampleProject(id);
+    if (!copy) return;
+    if (!projectOf(state.db, id)) commit(`${copy.projects[0].name} added`, db => mergeWorkspace(db, copy));
+    Object.assign(state, { filter: 'all', taskMode: 'list' });
+    navigate('project', { record: id });
+  },
   menu() { setView({ mobileNav: !state.mobileNav }); app.querySelector(state.mobileNav ? '.sidebar [aria-current]' : '.mobile-toggle')?.focus(); },
   search: control => openSearch(control),
   shortcuts: control => openShortcuts(control),
   dismiss: () => closeDialog({ dismissed: true }),
+  'confirm-delete'(control) {
+    if (control.closest('#dialog[open][data-kind="confirm"]')) closeDialog({ confirmed: true });
+  },
   discard() { const form = document.querySelector('#dialog form'); if (form) delete state.drafts[draftKey(form)]; closeDialog(); },
   undo: undoLast,
+  'undo-last'() {
+    state.mobileNav = false;
+    undoLast();
+    app.querySelector('.mobile-toggle')?.focus({ preventScroll: true });
+  },
 
   period: (control, value) => setView({ period: value }),
   filter: (control, value) => setView({ filter: value }),
@@ -174,13 +208,18 @@ export const actions = {
   week: (control, value) => setView(state.scheduleView === 'day' ? { timelineArchive: false, day: value === '0' ? 0 : Math.max(-728, Math.min(728, state.day + Number(value))) } : { timelineArchive: false, week: value === '0' ? 0 : Math.max(-104, Math.min(104, state.week + Number(value))) }),
   'schedule-view': (control, value) => setView(changeSpan(state, value)),
   'open-day'(control, value) { Object.assign(state, { scheduleView: 'day', timelineArchive: false, day: Math.round((Date.parse(value) - Date.parse(today)) / 864e5) }); navigate('timeline'); },
+  'page-list': () => setView({ pageList: !state.pageList }),
+  'calendar-insights': () => setView({ calendarInsights: !state.calendarInsights }),
+  'sidebar-toggle': toggleSidebar,
+  'calendar-queue': () => setView(state.phone ? { phoneQueue: !state.phoneQueue } : { queueOpen: !state.queueOpen }),
+  'queue-view': (control, value) => setView({ queueView: value }),
   'timeline-day': (control, value) => setView({ day: Math.round((Date.parse(value) - Date.parse(today)) / 864e5) }),
   'timeline-density': (control, value) => setView({ timelineDensity: value }),
   'timeline-mode': (control, value) => setView({ timelineMode: value, timelineArchive: false }),
   'timeline-type': (control, value) => setView({ timelineType: state.timelineType === value ? 'all' : value }),
-  'timeline-archive': () => setView({ timelineArchive: !state.timelineArchive }),
+  'timeline-archive': () => setView({ timelineArchive: !state.timelineArchive, phoneQueue: false }),
   'timeline-priority': () => setView({ priorityOnly: !state.priorityOnly }),
-  'timeline-reset': () => setView({ project: '', timelineQuery: '', timelineType: 'all', priorityOnly: false, timelineMode: 'cards', timelineArchive: false, timelineDensity: 'regular' }),
+  'timeline-reset': () => setView(timelineDefaults),
   theme: (control, value) => setPreference('theme', value),
   palette: (control, value) => setPreference('palette', value),
 
@@ -205,25 +244,29 @@ export const actions = {
   },
   'plan-today'(control, value, id) { const time = freeTime(today, get('tasks', id).duration, id); patchTask(id, { date: today, time }, `Moved to today at ${friendlyTime(time)}`); },
   'person-add': (control, value, id, source) => openPersonForm(source),
-  'person-remove'(control, value, id) { const { name } = get('people', id); commit(`Removed ${name}`, db => removeRecord(db, 'people', id)); },
+  'person-remove': afterConfirmation('people', (id, person) => commit(`Removed ${person.name}`, db => removeRecord(db, 'people', id))),
   start(control, value, id) { patchTask(id, { stage: 'progress' }, 'Started'); refreshTask(id); },
   priority(control, value, id) { const high = get('tasks', id).priority !== 'high'; patchTask(id, { priority: high ? 'high' : 'normal' }, high ? 'Marked as high priority' : 'High priority cleared'); refreshTask(id); },
   'archive-task'(control, value, id) { const archived = !get('tasks', id).archived; leaveDialog(); patchTask(id, { archived }, archived ? 'Task archived' : 'Task restored'); },
-  'delete-task'(control, value, id) { leaveDialog(); commit('Task deleted', db => removeRecord(db, 'tasks', id)); },
+  'delete-task': afterConfirmation('tasks', id => commit('Task deleted', db => removeRecord(db, 'tasks', id)), openTask),
   'copy-link': (control, value, id) => value ? copy(value, 'Link copied') : copy(new URL(`${pathFor('tasks')}?id=${encodeURIComponent(id)}`, location.href).href, 'Link copied. It works in this browser.'),
 
   'new-project': (control, value, id, source) => openProjectForm(null, source),
   'edit-project': (control, value, id, source) => openProjectForm(projectOf(state.db, id), source),
   'open-view': (control, value, id) => navigate('project', { record: id, view: value }),
   'project-view': (control, value) => navigate('project', { view: value, focus: false }),
-  'project-timeline'(control, value, id) { Object.assign(state, { project: id, timelineArchive: false }); navigate('timeline'); },
+  'project-timeline'(control, value, id) {
+    Object.assign(state, timelineDefaults, projectDates(state, id), { project: id, queueView: 'planned', queueOpen: true, phoneQueue: false });
+    navigate('timeline');
+  },
   'archive-project'(control, value, id) { const { archived, finishedOn } = projectOf(state.db, id); commit(finishedOn ? 'Project reopened' : archived ? 'Project restored' : 'Project archived', db => archived ? reopenProject(db, id) : closeProject(db, id), finishedOn ? { project: id, log: 'Reopened the project' } : {}); },
   'finish-project': (control, value, id, source) => openFinishForm(projectOf(state.db, id), source),
-  'delete-project'(control, value, id) {
-    const { name } = projectOf(state.db, id);
+  'delete-project': afterConfirmation('projects', (id, { name }) => {
     if (state.route === 'project' && state.projectId === id) navigate('projects');
+    if (state.project === id) state.project = '';
+    if (state.shelf.project === id) Object.assign(state.shelf, { project: '', folder: '' });
     commit(`Deleted ${name}`, db => removeProject(db, id));
-  },
+  }),
 
   'new-note'(control, value, id, source) {
     const { project = shelfProject() || likelyProject(), folder = '' } = control?.dataset || {};
@@ -231,6 +274,7 @@ export const actions = {
     makePage('', true, project, folder);
   },
   ...pageCommands,
+  ...historyCommands,
   ...shelfCommands,
   ...studioCommands,
   'open-ref': (control, value, id, source) => openRef(value, source),
@@ -241,8 +285,17 @@ export const actions = {
     centerMap();
     editBranch('');
   },
-  'delete-mindmap'(control, value, id) { commit('Mind map deleted', db => removeRecord(db, 'mindmaps', id)); setView({ mindId: '', branch: '' }); },
-  'rename-mindmap': () => { focusBranch(''); editBranch(''); },
+  'delete-mindmap': afterConfirmation('mindmaps', id => { commit('Mind map deleted', db => removeRecord(db, 'mindmaps', id)); setView({ mindId: '', branch: '' }); }),
+  'rename-mindmap'(control, value, id) {
+    const map = get('mindmaps', id);
+    if (!map) return;
+    if (state.route !== 'project' || state.view !== 'mindmap' || currentMap()?.id !== id) {
+      navigate('project', { record: map.project, view: 'mindmap', map: id });
+    }
+    focusBranch('');
+    editBranch('');
+  },
+  'map-tool': (control, value) => setView({ mapTool: state.mapTool === value ? '' : value }),
   'branch-add': (control, value) => addBranch(value === 'beside'),
   'branch-fold': (control, value, id) => foldBranch(id || state.branch),
   'branch-edit': (control, value, id) => { focusBranch(id); editBranch(id); },
@@ -272,7 +325,9 @@ export const actions = {
   'branch-unlink': (control, value, id) => { changeMap('Link removed. The record is still there', map => { map.items.find(item => item.id === id).ref = ''; }); focusBranch(id); },
   // A branch and everything on it, laid out from left to right below what is on the board.
   'branch-board'(control, value, id) {
-    const map = currentMap();
+    // The Library can target a map outside the current project.
+    const map = value ? get('mindmaps', value) : currentMap();
+    if (!map) return;
     const picked = id ? [branchOf(id), ...under(map, id)] : [{ id: '', depth: 0, text: map.title, ref: '' }, ...map.items];
     commit('Put on the board', db => {
       const board = ensureBoard(db, map.project);
@@ -293,11 +348,11 @@ export const actions = {
   'edit-tags': (control, value, id, source) => openTagForm(get('notes', id), source),
   'note-task': (control, value, id, source) => taskFor(id, get('notes', id).title || 'this page', source),
   'note-to-board': (control, value, id) => place('note', id, null, get('notes', id).project),
-  'delete-note': (control, value, id) => commit('Page deleted', db => removeRecord(db, 'notes', id)),
+  'delete-note': afterConfirmation('notes', id => commit('Page deleted', db => removeRecord(db, 'notes', id))),
 
   'edit-entry': (control, value, id, source) => openEntryForm(get('log', id), source),
   'copy-entry': (control, value, id) => copy(get('log', id).text, 'Text copied'),
-  'delete-entry': (control, value, id) => commit('Entry deleted', db => removeRecord(db, 'log', id)),
+  'delete-entry': afterConfirmation('log', id => commit('Entry deleted', db => removeRecord(db, 'log', id))),
 
   async folder(control, value, id) {
     const open = !state.openFolders[id];
@@ -336,7 +391,14 @@ export const actions = {
   'copy-path': (control, value, id) => copy(get('files', id).url || get('files', id).path || get('files', id).name, 'Copied'),
   'file-task'(control, value, id, source) { const known = adopt(id, control.dataset.path); if (known) taskFor(known, get('files', known).name, source); },
   'file-to-board'(control, value, id) { const known = adopt(id, control.dataset.path); if (known) place('file', known, null, get('files', known).project); },
-  'delete-file'(control, value, id) { if (state.fileId === id) state.fileId = ''; commit(get('files', id).store ? 'Deleted' : 'Removed from Daymark. The file itself is untouched.', db => removeRecord(db, 'files', id)); },
+  'delete-file': afterConfirmation('files', (id, file) => {
+    const message = file.kind === 'folder' ? 'Folder removed' : file.store ? 'File deleted' : 'Removed from Daymark. The file itself is untouched.';
+    commit(message, db => {
+      removeRecord(db, 'files', id);
+      if (!find(db, 'files', state.fileId)) state.fileId = '';
+      if (!find(db, 'files', state.shelf.folder)) state.shelf.folder = '';
+    });
+  }),
 
   zoom(control, value) { state.zoom = zooms[Math.max(0, Math.min(zooms.length - 1, zooms.indexOf(state.zoom) + Number(value)))]; render(); },
   'add-card': (control, value, id, source) => openCardForm(null, source),
@@ -352,7 +414,11 @@ export const actions = {
     if (node.kind === 'task') openTaskForm(get('tasks', node.ref), source);
     else openTaskForm(null, source, { title: node.kind === 'text' ? node.text.split('\n')[0].slice(0, 90) : `Work on ${resolveNode(state.db, node).title}`, links: node.ref ? [node.ref] : [], from: node.id });
   },
-  'remove-node': (control, value, id) => commit('Taken off the board', db => { const board = ensureBoard(db, state.projectId); board.nodes = board.nodes.filter(node => node.id !== id); board.edges = board.edges.filter(edge => edge.from !== id && edge.to !== id); }),
+  async 'remove-node'(control, value, id, source) {
+    const node = boardOf(state.db, state.projectId).nodes.find(item => item.id === id);
+    if (node?.kind === 'text' && !await confirmChange({ label: 'Delete card', name: node.text.slice(0, 160), detail: 'This deletes the text and its connections from the board.' }, source)) return;
+    commit('Taken off the board', db => { const board = ensureBoard(db, state.projectId); board.nodes = board.nodes.filter(node => node.id !== id); board.edges = board.edges.filter(edge => edge.from !== id && edge.to !== id); });
+  },
 
   'calendar-file'(control, value, id) {
     chooseFile('.ics,text/calendar', async file => {
@@ -370,38 +436,52 @@ export const actions = {
   'calendar-address': (control, value, id, source) => openCalendarForm(source),
   'calendar-hide'(control, value, id) { const { hidden, name } = get('calendars', id); commit(`${hidden ? 'Showing' : 'Hiding'} ${name}`, db => { find(db, 'calendars', id).hidden = !hidden; }); },
   'calendar-refresh': async (control, value, id) => { if (await desktop.readCalendars([id], true)) toast('Calendar is up to date'); },
-  'calendar-remove'(control, value, id) { const { name } = get('calendars', id); commit(`Removed ${name}`, db => { db.calendars = db.calendars.filter(calendar => calendar.id !== id); }); },
+  'calendar-remove': afterConfirmation('calendars', (id, { name }) => commit(`Removed ${name}`, db => { db.calendars = db.calendars.filter(calendar => calendar.id !== id); })),
   'event-task'(control, value, id, source) {
     const at = id.lastIndexOf(':');
     const event = get('calendars', id.slice(0, at))?.events[Number(id.slice(at + 1))];
     if (event) openTaskForm(null, source, { title: event.title.slice(0, 90), type: 'meeting', date: event.date, ...(event.time ? { time: event.time, duration: Math.min(600, Math.max(15, event.duration)) } : {}) });
   },
 
-  'reset-demo': () => replaceWorkspace('Sample projects restored', createSample()),
-  'clear-workspace': () => startEmpty('Everything cleared'),
-  export() {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(state.db, null, 2)], { type: 'application/json' }));
-    link.download = `daymark-${today}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  'reset-demo': control => replaceAfterConfirmation(control, 'Reset demo', 'This replaces all your projects, files, people and calendars with the sample.', () => replaceWorkspace('Sample projects restored', createSample())),
+  'clear-workspace': control => replaceAfterConfirmation(control, 'Clear everything', 'This removes all projects, files, people and calendars, including your own work.', () => startEmpty('Everything cleared')),
+  export() { downloadCopy(new Blob([JSON.stringify(state.db, null, 2)], { type: 'application/json' }), 'json'); },
+  async 'backup-zip'(control) {
+    if (state.team || state.desktop || control.disabled) return;
+    control.disabled = true;
+    const timer = setTimeout(() => toast('Preparing the ZIP with your files…'), 200);
+    try {
+      const { makeBackup } = await import('./data/backup.js');
+      const blob = await makeBackup(state.db, readForBackup);
+      if (location.hostname === 'appassets.androidplatform.net' && blob.size > 25 * 1024 * 1024) throw new Error('Android saves up to 25 MB. Export JSON and save large files separately.');
+      downloadCopy(blob, 'zip');
+      toast('ZIP ready. Keep it somewhere private.');
+    } catch (error) { toast(error.name === 'Error' ? error.message : 'Could not make the ZIP. Check your files and connection.'); }
+    finally { clearTimeout(timer); control.disabled = false; }
   },
-  import() {
-    chooseFile('application/json,.json', async file => {
+  import(control) {
+    chooseFile('application/zip,.zip,application/json,.json', async file => {
+      if (!file || state.team || state.desktop) return;
       try {
-        const raw = JSON.parse(await file.text());
-        if (!Array.isArray(raw?.projects)) throw new Error('not a workspace');
-        replaceWorkspace('Copy opened', repair(raw));
-      } catch { toast('That file is not a Daymark copy. Nothing was changed.'); }
+        const { readBackup, readCopy } = await import('./data/backup.js');
+        const zip = await file.slice(0, 2).text() === 'PK';
+        if (!zip && file.size > 25 * 1024 * 1024) throw new Error('Choose a Daymark JSON copy under 25 MB.');
+        const { db, files } = zip ? await readBackup(file) : { db: readCopy(JSON.parse(await file.text())), files: [] };
+        await replaceAfterConfirmation(control, 'Open copy', `“${file.name}” will replace all your work, drafts and settings with ${plural(db.projects.length, 'project')} from this copy.`, () => {
+          state.drafts = {};
+          replaceWorkspace('Copy opened', db, next => { next.settings = db.settings; });
+        }, () => restoreFiles(files));
+      } catch (error) {
+        toast(error.name === 'Error' && !error.code ? error.message : error.name === 'QuotaExceededError' ? 'No room for these files. Free space and try again.' : 'That file is not a Daymark copy. Nothing was changed.');
+      }
     });
   },
   // Adds an exported copy to the folder that is open. What is already here stays as it is.
   merge() {
     chooseFile('application/json,.json', async file => {
       try {
-        const raw = JSON.parse(await file.text());
-        if (!Array.isArray(raw?.projects)) throw new Error('not a workspace');
-        const copy = repair(raw);
+        const { readCopy } = await import('./data/backup.js');
+        const copy = readCopy(JSON.parse(await file.text()));
         const fresh = copy.projects.filter(project => !projectOf(state.db, project.id)).length;
         if (!fresh) { toast('Those projects are already here. Nothing was changed.'); return; }
         commit(`Added ${fresh} ${fresh === 1 ? 'project' : 'projects'}`, db => mergeWorkspace(db, copy));
@@ -417,29 +497,50 @@ export const actions = {
     leaveDialog();
     state.tour = value === 'start' ? 0 : Math.max(0, Math.min(steps.length - 1, state.tour + Number(value)));
     const { route, view } = steps[state.tour];
-    // The project with the most in it has the most to show.
-    const size = id => ['tasks', 'notes', 'files'].reduce((sum, table) => sum + state.db[table].filter(item => item.project === id).length, 0);
-    const [project] = activeProjects(state.db).sort((left, right) => size(right.id) - size(left.id));
+    // Only the board stop needs to pick a project. Count its contents once.
+    let record;
+    if (route === 'project') {
+      const sizes = new Map(activeProjects(state.db).map(item => [item.id, 0]));
+      for (const table of ['tasks', 'notes', 'files']) for (const { project } of state.db[table]) {
+        if (sizes.has(project)) sizes.set(project, sizes.get(project) + 1);
+      }
+      for (const [id, size] of sizes) if (!record || size > sizes.get(record)) record = id;
+    }
+    if (route === 'library') state.shelf.query = '';
     Object.assign(state, { project: '', filter: 'all' });
-    navigate(route, { record: route === 'project' ? project.id : undefined, view, focus: false });
-    app.querySelector('[data-spotlight]')?.scrollIntoView({ block: 'nearest' });
+    navigate(route, { record, view, focus: false });
+    app.querySelector('[data-spotlight]')?.scrollIntoView({ block: state.phone && route !== 'dashboard' ? 'start' : 'nearest' });
+    app.querySelector('#tour')?.scrollTo(0, 0);
     app.querySelector('#tour-title')?.focus({ preventScroll: true });
   },
   'tour-end'() { setView({ tour: -1 }); app.querySelector('h1')?.focus({ preventScroll: true }); toast('Help has the tour whenever you want it again.'); },
-  'sample-tour'() { if (state.team) actions['add-sample'](); else replaceWorkspace('Sample projects loaded', createSample()); actions.tour(null, 'start'); },
+  'sample-tour'() {
+    leaveDialog();
+    if (!activeProjects(state.db).length) commit('Sample work added', db => mergeWorkspace(db, tourSample(db)));
+    if (activeProjects(state.db).length) actions.tour(null, 'start');
+  },
   'add-sample'() { const sample = createSample(); if (sample.projects.every(project => projectOf(state.db, project.id))) toast('The sample is already here.'); else commit('Sample projects added', db => mergeWorkspace(db, sample)); },
 
   'leave-demo': () => team.leaveDemo(),
   'sign-out': () => team.signOut(),
   password: (control, value, id, source) => openPasswordForm(source),
   invite: (control, value, id, source) => openInviteForm(source),
-  'invite-cancel': (control, value, id) => team.act('DELETE', '/api/invites', { id }, 'That link no longer works'),
+  'invite-cancel': afterConfirmation('invites', id => team.act('DELETE', '/api/invites', { id }, 'That link no longer works')),
   async 'member-reset'(control, value, id, source) {
     const answer = await team.act('POST', '/api/members/reset', { id });
     if (answer) openLink({ title: 'Send them this link', note: `For ${get('people', id).name} to choose a new password. It works once, for a day.`, link: linkFor('reset', answer.token) }, source);
   },
-  'member-remove': (control, value, id) => team.act('DELETE', '/api/members', { id }, `${get('people', id).name} can no longer sign in. Their name stays on their tasks.`),
-  'start-own'() { state.tour = -1; startEmpty('Sample cleared. This is yours now.'); navigate('dashboard'); },
+  'member-remove': afterConfirmation('members', (id, person) => team.act('DELETE', '/api/members', { id }, `${person.name} can no longer sign in. Their name stays on their tasks.`)),
+  'start-own'() {
+    state.tour = -1;
+    if (!state.fresh || store.changed) {
+      navigate('projects');
+      openProjectForm(null, app.querySelector('.page-actions [data-action="new-project"]'));
+      return;
+    }
+    startEmpty('Ready for your first project');
+    navigate('dashboard');
+  },
 
   'choose-root': () => desktop.chooseRoot(),
   'open-root': () => desktop.open(state.desktop.root),

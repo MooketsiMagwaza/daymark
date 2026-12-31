@@ -1,0 +1,14 @@
+---
+import { button } from '../scripts/ui.js';
+
+const { compact = false, variant = 'inverse' } = Astro.props;
+const url = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'dashboard/';
+const solo = button('Try it solo', { variant, size: compact ? 'md' : 'lg', trailing: 'right', href: url, attrs: 'data-route="dashboard"' });
+const tour = button('Take the tour', { size: 'lg', href: url + '?tour=1' });
+---
+{compact ? <Fragment set:html={solo} /> : (
+  <div class="landing-actions">
+    <Fragment set:html={solo} />
+    <Fragment set:html={tour} />
+  </div>
+)}

@@ -9,11 +9,12 @@ All paths are inside `public/assets/`.
 | `brand/icon-180.png`, `icon-512.png` | App icons |
 | `brand/share.png` | Link preview, 1200 × 630. Made by `npm run shots` |
 | `daylight-hills.webp` | Today |
-| `hills.webp` | The same landscape without its sky, for the product home |
-| `hills-dusk.webp`, `hills-night.webp` | The same hills at sunset and at night, for the end of the product home |
-| `film/` | The film, its first picture, and its words as captions. Made in `video/`, see [the film](../build/FILM.md). Its sounds are public-domain recordings, listed in [`video/foley/`](../../video/foley/README.md) |
+| `hills.webp`, `hills-dusk.webp`, `hills-night.webp` | Earlier landing page studies |
+| `film/form-01*` | Widescreen home page film, mobile copy, poster and captions. [Production notes](../build/FILM.md) and [sound credits](../../video/foley/README.md) |
+| `film/daymark.*` | Original film, poster and captions for the README and production notes |
 | `toolbox.webp` | The build docs home. A stack of building pieces |
-| `project-*.webp` | Project card objects, also on the product home |
+| `project-*.svg` | Portfolio, sketchbook and timer illustrations for project cards, headers and calendar |
+| `project-*.webp` | Earlier project studies in the design lab |
 | `screens/*.webp` | Photographs of the app with its sample projects. `npm run build && npm run shots` makes them again |
 | `team-portraits.webp` | The sample person in the profile |
 
@@ -30,6 +31,6 @@ What that means, as far as could be checked; this is not legal advice:
 
 Calendar files are read with [ical.js](https://github.com/kewisch/ical.js), under the Mozilla Public License 2.0. It is used unchanged.
 
-The voice in the film is Kokoro, a synthetic voice under the Apache License 2.0.
+The earlier narrated walkthrough used Kokoro, a synthetic voice under the Apache License 2.0. Form 01 uses recorded sound effects without narration.
 
 Fonts in `public/fonts/` are Inter and Newsreader, under the SIL Open Font License included there.

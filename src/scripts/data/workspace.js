@@ -3,7 +3,7 @@ import { cleanStore } from './stored.js';
 import { addDays, artworks, colorModes, defaults, isWeekend, newId, palettes, today, tones, types } from '../core.js';
 import { cleanDesign } from '../studio/model.js';
 import { cleanBlocks, wikiLink } from './blocks.js';
-import { tidy } from './mindmap.js';
+import { cleanInk, tidy } from './mindmap.js';
 import { apply, diff, same } from './patch.js';
 
 export const SCHEMA = 2;
@@ -47,7 +47,7 @@ const shape = {
   },
   mindmaps: item => {
     const seen = new Set();
-    return { ...item, project: text(item.project), folder: text(item.folder), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(tones.some(([key]) => key === entry.tone) ? { tone: entry.tone } : {}) }))) };
+    return { ...item, ...(item.ink !== undefined ? { ink: cleanInk(item.ink) } : {}), project: text(item.project), folder: text(item.folder), title: text(item.title), items: tidy(list(item.items).filter(entry => entry?.id && !seen.has(entry.id) && seen.add(entry.id)).map(entry => ({ id: String(entry.id), depth: number(entry.depth, 1), text: text(entry.text), ref: text(entry.ref), ...(entry.left ? { left: true } : {}), ...(tones.some(([key]) => key === entry.tone) ? { tone: entry.tone } : {}) }))) };
   },
   designs: cleanDesign,
   people: item => ({ ...item, name: text(item.name, 'Someone').slice(0, 42), tone: oneOf(tones, item.tone, 'lilac') }),
@@ -88,6 +88,7 @@ export function repair(raw) {
   if (raw.settings && raw.settings.look !== defaults.look) Object.assign(settings, { theme: defaults.theme, palette: defaults.palette, look: defaults.look });
   delete settings.pinned;
   delete settings.pointer;
+  settings.accentPointer = settings.accentPointer === true;
   settings.theme = oneOf(colorModes, settings.theme, defaults.theme);
   settings.palette = oneOf(palettes, settings.palette, defaults.palette);
   settings.name = text(settings.name).trim() || defaults.name;
@@ -227,12 +228,20 @@ export function transact(db, change) {
     for (const item of db[table]) {
       const previous = old.get(item.id);
       if (!previous) changes.push({ table, id: item.id });
-      else if (!(table === 'calendars' ? sameCalendar : same)(previous.item, item)) changes.push({ table, id: item.id, back: diff(item, previous.item) });
+      else if (!(table === 'calendars' ? sameCalendar : same)(previous.item, item)) {
+        // A restored calendar can have identical events in a new array.
+        // A missing patch means no change, not a new record to delete on Undo.
+        const back = diff(item, previous.item);
+        if (back) changes.push({ table, id: item.id, back });
+      }
       old.delete(item.id);
     }
     for (const [id, { item, index }] of old) changes.push({ table, id, item, index });
   }
-  if (!same(before.settings, db.settings)) changes.push({ table: 'settings', back: diff(db.settings, before.settings) });
+  if (!same(before.settings, db.settings)) {
+    const back = diff(db.settings, before.settings);
+    if (back) changes.push({ table: 'settings', back });
+  }
   return changes;
 }
 
@@ -252,18 +261,51 @@ function clearRefs(db) {
   for (const map of db.mindmaps) for (const item of map.items) if (item.ref && !known.has(item.ref)) item.ref = '';
 }
 
+// A malformed import can contain cycles or a parent in another project.
+// Show and delete the very same descendants, never crossing that boundary.
+export function folderContents(db, folder) {
+  const children = new Map();
+  for (const file of db.files) if (file.project === folder.project && file.parent) {
+    if (!children.has(file.parent)) children.set(file.parent, []);
+    children.get(file.parent).push(file);
+  }
+  const ids = new Set([folder.id]);
+  const pending = [folder];
+  while (pending.length) {
+    const parent = pending.pop();
+    for (const file of children.get(parent.id) || []) if (!ids.has(file.id)) {
+      ids.add(file.id);
+      if (file.kind === 'folder') pending.push(file);
+    }
+  }
+  return ids;
+}
+
 export function removeRecord(db, table, id) {
-  const ids = new Set([id]);
-  if (table === 'files') for (let size = 0; size !== ids.size;) { size = ids.size; db.files.forEach(file => ids.has(file.parent) && ids.add(file.id)); }
+  const file = table === 'files' && find(db, table, id);
+  const ids = file?.kind === 'folder' ? folderContents(db, file) : new Set([id]);
   db[table] = db[table].filter(item => !ids.has(item.id));
   if (table === 'people') for (const task of db.tasks) if (task.people.includes(id)) task.people = task.people.filter(person => person !== id);
+  if (Object.values(refTables).includes(table)) removeLinks(db, { [table]: ids });
+}
+
+function removeLinks(db, deleted) {
+  const ids = new Set(Object.values(deleted).flatMap(group => [...group]));
   for (const task of db.tasks) if (task.links.some(link => ids.has(link))) task.links = task.links.filter(link => !ids.has(link));
   clearRefs(db);
   // What lay in a folder moves out of it. Cards on a canvas go with what they stood for.
-  for (const table of ['notes', 'designs', 'mindmaps']) for (const item of db[table]) if (ids.has(item.folder)) item.folder = '';
-  for (const design of db.designs) if (design.items.some(item => item.kind === 'record' && ids.has(item.ref.slice(item.ref.indexOf(':') + 1)))) design.items = design.items.filter(item => !(item.kind === 'record' && ids.has(item.ref.slice(item.ref.indexOf(':') + 1))));
+  if (deleted.files) {
+    for (const table of ['notes', 'designs', 'mindmaps']) for (const item of db[table]) if (deleted.files.has(item.folder)) item.folder = '';
+    for (const file of db.files) if (deleted.files.has(file.parent)) file.parent = '';
+  }
+  const keepCard = item => {
+    if (item.kind !== 'record') return true;
+    const at = item.ref.indexOf(':');
+    return !deleted[refTables[item.ref.slice(0, at)]]?.has(item.ref.slice(at + 1));
+  };
+  for (const design of db.designs) design.items = design.items.filter(keepCard);
   for (const board of db.boards) {
-    const gone = new Set(board.nodes.filter(node => ids.has(node.ref)).map(node => node.id));
+    const gone = new Set(board.nodes.filter(node => deleted[refTables[node.kind]]?.has(node.ref)).map(node => node.id));
     if (!gone.size) continue;
     board.nodes = board.nodes.filter(node => !gone.has(node.id));
     board.edges = board.edges.filter(edge => !gone.has(edge.from) && !gone.has(edge.to));
@@ -271,9 +313,11 @@ export function removeRecord(db, table, id) {
 }
 
 export function removeProject(db, id) {
+  const deleted = Object.fromEntries(Object.values(refTables).map(table => [table, new Set(db[table].filter(item => item.project === id).map(item => item.id))]));
   db.projects = db.projects.filter(project => project.id !== id);
   db.boards = db.boards.filter(board => board.id !== id);
   for (const table of inProject) db[table] = db[table].filter(item => item.project !== id);
+  removeLinks(db, deleted);
 }
 
 // Closing a project puts it away and keeps the date. Bringing it back clears both.

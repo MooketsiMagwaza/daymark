@@ -196,3 +196,43 @@ input[type="checkbox"]:not(.switch):checked::after { content: ""; width: 5px; he
 .slide { display: grid; grid-template-columns: 1fr auto; gap: var(--space-0) var(--space-2); font-size: var(--text-xs); color: var(--muted); }
 .slide input { grid-column: 1 / -1; grid-row: 2; width: 100%; accent-color: var(--focus); }
 .slide output { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* The pointer is opt-in and scoped to plain surfaces and actions. Drag grips,
+   text, drawing tools and resize handles keep their native cursor rules. */
+@media (pointer: fine) and (forced-colors: none) {
+  :root[data-accent-pointer] { --pointer-arrow: auto; --pointer-hand: pointer; }
+  :where(:root[data-accent-pointer]) body { cursor: var(--pointer-arrow); }
+  :where(:root[data-accent-pointer]) :is(button, a[href], .switch, .check, summary):where(:not([data-drag], :disabled, .tool, .grip, .resize, .board-grip)) { cursor: var(--pointer-hand); }
+  :where(:root[data-accent-pointer]) :is(textarea, input:not([type=checkbox]), [contenteditable=true]) { cursor: text; }
+}
+
+/* One moving background per group. Labels keep their position and hit areas. */
+.settings .setting:has(.segments) { flex-wrap: wrap; }
+.settings .segments { --choices: 4; position: relative; isolation: isolate; display: inline-grid; grid-template-columns: repeat(var(--choices), minmax(0, 1fr)); width: min(100%, 304px); padding: var(--space-1); }
+.settings .segments:has([data-action="palette"]) { --choices: 3; }
+.settings .segments button { padding: 0; min-width: 0; text-align: center; }
+.settings .segments [data-action="palette"]::before { content: ""; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: middle; border-radius: var(--radius-full); background: var(--accent); border: 1px solid var(--accent-border); }
+.settings .segments button[aria-pressed=true], .sidebar .look button[aria-pressed=true] { background: transparent; }
+.settings .segments::before, .sidebar .look::before {
+  --index: 0;
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  border-radius: inherit; background: var(--pressed);
+  transform: translateX(calc(var(--index) * (100% + var(--space-0))));
+  transition: transform var(--dur-enter) var(--ease), background-color var(--dur-feedback);
+}
+.settings .segments::before { inset: var(--space-1) auto var(--space-1) var(--space-1); width: calc((100% - var(--space-2) + var(--space-0)) / var(--choices) - var(--space-0)); }
+.sidebar .look { position: relative; isolation: isolate; }
+.sidebar .look::before { inset: var(--space-0) auto auto var(--space-0); width: 32px; height: 32px; background: var(--current); }
+:is(.settings .segments, .sidebar .look):has(button:nth-child(2)[aria-pressed=true])::before { --index: 1; }
+.settings .segments:has(button:nth-child(3)[aria-pressed=true])::before { --index: 2; }
+.settings .segments:has(button:nth-child(4)[aria-pressed=true])::before { --index: 3; }
+@media not (max-width: 860px) {
+  .shell[data-ribbon] .look::before { transform: translateY(calc(var(--index) * (100% + var(--space-0)))); }
+}
+@media (pointer: coarse) {
+  .settings .segments button { height: var(--control-lg); }
+  .sidebar .look button, .sidebar .look::before { width: var(--control-lg); height: var(--control-lg); }
+}
+@media (forced-colors: active) {
+  :is(.settings .segments, .sidebar .look) button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

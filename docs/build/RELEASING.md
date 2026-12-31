@@ -1,5 +1,9 @@
 # Releasing
 
+## Preview warnings
+
+The Windows preview is unsigned. Windows may show an unknown publisher or SmartScreen warning. An unsigned or unnotarized macOS build can trigger a Gatekeeper warning. Stop if the source or publisher is unexpected. Compare the downloaded file with a trusted digest before testing. Keep platform protections enabled. Use signed Windows packages and a signed, notarized macOS build for wider distribution. Android previews use a debug key and need release signing before distribution.
+
 ## By hand
 
 1. Set the version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. `npm test` checks that they agree.

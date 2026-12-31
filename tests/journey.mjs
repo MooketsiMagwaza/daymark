@@ -64,7 +64,7 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await page.fill('#dialog [name="target"]', day(30));
   await click('#dialog [type="submit"]');
   assert.equal(await text('h1'), 'Garden shed');
-  assert.match(await text('.empty'), /No tasks yet/);
+  assert.match(await text('#main .empty'), /No tasks yet/);
   const project = (await db()).projects[0].id;
 
   await say('Add a first task', 'Steps are optional');
@@ -186,10 +186,12 @@ export async function journey(page, origin, { say, look, click, type, keys, drag
   await click('[data-action="export"]');
   const copy = await readFile(await (await download).path());
   await click('[data-action="clear-workspace"]');
+  await click('#dialog[open] [data-action="confirm-delete"]');
   assert.equal((await db()).projects.length, 0);
   const chooser = page.waitForEvent('filechooser');
   await click('[data-action="import"]');
   await (await chooser).setFiles({ name: 'daymark.json', mimeType: 'application/json', buffer: copy });
+  await click('#dialog[open] [data-action="confirm-delete"]');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('daymark.workspace')).projects.length === 1);
   const after = await db();
   for (const table of ['projects', 'tasks', 'notes', 'files', 'boards', 'mindmaps', 'log']) assert.deepEqual(after[table], before[table], table);

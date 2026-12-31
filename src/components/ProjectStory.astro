@@ -1,0 +1,41 @@
+---
+import { icon } from '../scripts/core.js';
+import { chapters } from '../scripts/landing.js';
+import { card } from '../scripts/ui.js';
+
+const steps = ['Look at it on a phone', 'Ask one friend', 'Choose'];
+const pieces = [
+  { name: 'file', from: 'Downloads', title: 'wireframes.pdf', glyph: 'file', overline: 'File' },
+  { name: 'note', from: 'A notes app', title: 'What this site is for', glyph: 'doc', overline: 'Note' },
+  { name: 'link', from: 'Tab 23', title: 'Homepage design file', glyph: 'globe', overline: 'Web link' },
+  {
+    name: 'task', from: 'In your head', title: 'Settle the homepage layout', glyph: 'design',
+    surface: 'tone', tone: 'peach', overline: '<b data-when="undated">Task</b><b data-when="dated">Wed · 9:30 AM</b>',
+    html: `<ul class="story-checks">${steps.map(step => `<li><i>${icon('check', 14)}</i>${step}</li>`).join('')}</ul>`,
+  },
+];
+---
+<section class="story on-paper" id="how" data-step="0" aria-label="How it works">
+  <div class="story-text">
+    {chapters.map(([title, text], i) => (
+      <div class="story-chapter" data-chapter={i}>
+        <div><h2>{title}</h2><p>{text}</p></div>
+      </div>
+    ))}
+  </div>
+  <div class="story-stage" aria-hidden="true">
+    <div class="story-table">
+      <svg class="story-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M36 25C46 25 44 47 54 47"/><path d="M36 47H54"/><path d="M36 69C46 69 44 47 54 47"/>
+      </svg>
+      <div class="story-week">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(name => <span>{name}</span>)}</div>
+      {pieces.map(({ name, from, ...options }) => (
+        <div class="piece" data-piece={name}>
+          <span class="piece-from">{from}</span>
+          <Fragment set:html={card({ size: 'sm', surface: 'paper', ...options })} />
+        </div>
+      ))}
+      <div class="story-done"><Fragment set:html={icon('check', 20)} /><span>Done, Wednesday</span></div>
+    </div>
+  </div>
+</section>

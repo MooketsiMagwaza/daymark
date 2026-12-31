@@ -31,16 +31,18 @@ export function renderFirstSteps(db) {
 
 /* ---------- Tour ---------- */
 
-// Steps that need a project are left out when there is none.
+// A tour needs an open project. Its empty views can still teach the next action.
 export const tourSteps = db => activeProjects(db).length ? tour : [];
 export function renderTour(state) {
   const steps = tourSteps(state.db);
-  const step = steps[state.tour];
-  if (!step) return '';
+  const stop = steps[state.tour];
+  if (!stop) return '';
+  const step = state.phone && stop.phone ? { ...stop, ...stop.phone } : stop;
   const last = state.tour === steps.length - 1;
+  const start = last && !state.desktop && !state.team ? button(state.fresh ? 'Start my own' : 'New project', { attrs: 'data-action="start-own"' }) : '';
   return `<section class="tour" id="tour" data-corner="${step.corner || 'bottom'}" aria-labelledby="tour-title"><p class="tour-count">Tour · ${state.tour + 1} of ${steps.length}</p>${iconButton('End the tour', 'close', { size: 'sm', attrs: 'data-action="tour-end"' })}
     <h2 id="tour-title" tabindex="-1">${step.title}</h2><p>${step.text}</p>${step.tryIt ? `<p class="tour-try"><strong>Try it.</strong> ${step.tryIt}</p>` : ''}
-    <div class="tour-actions">${state.tour ? button('Back', { attrs: 'data-action="tour" data-value="-1"' }) : ''}${last && !state.desktop && !state.team ? button('Start my own', { attrs: 'data-action="start-own"' }) : ''}${last ? button('Finish the tour', { variant: 'primary', attrs: 'data-action="tour-end"' }) : button('Next', { variant: 'primary', trailing: 'right', attrs: 'data-action="tour" data-value="1"' })}</div></section>`;
+    <div class="tour-actions">${state.tour ? button('Back', { attrs: 'data-action="tour" data-value="-1"' }) : ''}${start}${last ? button('Finish the tour', { variant: 'primary', attrs: 'data-action="tour-end"' }) : button('Next', { variant: 'primary', trailing: 'right', attrs: 'data-action="tour" data-value="1"' })}</div></section>`;
 }
 
 /* ---------- Help ---------- */

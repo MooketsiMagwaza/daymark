@@ -8,7 +8,7 @@ const shared = tables.filter(name => name !== 'calendars');
 const outline = calendars => calendars.map(({ events, ...calendar }) => ({ ...calendar, size: events.length }));
 
 // `ask(method, path, body)` resolves with the answer, or throws an error whose `status` is 0 when the server cannot be reached.
-export function createTeamStore(ask, { client = newId(), onStatus = () => {}, onRefused = () => {}, keep = () => {}, delay = 150, retry = 1500 } = {}) {
+export function createTeamStore(ask, { client = newId(), loadWorkspace = () => ask('GET', '/api/workspace'), onStatus = () => {}, onRefused = () => {}, keep = () => {}, delay = 150, retry = 1500 } = {}) {
   let known = {};       // table -> id -> the record as the server will have it once everything here is sent
   let rev = 0;
   let me = '';
@@ -105,7 +105,11 @@ export function createTeamStore(ask, { client = newId(), onStatus = () => {}, on
     get rev() { return rev; },
     get waiting() { return pending.filter(batch => !batch.sent).length; },
     adopt,
-    async load(unsent) { return adopt(await ask('GET', '/api/workspace'), unsent); },
+    async load(unsent) {
+      const answer = await loadWorkspace();
+      if (me && answer.user.id !== me) throw new Error('The signed-in account changed. Reload Daymark.');
+      return adopt(answer, unsent);
+    },
     save(db) {
       latest = db;
       // Said from the first keystroke, so "Saved" is never shown for something that is not.

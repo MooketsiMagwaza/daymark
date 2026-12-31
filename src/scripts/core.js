@@ -117,11 +117,11 @@ const types = {
   review: { label: 'Review', tone: 'sky', icon: 'eye' },
 };
 const tones = [['yellow', 'Yellow'], ['peach', 'Pink'], ['mint', 'Mint'], ['lilac', 'Lilac'], ['sky', 'Sky']];
-const artworks = [['launch', 'Browser window'], ['design', 'Sketchbook'], ['ops', 'Stopwatch'], ['', 'None']];
+const artworks = [['launch', 'Studio portfolio'], ['design', 'Fieldwork sketchbook'], ['ops', 'Analog timer'], ['form', 'Form zine'], ['', 'None']];
 
 const colorModes = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
 const palettes = [['daymark', 'Blue'], ['orchid', 'Pink'], ['lagoon', 'Mint']];
-const defaults = { name: 'You', theme: 'auto', palette: 'daymark', motion: true, artwork: true, compact: false, letters: true, guide: true, look: 2 };
+const defaults = { name: 'You', theme: 'auto', palette: 'daymark', motion: true, accentPointer: false, artwork: true, compact: false, letters: true, guide: true, look: 2 };
 const mainNav = [['dashboard', 'Today', 'home'], ['timeline', 'Calendar', 'calendar'], ['tasks', 'Tasks', 'task'], ['notes', 'Pages', 'doc'], ['canvas', 'Canvas', 'canvas'], ['library', 'Library', 'drawer'], ['map', 'Map', 'map'], ['people', 'People', 'people']];
 // Down the side: everything about projects.
 const routeLabels = { ...Object.fromEntries(mainNav.map(([id, label]) => [id, label])), projects: 'Projects', log: 'Log', project: 'Project', settings: 'Settings', help: 'Help', welcome: 'Welcome', signin: 'Sign in', home: 'Product home' };

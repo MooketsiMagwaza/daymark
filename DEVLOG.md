@@ -380,3 +380,106 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 - Built a printer, clock and split-flap board in Three.js as independent 12-second studies. The printer feeds a bent strip and the 16 cells of the board have separate hinged faces. All three use the same 22.10–34.10 second excerpt in private review.
 - A first pass cut away from the button as it moved and cropped the board as the tick appeared. In the revision, the press completes before the cut. The camera holds for 107 frames on the slip. Its bottom edge clears the lower 340-pixel mask by at least 23 pixels. The whole board holds for 299 frames from the weekdays through the green result.
 - A second review found the date advancing with the hands near ten past ten. They now meet at twelve on the change. The framing check projects the subject at each frame, checks the camera holds and verifies the date and hands. The 720 frames per cut decoded at 1080 × 1920 and 60 fps. Integrated levels were −14.5, −14.5 and −14.4 LUFS. Framing checks use a simulated phone overlay.
+
+## 2026-12-31 · Solo trial, Form 01 and launch checks
+
+People who saw the phone story wanted to use the project. Form 01 is now an optional import with three editable tasks, a printer brief, a linked board and six cover ideas. The public entry point runs Solo. Teams stays in development on a separate local server. A static home has its own small script so reading the site never starts the editor or opens a team session.
+
+- Calendar keeps its date grid when space allows. The left column animates into a ribbon, the right queue shares the filters, and the three summaries use the current records. Narrow screens switch between calendar and queue. Opening a project picks a real scheduled task when one exists.
+- Pages keeps the block editor and adds buttons for formatting, links, insertion and sketches. A tablet test found that opening a canvas while the textarea still had focus could cause a second render during navigation. Blur now happens before the change. Mind maps store bounded pencil paths with the record and in Markdown front matter. The layer uses map-relative coordinates, so changing the layout can move branches relative to an annotation.
+- Windows and Android builds are previews. The downloads page reads the files present at build time. The release verifier checks both binary types, served hashes, route availability and the absence of a team session in the static trial. Windows is unsigned and Android is debug-signed. Device installation still needs testing.
+- The team service uses versioned SQLite transactions and an owner-only aggregate metrics endpoint. No SQLite engine travels to the phone. A rehearsal using the prior store created an owner, project and task, then backed up and reopened the database with schema 2. Records and revisions matched. A new change persisted through another restart and the old snapshot reopened independently.
+- Checks included the design lock, unit and migration tests, the Astro build, a local two-person server, Rust file tests and browser accessibility and layout checks. Under fourfold CPU throttling in Chromium, opening the trial, adding Form 01, ticking a task, reloading and switching calendar views made no team requests. The home loaded 3,752 bytes of external JavaScript before the app opened. This is a simulated device exercise.
+
+## 2026-12-31 · Project artwork and navigation
+
+The home page now leads with the Form 01 print cover. Opening it previews the project before the visitor chooses to add it. The three sample projects share lightweight SVG artwork across the workspace and calendar. A miniature portfolio, a bound sketchbook and an analogue timer give each one a distinct silhouette. Phone layouts reserve space for the due date and put actions under the Projects heading.
+
+The sidebar button beside Search stores the ribbon preference locally. Calendar still opens compact and both widths use the same background in each theme. Library folders use the card colours on neutral tiles. File counts wrap when space is tight.
+
+The design check, 112 unit tests, 47 interaction checks and 91 browser checks passed. A colour assertion initially read an intermediate frame during a theme change. It now waits for the sidebar transition to finish. Reviewed the desktop, tablet and phone layouts in Chromium and exercised the packaged Android web assets offline. Native installs remain untested.
+
+## 2026-12-31 · From idea to print on the home page
+
+The home page uses the widescreen Form 01 picture with the original v7 effects track. The desktop picture hash matches the studio master. Both exports have identical stereo AAC audio and run for 36.767 seconds. A 720p version reduces the transfer on screens up to 860 pixels wide. Both wait for a play request. The earlier short remains available in the production notes.
+
+The player sits on a graphite surface patterned after the cover. The scrolling cards also have a faint dot grid. A link below the film opens the editable project preview. Checked all 12 captions, audio decoding, native controls and the project link in Chromium at 320, 390, 820 and 1280 pixels. An initial run timed out during development. A repeat without edits played the desktop film through to the end with no stalls. The design check, 112 unit tests and 91 browser checks passed. Phone and tablet checks used simulated viewports.
+
+## 2026-12-31 · Keyboard sounds
+
+The chat and printer brief used alternating trackpad clicks at fixed intervals. Each now plays a different continuous [keyboard recording](video/foley/README.md) at its original speed. The first key lands with the first letter in each scene. Compared the exported cues and checked the source mix sample by sample outside those two passages. The picture streams match the previous versions, and both sizes carry the same stereo audio with a true peak of −4.1 dBFS.
+
+## 2026-12-31 · Solo launch review
+
+Three agents independently assessed the interface, resilience and observability. These scores are engineering judgments. They have no statistical confidence interval and do not represent customer feedback.
+
+| Area | Before | After | Finding |
+| --- | --- | --- | --- |
+| Solo experience | 4/10 | 8/10 | The old Today screen looked like somebody else's account. A visitor could miss the first useful action. |
+| First visit | 3/10 | 8/10 | A blank opening gave too little context. We kept the editable sample, named it and put Start my own beside it. Returning visitors see Open solo. |
+| Tour safety | 2/10 | 9/10 | A fresh start could discard edits. Only the untouched sample qualifies now. Archived work survives the tour. |
+| Project previews | 4/10 | 9/10 | Cards could lead nowhere after clearing samples. Previews show the project and ask before adding it. |
+| Phone tour | 4/10 | 8/10 | Prompts competed with the highlighted task. Shorter instructions and a compact layout leave room at 320 × 568. |
+| Visual identity | 8/10 | 8/10 | Retained the project artwork and calendar colours. Landscape calendar space grew from 60 to 352 pixels in the compact test. |
+| Reliability | 4/10 | 8/10 | Damaged storage, competing tabs and quota limits now have recovery paths. Clearing site data can still lose unexported work. |
+| Observability | 3/10 | 8.5/10 | Checked 26 panels, 35 queries and six local alert rules. Public probing and external notification routing remain operator tasks. |
+
+Compared a crowded dashboard, a blank opening and a labelled sample with an immediate opt-out. Checked portrait and landscape layouts, keyboard paths, tour exits, reload, conflicting edits, offline retry, viewer permissions, failed database upgrades and damaged backups. The Astro homepage and project links work before the editor loads. The trial keeps weekly insights local. A Node host can count requests without sending project content to Grafana.
+
+The biggest remaining risks are cold loads for large teams, device-specific installation and assistive technology. See the [work-order review](docs/WORK_ORDERS.md) for the release boundaries and [operations](docs/build/OPERATIONS.md) for the monitoring and recovery drill.
+
+### Local verification
+
+| Engine | Browser | Tools and accessibility | Team |
+| --- | ---: | ---: | ---: |
+| Chromium | 94 | 50 | 16 |
+| Firefox | 90 | 49 | 16 |
+| WebKit on Linux | 90 | 50 | 16 |
+
+All listed checks passed, along with 134 unit tests and 10 Rust tests. Counts vary by browser because some platform features have dedicated checks. WebKit ran both 45-test groups sequentially in an offline Playwright container. The full project journey took 56.5 seconds during the first group on a busy host. Measure the new parallel jobs on GitHub before closing #33. The dependency audit returned zero findings after updating the SVG tools. Both the root and subpath release checks covered 42 local resources, both installer digests and a saved task after reload.
+
+The two previews were packaged before the final documentation edits. Windows is unsigned and Android uses a debug certificate. This run did not install either package on hardware. The release checks do not certify Safari, assistive technology or a public deployment.
+
+## 2026-12-31 · Solo interaction review
+
+Three parallel reviews followed common intentions with isolated browser profiles. They tried to reschedule a task, find an action without a mouse and back out of a destructive decision. These ratings are the reviewers’ judgments. There was no participant study.
+
+| Interaction | Before | After | What still costs effort |
+| --- | ---: | ---: | --- |
+| Calendar on a phone | 2/10 | 8/10 | A hold takes practice. A finger can cover a short event. In landscape, the dock still consumes a substantial part of the day. |
+| Calendar with a mouse or keyboard | 5/10 | 8.5/10 | The grip gives precise control. People still need to discover the arrow shortcuts. |
+| Record actions | 4/10 | 8.5/10 | Visible menus fixed unreachable actions in a modal, checklist, page list and Library. A small ellipsis still competes with short titles. |
+| Deletion and recovery | 3/10 | 8.5/10 | A named confirmation makes scope clear. Removing many individual records takes extra taps. Revoking access is permanent. |
+
+A screenshot pass sampled 60 combinations of route, window size and colour mode. It caught overlapping header controls and a short phone that showed finished work ahead of the next task. The first open task now fits above the dock at 320 × 568. The calendar scrolls internally on short landscape screens. The raised Home button cancels a drop. Ordinary swipes still scroll, and the moving preview shows the date, time range and half-hour step. Tap Edit for an exact time.
+
+We compared three ways to pick up a calendar task, two ways to confirm a deletion and two pointer treatments. See the [four-book review and design decisions](docs/research/PATTERNS.md#release-interaction-review--2026-12-31). The system pointer is the default. Accent pointers are optional. Theme, pointer and motion changes no longer turn an untouched sample into a saved project. Sheet dismissal keeps drafts and a phone menu keeps Undo available after the message disappears.
+
+The bots exercised selected text, focus return, stale tabs, bulk canvas deletion, nested folders, backup replacement, rotation, theme changes and rapid navigation. Each new interaction check rejects page errors and unexpected API or external requests in Solo. The tests run in [browser CI](.github/workflows/check.yml). An early run exposed a missing phone Undo control on a stale build. Rebuilding and rerunning the whole interaction group verified the fix.
+
+[Calendar move at 390 × 844](docs/images/calendar-move.png) · [Project deletion at 320 × 568](docs/images/project-confirmation.png)
+
+On simulated phones in Gaborone, New York, Berlin and Auckland, a bot moved a 09:30 task to 10:00, reloaded the page, dropped the task on tomorrow and undid the last move. The date changed while the wall time stayed at 10:00 across New Year, both seasonal clock changes and leap day. The 320 px screen can clip the end of a long task. Its floating label still shows the full range. The calendar keeps its light paper surface in dark mode.
+
+### Verification after the interaction changes
+
+| Local suite | Passed |
+| --- | ---: |
+| Node unit and integration | 137 |
+| Chromium journeys | 94 |
+| Chromium tools and accessibility | 50 |
+| Chromium interactions | 38 |
+| Chromium two-person server scenarios | 16 |
+| Firefox interactions | 29 |
+| Linux WebKit interactions | 29 |
+| Rust file handling | 10 |
+
+All 403 executions passed. The total includes shared scenarios across engines. Chromium supplied continuous touch events for nine cases. Firefox and WebKit reran the interaction suites in this pass. The earlier full runs on those engines are recorded above.
+
+Both the root and subpath Astro builds passed the Solo browser check, including 42 local resources, the preview hashes and persistence after reload. All 14 JavaScript and CSS bundles matched between the tested snapshot, final root site and APK. The x64 Windows preview contains the same app bundle. These local previews were rebuilt before the last test documentation changes. Windows is unsigned. Android uses a debug certificate. Native installation, real phone input, Safari, assistive technology and hosted deployment remain unverified. See [work orders](docs/WORK_ORDERS.md#launch-review--2026-12-31) for the wider scope.
+
+## 2026-12-31 · Consolidating Solo and the film
+
+Solo deliberately returns 404 for every API route. The base container checked the team health endpoint, so a healthy Solo server could block the HTTPS proxy. The image now checks robots.txt for Solo and database readiness for Teams. The monitoring overlay inherits the same check. CI starts both modes and verifies that the Solo session endpoint stays unavailable.
+
+The release source includes the captioned Form 01 film with its keyboard recordings and the Android and Windows build scripts. Installer files, private audio mixes, local data, credentials and build caches stay outside Git.

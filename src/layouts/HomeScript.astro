@@ -1,0 +1,5 @@
+<script>
+  // The desktop shell opens the folder picker. The public site needs only scroll effects.
+  if (window.__TAURI__) import('../scripts/app.js');
+  else import('../scripts/landing-motion.js').then(({ moveLanding }) => moveLanding());
+</script>

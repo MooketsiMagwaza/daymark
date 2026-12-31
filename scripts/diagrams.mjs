@@ -41,15 +41,15 @@ ${arrow('M744 208V244H132V212')}${text(438, 268, 'The same news tells Ada’s ow
 function engine() {
   const part = (x, y, w, title, note, fill) => `${box(x, y, w, 76, fill || paper, { radius: 14, ...(fill ? {} : { stroke: ink, dash: '5 5' }) })}${text(x + 16, y + 31, title, { size: 15, weight: 600 })}${text(x + 16, y + 54, note, { size: 13, fill: fill ? ink : quiet })}`;
   const row = (y, name, parts) => `${text(40, y - 12, name, { size: 14, weight: 600, fill: quiet })}${parts.map(([title, note, fill], index) => { const w = (1000 - 16 * (parts.length - 1)) / parts.length; return part(40 + index * (w + 16), y, w, title, note, fill); }).join('')}`;
-  return page(1080, 678, 'The parts of the engine. Built: accounts, one door for changes, live news, files, daily copies. Planned: history, loading in parts, search, jobs, copies elsewhere, and connections', `${text(40, 52, 'The engine', { size: 24, weight: 600 })}
+  return page(1080, 678, 'The parts of the engine. Built: accounts, one door for changes, live news, files, daily copies, mounted backups, page history and search. Planned: loading in parts, jobs and connections', `${text(40, 52, 'The engine', { size: 24, weight: 600 })}
 ${box(752, 34, 24, 24, tone.mint, { radius: 7 })}${text(786, 51, 'Built', { size: 14 })}${box(856, 34, 24, 24, paper, { radius: 7, stroke: ink, dash: '5 5' })}${text(890, 51, 'Planned, in five phases', { size: 14 })}
 ${row(104, 'Who asks', [['Browser', 'Keeps changes when offline', tone.sky], ['Desktop app', 'Alone today, on a team later'], ['Guests', 'One page, read only'], ['Other programs', 'Access keys, calendar address']])}
 ${arrow('M540 180V226')}
 ${box(40, 234, 1000, 92, ink)}${text(68, 272, 'One door: who are you, may you, is it clean, what is its number', { size: 18, weight: 600, fill: paper })}${text(68, 298, 'server/app.js and write() in server/store.js. Nothing else changes the data.', { size: 14, fill: '#c9c5d3' })}
 ${arrow('M540 326V356')}
-${row(388, 'What it does', [['Live news', 'About 2 ms to 25 people', tone.yellow], ['Merging', 'By field, card, and block', tone.yellow], ['History', 'Who changed what'], ['Search', 'Also inside documents'], ['Jobs', 'Survive a restart']])}
+${row(388, 'What it does', [['Live news', 'About 2 ms to 25 people', tone.yellow], ['Merging', 'By field, card, and block', tone.yellow], ['Page history', '90 days', tone.yellow], ['Search', 'Active pages', tone.yellow], ['Jobs', 'Survive a restart']])}
 ${arrow('M540 464V494')}
-${row(526, 'Where it is kept', [['Records', 'One SQLite file', tone.mint], ['Files', 'Named after their contents', tone.mint], ['Daily copies', 'The last seven, same disk', tone.mint], ['Copies elsewhere', 'Another disk, or S3-style']])}
+${row(526, 'Where it is kept', [['Records', 'One SQLite file', tone.mint], ['Files', 'Named after their contents', tone.mint], ['Daily copies', 'The last seven, same disk', tone.mint], ['Copies elsewhere', 'Optional mounted folder', tone.mint]])}
 ${text(40, 646, 'One process on one machine. No other service is needed.', { size: 14, fill: quiet })}`);
 }
 
@@ -57,7 +57,7 @@ ${text(40, 646, 'One process on one machine. No other service is needed.', { siz
 function build() {
   const source = read('docs/WORK_ORDERS.md');
   const rows = title => (source.split(/^## /m).find(part => part.startsWith(title)) || '').split('\n').filter(row => row.startsWith('| ') && !/^\| (#|Work|---)/.test(row)).map(row => row.split('|').slice(1, -1).map(cell => cell.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim()));
-  const version = source.match(/^## (\d+\.\d+\.\d+)$/m)[1];
+  const version = JSON.parse(read('package.json')).version;
   const release = rows(version).map(([id, work, , state]) => ({ id, work, state }));
   const plain = cells => { const joined = cells.find(cell => /DM-\d+/.test(cell)) || cells[1]; return { id: joined.match(/DM-\d+/)?.[0] || '', work: joined.replace(/^DM-\d+\s*/, '').split(/(?<=\.) /)[0].replace(/\.$/, '') }; };
   const columns = [['mint', `Done in ${version}`, release.filter(item => item.state === 'Done')], ['yellow', 'Now', release.filter(item => item.state !== 'Done')], ['peach', 'Needs the owner', rows('Next: these need').map(plain)], ['lilac', 'Later', rows('Next: work').map(plain)]].filter(([, , items]) => items.length);
@@ -85,8 +85,8 @@ function tests() {
   const count = (file, pattern) => [...read(file).matchAll(pattern)].length;
   const units = readdirSync('tests').filter(name => name.endsWith('.test.mjs'));
   const unit = names => names.reduce((sum, name) => sum + count(`tests/${name}`, /^test\(/gm), 0);
-  const server = ['server.test.mjs', 'files.test.mjs', 'team-store.test.mjs', 'patch.test.mjs'];
-  const rows = [['yellow', 'Data, files, drawing', unit(units.filter(name => !server.includes(name))), 'npm test'], ['lilac', 'Server and merging', unit(server), 'npm test'], ['sky', 'The built site, in three browsers', count('tests/browser.mjs', /^ {2}\['/gm), 'npm run test:browser'], ['peach', 'Two people on one server', count('tests/team.mjs', /^ {2}await step\(/gm), 'npm run test:team'], ['mint', 'Files on disk', readdirSync('src-tauri/src').reduce((sum, name) => sum + count(`src-tauri/src/${name}`, /#\[test\]/g), 0), 'npm run test:desktop']];
+  const server = ['server.test.mjs', 'files.test.mjs', 'team-store.test.mjs', 'patch.test.mjs', 'metrics.test.mjs', 'migrations.test.mjs', 'recovery.test.mjs', 'server-search.test.mjs', 'team-cache.test.mjs'];
+  const rows = [['yellow', 'Data, files, drawing', unit(units.filter(name => !server.includes(name))), 'npm test'], ['lilac', 'Server and merging', unit(server), 'npm test'], ['sky', 'Browser scenarios before variations', count('tests/browser.mjs', /^ {2}\['/gm) + count('tests/tools.mjs', /\bcheck\(/gm) + readdirSync('tests').filter(name => name.endsWith('-interactions.mjs')).reduce((total, file) => total + count('tests/' + file, /\bcheck\(/gm), 0), 'npm run test:browser'], ['peach', 'Two people on one server', count('tests/team.mjs', /^ {2}await step\(/gm), 'npm run test:team'], ['mint', 'Files on disk', readdirSync('src-tauri/src').reduce((sum, name) => sum + count(`src-tauri/src/${name}`, /#\[test\]/g), 0), 'npm run test:desktop']];
   const most = Math.max(...rows.map(row => row[2]));
   return page(1080, 108 + rows.length * 46, 'How many tests are written for each part', `${text(40, 52, 'Tests written for each part', { size: 24, weight: 600 })}
 ${rows.map(([name, title, total, command], index) => { const y = 84 + index * 46; const width = 400 * total / most; return `${text(40, y + 21, title, { size: 15, weight: 500 })}${box(320, y, width, 30, tone[name], { radius: 8 })}${text(332 + width, y + 21, total, { size: 15, weight: 600 })}${text(1040, y + 21, command, { size: 13, fill: quiet, anchor: 'end' })}`; }).join('')}`);
