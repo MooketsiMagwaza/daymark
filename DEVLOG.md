@@ -354,6 +354,7 @@ The owner asked for the look alone, judged as screenshots in a portfolio. So eac
 
 - The owner found the film nice but too still for Instagram, and asked for pointers that pull things about, shapes that melt, camera angles, anticipation, and green ticks, timed to a song.
 - The two references were Tandem's tall film (one line of large words above, flat colour that floods in) and Tingdong's (words held long enough to read). An earlier film of Tandem's with redrawn screens was rejected, so nothing is redrawn here: the cards are the app's markup with the app's stylesheet.
-- The song stops twice. The first stop is where the note is stretched, the second where everything is squeezed into a ring. Both let go on the first sound after it.
+- The song stops three times: where the note is stretched, where the week hangs in the air, and where everything is squeezed into a ring. Each lets go on the first sound after it.
 - Cards that melt are drawn as distances in a shader, on the same tilted sheet as the page. With no melting they are exactly the app's rounded card, so the two change places unseen.
 - The springs are worked out once for the whole film, eight steps to a picture, so any frame can be drawn alone and always looks the same.
+- The first cut was 24 seconds with thirteen named pointers. The owner liked the ticks and the ending, and found the rest too full and too quick. The ending moved sixteen beats later, to the song's next stop, so it is the same to the frame. The room went to the places in between, the crowd went from ten to five, and a pointer is gone when it has nothing to do.

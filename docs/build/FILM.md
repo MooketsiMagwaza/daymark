@@ -53,18 +53,18 @@ The laptops, the lamps, and the way of filming come from [Tandem](https://github
 
 ## The story
 
-Twenty-four seconds, 1080 × 1920, 60 frames a second, for a phone. The film above is calm and follows one card. This one is quick: pointers do everything, and nothing is cut. The camera flies from one place to the next.
+Thirty-eight seconds, 1080 × 1920, 60 frames a second, for a phone. The film above is calm and follows one card. Here pointers do everything, and nothing is cut: the camera flies from one place to the next, and stays long enough to look.
 
 | Time | Picture | Words |
 |---|---|---|
 | 0:00 | A pointer pulls a note out of nothing. It is written on, seen from the side | Got an idea? |
 | 0:02.7 | Three take hold and it stretches. It snaps, and the pieces are tasks | Pull it apart. |
-| 0:04 | Each is put down on its day | Give it a day. |
-| 0:07 | Thirteen people move the whole week | Do it together. |
-| 0:11 | One card is carried on, with a tick at each stop | On a page. On a canvas. In its project. |
-| 0:14 | Every card is pulled into one ring, and squeezed | |
-| 0:16.8 | It lets go: one large tick | Done. |
-| 0:18 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
+| 0:05 | Each is put down on its day, two beats apart | Give it a day. |
+| 0:10 | Five people move the week. They hold it in the air while the song is silent, and let go together | Do it together. |
+| 0:18 | One card is carried on. At each stop a tick, then two and a half beats to look | On a page. On a canvas. In its project. |
+| 0:28 | Every card is pulled into one ring, and squeezed | |
+| 0:30.5 | It lets go: one large tick | Done. |
+| 0:32 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
 
 The cards are the app's own markup under the app's own styles, taken from the built app each time, and the page, canvas, and project are pictures of the real screens. The sample is the demo's, before anything in it is done. What is staged: in the app, the pointers of others show on a canvas, not on the calendar, and a note becomes one task, not three.
 

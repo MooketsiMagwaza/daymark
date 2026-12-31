@@ -1,6 +1,6 @@
 // The story film: 1080 × 1920. draw(frame) paints any moment, whole or in between, and always the same way.
 // The cards are the app's own markup under the app's own styles. Hands lead, and cards follow them on springs.
-import { CROWD, IDEA, LENGTH, PLACE, STOPS, T, TRIO, W, H, WORDS, beat } from './time.js';
+import { CROWD, IDEA, LENGTH, PLACE, QUIET, STOPS, T, TRIO, W, H, WORDS, beat } from './time.js';
 import { goo } from './goo.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -34,24 +34,29 @@ const SHOTS = [
   [146, 166, by(...IDEA_AT), 1090, 2.3, 0, .12, 0],
   [166, 206, by(IDEA_AT[0], IDEA_AT[1] + 22), 1120, 2.0, .5, .3, -.05],
   [208, 240, by(IDEA_AT[0], IDEA_AT[1] + 22), 1110, 2.06, -.2, .12, .03],
-  [246, 300, by(792, 150), 1180, 2.0, -.3, .5, .03], // Thursday morning
-  [318, 354, by(770, 400), 1300, 1.56, .28, .42, -.03], // Thursday afternoon
-  [368, 406, by(872, 260), 1200, 2.1, -.3, .42, .04], // Friday
-  [424, 494, by(570, 330), 1130, 1.36, .16, .56, -.16],
-  [494, 674, by(500, 420), 1120, 1.3, -.16, .5, -.08],
-  [676, 717, by(1640, 130), 1130, 1.7, .4, .3, -.04],
-  [730, 769, by(2515, 400), 1130, 1.55, -.42, .34, .05],
-  [782, 820, by(3440, 110), 1120, 1.52, .34, .4, -.05],
-  [850, 912, by(3440, 110), 1120, 1.45, 0, 0, 0],
+  [240, 288, by(IDEA_AT[0], IDEA_AT[1] + 22), 1110, 2.1, -.1, .08, .02], // a moment to read them
+  [290, 350, by(792, 150), 1180, 2.0, -.3, .5, .03], // Thursday morning
+  [382, 432, by(770, 400), 1300, 1.56, .28, .42, -.03], // Thursday afternoon
+  [486, 538, by(872, 260), 1200, 2.1, -.3, .42, .04], // Friday
+  [T.out - 2, 680, by(570, 330), 1130, 1.36, .16, .56, -.16],
+  [680, 1008, by(500, 390), 1130, 1.4, -.14, .46, -.07],
+  // Each place is come upon from the side, and then looked at.
+  [T.lifts[0] + 2, T.stops[0] - 14, by(1640, 130), 1140, 1.66, .42, .32, -.04],
+  [T.stops[0] - 8, T.lifts[1] - 4, by(1632, 120), 1180, 1.68, .1, .14, -.01],
+  [T.lifts[1] + 2, T.stops[1] - 14, by(2515, 380), 1130, 1.5, -.42, .34, .05],
+  [T.stops[1] - 8, T.lifts[2] - 4, by(2512, 360), 1130, 1.38, -.1, .14, .01],
+  [T.lifts[2] + 2, T.stops[2] - 14, by(3440, 90), 1130, 1.46, .36, .38, -.05],
+  [T.stops[2] - 8, T.gather - 4, by(3460, 80), 1130, 1.38, .09, .14, -.01],
+  [T.gather, T.gather + 62, by(3440, 110), 1120, 1.45, 0, 0, 0],
 ];
 /** The picture nods with the beat, where there is one. */
-const pulse = f => { let n = Math.floor((f / 60 - .088) / .8573); if (n < 4 || n > 17) return 1; const t = f - beat(n); return 1 + .016 * Math.exp(-Math.max(0, t) / 8) * Math.min(1, Math.max(0, t) / 2); };
+const pulse = f => { let n = Math.floor((f / 60 - .088) / .8573); if (n < 4 || n > 33 || (n > 17 && n < 20)) return 1; const t = f - beat(n); return 1 + .016 * Math.exp(-Math.max(0, t) / 8) * Math.min(1, Math.max(0, t) / 2); };
 const kept = new Map();
 function camera(f) {
   if (kept.has(f)) return kept.get(f);
   const read = shot => [...shot[2](f), ...shot.slice(3)];
   let now = read(SHOTS[0]);
-  for (const shot of SHOTS.slice(1)) { if (f <= shot[0]) break; const slow = shot[0] === 494 || shot[0] === 92; now = blend(now, read(shot), (slow ? ease : wind)((f - shot[0]) / (shot[1] - shot[0]))); }
+  for (const shot of SHOTS.slice(1)) { if (f <= shot[0]) break; const slow = shot[1] - shot[0] > 100 || shot[0] === 92 || shot[0] === 240; now = blend(now, read(shot), (slow ? ease : wind)((f - shot[0]) / (shot[1] - shot[0]))); }
   const [x, y, sy, near, yaw, pitch, roll] = now, s = near * pulse(f), deg = 180 / Math.PI;
   const lens = new DOMMatrix(); lens.m34 = -1 / FAR;
   const m = new DOMMatrix().translate(540, sy).multiply(lens).rotateAxisAngle(1, 0, 0, pitch * deg).rotateAxisAngle(0, 1, 0, yaw * deg).rotateAxisAngle(0, 0, 1, roll * deg).scale(s, s, s).translate(-x, -y);
@@ -94,7 +99,7 @@ const PULLED = { scan: { at: [-44, -152], grip: [82, 28] }, proof: { at: [38, 48
 const pulled = id => { const { at, grip } = PULLED[id]; return world(IDEA_AT[0] + at[0] + grip[0], IDEA_AT[1] + at[1] + grip[1]); };
 const START = { scan: [-150, 700], proof: [1230, 900] };
 const HOLD = { scan: [590, 800], proof: [960, 1130], print: [900, 1640] };
-const total = TRIO.length + CROWD.length;
+const total = TRIO.length + CROWD.length + QUIET.length;
 TRIO.forEach((who, i) => {
   const { id } = who, drop = T.drops[id];
   const { grip } = PULLED[id];
@@ -103,16 +108,19 @@ TRIO.forEach((who, i) => {
     : [[0, 0, START[id]], [128 + i * 4, 157, world(IDEA_AT[0] + (i ? 66 : 30), IDEA_AT[1] + (i ? 8 : -62)), i ? -.25 : .25]];
   // A first tug that gives nothing, then the real one.
   walk.push([T.grab + 2, 182, f => blend(spot(walkGrab[id], f), pulled(id)(f), .3)], [180, T.snap + 1, pulled(id)]);
-  walk.push([242, 280, HOLD[id], .1 * (i - 1)], [drop - 36, drop - 4, homeGrip(id), i === 1 ? -.16 : .16]);
-  if (id === 'print') walk.splice(-1, 0, [326, 356, [1010, 820], .2]);
-  walk.push([drop + 10, drop + 42, [[130, 1660], [250, 1500], [960, 1420]][i], .2], [458 + i * 9, 504 + i * 9, [[880, 1330], [300, 1720], [860, 850]][i], -.2], [552 + i * 14, 612 + i * 14, home(id, 70, 50), .3]);
+  walk.push([289, 327, HOLD[id], .1 * (i - 1)], [drop - 36, drop - 4, homeGrip(id), i === 1 ? -.16 : .16]);
+  if (id === 'print') walk.splice(-1, 0, [T.drops.proof - 34, T.drops.proof - 2, [1010, 820], .1]);
+  walk.push([drop + 10, drop + 42, [[130, 1660], [250, 1500], [960, 1420]][i], .2]);
   // Alex carries one on, to every place it can be.
-  if (id === 'print') { walk.splice(-1, 1, [626, T.lift - 4, homeGrip(id), .2]); STOPS.forEach(({ card }, n) => { const to = world(card[0] + grip[0], card[1] + grip[1]), a = n ? T.stops[n - 1] : T.lift; walk.push([a + 4, T.stops[n] - 5, to, n % 2 ? -.16 : .16]); }); }
-  hands.push({ ...who, walk, held: [[T.grab, drop], ...(id === 'print' ? T.stops.map((stop, n) => [n ? T.stops[n - 1] + 6 : T.lift, stop]) : []), [T.gather, T.done]], show: i === 2 ? 0 : 126, clicks: i === 2 ? [[T.press, T.stretched]] : [] });
+  if (id === 'print') { walk.push([T.lifts[0] - 36, T.lifts[0] - 6, homeGrip(id), .2]); STOPS.forEach(({ card }, n) => { const to = world(card[0] + grip[0], card[1] + grip[1]), a = T.lifts[n]; walk.push([a + 4, T.stops[n] - 5, to, n % 2 ? -.16 : .16]); }); }
+  hands.push({ ...who, walk, held: [[T.grab, drop], ...(id === 'print' ? T.stops.map((stop, n) => [T.lifts[n], stop]) : []), [T.gather, T.done]], show: i === 2 ? 0 : 126, clicks: i === 2 ? [[T.press, T.stretched]] : [] });
 });
 const walkGrab = { scan: world(IDEA_AT[0] + 30, IDEA_AT[1] - 62), proof: world(IDEA_AT[0] + 66, IDEA_AT[1] + 8), print: world(IDEA_AT[0] + 40, IDEA_AT[1] + 62) };
-for (const who of CROWD) hands.push({ ...who, held: [[who.a, who.b], [who.c, who.d], [T.gather, T.done]], show: who.a, clicks: [], walk: [[0, 0, who.side], [who.a, who.b - 3, near(who.id, who.first), .14], [who.b + 8, who.b + 24, near(who.id, who.first, 100), .4], [who.c - 18, who.c - 1, near(who.id, who.first), .4], [who.c + 2, who.d - 3, home(who.id), who.id.length % 2 ? .22 : -.22], [who.d + 8, who.d + 32, home(who.id, 96, 46), -.3]] });
-hands.forEach((hand, i) => hand.walk.push(...(hand.id === 'print' ? [] : [[T.gather - 10, T.gather - 9, near_(i, total)]]), [T.gather + 1 + i * 1.4, T.gather + 44 + i * 2.4, ring(i, total), .24], [T.done - 5, T.done + 22, off(i, total), .12]));
+for (const who of CROWD) hands.push({ ...who, held: [[who.a, who.b], [who.c, who.d], [T.gather, T.done]], show: who.a, clicks: [], walk: [[0, 0, who.side], [who.a, who.b - 3, near(who.id, who.first), .14], [who.b + 8, who.b + 24, near(who.id, who.first, 100), .4], [who.c - 18, who.c - 1, near(who.id, who.first), .4], [who.c + 2, who.d - 3, home(who.id), who.id.length % 2 ? .22 : -.22]] });
+for (const { id } of QUIET) hands.push({ id, name: '', tone: 'sky', quiet: true, held: [[T.gather, T.done]], show: T.gather, clicks: [], walk: [[0, 0, home(id)]] });
+// Round the ring, those with an arrow stand evenly among those without.
+const ROUND = [0, 2, 3, 5, 6, 8, 10, 11, 1, 4, 7, 9, 12];
+hands.forEach((hand, n) => { const i = ROUND[n]; hand.walk.push(...(hand.id === 'print' ? [] : [[T.gather - 10, T.gather - 9, near_(i, total)]]), [T.gather + 1 + i * 1.4, T.gather + 44 + i * 2.4, ring(i, total), .24], [T.done - 5, T.done + 22, off(i, total), .12]); });
 /** The last hand asks you in. */
 const TILE = [540, 700];
 hands.push({ name: 'You', tone: 'yellow', held: [], show: T.name + 14, clicks: [[T.pull, T.let]], walk: [[0, 0, [1240, 1460]], [T.name + 16, T.pull - 4, [592, 752], .16], [T.pull + 3, T.let - 6, [704, 612], -.1], [T.let + 14, T.let + 56, [842, 1322], .2]] });
@@ -120,11 +128,11 @@ hands.push({ name: 'You', tone: 'yellow', held: [], show: T.name + 14, clicks: [
 /* ---------- The cards, on springs. Worked out once, eight times for every frame ---------- */
 const STEPS = 8, dt = 1 / (60 * STEPS);
 const names = Object.keys(PLACE);
-const cards = names.map(id => { const who = CROWD.find(one => one.id === id); return { id, who, tall: PLACE[id][2], hand: hands.find(hand => hand.id === id), track: new Float32Array((LENGTH + 2) * STEPS * 4) }; });
+const cards = names.map(id => { const who = CROWD.find(one => one.id === id) || QUIET.find(one => one.id === id); return { id, who, tall: PLACE[id][2], hand: hands.find(hand => hand.id === id), track: new Float32Array((LENGTH + 2) * STEPS * 4) }; });
 const simulate = () => { for (const card of cards) {
   const { id, who, tall, hand, track } = card;
   let x, y, vx = 0, vy = 0, turn = 0, spin = 0, size = 1, vs = 0, last, grip = [0, 0], was = false;
-  const born = who ? who.a : T.grab;
+  const quiet = who?.pop, born = quiet || (who ? who.a : T.grab);
   for (let n = 0; n < track.length / 4; n += 1) {
     const f = n / STEPS;
     if (f >= born - 1) {
@@ -133,7 +141,7 @@ const simulate = () => { for (const card of cards) {
       if (id !== 'print' && f >= T.gather && f - 1 / STEPS < T.gather) { [x, y] = palm; grip = [0, 0]; vx = vy = 0; was = true; } // the others come in from outside
       if (x === undefined) {
         grip = who ? [60, 20 - tall / 2] : PULLED[id].grip;
-        [x, y] = who ? [palm[0] - grip[0], palm[1] - grip[1]] : IDEA_AT; last = view;
+        [x, y] = quiet ? slot(...PLACE[id]) : who ? [palm[0] - grip[0], palm[1] - grip[1]] : IDEA_AT; if (quiet) size = 0; last = view;
       }
       if (held) { // what is in the hand moves with the picture, not with the calendar
         const now = view.take(...last.put(x, y)); [x, y] = now;
@@ -142,7 +150,7 @@ const simulate = () => { for (const card of cards) {
         const k = f >= T.gather ? over(f, T.gather, T.melt - 10) : 0;
         to = [palm[0] - grip[0] * (1 - k), palm[1] - grip[1] * (1 - k)];
       } else to = f >= T.done ? view.take(...MIDDLE) : who && f < who.c ? slot(...who.first, tall) 
-        : id === 'print' && f >= T.lift ? STOPS[T.stops.findLastIndex(stop => f >= stop)].card : slot(...PLACE[id]);
+        : id === 'print' && f >= T.stops[0] ? STOPS[T.stops.findLastIndex(stop => f >= stop)].card : slot(...PLACE[id]);
       if (!who && f < T.snap) { // still one piece: it gives slowly, then all at once
         const k = over(f, T.grab + 8, T.snap - 2) ** 1.2 - .05 * Math.sin(over(f, T.grab, T.grab + 26) * Math.PI), { at } = PULLED[id];
         to = [IDEA_AT[0] + at[0] * k, IDEA_AT[1] + at[1] * k];
@@ -186,7 +194,7 @@ function gatherFlock() {
 const ARROW = new Path2D('M1 1 15 8 8.5 10 5.5 17Z');
 const [ground, melt, hold] = ['ground', 'goo', 'hands'].map(id => { const it = $(id); it.width = W; it.height = H; return it; });
 const floor = ground.getContext('2d'), top = hold.getContext('2d'), pour = goo(melt);
-const FLOODS = [[T.snap - 2, '#ff7262', [540, 1110]], [428, '#ffcd29', [540, 1700]], [T.done - 2, '#0acf83', MIDDLE], [T.home, '#a259ff', MIDDLE]];
+const FLOODS = [[T.snap - 2, '#ff7262', [540, 1110]], [T.out - 4, '#ffcd29', [540, 1700]], [T.done - 2, '#0acf83', MIDDLE], [T.home, '#a259ff', MIDDLE]];
 function paintGround(f) {
   floor.fillStyle = '#a259ff'; floor.fillRect(0, 0, W, H);
   for (const [at, paint, [x, y]] of FLOODS) if (f > at) { floor.fillStyle = paint; floor.beginPath(); floor.arc(x, y, 2300 * (1 - (1 - clamp((f - at) / 40)) ** 2.4), 0, 7); floor.fill(); if (f > at + 40) floor.fillRect(0, 0, W, H); }
@@ -197,25 +205,28 @@ function arrow(x, y, size, paint, turn = 0, edge = 1.6) {
   top.fillStyle = paint; top.fill(ARROW); top.restore();
 }
 const isDown = (hand, f) => Math.max(0, ...[...hand.held, ...hand.clicks].map(([a, b]) => Math.min(clamp((f - a + 3) / 4), clamp((b + 4 - f) / 5))));
+/** A hand is there while it has something to do, and gone soon after. */
+const seen = (hand, f) => hand.quiet || f < hand.show ? 0 : hand.name === 'You' ? 1 : Math.max(0, ...[...hand.held, ...hand.clicks].map(([a, b]) => Math.min(clamp((f - a + (a === T.gather && hand.id !== 'print' ? 0 : 34)) / 9), clamp((b + (b === T.done ? 36 : 24) - f) / 11))));
 function paintHand(hand, f) {
-  if (f < hand.show || (f > T.done + 36 && hand.name !== 'You')) return;
+  const here = seen(hand, f); if (!here) return;
   const [x, y] = along(hand.walk, f), [px] = along(hand.walk, f - 3), down = isDown(hand, f);
   const crowd = CROWD.includes(CROWD.find(one => one.name === hand.name)), size = (crowd ? 4.1 : mix(5.4, 4.1, over(f, T.out, T.out + 60))) * (1 - down * .14);
   for (const [a] of [...hand.held.filter(([a]) => a < T.gather), ...hand.clicks]) { // a press leaves a ring
     const k = (f - a) / 24; if (k <= 0 || k >= 1) continue;
     top.beginPath(); top.arc(x, y, 20 + out(k) * (crowd ? 50 : 84), 0, 7); top.lineWidth = 9 * (1 - k); top.strokeStyle = `rgba(255,255,255,${1 - k})`; top.stroke();
   }
+  top.globalAlpha = here;
   top.save(); top.shadowColor = '#0005'; top.shadowBlur = 16; top.shadowOffsetY = 7;
   const lean = clamp((x - px) * .006, -.3, .3), paint = hand.tone === 'yellow' ? '#ffcd29' : TONE[hand.tone];
   arrow(x, y, size, INK, lean); top.restore();
   arrow(x, y, size, INK, lean);
-  const named = hand.name === 'You' ? 1 : 1 - over(f, T.melt - 14, T.melt + 6); if (!named) return; top.save(); top.globalAlpha = named;
+  const named = hand.name === 'You' ? 1 : 1 - over(f, T.melt - 14, T.melt + 6); if (!named) { top.globalAlpha = 1; return; } top.save(); top.globalAlpha = named * here;
   // The name, on a pill in the person's own colour, as on a canvas in the app. It trails a little.
   const [tx, ty] = along(hand.walk, f - 1), big = size / 5.4;
   top.font = `600 ${38 * big}px Story`; top.letterSpacing = '0px'; top.textBaseline = 'middle'; top.textAlign = 'left';
   const wide = top.measureText(hand.name).width + 44 * big, left = tx + 58 * big, high = ty + 82 * big;
   top.fillStyle = paint; top.beginPath(); top.roundRect(left, high, wide, 62 * big, 31 * big); top.lineWidth = 7 * big; top.strokeStyle = '#fff'; top.stroke(); top.fill();
-  top.fillStyle = INK; top.fillText(hand.name, left + 22 * big, high + 33 * big); top.restore();
+  top.fillStyle = INK; top.fillText(hand.name, left + 22 * big, high + 33 * big); top.restore(); top.globalAlpha = 1;
 }
 function paintFlock(f) {
   if (f < T.home) return;
@@ -333,16 +344,16 @@ function paintStamps(f, view) {
 }
 /** The line the last card leaves behind, from one place to the next. */
 function paintLine(f, view) {
-  if (f < T.lift || f > T.gather + 10) return;
+  if (f < T.lifts[0] || f > T.gather + 10) return;
   const card = cards.find(one => one.id === 'print'), dots = [];
-  for (let g = T.lift; g <= Math.min(f, T.stops[2]); g += .5) { const [x, y] = read(card, g); dots.push([x, y]); }
+  for (let g = T.lifts[0]; g <= Math.min(f, T.stops[2]); g += .5) { const [x, y] = read(card, g); dots.push([x, y]); }
   let run = 0; const last = []; top.save(); top.globalAlpha = 1 - over(f, T.gather, T.gather + 8);
   const [cx, cy] = read(card, f);
   dots.forEach(([x, y], i) => {
     if (i) run += Math.hypot(x - dots[i - 1][0], y - dots[i - 1][1]);
     if (last.length && run - last.at(-1) < 17) return; last.push(run); if (Math.abs(x - cx) < 118 && Math.abs(y - cy) < 64) return;
     const [px, py] = view.put(x, y); if (px < -40 || px > 1120) return;
-    const pop = boing((f - T.lift - i / 2) / 60 * 2, 11, 6); top.fillStyle = '#0acf83'; top.beginPath(); top.arc(px, py, 8 * Math.max(0, pop), 0, 7); top.fill();
+    const pop = boing((f - T.lifts[0] - i / 2) / 60 * 2, 11, 6); top.fillStyle = '#0acf83'; top.beginPath(); top.arc(px, py, 8 * Math.max(0, pop), 0, 7); top.fill();
   });
   top.restore();
 }
@@ -351,14 +362,14 @@ let parts;
 export function draw(f) {
   const view = camera(f), [blobs, soft] = bodies(f, view), isGoo = blobs.length > 0;
   paintGround(f);
-  const board = parts.world; board.style.transform = parts.far.style.transform = view.css; board.style.display = f > 240 && f < T.melt ? '' : 'none';
-  parts.far.style.display = f > T.lift && f < T.done ? '' : 'none';
+  const board = parts.world; board.style.transform = parts.far.style.transform = view.css; board.style.display = f > 284 && f < T.melt ? '' : 'none';
+  parts.far.style.display = f > T.lifts[0] && f < T.done ? '' : 'none';
   const fall = over(f, T.gather + 2, T.melt - 18); for (const panel of [...parts.far.children, $('board')]) { panel.style.transform = `translateY(${fall * 1700}px)`; }
   for (const id of ['haze-far', 'haze-near']) { const k = over(f, 66, 90) * (1 - over(f, 144, 160)); $(id).style.display = k > .01 ? '' : 'none'; $(id).style.opacity = k; }
   pour(blobs, soft, { back: view.back, lean: view.lean.map(v => v * (1 - over(f, T.gather, T.gather + 14))), unit: clamp(3.2 / view.s, .6, 2) });
   parts.cards.style.transform = view.css;
   for (const card of cards) {
-    const el = parts.each[card.id], born = card.who ? card.who.a : T.snap - 6; // the words come as the pieces part
+    const el = parts.each[card.id], born = card.who ? card.who.pop || card.who.a : T.snap - 6; // the words come as the pieces part
     if (f < born || f > T.melt) { el.style.display = 'none'; continue; }
     const [x, y, turn, size] = read(card, f), held = card.hand.held.some(([a, b]) => f >= a && f < b);
     el.style.display = ''; el.classList.toggle('goo', isGoo);

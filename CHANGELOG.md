@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **A story for a phone.** Twenty-four seconds, upright, cut to a beat: pointers pull a note out of nothing, stretch it into tasks, move a whole week, and write the name. [How it was made](docs/build/FILM.md#the-story).
+- **A story for a phone.** Thirty-eight seconds, upright, cut to a beat: pointers pull a note out of nothing, stretch it into tasks, move a whole week, and write the name. [How it was made](docs/build/FILM.md#the-story).
 
 ## 0.7.0 Gong · 2026-12-29
 
