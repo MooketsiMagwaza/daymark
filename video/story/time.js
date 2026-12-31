@@ -10,15 +10,15 @@ export const T = {
   drops: { scan: beat(6), proof: beat(6.25), print: beat(6.5) },
   // From then on one card is carried from place to place. The song comes back while it is on the canvas, and there five notes land at once.
   slam: beat(19.5),
-  lifts: [beat(7.5), beat(10.75), beat(14.5), beat(20.75), beat(24.75), beat(28.5)],
-  stops: [beat(9), beat(12), beat(16), beat(22), beat(26), beat(30)],
+  lifts: [beat(7.5), beat(10.75), beat(14.5), beat(20.75), beat(26.5)],
+  stops: [beat(9), beat(12), beat(16), beat(22.25), beat(28)],
   gather: 1673, melt: beat(34), done: beat(35.5), home: beat(37), name: beat(39), pull: beat(40), let: beat(41),
 };
 const WHITE = '#fff', BLACK = '#16151a', say = (from, to, line, ink) => ({ from, to, lines: [line], ink }), until = n => T.lifts[n] + 4, since = n => T.lifts[n] + 26;
 export const WORDS = [
   say(-30, 148, 'Got an idea?', WHITE), say(154, 250, 'Pull it apart.', WHITE), say(280, until(0), 'Give it a day.', WHITE),
   say(since(0), until(1), 'See what’s next.', BLACK), say(since(1), until(2), 'Write it down.', BLACK), say(since(2), until(3), 'Make it together.', WHITE),
-  say(since(3), until(4), 'Take it with you.', WHITE), say(since(4), until(5), 'See it connect.', BLACK), say(since(5), 1675, 'Watch it grow.', BLACK),
+  say(since(3), until(4), 'Take it with you.', BLACK), say(since(4), 1675, 'Watch it grow.', BLACK),
   say(1833, 1901, 'Done.', BLACK),
 ];
 /** The other places the last card is carried to: where each stands beside the calendar, and where on it the card is put. */
@@ -26,9 +26,8 @@ export const STOPS = [
   { id: 'tasks', card: [1181, 467] },
   { id: 'page', at: [1800, 100], size: [600, 690], card: [2262, 330] },
   { id: 'canvas', at: [2700, 250], size: [660, 780], card: [3240, 712] },
-  { id: 'phone', at: [3800, -60], size: [330, 690], card: [4110, 190] },
-  { id: 'map', at: [4500, 420], size: [660, 580], card: [5030, 975] },
-  { id: 'projects', at: [5600, 60], size: [640, 740], card: [6110, 690] },
+  { id: 'phone', at: [3800, 0], size: [330, 677], card: [3965, 652], calm: true },
+  { id: 'projects', at: [4700, 60], size: [640, 740], card: [5210, 690] },
 ];
 // On the calendar: which day (0 is Monday), which hour, and how tall. The second list was there already, and stays where it is.
 export const PLACE = { scan: [2, 9.3, 230], proof: [3, 11.4, 150], print: [4, 9.4, 130] };
@@ -48,4 +47,6 @@ export const TRIO = [
 ];
 /** While the card lies still, somebody uses the place. What they do was filmed in the app (see render.mjs); here is when, in frames after the card is down. */
 const eighth = beat(4.5) - beat(4), each = (from, many, apart) => Array.from({ length: many }, (_, i) => Math.round(from + i * apart));
-export const FILMS = { page: [18, 34, ...each(50, 7, 6)], canvas: [], phone: each(eighth * .75, 5, 21), map: each(eighth * .75, 5, eighth * .75), projects: each(eighth, 4, eighth * .75) };
+/** On the phone: when each of the three is ticked, and how long after that it reaches the day's bar. */
+export const TICKS = [39, 77, 116], REACH = 32, ROLL = 8;
+export const FILMS = { page: [18, 34, ...each(50, 7, 6)], canvas: [], phone: TICKS.flatMap(at => each(at + REACH, ROLL, 3)), projects: each(eighth, 4, eighth) };

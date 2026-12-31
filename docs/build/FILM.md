@@ -63,14 +63,13 @@ Thirty-eight seconds, 1080 × 1920, 60 frames a second, for a phone. The film ab
 | 0:07 | One card is carried on. First to the tasks: the list makes room, and people join | See what's next. |
 | 0:10 | To a page: two boxes are ticked and a line is typed | Write it down. |
 | 0:13 | To a canvas. Five people bring a note each and hold them up while the song is silent. All land together at 0:16.8 | Make it together. |
-| 0:18 | To a phone: three tasks are ticked, and 5h 45m left becomes 0m | Take it with you. |
-| 0:21.5 | To the map, which grows as each kind of thing is turned on | See it connect. |
-| 0:25 | To the projects, where the zine goes from 25% to 75% | Watch it grow. |
+| 0:18 | To a phone. What is left today is lifted off the screen. Three are ticked, each flies into the day's bar, and 5h 45m runs down to 0m | Take it with you. |
+| 0:23.5 | To the projects, where the zine goes from 25% to 75% | Watch it grow. |
 | 0:28 | Every card is pulled into one ring, and squeezed | |
 | 0:30.5 | It lets go: one large tick | Done. |
 | 0:32 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
 
-The page, canvas, phone, map, and projects are the built app, photographed after each thing that is done in it. The map's lines and dots are drawn bolder than in the app, and all of it is fitted to the window. **The week, its cards, the column of tasks, the chat, and the five notes are not the app.** They are drawn for this film, the week after the reference the board was designed from, with sample data and made-up numbers. Daymark has no chat.
+The page, canvas, phone, and projects are the built app, photographed after each thing that is done in it. On the phone, the hours and the bar are run between the app's own values, and the tasks that float in front are drawn. **The week, its cards, the column of tasks, the chat, and the five notes are not the app.** They are drawn for this film, the week after the reference the board was designed from, with sample data and made-up numbers. Daymark has no chat.
 
 | File | |
 |---|---|

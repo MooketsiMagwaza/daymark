@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import playwright from 'playwright-core';
-import { FPS, H, LENGTH, STOPS, W } from './time.js';
+import { FPS, H, LENGTH, ROLL, STOPS, W } from './time.js';
 
 const root = new URL('../..', import.meta.url).pathname, here = join(root, 'video/story'), out = join(root, 'video/out/story');
 const SHUTTER = 4; // moments in one picture, over half of its time
@@ -65,20 +65,22 @@ const FILMED = [
     await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(400);
     await page.mouse.move(640, 500); await page.mouse.wheel(0, 150); await page.waitForTimeout(400); await shot();
   }),
-  // What is left today; three things are ticked; what is left now.
-  browser => film(browser, 'phone', '/dashboard/', { shown: 1.18, phone: true }, async (page, shot, go) => {
-    await shot(); await go('/tasks/'); await shot();
-    for (let n = 0; n < 3; n += 1) { const box = page.locator('#main .check[aria-pressed="false"]').first(), spot = await middle(box); await box.dispatchEvent('click'); await page.waitForTimeout(350); await page.evaluate(() => { document.activeElement.blur(); for (const it of document.querySelectorAll('*')) if (it.scrollTop) it.scrollTop = 0; scrollTo(0, 0); }); await shot(...spot); }
-    await go('/dashboard/'); await shot();
-  }),
-  // The map, one kind of thing after another.
-  browser => film(browser, 'map', '/map/', { side: 232, top: 16, wide: 24, tall: 16 }, async (page, shot) => {
-    const kinds = ['Tasks', 'Pages', 'Canvases', 'Files', 'Tags'], chip = name => page.locator('#main').getByRole('button', { name, exact: true }).first();
-    for (const name of kinds) { await chip(name).click(); await page.waitForTimeout(100); }
-    // On a narrow window the app lets the map run off the side, to be scrolled. The whole of it is wanted here, and drawn bolder, to be seen on a phone.
-    await page.addStyleTag({ content: '#map { min-width: 0 !important; width: 100% !important; height: 100% !important; } .map line { stroke: #8d8c97 !important; stroke-width: 3 !important; } .map-node circle { transform: scale(1.7); transform-box: fill-box; transform-origin: center; stroke-width: 2 !important; } .map-node text { font-size: 15px !important; fill: #16151a !important; }' });
-    await page.waitForTimeout(700); await shot();
-    for (const name of kinds) { const spot = await middle(chip(name)); await chip(name).click(); await page.waitForTimeout(900); await shot(...spot); }
+  // What is left today, while three things are ticked. After each, the app's own numbers are run from the old to the new in a few steps.
+  browser => film(browser, 'phone', '/dashboard/', { shown: 390 / 330, phone: true }, async (page, shot, go) => {
+    const read = () => page.evaluate(() => { const [h = 0, m = 0] = ['h', 'm'].map(unit => Number(document.querySelector('.pocket-sum strong').textContent.match(new RegExp(`(\\d+)${unit}`))?.[1] || 0)); return { left: h * 60 + m, bar: parseFloat(document.querySelector('.pocket-bars [data-now] [data-done]').style.getPropertyValue('--bar')) }; });
+    // What is lifted off the screen is not on it as well.
+    const lift = () => page.addStyleTag({ content: '.pocket-list > * { visibility: hidden; }' });
+    let old = await read(); await lift(); await shot();
+    for (let n = 0; n < 3; n += 1) {
+      await go('/tasks/'); await page.locator('#main .check[aria-pressed="false"]').first().dispatchEvent('click'); await page.waitForTimeout(350); await go('/dashboard/');
+      const now = await read(); if (n < 2) await lift();
+      for (let step = 1; step <= ROLL; step += 1) {
+        const k = 1 - (1 - step / ROLL) ** 2, left = step === ROLL ? now.left : Math.round((old.left + (now.left - old.left) * k) / 5) * 5;
+        await page.evaluate(([left, bar]) => { const it = document.querySelector('.pocket-sum strong'), h = Math.floor(left / 60), m = left % 60; it.innerHTML = h && m ? `${h}h <span>${m}m</span>` : h ? `${h}h` : `${m}m`; const day = document.querySelector('.pocket-bars [data-now] [data-done]'); day.style.transition = 'none'; day.style.setProperty('--bar', `${bar}%`); }, [left, old.bar + (now.bar - old.bar) * k]);
+        await shot();
+      }
+      old = now;
+    }
   }),
   // The projects, while the zine gets done.
   browser => film(browser, 'projects', '/projects/', { shown: .95 }, async (page, shot, go) => {
@@ -114,12 +116,15 @@ else if (stills > 0) {
   for (const f of process.argv[stills + 1].split(',')) await writeFile(join(folder, `${f.padStart(4, '0')}.jpg`), await shoot(Number(f)));
 } else if (!process.argv.includes('--sound-only')) {
   // Each worker draws its own stretch, and ffmpeg lays the moments of a picture over each other.
+  await browser.close();
   const size = Math.ceil(LENGTH / WORKERS); let made = 0;
   await Promise.all(Array.from({ length: WORKERS }, async (_, i) => {
-    const mine = await launch(), shoot = await stage(mine);
+    let mine = await launch(), shoot = await stage(mine);
+    // Any moment can be drawn alone, so a browser that gives up is replaced, and goes on from where it was.
+    const draw = async at => { for (let go = 0; ; go += 1) try { return await shoot(at); } catch (error) { if (go > 2) throw error; console.log(`Browser ${i} again, at ${at}: ${error.message.split('\n')[0]}`); await mine.close().catch(() => {}); mine = await launch(); shoot = await stage(mine); } };
     const film = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS * SHUTTER), '-c:v', 'mjpeg', '-i', '-', '-vf', `tmix=frames=${SHUTTER},select='eq(mod(n,${SHUTTER}),${SHUTTER - 1})',setpts=N/${FPS}/TB,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-r', String(FPS), '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', join(out, `part${i}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = i * size; f < Math.min(LENGTH, (i + 1) * size); f += 1) {
-      for (let n = 0; n < SHUTTER; n += 1) if (!film.stdin.write(await shoot(f + n / SHUTTER / 2))) await once(film.stdin, 'drain');
+      for (let n = 0; n < SHUTTER; n += 1) if (!film.stdin.write(await draw(f + n / SHUTTER / 2))) await once(film.stdin, 'drain');
       if (++made % 120 === 0) console.log(`${made} of ${LENGTH}`);
     }
     film.stdin.end(); await once(film, 'close'); await mine.close();
