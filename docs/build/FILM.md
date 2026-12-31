@@ -57,23 +57,24 @@ Thirty-eight seconds, 1080 × 1920, 60 frames a second, for a phone. The film ab
 
 | Time | Picture | Words |
 |---|---|---|
-| 0:00 | A pointer pulls a note out of nothing. It is written on, seen from the side | Got an idea? |
-| 0:02.7 | Three take hold and it stretches. It snaps, and the pieces are tasks | Pull it apart. |
-| 0:05 | Each is put down on its day, two beats apart | Give it a day. |
-| 0:10 | Five people move the week. They hold it in the air while the song is silent, and let go together | Do it together. |
-| 0:18 | One card is carried on. At each stop a tick, then two and a half beats to look | On a page. On a canvas. In its project. |
+| 0:00 | A message is typed in a group chat, sent, and liked | Got an idea? |
+| 0:02.7 | Three take hold of it and it stretches. It snaps, and the pieces are tasks | Pull it apart. |
+| 0:05 | Each is put down on its day, two beats apart. The numbers under the week move with it | Give it a day. |
+| 0:10 | The rest of the board joins. Then five people sort the week, hold it in the air while the song is silent, and let go together | Do it together. |
+| 0:18 | One card is carried on. At each stop a tick, then two and a half beats in which something is done there | See what's next. Write it down. Draw it out. |
 | 0:28 | Every card is pulled into one ring, and squeezed | |
 | 0:30.5 | It lets go: one large tick | Done. |
 | 0:32 | A flock of pointers writes the name | One home for a small team's ideas, pages, and days. |
 
-The cards are the app's own markup under the app's own styles, taken from the built app each time, and the page, canvas, and project are pictures of the real screens. The sample is the demo's, before anything in it is done. What is staged: in the app, the pointers of others show on a canvas, not on the calendar, and a note becomes one task, not three.
+The page and the canvas are the built app, photographed after each thing that is done in it. **The week, its cards, the column of tasks, and the chat are not the app.** They are drawn for this film, after the reference the board was designed from, with sample data and made-up numbers. Daymark has no chat, and in the app the pointers of others show only on a canvas.
 
 | File | |
 |---|---|
 | [`story/time.js`](../../video/story/time.js) | The one timeline, which picture and sound both read. It is counted in beats |
 | [`story/story.js`](../../video/story/story.js) | The camera, the hands, the springs, and the drawing of a frame |
-| [`story/goo.js`](../../video/story/goo.js) | Shapes that melt together, drawn as distances so that they end as exactly the app's card |
-| [`story/render.mjs`](../../video/story/render.mjs) | Takes the cards from the app, draws four moments for each picture, and writes the files |
+| [`story/goo.js`](../../video/story/goo.js) | Shapes that melt together, drawn as distances so that they end as exactly the card |
+| [`story/board.js`](../../video/story/board.js) | The week, the column of tasks, the numbers, and the chat |
+| [`story/render.mjs`](../../video/story/render.mjs) | Uses the app and photographs it, draws four moments for each picture, and writes the files |
 
 ```sh
 npm run build && cd video && npm ci

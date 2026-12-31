@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import playwright from 'playwright-core';
-import { FPS, H, LENGTH, PLACE, STOPS, W } from './time.js';
+import { FPS, H, LENGTH, STOPS, W } from './time.js';
 
 const root = new URL('../..', import.meta.url).pathname, here = join(root, 'video/story'), out = join(root, 'video/out/story');
 const SHUTTER = 4; // moments in one picture, over half of its time
@@ -22,7 +22,7 @@ const server = createServer(async (request, response) => {
   try {
     let body;
     if (path === '/story/parts.json') body = JSON.stringify(parts);
-    else if (path.startsWith('/story/view/')) body = views[path.slice(12)];
+    else if (path.startsWith('/story/view/')) { body = views[path.slice(12)]; response.setHeader('content-type', 'image/jpeg'); }
     else if (path === '/story/') {
       const page = await readFile(join(root, 'dist/timeline/index.html'), 'utf8');
       const styles = [...page.matchAll(/<link[^>]+rel="stylesheet"[^>]*>|<style[\s\S]*?<\/style>/g)].map(([tag]) => tag).join('');
@@ -35,35 +35,42 @@ await new Promise(done => server.listen(process.argv.includes('--serve') ? 4391 
 const at = `http://127.0.0.1:${server.address().port}`;
 const launch = () => playwright.chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
 
-/** The sample's own cards, as the calendar draws them, before anything on them is done. */
-async function harvest(browser) {
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 1100 }, colorScheme: 'dark' })).newPage();
+/** Two real screens while they are used: a picture after each thing that is done. Also where each was done, for the hand. */
+async function film(browser, id, path, side, act) {
+  const [wide, tall] = STOPS.find(stop => stop.id === id).size, shown = 1.14;
+  const page = await (await browser.newContext({ viewport: { width: Math.round(side + wide * shown + 24), height: Math.round(tall * shown + (id === 'canvas' ? 32 : 90)) }, deviceScaleFactor: 2, colorScheme: 'light' })).newPage();
+  page.setDefaultTimeout(5000); page.on('pageerror', error => console.error(path, error.message));
   await page.clock.setFixedTime(new Date(2026, 9, 14, 9, 10));
-  await page.goto(`${at}/timeline/`);
-  await page.waitForSelector('.event');
-  await page.waitForTimeout(500);
-  parts = await page.evaluate(ids => Object.fromEntries(ids.map(id => {
-    const card = document.getElementById(`event-${id}`).cloneNode(true);
-    if ('done' in card.dataset) { delete card.dataset.done; card.querySelectorAll('.card-overline > *').forEach(item => item.remove()); }
-    card.querySelector('.card-controls')?.remove(); card.removeAttribute('id'); card.removeAttribute('style');
-    return [id, { tone: [...card.classList].find(name => ['lilac', 'peach', 'mint', 'yellow', 'sky'].includes(name)), html: card.outerHTML }];
-  })), Object.keys(PLACE));
+  await page.goto(`${at}/settings/`); await page.click('.look [data-value="light"]'); await page.waitForTimeout(300);
+  await page.goto(at + path); await page.waitForTimeout(1300);
+  await page.addStyleTag({ content: '*:focus, *:focus-visible { outline: none !important; box-shadow: none !important }' });
+  const clip = { x: side, y: 16, width: wide * shown, height: tall * shown }, places = [];
+  let count = 0;
+  const shot = async (x, y) => { await page.waitForTimeout(90); views[`${id}-${count}`] = await page.screenshot({ clip, type: 'jpeg', quality: 93 }); places.push([(x - clip.x) / shown, (y - clip.y) / shown]); count += 1; };
+  await act(page, shot);
+  parts.films[id] = places;
   await page.context().close();
-  // Three other screens, for the places the last card is carried to.
-  const shots = { page: ['/notes/?id=n-print', 488, 16], canvas: ['/canvas/?id=c-home', 268, 16], project: ['/project/?id=zine', 268, 16] };
-  for (const { id, size: [wide, tall] } of STOPS) {
-    const [path, x, y] = shots[id], shown = id === 'page' ? 1.12 : 1.18;
-    const view = await (await browser.newContext({ viewport: { width: Math.round(x + wide * shown + 70), height: Math.round(tall * shown + (id === 'canvas' ? 32 : 90)) }, deviceScaleFactor: 2.5, colorScheme: 'dark' })).newPage();
-    view.setDefaultTimeout(5000); view.on('pageerror', error => console.error(path, error.message)); view.on('console', line => line.type() === 'error' && console.error(path, line.text(), line.location().url));
-    await view.clock.setFixedTime(new Date(2026, 9, 14, 9, 10));
-    await view.goto(`${at}/dashboard/`); await view.waitForTimeout(500);
-    await view.goto(at + path); await view.waitForTimeout(1300);
-    if (process.env.KEEP) await view.screenshot({ path: join(out, `${id}.png`) });
-    if (id === 'canvas') { await view.locator('[data-action="studio-panels"]').dispatchEvent('click'); await view.keyboard.press('Shift+1'); await view.waitForTimeout(600); }
-    views[id] = await view.screenshot({ clip: { x, y, width: wide * shown, height: tall * shown } });
-        await view.context().close();
-  }
 }
+const middle = async item => { const box = await item.boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+const filmPage = browser => film(browser, 'page', '/notes/?id=n-print', 488, async (page, shot) => {
+  const boxes = page.locator('#main input[type="checkbox"]'), spots = [await middle(boxes.nth(0)), await middle(boxes.nth(1))];
+  await shot(...spots[0]);
+  for (const spot of spots) { await page.mouse.click(...spot); await shot(...spot); }
+  const line = page.getByText('Budget is for one hundred'), box = await line.boundingBox();
+  await line.click(); await page.keyboard.press('End'); await page.keyboard.press('Enter');
+  for (const part of ['Ask', ' for', ' the', ' rain', ' cover', ' in', ' blue.']) { await page.keyboard.type(part); await shot(box.x + 260, box.y + 60); }
+});
+const filmCanvas = browser => film(browser, 'canvas', '/canvas/?id=c-home', 268, async (page, shot) => {
+  await page.locator('[data-action="studio-panels"]').dispatchEvent('click'); await page.keyboard.press('Shift+1'); await page.waitForTimeout(300); await page.mouse.move(700, 330); await page.keyboard.down('Control'); await page.mouse.wheel(0, 30); await page.keyboard.up('Control'); await page.waitForTimeout(100); await page.mouse.wheel(-26, 0); await page.waitForTimeout(500);
+  const [x, y] = [268 + 170, 586];
+  await shot(x, y);
+  for (const [n, words] of [['Blue', ' on', ' cream?'], ['Yes,', ' do', ' it']].entries()) {
+    const px = x + n * 150;
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('s'); await page.mouse.click(px, y); await shot(px, y);
+    for (const word of words) { await page.keyboard.type(word); await shot(px, y); }
+  }
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await shot(x + 150, y);
+});
 async function stage(browser) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   page.on('pageerror', error => console.error('page:', error.message));
@@ -79,7 +86,7 @@ const browser = await launch();
 // Looking at stills again and again, the parts of last time will do.
 const saved = join(out, 'parts.json');
 if (process.argv.includes('--again')) { const last = JSON.parse(await readFile(saved, 'utf8')); parts = last.parts; for (const [id, data] of Object.entries(last.views)) views[id] = Buffer.from(data, 'base64'); }
-else { await harvest(browser); await writeFile(saved, JSON.stringify({ parts, views: Object.fromEntries(Object.entries(views).map(([id, view]) => [id, view.toString('base64')])) })); }
+else { parts = { films: {} }; await Promise.all([filmPage(browser), filmCanvas(browser)]); await writeFile(saved, JSON.stringify({ parts, views: Object.fromEntries(Object.entries(views).map(([id, view]) => [id, view.toString('base64')])) })); }
 const stills = process.argv.indexOf('--stills');
 if (process.argv.includes('--serve')) { await browser.close(); console.log(`${at}/story/?play`); await new Promise(() => {}); }
 else if (stills > 0) {
