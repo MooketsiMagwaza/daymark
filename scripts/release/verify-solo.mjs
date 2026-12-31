@@ -79,6 +79,12 @@ try {
   const downloads = await openPage('downloads/');
   const dashboard = await openPage('dashboard/');
   assert.match(home, /data-landing\b/);
+  assert.match(home, /name="generator" content="Astro v?\d/);
+  assert.ok(home.includes(`href="${base}docs/changelog/">Daymark v${version}</a>`));
+  assert.ok(home.includes(`href="${base}docs/">Built with Astro</a>`));
+  assert.ok(downloads.includes(`Preview builds · v${version}`));
+  assert.ok((await openPage('settings/')).includes(`Daymark v${version}`));
+  await openPage('docs/changelog/');
   const links = Array.from(home.matchAll(/<a\b[^>]*\shref="([^"]+)"/g), ([, href]) => new URL(href.replaceAll('&amp;', '&'), origin + base));
   const local = path => links.filter(url => url.origin === origin && url.pathname === base + path);
   assert.ok(local('dashboard/').some(url => !url.searchParams.has('tour')), 'Missing Solo link');

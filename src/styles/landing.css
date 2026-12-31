@@ -13,6 +13,9 @@
 .landing-actions .button { height: var(--control-xl); padding-inline: var(--space-6); border-radius: var(--radius-full); font-size: var(--text-lg); }
 .landing-title { font-size: var(--text-giant); font-weight: var(--weight-strong); line-height: .95; letter-spacing: var(--track-giant); }
 .landing-hero { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; gap: var(--space-10); margin: auto; padding: var(--space-12) var(--edge); min-height: min(calc(100svh - var(--topbar-height)), 940px); }
+.landing-build { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); color: var(--muted); font: var(--text-sm) var(--font-code); }
+.landing-build a { display: inline-flex; align-items: center; min-height: var(--control-lg); color: inherit; }
+.landing-build a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .landing-intro h1 { font-size: var(--text-cover); font-weight: var(--weight-strong); line-height: .93; letter-spacing: var(--track-giant); }
 .landing-intro p { max-width: 36ch; margin-block: var(--space-6) var(--space-8); color: var(--muted); font-size: var(--text-xl); line-height: var(--leading-body); }
 .landing-intro > small { display: block; margin-top: var(--space-4); color: var(--muted); font-size: var(--text-sm); }

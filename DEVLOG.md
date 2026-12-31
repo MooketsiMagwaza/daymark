@@ -483,3 +483,7 @@ Both the root and subpath Astro builds passed the Solo browser check, including 
 Solo deliberately returns 404 for every API route. The base container checked the team health endpoint, so a healthy Solo server could block the HTTPS proxy. The image now checks robots.txt for Solo and database readiness for Teams. The monitoring overlay inherits the same check. CI starts both modes and verifies that the Solo session endpoint stays unavailable.
 
 The release source includes the captioned Form 01 film with its keyboard recordings and the Android and Windows build scripts. Installer files, private audio mixes, local data, credentials and build caches stay outside Git.
+
+## 2026-12-31 · Visible build information
+
+The repository had an Astro home page, but its README opened directly on the film and its local preview example skipped the home page. Show the build version and framework at the top of both. Link the version to the changelog and include it in Settings and Downloads. A build number identifies the software independently of whether GitHub has a published release. Check it against both desktop manifests and the HTML of the root and subpath builds.

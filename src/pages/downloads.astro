@@ -21,7 +21,7 @@ const previews = [
     <h1>Get Daymark</h1>
     <p>Try the Form 01 project in your browser. Your changes stay on this device. Teams is in development. Solo works without a server or account.</p>
     <div class="actions" set:html={button('Try it solo', {variant:'inverse', size:'lg', trailing:'right', href:base+'dashboard/?demo=1'})+button('Try Form 01',{size:'lg',href:base+'project/?id=form-01&demo=1'})} />
-    <h2>Preview builds · {version}</h2>
+    <h2>Preview builds · v{version}</h2>
     <div class="card-grid">{previews.map(({title,file,tone,label,note,size,digest}) =>
       <section>
         <Fragment set:html={card({title, surface:'tone', heading:'h3', overline:label, tone, note, size:'lg', footer:size ? button(`Download · ${size} MB`,{variant:'inverse', href:base+'downloads/'+file,attrs:'download'}) : 'Build unavailable'})} />

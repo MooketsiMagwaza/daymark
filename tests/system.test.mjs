@@ -47,6 +47,15 @@ const views = ['tasks', 'files', 'board', 'mindmap', 'notes', 'log'];
 const screens = ['dashboard', 'projects', 'tasks', 'timeline', 'notes', 'canvas', 'library', 'people', 'map', 'log', 'settings', 'help', 'welcome'];
 const render = (db, route, patch = {}) => createViews(Object.assign(createState(db, route), patch), '/').renderPage();
 
+test('the public build number matches Settings and both desktop manifests', () => {
+  const read = path => readFileSync(path, 'utf8');
+  const { version } = JSON.parse(read('package.json'));
+  assert.equal(JSON.parse(read('src-tauri/tauri.conf.json')).version, version);
+  assert.equal(read('src-tauri/Cargo.toml').match(/^version = "([^"]+)"/m)?.[1], version);
+  assert.ok(read('README.md').includes(`Build v${version}`));
+  assert.ok(render(createSample(), 'settings').includes(`Daymark v${version}`));
+});
+
 test('a task keeps its tone at every density', () => {
   const db = createSample();
   for (const task of db.tasks) for (const density of ['queue', 'board', 'event']) assert.match(taskCard(db, task, density, { height: 90 }), new RegExp(`class="card ${types[task.type].tone} `));
